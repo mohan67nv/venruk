@@ -1,0 +1,80 @@
+"""
+Main CLI application entry point.
+
+Assembles all commands into the `codecto` CLI using Typer.
+"""
+
+from __future__ import annotations
+
+import typer
+from rich.console import Console
+
+from codecto import __app_name__, __version__
+from codecto.cli.commands.init import init_app
+from codecto.cli.commands.scan import scan_app
+
+console = Console(stderr=True)
+
+# ─── Main App ────────────────────────────────────────────────────────────────
+
+app = typer.Typer(
+    name=__app_name__,
+    help=(
+        "🛡️  [bold cyan]CodeCTO[/bold cyan] — CTO-in-a-Box\n\n"
+        "Unified code auditing platform for security, quality, "
+        "architecture, and compliance."
+    ),
+    rich_markup_mode="rich",
+    add_completion=True,
+    no_args_is_help=True,
+    pretty_exceptions_enable=True,
+    pretty_exceptions_show_locals=False,
+)
+
+# Register sub-commands
+app.registered_commands += scan_app.registered_commands  # `codecto scan`
+# Make `scan` available as the default by also registering scan_app's callback
+app.command(name="scan", help="Scan your project for issues.")(scan_app.registered_callback.callback)
+app.command(name="init", help="Initialize CodeCTO configuration.")(init_app.registered_callback.callback)
+
+
+@app.command()
+def version() -> None:
+    """Show the CodeCTO version."""
+    console.print(f"codecto {__version__}")
+
+
+@app.command()
+def info() -> None:
+    """Show project info and loaded plugins."""
+    from codecto.cli.output.console import print_banner
+    from codecto.plugins.loader import load_builtin_plugins, load_plugins
+    from codecto.plugins.registry import get_registry
+
+    print_banner()
+
+    registry = get_registry()
+    try:
+        load_plugins(registry)
+    except Exception:
+        load_builtin_plugins(registry)
+
+    console.print("[bold]Loaded Plugins:[/bold]")
+    for name, plugin in sorted(registry.all_plugins.items()):
+        console.print(
+            f"  [cyan]{name}[/cyan] v{plugin.version} — {plugin.description}"
+        )
+
+    if registry.count == 0:
+        console.print("  [dim]No plugins loaded. Install with: uv pip install -e .[/dim]")
+
+    console.print(f"\n[bold]Total:[/bold] {registry.count} plugins")
+
+
+def main() -> None:
+    """Entry point for the codecto CLI."""
+    app()
+
+
+if __name__ == "__main__":
+    main()
