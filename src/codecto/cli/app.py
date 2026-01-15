@@ -12,6 +12,7 @@ from rich.console import Console
 from codecto import __app_name__, __version__
 from codecto.cli.commands.init import init_app
 from codecto.cli.commands.scan import scan_app
+from codecto.cli.commands.config import config_app
 
 console = Console(stderr=True)
 
@@ -33,9 +34,12 @@ app = typer.Typer(
 
 # Register sub-commands
 app.registered_commands += scan_app.registered_commands  # `codecto scan`
+app.add_typer(config_app)
+
 # Make `scan` available as the default by also registering scan_app's callback
 app.command(name="scan", help="Scan your project for issues.")(scan_app.registered_callback.callback)
 app.command(name="init", help="Initialize CodeCTO configuration.")(init_app.registered_callback.callback)
+
 
 
 @app.command()
