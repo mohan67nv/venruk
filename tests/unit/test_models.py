@@ -8,7 +8,6 @@ from codecto.core.models import (
     ConfidenceLevel,
     Finding,
     FindingCategory,
-    Grade,
     Location,
     ScanResult,
     Severity,

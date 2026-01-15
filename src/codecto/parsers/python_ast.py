@@ -1,5 +1,4 @@
 import ast
-from typing import List, Optional
 
 from .base import AstNode, ParserProtocol
 
@@ -12,7 +11,7 @@ class PythonAstParser(ParserProtocol):
     def parse(self, file_content: str, file_path: str) -> AstNode:
         try:
             tree = ast.parse(file_content, filename=file_path)
-            # Decorate the tree with parent links if needed for more complex traversal, 
+            # Decorate the tree with parent links if needed for more complex traversal,
             # but for our simple find_nodes, we can just use ast.walk
             return self._to_ast_node(tree)
         except SyntaxError:
@@ -28,44 +27,44 @@ class PythonAstParser(ParserProtocol):
                 raw_node=None,
             )
 
-    def get_functions(self, root: AstNode) -> List[AstNode]:
+    def get_functions(self, root: AstNode) -> list[AstNode]:
         if not root.raw_node:
             return []
-        
+
         nodes = []
         for node in ast.walk(root.raw_node):
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 nodes.append(self._to_ast_node(node))
         return nodes
 
-    def get_classes(self, root: AstNode) -> List[AstNode]:
+    def get_classes(self, root: AstNode) -> list[AstNode]:
         if not root.raw_node:
             return []
-        
+
         nodes = []
         for node in ast.walk(root.raw_node):
             if isinstance(node, ast.ClassDef):
                 nodes.append(self._to_ast_node(node))
         return nodes
 
-    def get_imports(self, root: AstNode) -> List[AstNode]:
+    def get_imports(self, root: AstNode) -> list[AstNode]:
         if not root.raw_node:
             return []
-        
+
         nodes = []
         for node in ast.walk(root.raw_node):
             if isinstance(node, (ast.Import, ast.ImportFrom)):
                 nodes.append(self._to_ast_node(node))
         return nodes
 
-    def find_nodes(self, root: AstNode, node_types: List[str]) -> List[AstNode]:
+    def find_nodes(self, root: AstNode, node_types: list[str]) -> list[AstNode]:
         """
         Find nodes by their type (class name in ast module).
         e.g. node_types=["If", "For", "While"]
         """
         if not root.raw_node:
             return []
-        
+
         nodes = []
         for node in ast.walk(root.raw_node):
             if type(node).__name__ in node_types:
@@ -74,7 +73,7 @@ class PythonAstParser(ParserProtocol):
 
     def _to_ast_node(self, node: ast.AST) -> AstNode:
         name = getattr(node, "name", None)
-        
+
         start_line = getattr(node, "lineno", 1)
         end_line = getattr(node, "end_lineno", start_line)
         start_col = getattr(node, "col_offset", None)

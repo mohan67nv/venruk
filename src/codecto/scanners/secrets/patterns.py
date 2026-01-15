@@ -1,6 +1,6 @@
 import re
 from dataclasses import dataclass
-from typing import List
+
 
 @dataclass
 class SecretPattern:
@@ -9,7 +9,7 @@ class SecretPattern:
     regex: re.Pattern
     severity: str
 
-PATTERNS: List[SecretPattern] = [
+PATTERNS: list[SecretPattern] = [
     SecretPattern(
         id="SEC-AWS-001",
         name="AWS Access Key ID",

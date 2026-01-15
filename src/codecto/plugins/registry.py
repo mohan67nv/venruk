@@ -7,8 +7,6 @@ The Orchestrator queries the registry to find which plugins to run.
 
 from __future__ import annotations
 
-from typing import Any
-
 from codecto.core.exceptions import PluginError
 from codecto.plugins.base import ScannerPlugin
 from codecto.utils.logger import get_logger

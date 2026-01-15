@@ -1,17 +1,17 @@
-from typing import List
 import ast
 
-from codecto.core.models import Finding, Severity, FindingCategory, ConfidenceLevel, Location
-from codecto.parsers.base import ParserProtocol, AstNode
+from codecto.core.models import ConfidenceLevel, Finding, FindingCategory, Location, Severity
+from codecto.parsers.base import AstNode, ParserProtocol
 
-def check_hardcoded_credentials(parser: ParserProtocol, root: AstNode, file_path: str, scanner_name: str) -> List[Finding]:
+
+def check_hardcoded_credentials(parser: ParserProtocol, root: AstNode, file_path: str, scanner_name: str) -> list[Finding]:
     """
     Detects hardcoded credentials in AST (e.g., password = "my_secret_password").
     Unlike regex scanning, this looks for variable names that imply secrets
     being assigned a string literal.
     """
     findings = []
-    
+
     if not root.raw_node:
         return findings
 

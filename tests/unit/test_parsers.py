@@ -1,12 +1,10 @@
 """
 Unit tests for Phase 2 parsers (PythonAstParser + TreeSitterParser).
 """
-import ast
 import pytest
 
 from codecto.parsers.python_ast import PythonAstParser
 from codecto.parsers.tree_sitter_parser import TreeSitterParser
-
 
 SIMPLE_CODE = """
 import os

@@ -8,12 +8,11 @@ import os
 from typing import Any
 
 from codecto.core.models import Finding, ScanContext
-from codecto.plugins.base import BaseScannerPlugin
-from codecto.utils.logger import get_logger
-
 from codecto.parsers.base import ParserProtocol
 from codecto.parsers.python_ast import PythonAstParser
 from codecto.parsers.tree_sitter_parser import TreeSitterParser
+from codecto.plugins.base import BaseScannerPlugin
+from codecto.utils.logger import get_logger
 
 from .complexity import check_complexity
 from .dead_code import check_dead_code
@@ -53,15 +52,15 @@ class QualityScanner(BaseScannerPlugin):
                 continue
 
             try:
-                with open(full_path, "r", encoding="utf-8") as f:
+                with open(full_path, encoding="utf-8") as f:
                     content = f.read()
-                
+
                 file_contents[str(file_path)] = content
                 root_node = parser.parse(content, str(file_path))
 
                 # Run complexity checks
                 findings.extend(check_complexity(parser, root_node, str(file_path), self._name))
-                
+
                 # Run dead code checks
                 findings.extend(check_dead_code(parser, root_node, str(file_path), self._name))
 

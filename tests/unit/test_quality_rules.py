@@ -4,16 +4,11 @@ Unit tests for Phase 2 Quality Scanner rules:
 - Dead Code Detection
 - Code Duplication
 """
-import pytest
-from pathlib import Path
-import tempfile
-import os
 
 from codecto.parsers.python_ast import PythonAstParser
 from codecto.scanners.quality.complexity import check_complexity
 from codecto.scanners.quality.dead_code import check_dead_code
 from codecto.scanners.quality.duplication import check_duplication
-
 
 SIMPLE_FUNC = """
 def simple_func(a, b):

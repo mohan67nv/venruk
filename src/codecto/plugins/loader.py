@@ -9,7 +9,6 @@ as separate packages and automatically discovered.
 from __future__ import annotations
 
 import importlib
-import sys
 from importlib.metadata import entry_points
 
 from codecto.core.exceptions import PluginError
