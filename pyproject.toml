@@ -36,40 +36,31 @@ dependencies = [
     "typer>=0.15.0",
     "rich>=13.9.0",
     "rich-click>=1.8.0",
-
     # Configuration
     "pyyaml>=6.0",
     "pydantic>=2.10.0",
     "pydantic-settings>=2.6.0",
-
     # Logging
     "structlog>=24.4.0",
-
     # Git integration
     "gitpython>=3.1.0",
-
     # File watching
     "watchdog>=6.0.0",
-
     # HTTP (for CVE lookups, AI providers)
     "httpx>=0.28.0",
-
     # Hashing & fingerprinting
     "xxhash>=3.5.0",
-
     # SARIF output
     "sarif-om>=1.0.4",
     "jschema-to-python>=1.2.3",
-
     # SBOM generation
     # "cyclonedx-bom>=5.0.0",  # Added in Phase 4
-
     # Async support
     "anyio>=4.7.0",
-
     # Parsing
     "tree-sitter>=0.24.0",
     "tree-sitter-python>=0.24.0",
+    "pygithub>=2.9.1",
 ]
 
 [project.optional-dependencies]
