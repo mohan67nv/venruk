@@ -28,7 +28,7 @@ class SASTScanner(BaseScannerPlugin):
     _version = "0.1.0"
     _description = "Detects security vulnerabilities (OWASP Top 10)"
     _categories = ["security"]
-    _supported_languages = ["python"]
+    _supported_languages = ["python", "javascript"]
 
     def _get_parser(self, file_path: str) -> ParserProtocol | None:
         if file_path.endswith(".py"):
@@ -38,6 +38,12 @@ class SASTScanner(BaseScannerPlugin):
             except Exception as e:
                 logger.debug(f"Failed to load tree-sitter for {file_path}, falling back to ast: {e}")
                 return PythonAstParser()
+        elif file_path.endswith(".js") or file_path.endswith(".jsx"):
+            try:
+                return TreeSitterParser("javascript")
+            except Exception as e:
+                logger.debug(f"Failed to load tree-sitter for javascript for {file_path}: {e}")
+                return None
         return None
 
     def scan(self, context: ScanContext) -> list[Finding]:

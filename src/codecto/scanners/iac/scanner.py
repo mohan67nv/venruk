@@ -6,31 +6,39 @@ from codecto.core.models import (
     Finding,
     FindingCategory,
     Location,
+    ScanContext,
     Severity,
 )
-from codecto.plugins.base import BasePlugin
+from codecto.plugins.base import BaseScannerPlugin
 
 
-class TerraformScanner(BasePlugin):
+class TerraformScanner(BaseScannerPlugin):
     """
     Scans Terraform (.tf) files for security misconfigurations.
     """
 
-    name: ClassVar[str] = "terraform"
-    version: ClassVar[str] = "1.0.0"
-    description: ClassVar[str] = "Scans Terraform files for cloud misconfigurations"
+    _name = "terraform"
+    _version = "1.0.0"
+    _description = "Scans Terraform files for cloud misconfigurations"
+    _categories = ["security", "configuration"]
+    _supported_languages = ["terraform", "hcl"]
 
-    def run(self, files: dict[str, str], config: dict[str, Any]) -> list[Finding]:
+    def scan(self, context: ScanContext) -> list[Finding]:
         findings = []
 
-        tf_files = {
-            path: content
-            for path, content in files.items()
+        tf_files = [
+            path
+            for path in context.manifest.source_files
             if path.endswith(".tf")
-        }
+        ]
 
-        for file_path, content in tf_files.items():
-            findings.extend(self._scan_terraform(file_path, content))
+        for file_path in tf_files:
+            try:
+                with open(file_path, "r", encoding="utf-8") as f:
+                    content = f.read()
+                findings.extend(self._scan_terraform(file_path, content))
+            except Exception:
+                pass
 
         return findings
 
