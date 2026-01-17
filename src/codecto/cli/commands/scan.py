@@ -56,6 +56,8 @@ def scan(
     changed: bool = typer.Option(False, "--changed", "-c", help="Only scan files changed in git."),
     block_critical: bool = typer.Option(False, "--block-critical", help="Exit non-zero if critical findings exist."),
     auto_fix: bool = typer.Option(False, "--auto-fix", help="Apply safe automatic fixes."),
+    git_history: bool = typer.Option(False, "--git-history", help="Scan git history for secrets."),
+    verify_secrets: bool = typer.Option(False, "--verify-secrets", help="Verify live secrets via API pings."),
     # ── Output ──
     output_format: str | None = typer.Option(
         None,
@@ -125,6 +127,13 @@ def scan(
         from codecto.core.orchestrator import Orchestrator
 
         orchestrator = Orchestrator(root_path=path.resolve())
+        
+        # Override config based on CLI flags
+        if git_history:
+            orchestrator.config.secrets.scan_git_history = True
+        if verify_secrets:
+            orchestrator.config.secrets.verify_live = True
+            
         result = orchestrator.run(
             modules=modules,
             profile=profile,
