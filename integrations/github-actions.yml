@@ -1,0 +1,50 @@
+name: CodeCTO Security Scan
+
+on:
+  pull_request:
+    branches: [ "main", "master" ]
+  push:
+    branches: [ "main", "master" ]
+
+jobs:
+  codecto-scan:
+    name: CodeCTO Audit
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Required for git-history and delta scans
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          
+      - name: Install CodeCTO
+        run: |
+          # Assuming codecto is published to PyPI
+          pip install codecto
+          
+      - name: Run CodeCTO PR Review Gate
+        if: github.event_name == 'pull_request'
+        run: |
+          codecto review-pr --fail-on-high
+          
+      - name: Run CodeCTO Release Check
+        if: github.event_name == 'push'
+        run: |
+          codecto release-check
+          
+      - name: Generate SARIF Report
+        if: always() # Generate report even if the gate fails
+        run: |
+          codecto report --format sarif --output codecto.sarif
+          
+      - name: Upload SARIF file to GitHub Security Tab
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: codecto.sarif
+          category: codecto

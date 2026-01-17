@@ -1,0 +1,8 @@
+- id: codecto-scan
+  name: CodeCTO Security Scan
+  description: "Scans your project for security vulnerabilities and secrets before committing."
+  entry: codecto scan --changed --block-critical
+  language: python
+  types: [python, yaml, json, toml, text]
+  pass_filenames: false # CodeCTO handles file resolution
+  always_run: true
