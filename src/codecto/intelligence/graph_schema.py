@@ -317,3 +317,56 @@ Examples:
     callable:python:src/api/users.py:create_user:10-25
     callable:python:src/services/user.py:UserService.validate:40-58
 """
+
+CALLABLE_COLLISION_KEY: str = "callable_collisions"
+"""
+Property key for the callable-collision metadata list stored on graph nodes.
+
+Phase C2.7 collision hardening.
+
+Set by ``PythonGraphBuilder`` / ``ASTVisitor`` when two or more distinct
+callables share the same legacy ``func:<path>:<name>`` node ID — for example
+when ``UserService.validate`` and ``AdminService.validate`` both reside in the
+same file and produce the same legacy primary ID.
+
+When present, the value is a ``list[dict]`` where each entry represents one
+colliding callable:
+
+    [
+        {
+            "qualified_name": str,       # class-qualified callable name
+            "start_line":     int,       # first line of the definition (1-based)
+            "end_line":       int,       # last line of the definition (1-based)
+            "canonical_id":   str|None,  # canonical alias (callable:…) or None
+        },
+        ...
+    ]
+
+The number of entries equals the number of DISTINCT callables that were
+written to this node ID.  The ``qualified_name`` field on the node itself
+holds the value from the LAST overwrite (last wins in networkx).
+
+``GraphValidator`` reports a WARNING for any node carrying this key.
+``GraphIdResolver.find_colliding_callable_nodes()`` enumerates all such nodes.
+"""
+
+CALLSITE_ID_PREFIX: str = "callsite"
+"""
+Prefix for CallSite record IDs introduced in Phase C2.7.
+
+A CallSite ID uniquely identifies a specific call expression at a source
+location.  The ID encodes the containing file path and the call expression's
+start position (line and column), which are stable across re-parses as long
+as the source is not reformatted:
+
+    callsite:<repo_relative_path>:<start_line>:<start_col>
+
+Examples:
+    callsite:src/services/user.py:42:8
+    callsite:src/api/users.py:17:4
+
+CallSite records are NOT graph nodes.  They exist as a pure data-contract
+layer (``intelligence/callsite.py``) independent of the KnowledgeGraph.
+The future ``CallSiteExtractor`` will populate ``CallSiteReport`` instances
+from AST data and attach them to ``PipelineContext``.
+"""
