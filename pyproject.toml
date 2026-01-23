@@ -69,6 +69,7 @@ dependencies = [
     "uvicorn>=0.34.0",
     "sqlalchemy>=2.0.0",
     "alembic>=1.14.0",
+    "networkx>=3.6.1",
 ]
 
 [project.optional-dependencies]
@@ -124,6 +125,7 @@ config_audit = "codecto.scanners.config_audit:ConfigAuditScanner"
 docker = "codecto.scanners.docker.scanner:DockerScanner"
 kubernetes = "codecto.scanners.kubernetes.scanner:KubernetesScanner"
 terraform = "codecto.scanners.iac.scanner:TerraformScanner"
+external = "codecto.scanners.external.plugin:ExternalScannerPlugin"
 
 [project.urls]
 Homepage = "https://github.com/codecto/codecto"

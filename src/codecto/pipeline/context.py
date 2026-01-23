@@ -1,0 +1,132 @@
+"""
+PipelineContext — the single shared state object that flows through all stages.
+
+Field ownership per stage (each stage only writes fields it owns):
+
+  DiscoveryStage:
+    manifest, ignore_manager, changed_files,
+    cached_findings, original_source_files, scan_mode
+
+  ScannerStage:
+    scanner_names, scanner_findings
+
+  CorrelationStage:
+    findings, correlation_stats
+
+  GraphStage (Phase 3):
+    graph, graph_stats
+
+  EnrichmentStage (Phase 3):
+    enrichments
+
+  RiskStage (Phase 3):
+    risk_assessments
+
+Construction-time fields (set once by ScanService, treated as read-only
+by stages):
+  root_path, config, registry, modules, profile, scan_mode, changed_only,
+  ai_filter
+
+Diagnostics (any stage can append):
+  timings, errors
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
+from codecto.core.config import CodeCTOConfig
+from codecto.core.models import Finding, ProjectManifest, ScanMode
+from codecto.plugins.registry import PluginRegistry
+
+if TYPE_CHECKING:
+    from codecto.core.ignore import IgnoreManager
+
+
+@dataclass
+class PipelineContext:
+    """
+    Mutable bag-of-state that travels through every pipeline stage.
+
+    Stages must only mutate the fields documented as their own in the
+    module-level docstring above.  Reading any field is always allowed.
+    """
+
+    # ── Construction-time inputs (read-only intent) ──────────────────────────
+    root_path: Path
+    config: CodeCTOConfig
+    registry: PluginRegistry
+
+    # Scan request parameters
+    modules: list[str] | None = None
+    profile: str | None = None
+    scan_mode: ScanMode = ScanMode.QUICK
+    changed_only: bool = False
+    ai_filter: bool = False
+
+    # ── Populated by DiscoveryStage ───────────────────────────────────────────
+    manifest: ProjectManifest | None = None
+    # IgnoreManager typed as Any to avoid a heavy import at module level;
+    # runtime type is codecto.core.ignore.IgnoreManager.
+    ignore_manager: Any = None
+    changed_files: list[str] | None = None
+    cached_findings: list[Finding] = field(default_factory=list)
+    # All source files before cache pruning (used for saving cache after scan)
+    original_source_files: list[str] = field(default_factory=list)
+
+    # ── Populated by ScannerStage ─────────────────────────────────────────────
+    scanner_names: list[str] = field(default_factory=list)
+    # Raw scanner output merged with cached findings.
+    # No dedup, no ignore filtering, no correlation applied yet.
+    scanner_findings: list[Finding] = field(default_factory=list)
+
+    # ── Populated by CorrelationStage ─────────────────────────────────────────
+    # Canonical finding list: deduplicated, ignore-filtered, correlated.
+    # This is the authoritative input for all downstream stages (graph,
+    # enrichment, risk, reporting).
+    findings: list[Finding] = field(default_factory=list)
+    # Diagnostic counters set by CorrelationStage.
+    # Keys: raw_count, ignored_count, dedup_removed, root_causes_created,
+    #       final_count
+    correlation_stats: dict[str, int] = field(default_factory=dict)
+
+    # ── Populated by GraphStage ───────────────────────────────────────────────
+    # Runtime type is codecto.intelligence.graph.KnowledgeGraph.
+    # Typed as Any to avoid a heavy import at module level and to prevent
+    # circular-import chains through the intelligence sub-package.
+    # All downstream consumers (EnrichmentStage, RiskStage, ReportingStage)
+    # receive a fully-built KnowledgeGraph here.
+    graph: Any = None
+    # Diagnostic counters set by GraphStage.
+    # Keys: nodes, edges, ast_files_parsed, findings_injected
+    graph_stats: dict[str, int] = field(default_factory=dict)
+
+    # ── Diagnostics (any stage may write) ────────────────────────────────────
+    # Stage name → wall-clock seconds
+    timings: dict[str, float] = field(default_factory=dict)
+    # Non-fatal errors; stages should append here instead of raising for
+    # recoverable conditions (e.g. a single scanner failing).
+    errors: list[str] = field(default_factory=list)
+
+    # ── Backward-compat property ──────────────────────────────────────────────
+    @property
+    def raw_findings(self) -> list[Finding]:
+        """
+        Deprecated alias for ``findings``.
+
+        Before Phase 2 (CorrelationStage extraction), ScannerStage wrote
+        the fully-processed list here.  Now CorrelationStage owns the
+        canonical list via ``findings``.  Any code that still reads
+        ``raw_findings`` will receive the same correlated output.
+
+        Use ``scanner_findings`` if you need the pre-correlation list.
+        Use ``findings`` for all post-correlation consumers.
+        """
+        return self.findings
+
+    @raw_findings.setter
+    def raw_findings(self, value: list[Finding]) -> None:
+        """Deprecated setter — writes through to ``findings``."""
+        self.findings = value
