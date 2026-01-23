@@ -74,6 +74,13 @@ codecto scan --k8s
 codecto scan --terraform (or --tf)
 codecto scan --architecture (or --arch)
 
+# Use Pre-configured Enterprise Profiles
+codecto scan --profile developer    # Fast: Secrets, SAST, Quality, Dependencies
+codecto scan --profile devops       # Infrastructure: Docker, K8s, Terraform
+codecto scan --profile security     # Deep scan: Vulnerabilities, SAST, Supply Chain
+codecto scan --profile compliance   # Audits: GDPR, SOC2, ISO27001
+codecto scan --profile enterprise   # Runs everything (Nightly / CI)
+
 # Advanced scanning options
 codecto scan --explain               # Ask AI to explain high/critical findings
 codecto scan --block-critical        # Exit with a non-zero code if critical findings exist (CI/CD)
@@ -156,6 +163,68 @@ codecto fix
 
 # Apply fixes locally and create a GitHub Pull Request (requires GITHUB_TOKEN)
 codecto fix --create-pr --repo owner/repo
+```
+
+### 11. `codecto graph`
+**Description**: Generates a Knowledge Graph of the codebase, tracking relationships between files, functions, dependencies, and vulnerabilities. Computes reachability/attack paths to filter out unreachable vulnerabilities.
+**Usage**:
+```bash
+# Generate the graph and export to JSON (default)
+codecto graph .
+
+# Generate a Mermaid.js diagram for visual rendering
+codecto graph . --format mermaid --output graph.mmd
+```
+
+### 12. `codecto sbom`
+**Description**: Scans the project's dependencies and generates a Software Bill of Materials (SBOM) in the industry-standard CycloneDX format. Essential for Supply Chain Security compliance.
+**Usage**:
+```bash
+# Generate SBOM
+codecto sbom . --output sbom.json
+```
+
+### 13. `codecto ingest`
+**Description**: Ingests JSON output from external industry-standard scanners (like Trivy or Semgrep) and normalizes it into CodeCTO's unified intelligence graph.
+**Usage**:
+```bash
+# Ingest Trivy container scan results
+codecto ingest trivy-results.json --format trivy
+
+# Ingest Semgrep SAST results
+codecto ingest semgrep-results.json --format semgrep
+```
+
+### 14. `codecto blast-radius` (Attack Simulation Engine)
+**Description**: Simulates the impact of a compromised component (file, service, or vulnerability ID) by traversing the CodeCTO Knowledge Graph. Displays a visual representation of all affected downstream systems.
+**Usage**:
+```bash
+# Display visual terminal tree
+codecto blast-radius finding SEC-ENTROPY-001
+
+# Export as Mermaid diagram
+codecto blast-radius file src/auth.py --format mermaid
+
+# Export as JSON for dashboards
+codecto blast-radius service auth-service --format json
+```
+
+### 15. `codecto attack-path` (Attack Path Generator)
+**Description**: Shows the inverse of Blast Radius. Calculates how an external attacker can chain nodes to reach a specific vulnerability.
+**Usage**:
+```bash
+codecto attack-path SEC-ENTROPY-001
+```
+
+### 16. `codecto copilot` (Engineering Copilot)
+**Description**: An interactive AI REPL loop that acts as your DevSecOps assistant. It feeds off your local Knowledge Graph, recent scan findings, session memory, and git history to answer deep architectural questions. Features slash commands like `/help`, `/risk`, and `/ownership`.
+**Usage**:
+```bash
+# Launch Copilot session
+codecto copilot
+
+# Use a specific provider
+codecto copilot --provider deepseek
 ```
 
 ---
