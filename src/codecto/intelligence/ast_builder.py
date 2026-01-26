@@ -134,10 +134,17 @@ class ASTVisitor(ast.NodeVisitor):
         self.graph = graph
         self.file_node_id = file_node_id
         self.file_path = file_path
-        self.current_class: Optional[str] = None          # class node ID
-        self.current_class_name: Optional[str] = None     # class name string (for qualified_name)
-        self.current_function: Optional[str] = None       # function node ID (legacy)
-        self.current_function_qname: Optional[str] = None # qualified name of enclosing function
+        self.current_class: Optional[str] = None               # class node ID
+        self.current_class_name: Optional[str] = None          # class name string (for qualified_name)
+        self.current_function: Optional[str] = None            # function node ID (legacy)
+        self.current_function_qname: Optional[str] = None      # qualified name of enclosing function
+        # Phase C2.8.1 P0#1: canonical ID of the callable currently being visited.
+        # Set in _handle_function() to the freshly-computed canonical_id for THAT
+        # specific callable — before any collision-merge widens the aliases list.
+        # This ensures every CallSite emitted from within a callable, including the
+        # second-and-later callables in a collision group, carries the correct
+        # canonical caller identity rather than the ambiguous legacy func ID.
+        self.current_function_canonical_id: Optional[str] = None
         # Phase C2.7: collision events accumulated for this file
         self.collisions: list[CallableCollision] = []
         # Phase C2.8: raw CallSite records accumulated for this file
@@ -314,14 +321,20 @@ class ASTVisitor(ast.NodeVisitor):
         parent_id = self.current_class if self.current_class else self.file_node_id
         self.graph.add_edge(parent_id, func_id, EdgeType.CONTAINS)
 
-        # Push enclosing callable context for nested function tracking
+        # Push enclosing callable context for nested function tracking.
+        # canonical_id is pushed BEFORE generic_visit so that every visit_Call
+        # inside the function body sees the freshly-computed, per-callable ID,
+        # not the (potentially merged) aliases list on the shared graph node.
         prev_func = self.current_function
         prev_func_qname = self.current_function_qname
+        prev_func_canonical_id = self.current_function_canonical_id  # P0#1
         self.current_function = func_id
         self.current_function_qname = qualified_name
+        self.current_function_canonical_id = canonical_id             # P0#1
         self.generic_visit(node)
         self.current_function = prev_func
         self.current_function_qname = prev_func_qname
+        self.current_function_canonical_id = prev_func_canonical_id  # P0#1
 
     def visit_Call(self, node: ast.Call):
         if self.current_function:
@@ -352,19 +365,17 @@ class ASTVisitor(ast.NodeVisitor):
                 except Exception:
                     callee_expr = callee_name
 
-                # Use the canonical callable ID as caller_callable_id when the
-                # current function maps to exactly one canonical alias.
-                # Falls back to the legacy func ID when the node is ambiguous
-                # (i.e. it absorbed multiple callables via collision).
-                node_data = self.graph.graph.nodes.get(self.current_function, {})
-                canonical_aliases = [
-                    a for a in node_data.get("aliases", [])
-                    if a.startswith(CALLABLE_ID_PREFIX + ":")
-                ]
-                caller_id = (
-                    canonical_aliases[0]
-                    if len(canonical_aliases) == 1
-                    else self.current_function
+                # ── Phase C2.8.1 P0#1: caller identity is collision-safe ─────
+                # Use the canonical ID pushed by _handle_function for the
+                # callable currently being visited.  This is the freshly-
+                # computed ID for THIS specific callable (e.g. B.run), not
+                # derived from the node's aliases list which may already have
+                # been widened by a collision-merge to include A.run as well.
+                # Falls back to the legacy func ID only if somehow we are
+                # visiting a call site outside any tracked callable context.
+                caller_id: str = (
+                    self.current_function_canonical_id
+                    or self.current_function
                 )
 
                 self.call_sites.append(CallSite(

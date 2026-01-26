@@ -453,6 +453,13 @@ class CallSiteReport:
     call_sites: list[CallSite] = field(default_factory=list)
     resolutions: dict[str, CallResolution] = field(default_factory=dict)
 
+    def __post_init__(self) -> None:
+        # Build the O(1) membership-test set from any pre-populated call_sites.
+        # Handles the case where the dataclass is constructed with a non-empty
+        # call_sites list (e.g. tests that pass call_sites=[...] directly).
+        # Phase C2.8.1 P1#2.
+        self._known_ids: set[str] = {cs.id for cs in self.call_sites}
+
     # ── Mutation API ──────────────────────────────────────────────────────────
 
     def add(
@@ -467,11 +474,15 @@ class CallSiteReport:
         under ``call_site.id``.  If a resolution already exists for that ID,
         it is replaced.
 
+        Also maintains the internal ``_known_ids`` set so that subsequent
+        calls to ``resolve()`` execute in O(1).
+
         Args:
             call_site:  The call site to add.
             resolution: Optional resolution to associate with the site.
         """
         self.call_sites.append(call_site)
+        self._known_ids.add(call_site.id)  # O(1) update — Phase C2.8.1 P1#2
         if resolution is not None:
             self.resolutions[call_site.id] = resolution
 
@@ -491,8 +502,11 @@ class CallSiteReport:
                       ``self.call_sites``.  This prevents attaching orphaned
                       resolutions to non-existent sites.
         """
-        known_ids = {cs.id for cs in self.call_sites}
-        if callsite_id not in known_ids:
+        # O(1) membership check via the internal set — Phase C2.8.1 P1#2.
+        # Previously this rebuilt {cs.id for cs in self.call_sites} each call,
+        # which is O(N) per invocation and O(N²) total for a ReachabilityAnalyzer
+        # loop over N call sites.
+        if callsite_id not in self._known_ids:
             raise KeyError(
                 f"Cannot attach resolution: no CallSite with id '{callsite_id}' "
                 "in this report."
@@ -665,7 +679,8 @@ class CallSiteReport:
         """
         report = cls()
         for cs_data in data.get("call_sites", []):
-            report.call_sites.append(CallSite.from_dict(cs_data))
+            # Use add() rather than direct append so _known_ids is maintained.
+            report.add(CallSite.from_dict(cs_data))
         for cid, res_data in data.get("resolutions", {}).items():
             report.resolutions[cid] = CallResolution.from_dict(res_data)
         return report

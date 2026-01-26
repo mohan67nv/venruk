@@ -223,21 +223,22 @@ class TestCallerCallableId:
         assert "inner" in leaf_sites[0].caller_callable_id
 
     def test_collision_node_falls_back_to_legacy_id(self):
-        """When a node absorbed two callables, fall back to legacy func ID."""
+        """Phase C2.8.1 P0#1: every caller ID in a collision group is canonical.
+        The old behavior (fallback to legacy for the second callable) is fixed."""
         source = (
             "class A:\n    def go(self):\n        run()\n"
             "class B:\n    def go(self):\n        run()\n"
         )
         _graph, visitor = _parse_source(source)
         go_sites = [cs for cs in visitor.call_sites if cs.callee_name == "run"]
-        # The caller for the second go() is the collision node — legacy ID
-        # At least one should use legacy func ID (the second go() after collision)
-        caller_ids = {cs.caller_callable_id for cs in go_sites}
-        # At least one uses the canonical prefix OR the legacy func prefix
-        assert any(
-            cid.startswith("callable:") or cid.startswith("func:")
-            for cid in caller_ids
+        # P0#1 fix: both callables get their own canonical caller_callable_id
+        assert len(go_sites) == 2
+        caller_ids = [cs.caller_callable_id for cs in go_sites]
+        assert all(cid.startswith("callable:") for cid in caller_ids), (
+            f"All caller IDs must be canonical after P0#1 fix, got: {caller_ids}"
         )
+        # The two callers must be distinct (A.go vs B.go)
+        assert caller_ids[0] != caller_ids[1]
 
 
 # ── 4. Legacy behavior unchanged ─────────────────────────────────────────────
@@ -286,13 +287,18 @@ class TestCollectorResolved:
         res = report.resolutions[foo_bar_sites[0].id]
         assert res.state is CallResolutionState.RESOLVED
 
-    def test_resolved_callee_id_is_func_node_id(self, tmp_path):
+    def test_resolved_callee_id_is_canonical(self, tmp_path):
+        """Phase C2.8.1 P1#1: resolved_callee_id uses canonical alias, not legacy func ID."""
         source = "def foo():\n    bar()\n\ndef bar():\n    pass\n"
         graph, builder = _build(tmp_path, {"mod.py": source})
         report = builder.call_site_report
         bar_sites = [cs for cs in report.call_sites if cs.callee_name == "bar"]
         res = report.resolutions[bar_sites[0].id]
-        assert res.resolved_callee_id == "func:mod.py:bar"
+        # Canonical form: callable:python:<path>:<qname>:<start>-<end>
+        assert res.resolved_callee_id is not None
+        assert res.resolved_callee_id.startswith("callable:")
+        assert "mod.py" in res.resolved_callee_id
+        assert "bar" in res.resolved_callee_id
 
     def test_resolved_confidence_one(self, tmp_path):
         source = "def foo():\n    bar()\n\ndef bar():\n    pass\n"
