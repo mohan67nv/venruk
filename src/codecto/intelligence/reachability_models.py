@@ -590,6 +590,95 @@ class ReachabilityMeta:
 
 
 @dataclass
+class FindingDiagnostics:
+    """
+    Audit record that supports a single finding's reachability verdict.
+
+    Populated by ``ReachabilityAnalyzer._analyze_internal()`` and stored in
+    ``ReachabilityReport.finding_diagnostics``.  Contains every observable
+    that the analyzer used to reach its verdict, enabling downstream tools
+    (audit logs, triage UIs, C4 AttackPathBuilder) to explain and verify
+    decisions without re-running the analysis.
+
+    All fields are optional / default-zero so that partial analysis still
+    produces valid records.
+    """
+
+    finding_id: str
+    """ID of the finding this record describes."""
+
+    entrypoints_checked: int = 0
+    """Number of non-ghost entrypoints whose BFS cache was consulted."""
+
+    nodes_visited: int = 0
+    """Total number of callable nodes reached across all entrypoint BFS runs."""
+
+    hard_gaps_in_scope: int = 0
+    """
+    Gap nodes (UNRESOLVED or DYNAMIC call sites) that were actually visited
+    during BFS.  Non-zero means the analysis could not assert UNREACHABLE.
+    """
+
+    soft_gaps_in_scope: int = 0
+    """
+    Soft-gap nodes (AMBIGUOUS call sites) that were visited.  Non-zero
+    degrades UNREACHABLE confidence from HIGH to MEDIUM.
+    """
+
+    depth_limit_hit: bool = False
+    """
+    True if any entrypoint's BFS terminated early due to the depth limit.
+    When True, UNREACHABLE verdicts become UNKNOWN (absence not proven).
+    """
+
+    ghost_entrypoints_skipped: int = 0
+    """
+    Number of entrypoints whose node_id was absent from the graph.
+    These were silently dropped; their absence does NOT contribute to
+    UNREACHABLE evidence.
+    """
+
+    target_callables_found: int = 0
+    """How many callable nodes in the graph contain the finding location."""
+
+    ambiguous_aliases_in_resolution: int = 0
+    """
+    Number of RESOLVED call sites whose callee canonical alias was claimed
+    by multiple graph nodes (alias collision).  Those sites were downgraded
+    to AMBIGUOUS-style edges during traversal.
+    """
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "finding_id": self.finding_id,
+            "entrypoints_checked": self.entrypoints_checked,
+            "nodes_visited": self.nodes_visited,
+            "hard_gaps_in_scope": self.hard_gaps_in_scope,
+            "soft_gaps_in_scope": self.soft_gaps_in_scope,
+            "depth_limit_hit": self.depth_limit_hit,
+            "ghost_entrypoints_skipped": self.ghost_entrypoints_skipped,
+            "target_callables_found": self.target_callables_found,
+            "ambiguous_aliases_in_resolution": self.ambiguous_aliases_in_resolution,
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> "FindingDiagnostics":
+        return cls(
+            finding_id=data["finding_id"],
+            entrypoints_checked=int(data.get("entrypoints_checked", 0)),
+            nodes_visited=int(data.get("nodes_visited", 0)),
+            hard_gaps_in_scope=int(data.get("hard_gaps_in_scope", 0)),
+            soft_gaps_in_scope=int(data.get("soft_gaps_in_scope", 0)),
+            depth_limit_hit=bool(data.get("depth_limit_hit", False)),
+            ghost_entrypoints_skipped=int(data.get("ghost_entrypoints_skipped", 0)),
+            target_callables_found=int(data.get("target_callables_found", 0)),
+            ambiguous_aliases_in_resolution=int(
+                data.get("ambiguous_aliases_in_resolution", 0)
+            ),
+        )
+
+
+@dataclass
 class ReachabilityReport:
     """
     Aggregated output of a full Reachability V2 analysis run.
@@ -601,6 +690,11 @@ class ReachabilityReport:
 
     Phase C1: model only.  Instantiation and population are the
     responsibility of the future ``ReachabilityAnalyzer``.
+
+    C3.1 additions (backward compatible — all new fields default to empty):
+      ``finding_diagnostics``     — per-finding audit records.
+      ``ghost_entrypoint_ids``    — entrypoint node IDs absent from the graph.
+      ``ambiguous_alias_ids``     — canonical aliases claimed by 2+ nodes.
     """
 
     analysis_version: str = "reachability.v2"
@@ -616,6 +710,29 @@ class ReachabilityReport:
 
     finding_meta: dict[str, ReachabilityMeta] = field(default_factory=dict)
     """Reachability verdict per finding, keyed by finding_id."""
+
+    # ── C3.1 audit fields ────────────────────────────────────────────────────
+
+    finding_diagnostics: dict[str, "FindingDiagnostics"] = field(default_factory=dict)
+    """
+    Per-finding audit records.  Keyed by finding_id.  Parallel to
+    ``finding_meta`` but contains the observables used to reach each verdict
+    rather than the verdict itself.
+    """
+
+    ghost_entrypoint_ids: list[str] = field(default_factory=list)
+    """
+    Node IDs of entrypoints that were skipped because the node was absent
+    from the graph at analysis time.  Listed for diagnostic purposes;
+    absent nodes do NOT contribute evidence for UNREACHABLE verdicts.
+    """
+
+    ambiguous_alias_ids: list[str] = field(default_factory=list)
+    """
+    Canonical alias strings that were claimed by two or more graph nodes.
+    RESOLVED call sites targeting these aliases were downgraded to
+    AMBIGUOUS-style traversal edges during analysis.
+    """
 
     # ── Filtered views ────────────────────────────────────────────────────────
 
@@ -675,10 +792,17 @@ class ReachabilityReport:
             "finding_meta": {
                 fid: m.to_dict() for fid, m in self.finding_meta.items()
             },
+            # C3.1 audit fields — consumers that only know v1 schema
+            # will encounter these as unknown keys and should ignore them.
+            "finding_diagnostics": {
+                fid: d.to_dict() for fid, d in self.finding_diagnostics.items()
+            },
+            "ghost_entrypoint_ids": list(self.ghost_entrypoint_ids),
+            "ambiguous_alias_ids": list(self.ambiguous_alias_ids),
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> ReachabilityReport:
+    def from_dict(cls, data: dict[str, Any]) -> "ReachabilityReport":
         return cls(
             analysis_version=data.get("analysis_version", "reachability.v2"),
             entrypoints=[
@@ -694,6 +818,12 @@ class ReachabilityReport:
                 fid: ReachabilityMeta.from_finding_metadata(fid, m)
                 for fid, m in data.get("finding_meta", {}).items()
             },
+            finding_diagnostics={
+                fid: FindingDiagnostics.from_dict(d)
+                for fid, d in data.get("finding_diagnostics", {}).items()
+            },
+            ghost_entrypoint_ids=list(data.get("ghost_entrypoint_ids", [])),
+            ambiguous_alias_ids=list(data.get("ambiguous_alias_ids", [])),
         )
 
     def is_empty(self) -> bool:
