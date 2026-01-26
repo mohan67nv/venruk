@@ -89,6 +89,7 @@ class ConfidenceLevel(str, Enum):
     HIGH = "high"
     MEDIUM = "medium"
     LOW = "low"
+    INFO = "info"
 
     @property
     def factor(self) -> float:
@@ -96,10 +97,21 @@ class ConfidenceLevel(str, Enum):
         return _CONFIDENCE_FACTORS[self]
 
 
+class AIStatus(str, Enum):
+    """AI evaluation status of a finding."""
+
+    CONFIRMED = "CONFIRMED"
+    LIKELY_TRUE = "LIKELY_TRUE"
+    UNCERTAIN = "UNCERTAIN"
+    LIKELY_FALSE = "LIKELY_FALSE"
+    FALSE_POSITIVE = "FALSE_POSITIVE"
+
+
 _CONFIDENCE_FACTORS: dict[ConfidenceLevel, float] = {
     ConfidenceLevel.HIGH: 1.0,
     ConfidenceLevel.MEDIUM: 0.7,
     ConfidenceLevel.LOW: 0.4,
+    ConfidenceLevel.INFO: 0.0,
 }
 
 
@@ -186,6 +198,18 @@ class Finding:
     tags: list[str] = field(default_factory=list)
     metadata: dict[str, Any] = field(default_factory=dict)
 
+    # ── AI Validation ──
+    ai_status: AIStatus | None = None
+    ai_confidence: float | None = None
+    ai_reasoning: str | None = None
+
+    # ── Correlation ──
+    is_root_cause: bool = False
+    related_findings: list[str] = field(default_factory=list)  # IDs of child findings
+
+    # ── Ownership ──
+    owner: str | None = None
+
     # ── Deduplication ──
     fingerprint: str | None = None  # Content hash for dedup
 
@@ -199,6 +223,32 @@ class Finding:
 
             content = f"{self.rule_id}:{self.location.file_path}:{self.location.start_line}"
             self.fingerprint = hashlib.sha256(content.encode()).hexdigest()[:16]
+
+    def to_dict(self) -> dict[str, Any]:
+        """Serialize finding to dictionary."""
+        return {
+            "id": self.id,
+            "title": self.title,
+            "description": self.description,
+            "severity": self.severity.value,
+            "category": self.category.value,
+            "confidence": self.confidence.value,
+            "location": {"file": self.location.file_path, "start_line": self.location.start_line, "end_line": self.location.end_line, "snippet": self.location.snippet},
+            "rule_id": self.rule_id,
+            "scanner": self.scanner,
+            "cwe_id": self.cwe_id,
+            "owasp_id": self.owasp_id,
+            "cvss_score": self.cvss_score,
+            "fix_suggestion": self.fix_suggestion,
+            "references": self.references,
+            "fingerprint": self.fingerprint,
+            "is_root_cause": self.is_root_cause,
+            "related_findings": self.related_findings,
+            "ai_status": self.ai_status.value if self.ai_status else None,
+            "ai_confidence": self.ai_confidence,
+            "ai_reasoning": self.ai_reasoning,
+            "owner": self.owner,
+        }
 
 
 @dataclass(slots=True)
@@ -379,29 +429,5 @@ class ScanResult:
                 "low": self.low_count,
                 "info": self.info_count,
             },
-            "findings": [
-                {
-                    "id": f.id,
-                    "title": f.title,
-                    "description": f.description,
-                    "severity": f.severity.value,
-                    "category": f.category.value,
-                    "confidence": f.confidence.value,
-                    "location": {
-                        "file": f.location.file_path,
-                        "start_line": f.location.start_line,
-                        "end_line": f.location.end_line,
-                        "snippet": f.location.snippet,
-                    },
-                    "rule_id": f.rule_id,
-                    "scanner": f.scanner,
-                    "cwe_id": f.cwe_id,
-                    "owasp_id": f.owasp_id,
-                    "cvss_score": f.cvss_score,
-                    "fix_suggestion": f.fix_suggestion,
-                    "references": f.references,
-                    "fingerprint": f.fingerprint,
-                }
-                for f in self.findings
-            ],
+            "findings": [f.to_dict() for f in self.findings],
         }
