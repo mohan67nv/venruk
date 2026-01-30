@@ -25,11 +25,12 @@ C3.1 changes vs C3 (all backward-compatible)
    BFS terminated early due to ``max_depth``, UNREACHABLE is replaced with
    UNKNOWN — traversal that stopped cannot prove absence.
 
-5. Ambiguous Calls as Soft Gaps
+5. Ambiguous Calls as Soft Gaps (C3.2 soundness)
    ``_soft_gap_set`` captures callables with AMBIGUOUS call sites.
-   These are "soft gaps": traversal follows all candidates but resolution
-   may be incomplete.  Hard-gap rules (UNKNOWN) are unchanged; soft gaps
-   degrade UNREACHABLE confidence from HIGH to MEDIUM.
+   These are "soft gaps": traversal follows all listed candidates but the
+   candidate set may be incomplete.  Since C3.2, visited soft gaps block
+   negative proofs the same way hard gaps do — verdict is UNKNOWN, not
+   UNREACHABLE.
 
 6. Reachability Audit Metadata
    ``_analyze_internal`` returns a ``FindingDiagnostics`` record alongside
@@ -497,10 +498,10 @@ class ReachabilityAnalyzer:
         Build the SOFT gap set: node IDs with AMBIGUOUS call sites.
 
         AMBIGUOUS calls ARE followed (all candidates), so traversal is not
-        blocked.  However, the resolution may be incomplete — some true
-        callees might not appear as candidates.  If a soft-gap node is
-        visited and the target is not found, UNREACHABLE confidence degrades
-        from HIGH to MEDIUM rather than the verdict changing to UNKNOWN.
+        blocked at the edge level.  However, the candidate set may be
+        incomplete — some true callees might not appear as candidates.
+        Since C3.2, if a soft-gap node is visited and the target is not
+        found, the verdict is UNKNOWN (absence not proven).
         """
         gaps: set[str] = set()
         for cs in self._csr.call_sites:
@@ -788,14 +789,16 @@ class ReachabilityAnalyzer:
 
         # ── Target not found: UNKNOWN vs UNREACHABLE ─────────────────────────
         #
-        # Verdict matrix:
-        #   hard_gap_count > 0            → UNKNOWN  (cannot follow all paths)
-        #   any_depth_limit               → UNKNOWN  (traversal truncated)
-        #   no hard gaps, no depth limit,
-        #     soft_gap_count > 0          → UNREACHABLE MEDIUM (soft uncertainty)
-        #   no hard gaps, no depth limit,
-        #     no soft gaps                → UNREACHABLE HIGH   (full coverage)
-        #   all_visited empty             → UNKNOWN  (no entrypoints explored)
+        # C3.2 verdict matrix (soundness):
+        #   REACHABLE  — target found in BFS cache (handled above)
+        #   UNKNOWN    — absence not proven:
+        #                  hard_gap_count > 0   (cannot follow all paths)
+        #                  soft_gap_count > 0   (candidate set may be incomplete)
+        #                  any_depth_limit      (traversal truncated)
+        #                  not all_visited      (no valid entrypoints explored)
+        #   UNREACHABLE — absence proven:
+        #                  target not found AND zero hard gaps AND zero soft gaps
+        #                  AND no depth limit AND graph was explored
         #
         if hard_gap_count > 0:
             status = ReachabilityStatus.UNKNOWN
@@ -805,19 +808,20 @@ class ReachabilityAnalyzer:
                 else ReachabilityConfidence.LOW
             )
         elif any_depth_limit:
-            # Item 4: depth-limit safety — truncated traversal cannot prove absence
             status = ReachabilityStatus.UNKNOWN
             conf = ReachabilityConfidence.MEDIUM
         elif not all_visited:
-            # No active entrypoints explored anything (all ghosts or empty graph)
             status = ReachabilityStatus.UNKNOWN
             conf = ReachabilityConfidence.LOW
         elif soft_gap_count > 0:
-            # Item 5: soft gaps — AMBIGUOUS resolution may be incomplete
-            status = ReachabilityStatus.UNREACHABLE
-            conf = ReachabilityConfidence.MEDIUM
+            # C3.2: soft gaps block negative proofs — candidate set may be incomplete
+            status = ReachabilityStatus.UNKNOWN
+            conf = (
+                ReachabilityConfidence.MEDIUM
+                if soft_gap_count <= 5
+                else ReachabilityConfidence.LOW
+            )
         else:
-            # Full coverage, no gaps of any kind
             status = ReachabilityStatus.UNREACHABLE
             conf = ReachabilityConfidence.HIGH
 
