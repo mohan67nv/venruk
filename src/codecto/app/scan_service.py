@@ -4,21 +4,29 @@ ScanService — the application-layer entry point for running a full scan.
 CLI commands, CI adapters, and (in future) the API server should call
 ScanService rather than constructing an Orchestrator directly.
 
-Current pipeline (Phase C5):
-  DiscoveryStage → ScannerStage → CorrelationStage → GraphStage → RiskStage
+Current pipeline (Phase D1):
+  DiscoveryStage → ScannerStage → CorrelationStage → GraphStage
+    → EnrichmentStage → RiskStage
 
   1. Builds a PipelineContext from the request parameters.
-  2. Runs the ScanPipeline (Discovery → Scanner → Correlation → Graph → Risk).
+  2. Runs the ScanPipeline.
   3. Continues with the remaining post-pipeline logic not yet extracted
-     to dedicated stages: tech-debt, AI validation, ownership,
-     risk attribution, and scoring.  This logic is identical to what lived in
-     Orchestrator.run() — only the location has changed.
+     to dedicated stages: tech-debt, AI validation, risk attribution,
+     and scoring.
   4. Exposes last_manifest and last_graph after a scan so that the legacy
      Orchestrator wrapper can maintain backward-compatible attributes.
 
+Phase D1 additions (additive, backward-compatible)
+---------------------------------------------------
+- EnrichmentStage is now the fifth pipeline stage (before RiskStage).
+- It calls OwnershipEngine.enrich_findings() and OwnershipGraphBuilder.build(),
+  populating context.ownership_build_result.
+- The inline ownership block (step 4 below) is retained as a no-op safety net
+  for findings added *after* the pipeline runs (tech-debt findings etc.).
+
 Phase C5 additions (additive, backward-compatible)
 ---------------------------------------------------
-- RiskStage now runs as the fifth pipeline stage.
+- RiskStage runs as the sixth pipeline stage.
 - context.entrypoints, context.reachability_report, context.attack_paths,
   and context.attack_path_summary are populated before the post-pipeline block.
 - The legacy ad-hoc attack-path block (step 6 below) is preserved unchanged
@@ -27,8 +35,8 @@ Phase C5 additions (additive, backward-compatible)
 Migration note
 --------------
 In Phase 6+, the tech-debt/ownership/scoring blocks inside scan() will be
-extracted to EnrichmentStage and ReportingStage, and this method will shrink
-to a thin pipeline executor.
+extracted to ReportingStage, and this method will shrink to a thin pipeline
+executor.
 """
 
 from __future__ import annotations
@@ -54,6 +62,7 @@ from codecto.pipeline.pipeline import ScanPipeline
 from codecto.plugins.registry import PluginRegistry, get_registry
 from codecto.stages.correlation import CorrelationStage
 from codecto.stages.discovery import DiscoveryStage
+from codecto.stages.enrichment import EnrichmentStage
 from codecto.stages.graph import GraphStage
 from codecto.stages.risk import RiskStage
 from codecto.stages.scanning import ScannerStage
@@ -134,6 +143,7 @@ class ScanService:
             ScannerStage(self.config),
             CorrelationStage(),
             GraphStage(),
+            EnrichmentStage(),
             RiskStage(),
         ])
         context = pipeline.execute(context)
@@ -203,11 +213,15 @@ class ScanService:
         if ai_filter:
             all_findings = self._run_validation_pipeline(all_findings, graph)
 
-        # ── 4. Ownership Engine (future: EnrichmentStage) ─────────────────────
+        # ── 4. Ownership Engine (post-pipeline pass for tech-debt findings) ─────
+        # EnrichmentStage already resolved ownership for context.findings.
+        # This pass handles any tech-debt / arch findings appended in step 2.
+        # graph=None: OwnershipGraphBuilder already built the graph in
+        # EnrichmentStage; we only need finding.owner + metadata here.
         from codecto.intelligence.ownership import OwnershipEngine
 
-        logger.info("Running Ownership Engine...")
-        OwnershipEngine(str(self.root_path)).enrich_findings(all_findings, graph)
+        logger.info("Running Ownership Engine (post-pipeline pass)...")
+        OwnershipEngine(str(self.root_path)).enrich_findings(all_findings, graph=None)
 
         # ── 5. Risk Attribution (future: RiskStage) ───────────────────────────
         from codecto.intelligence.risk_attribution import RiskAttributionEngine

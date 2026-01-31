@@ -117,6 +117,19 @@ class GraphIdResolver:
         return f"team:{name}"
 
     @staticmethod
+    def format_owner_id(name: str) -> str:
+        """
+        Return the Phase D1 individual-owner node ID.
+
+        Used for ``NodeType.OWNER`` nodes representing a human committer
+        resolved via Git History or Git Blame (i.e., not a team slug).
+
+        Example: ``GraphIdResolver.format_owner_id("Alice Smith")``
+        → ``"owner:Alice Smith"``
+        """
+        return f"owner:{name}"
+
+    @staticmethod
     def format_callable_id(
         language: str,
         path: str,
