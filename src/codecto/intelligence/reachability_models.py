@@ -57,7 +57,10 @@ from __future__ import annotations
 import hashlib
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from codecto.intelligence.analysis_provenance import AnalysisEvidence
 
 
 # ── Supporting enums ──────────────────────────────────────────────────────────
@@ -469,6 +472,20 @@ class AttackPath:
     created_by: str = "reachability.v2"
     """Analysis component that created this path.  Used for provenance."""
 
+    # ── C5.1: optional analysis provenance ───────────────────────────────────
+    evidence: "AnalysisEvidence | None" = field(default=None)
+    """
+    Optional ``AnalysisEvidence`` set produced during path construction.
+
+    Phase C5.1: additive / optional.  When ``None``, the path behaves
+    exactly as in pre-C5.1 code.  Consumers that understand provenance
+    may attach evidence references (graph nodes, call sites, entrypoints)
+    that explain how the path was built.
+
+    Serialised as ``"evidence": { … }`` in ``to_dict()`` only when present;
+    absent from the dict when ``None`` so older consumers are unaffected.
+    """
+
     def __post_init__(self) -> None:
         self.id = _attack_path_id(self.entrypoint_id, self.path, self.finding_id)
 
@@ -478,7 +495,7 @@ class AttackPath:
         return len(self.path)
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        d: dict[str, Any] = {
             "id": self.id,
             "finding_id": self.finding_id,
             "entrypoint_id": self.entrypoint_id,
@@ -492,9 +509,18 @@ class AttackPath:
             ],
             "created_by": self.created_by,
         }
+        # C5.1: only emit evidence when present (backward-compatible omission)
+        if self.evidence is not None:
+            d["evidence"] = self.evidence.to_dict()
+        return d
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> AttackPath:
+        # C5.1: restore evidence only when the key is present in the dict
+        evidence: "AnalysisEvidence | None" = None
+        if "evidence" in data and data["evidence"] is not None:
+            from codecto.intelligence.analysis_provenance import AnalysisEvidence
+            evidence = AnalysisEvidence.from_dict(data["evidence"])
         return cls(
             finding_id=data["finding_id"],
             entrypoint_id=data["entrypoint_id"],
@@ -507,6 +533,7 @@ class AttackPath:
                 for u in data.get("unresolved_calls_near_path", [])
             ],
             created_by=data.get("created_by", "reachability.v2"),
+            evidence=evidence,
         )
 
 
@@ -734,6 +761,20 @@ class ReachabilityReport:
     AMBIGUOUS-style traversal edges during analysis.
     """
 
+    # ── C5.1: optional analysis provenance ───────────────────────────────────
+    analysis_evidence: "AnalysisEvidence | None" = field(default=None)
+    """
+    Optional ``AnalysisEvidence`` set describing the artefacts consulted
+    during this analysis run (entrypoints used, graph nodes visited,
+    call sites resolved, etc.).
+
+    Phase C5.1: additive / optional.  Omitted from ``to_dict()`` output when
+    ``None`` so consumers that only know the pre-C5.1 schema are unaffected.
+
+    Consumers that understand provenance can inspect ``analysis_evidence`` to
+    audit or explain the reachability results without re-running analysis.
+    """
+
     # ── Filtered views ────────────────────────────────────────────────────────
 
     def reachable_finding_ids(self) -> list[str]:
@@ -783,7 +824,7 @@ class ReachabilityReport:
     # ── Serialization ─────────────────────────────────────────────────────────
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        d: dict[str, Any] = {
             "analysis_version": self.analysis_version,
             "stats": self.stats,
             "entrypoints": [e.to_dict() for e in self.entrypoints],
@@ -795,14 +836,23 @@ class ReachabilityReport:
             # C3.1 audit fields — consumers that only know v1 schema
             # will encounter these as unknown keys and should ignore them.
             "finding_diagnostics": {
-                fid: d.to_dict() for fid, d in self.finding_diagnostics.items()
+                fid: diag.to_dict() for fid, diag in self.finding_diagnostics.items()
             },
             "ghost_entrypoint_ids": list(self.ghost_entrypoint_ids),
             "ambiguous_alias_ids": list(self.ambiguous_alias_ids),
         }
+        # C5.1: only emit analysis_evidence when present
+        if self.analysis_evidence is not None:
+            d["analysis_evidence"] = self.analysis_evidence.to_dict()
+        return d
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "ReachabilityReport":
+        # C5.1: restore analysis_evidence only when the key is present
+        analysis_evidence: "AnalysisEvidence | None" = None
+        if "analysis_evidence" in data and data["analysis_evidence"] is not None:
+            from codecto.intelligence.analysis_provenance import AnalysisEvidence
+            analysis_evidence = AnalysisEvidence.from_dict(data["analysis_evidence"])
         return cls(
             analysis_version=data.get("analysis_version", "reachability.v2"),
             entrypoints=[
@@ -824,6 +874,7 @@ class ReachabilityReport:
             },
             ghost_entrypoint_ids=list(data.get("ghost_entrypoint_ids", [])),
             ambiguous_alias_ids=list(data.get("ambiguous_alias_ids", [])),
+            analysis_evidence=analysis_evidence,
         )
 
     def is_empty(self) -> bool:
