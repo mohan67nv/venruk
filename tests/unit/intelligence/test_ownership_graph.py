@@ -640,6 +640,74 @@ class TestDeterministicOutput:
         result = OwnershipGraphBuilder(graph).build(findings)
         assert result.owner_node_ids == tuple(sorted(result.owner_node_ids))
 
+    # ── D1.1 order-invariance: different finding order → same result ──────────
+
+    def _make_multi_findings(self) -> list:
+        """Three findings: two teams, one individual."""
+        return [
+            _make_finding("F-ORD1", "src/a.py", owner="@auth",  method="CODEOWNERS"),
+            _make_finding("F-ORD2", "src/b.py", owner="@api",   method="Service Metadata"),
+            _make_finding("F-ORD3", "src/c.py", owner="Charlie", method="Git History"),
+        ]
+
+    def _build_with_order(self, findings: list) -> tuple[KnowledgeGraph, "OwnershipBuildResult"]:
+        graph = _make_graph()
+        for f in findings:
+            graph.add_node(f.id, NodeType.VULNERABILITY, {})
+        result = OwnershipGraphBuilder(graph).build(findings)
+        return graph, result
+
+    def test_reversed_order_same_team_node_ids(self):
+        findings = self._make_multi_findings()
+        _, r_fwd = self._build_with_order(findings)
+        _, r_rev = self._build_with_order(list(reversed(findings)))
+        assert r_fwd.team_node_ids == r_rev.team_node_ids
+
+    def test_reversed_order_same_owner_node_ids(self):
+        findings = self._make_multi_findings()
+        _, r_fwd = self._build_with_order(findings)
+        _, r_rev = self._build_with_order(list(reversed(findings)))
+        assert r_fwd.owner_node_ids == r_rev.owner_node_ids
+
+    def test_reversed_order_same_edge_counts(self):
+        findings = self._make_multi_findings()
+        _, r_fwd = self._build_with_order(findings)
+        _, r_rev = self._build_with_order(list(reversed(findings)))
+        assert r_fwd.owns_edge_count == r_rev.owns_edge_count
+        assert r_fwd.responsible_for_edge_count == r_rev.responsible_for_edge_count
+
+    def test_reversed_order_same_nodes_in_graph(self):
+        findings = self._make_multi_findings()
+        g_fwd, _ = self._build_with_order(findings)
+        g_rev, _ = self._build_with_order(list(reversed(findings)))
+        # same owner nodes present regardless of order
+        owner_nodes_fwd = {n for n in g_fwd.graph if n.startswith(("team:", "owner:"))}
+        owner_nodes_rev = {n for n in g_rev.graph if n.startswith(("team:", "owner:"))}
+        assert owner_nodes_fwd == owner_nodes_rev
+
+    def test_reversed_order_same_edge_existence(self):
+        findings = self._make_multi_findings()
+        g_fwd, _ = self._build_with_order(findings)
+        g_rev, _ = self._build_with_order(list(reversed(findings)))
+        edges_fwd = {(u, v, d["type"]) for u, v, d in g_fwd.graph.edges(data=True)}
+        edges_rev = {(u, v, d["type"]) for u, v, d in g_rev.graph.edges(data=True)}
+        assert edges_fwd == edges_rev
+
+    def test_all_permutations_same_result(self):
+        """Six permutations of three findings must all produce the same result."""
+        from itertools import permutations
+        findings = self._make_multi_findings()
+        results = []
+        for perm in permutations(findings):
+            _, r = self._build_with_order(list(perm))
+            results.append(r)
+        # All OwnershipBuildResult values must be identical
+        assert all(r.team_node_ids  == results[0].team_node_ids  for r in results)
+        assert all(r.owner_node_ids == results[0].owner_node_ids for r in results)
+        assert all(r.owns_edge_count == results[0].owns_edge_count for r in results)
+        assert all(r.responsible_for_edge_count == results[0].responsible_for_edge_count
+                   for r in results)
+
 
 # ══════════════════════════════════════════════════════════════════════════════
 # 11. findings_for_owner() query helper
