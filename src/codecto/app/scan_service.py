@@ -4,23 +4,31 @@ ScanService — the application-layer entry point for running a full scan.
 CLI commands, CI adapters, and (in future) the API server should call
 ScanService rather than constructing an Orchestrator directly.
 
-Current pipeline (Phase 3):
-  DiscoveryStage → ScannerStage → CorrelationStage → GraphStage
+Current pipeline (Phase C5):
+  DiscoveryStage → ScannerStage → CorrelationStage → GraphStage → RiskStage
 
   1. Builds a PipelineContext from the request parameters.
-  2. Runs the ScanPipeline (Discovery → Scanner → Correlation → Graph).
+  2. Runs the ScanPipeline (Discovery → Scanner → Correlation → Graph → Risk).
   3. Continues with the remaining post-pipeline logic not yet extracted
      to dedicated stages: tech-debt, AI validation, ownership,
-     risk attribution, attack paths, and scoring.  This logic is identical
-     to what lived in Orchestrator.run() — only the location has changed.
+     risk attribution, and scoring.  This logic is identical to what lived in
+     Orchestrator.run() — only the location has changed.
   4. Exposes last_manifest and last_graph after a scan so that the legacy
      Orchestrator wrapper can maintain backward-compatible attributes.
 
+Phase C5 additions (additive, backward-compatible)
+---------------------------------------------------
+- RiskStage now runs as the fifth pipeline stage.
+- context.entrypoints, context.reachability_report, context.attack_paths,
+  and context.attack_path_summary are populated before the post-pipeline block.
+- The legacy ad-hoc attack-path block (step 6 below) is preserved unchanged
+  for full backward compatibility.
+
 Migration note
 --------------
-In Phase 4+, the tech-debt/ownership/risk/scoring blocks inside scan() will
-be extracted to EnrichmentStage, RiskStage, and ReportingStage, and this
-method will shrink to a thin pipeline executor.
+In Phase 6+, the tech-debt/ownership/scoring blocks inside scan() will be
+extracted to EnrichmentStage and ReportingStage, and this method will shrink
+to a thin pipeline executor.
 """
 
 from __future__ import annotations
@@ -47,6 +55,7 @@ from codecto.plugins.registry import PluginRegistry, get_registry
 from codecto.stages.correlation import CorrelationStage
 from codecto.stages.discovery import DiscoveryStage
 from codecto.stages.graph import GraphStage
+from codecto.stages.risk import RiskStage
 from codecto.stages.scanning import ScannerStage
 from codecto.utils.logger import get_logger
 
@@ -125,6 +134,7 @@ class ScanService:
             ScannerStage(self.config),
             CorrelationStage(),
             GraphStage(),
+            RiskStage(),
         ])
         context = pipeline.execute(context)
 

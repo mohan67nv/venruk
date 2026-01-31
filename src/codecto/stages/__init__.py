@@ -16,23 +16,31 @@ Phase 3 / B2 stages:
   - GraphStage        KnowledgeGraph creation, AST parsing, canonical
                       file-node injection with alias migration, and
                       rule_id-based node-type discrimination.  Sole owner
-                      of file-node identity.  Produces context.graph and
-                      context.graph_stats.
+                      of file-node identity.  Produces context.graph,
+                      context.graph_stats, and context.call_site_report.
 
-Future stages (Phase 4+):
+Phase C5 stages:
+  - RiskStage         Reachability analysis and attack-path materialization.
+                      Runs EntrypointDetector, ReachabilityAnalyzer, and
+                      AttackPathBuilder.  Produces context.entrypoints,
+                      context.reachability_report, context.attack_paths,
+                      and context.attack_path_summary.
+
+Future stages (Phase 6+):
   - EnrichmentStage
-  - RiskStage
   - ReportingStage
 """
 
 from codecto.stages.correlation import CorrelationStage
 from codecto.stages.discovery import DiscoveryStage
 from codecto.stages.graph import GraphStage
+from codecto.stages.risk import RiskStage
 from codecto.stages.scanning import ScannerStage
 
 __all__ = [
     "CorrelationStage",
     "DiscoveryStage",
     "GraphStage",
+    "RiskStage",
     "ScannerStage",
 ]
