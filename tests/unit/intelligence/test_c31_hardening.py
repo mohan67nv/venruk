@@ -707,8 +707,7 @@ class TestDepthLimitSafety:
 class TestAmbiguousCallsSoftGaps:
     """
     Item 5: AMBIGUOUS call sites add callers to _soft_gap_set.
-    When soft gaps are visited and the target is not found,
-    UNREACHABLE confidence degrades to MEDIUM.
+    Since C3.2, visited soft gaps block negative proofs → UNKNOWN.
     """
 
     def test_ambiguous_caller_in_soft_gap_set(self):
@@ -773,10 +772,10 @@ class TestAmbiguousCallsSoftGaps:
         assert meta.status == ReachabilityStatus.UNREACHABLE
         assert meta.confidence == ReachabilityConfidence.HIGH
 
-    def test_soft_gap_visited_degrades_unreachable_to_medium(self):
+    def test_soft_gap_visited_produces_unknown(self):
         """
         When a soft-gap node (AMBIGUOUS caller) is in the visited set and
-        target is not found, confidence must degrade from HIGH to MEDIUM.
+        target is not found, verdict must be UNKNOWN (C3.2 soundness).
         """
         g = KnowledgeGraph()
         ep_id = _add_func(g, "src/api.py", "ep", 1, 10, api=True)
@@ -795,11 +794,11 @@ class TestAmbiguousCallsSoftGaps:
         analyzer = _make_analyzer(g, csr, [ep])
         finding = _make_finding("src/iso.py", 5)
         meta = analyzer.analyze(finding)
-        assert meta.status == ReachabilityStatus.UNREACHABLE
+        assert meta.status == ReachabilityStatus.UNKNOWN
         assert meta.confidence == ReachabilityConfidence.MEDIUM
 
-    def test_soft_gap_visited_status_remains_unreachable(self):
-        """Soft gaps degrade confidence but do NOT change status to UNKNOWN."""
+    def test_soft_gap_visited_status_is_unknown_not_unreachable(self):
+        """C3.2: soft gaps block negative proofs — status is UNKNOWN."""
         g = KnowledgeGraph()
         ep_id = _add_func(g, "src/api.py", "ep", 1, 10, api=True)
         ep_can = _canonical_id("src/api.py", "ep", 1, 10)
@@ -817,12 +816,12 @@ class TestAmbiguousCallsSoftGaps:
         analyzer = _make_analyzer(g, csr, [ep])
         finding = _make_finding("src/iso.py", 5)
         meta = analyzer.analyze(finding)
-        assert meta.status == ReachabilityStatus.UNREACHABLE  # not UNKNOWN
+        assert meta.status == ReachabilityStatus.UNKNOWN
 
     def test_hard_gap_takes_precedence_over_soft_gap(self):
         """
-        When both hard and soft gaps are in visited set, UNKNOWN (hard gap rule)
-        must override the soft-gap MEDIUM-confidence rule.
+        When both hard and soft gaps are in visited set, UNKNOWN is returned.
+        Hard gaps are checked first in the verdict matrix.
         """
         g = KnowledgeGraph()
         ep_id = _add_func(g, "src/api.py", "ep", 1, 10, api=True)

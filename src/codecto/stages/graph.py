@@ -179,8 +179,10 @@ class GraphStage:
             graph.add_edge(canonical_file_id, finding.id, EdgeType.CONTAINS)
             findings_injected += 1
 
-        # ── Step 3: record stats and surface the graph ────────────────────────
+        # ── Step 3: record stats, surface graph and call-site report ─────────
         context.graph = graph
+        # Expose CallSiteReport for RiskStage (read-only downstream consumer).
+        context.call_site_report = ast_builder.call_site_report
         context.graph_stats = {
             "nodes": graph.graph.number_of_nodes(),
             "edges": graph.graph.number_of_edges(),
