@@ -4,7 +4,7 @@ ScanService — the application-layer entry point for running a full scan.
 CLI commands, CI adapters, and (in future) the API server should call
 ScanService rather than constructing an Orchestrator directly.
 
-Current pipeline (Phase D1):
+Current pipeline (P0.1):
   DiscoveryStage → ScannerStage → CorrelationStage → GraphStage
     → EnrichmentStage → RiskStage
 
@@ -16,27 +16,22 @@ Current pipeline (Phase D1):
   4. Exposes last_manifest and last_graph after a scan so that the legacy
      Orchestrator wrapper can maintain backward-compatible attributes.
 
-Phase D1 additions (additive, backward-compatible)
----------------------------------------------------
-- EnrichmentStage is now the fifth pipeline stage (before RiskStage).
-- It calls OwnershipEngine.enrich_findings() and OwnershipGraphBuilder.build(),
-  populating context.ownership_build_result.
-- The inline ownership block (step 4 below) is retained as a no-op safety net
-  for findings added *after* the pipeline runs (tech-debt findings etc.).
-
-Phase C5 additions (additive, backward-compatible)
----------------------------------------------------
-- RiskStage runs as the sixth pipeline stage.
-- context.entrypoints, context.reachability_report, context.attack_paths,
-  and context.attack_path_summary are populated before the post-pipeline block.
-- The legacy ad-hoc attack-path block (step 6 below) is preserved unchanged
-  for full backward compatibility.
+Pipeline authority (P0.1)
+--------------------------
+- RiskStage is the sole reachability and attack-path authority.
+  context.entrypoints, context.reachability_report, context.attack_paths,
+  and context.attack_path_summary are the canonical outputs.
+- ScanService does NOT modify finding.severity or finding.description.
+  Scanner-assigned severity is authoritative throughout the pipeline.
+- EnrichmentStage owns ownership enrichment (OwnershipEngine +
+  OwnershipGraphBuilder).  The inline ownership pass in step 4 handles
+  only tech-debt findings appended after the pipeline completes.
 
 Migration note
 --------------
-In Phase 6+, the tech-debt/ownership/scoring blocks inside scan() will be
-extracted to ReportingStage, and this method will shrink to a thin pipeline
-executor.
+In a future ReportingStage, the tech-debt/ownership/scoring blocks
+inside scan() will be extracted and this method will shrink to a thin
+pipeline executor.
 """
 
 from __future__ import annotations
@@ -56,7 +51,6 @@ from codecto.core.models import (
     ScanResult,
     Severity,
 )
-from codecto.intelligence.graph_ids import GraphIdResolver
 from codecto.pipeline.context import PipelineContext
 from codecto.pipeline.pipeline import ScanPipeline
 from codecto.plugins.registry import PluginRegistry, get_registry
@@ -236,26 +230,15 @@ class ScanService:
         risk_attribution = RiskAttributionEngine(graph).calculate_risk(all_findings)
         scan_metadata["risk_attribution"] = risk_attribution
 
-        # ── 6. Reachability / Attack Paths (future: RiskStage) ────────────────
-        logger.info("Exporting Knowledge Graph...")
-        entry_points = [GraphIdResolver.format_file_id("src/codecto/cli/app.py")]
-        attack_paths = graph.find_attack_paths(entry_points)
-
-        reachable_vuln_ids = {path[-1] for path in attack_paths if path}
-        for finding in all_findings:
-            if finding.category in (FindingCategory.SECURITY, FindingCategory.DEPENDENCY):
-                if finding.id not in reachable_vuln_ids:
-                    finding.description += (
-                        "\n\n[REACHABILITY] Note: This finding does not appear "
-                        "to be reachable from standard application entry points."
-                    )
-                    finding.severity = Severity.LOW
-
+        # ── 6. Graph telemetry ────────────────────────────────────────────────
+        # Reachability, attack paths, and risk attribution are produced by
+        # RiskStage (Phase C5/D2) and stored on PipelineContext.  No severity
+        # or description mutation occurs here.
         logger.info(
             "knowledge_graph_complete",
             nodes=graph.graph.number_of_nodes(),
             edges=graph.graph.number_of_edges(),
-            attack_paths=len(attack_paths),
+            attack_paths=len(context.attack_paths or []),
         )
 
         # ── 7. Scoring + final ScanResult (future: ReportingStage) ───────────

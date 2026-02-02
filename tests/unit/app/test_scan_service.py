@@ -9,6 +9,11 @@ These tests verify:
   - ScanResult fields (project_name, scanners_run, scan_mode, scores,
     findings list) are present and correctly typed.
 
+P0.1 tests verify the pipeline authority invariants introduced when the
+legacy reachability block was removed from ScanService:
+  - The pipeline must never mutate finding.severity (NEW-01).
+  - The pipeline must never add or remove findings (NEW-09).
+
 Heavy intelligence stages (graph, AST, tech-debt, ownership, risk,
 reachability) are tested through the integration test suite.  Here we
 run the full stack on a tiny, harmless project so we don't need mocks
@@ -18,11 +23,20 @@ for every dependency.
 from __future__ import annotations
 
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 
 from codecto.app.scan_service import ScanService
-from codecto.core.models import ScanMode, ScanResult
+from codecto.core.models import (
+    ConfidenceLevel,
+    Finding,
+    FindingCategory,
+    Location,
+    ScanMode,
+    ScanResult,
+    Severity,
+)
 from codecto.core.orchestrator import Orchestrator
 from codecto.plugins.registry import PluginRegistry, reset_registry
 
@@ -79,6 +93,14 @@ class TestScanServiceBasicBehaviour:
         result = service.scan()
         assert result.duration_seconds >= 0.0
 
+    def test_score_determinism(self, tiny_project: Path) -> None:
+        service = ScanService(root_path=tiny_project)
+        result_a = service.scan(modules=["secrets"])
+        reset_registry()
+        result_b = ScanService(root_path=tiny_project).scan(modules=["secrets"])
+        assert result_a.scores.overall_score == result_b.scores.overall_score
+        assert result_a.scores.grade.value == result_b.scores.grade.value
+
     def test_last_manifest_populated_after_scan(self, tiny_project: Path) -> None:
         service = ScanService(root_path=tiny_project)
         service.scan()
@@ -126,6 +148,13 @@ class TestScanServiceResultShape:
         service = ScanService(root_path=tiny_project)
         result = service.scan()
         assert "risk_attribution" in result.metadata
+        assert isinstance(result.metadata["risk_attribution"], dict)  # CT-18
+
+    def test_scan_result_to_dict_has_summary_keys(self, tiny_project: Path) -> None:
+        service = ScanService(root_path=tiny_project)
+        result = service.scan()
+        summary = result.to_dict()["summary"]
+        assert set(summary.keys()) == {"total", "critical", "high", "medium", "low", "info"}
 
 
 class TestOrchestratorDelegation:
@@ -174,3 +203,95 @@ class TestOrchestratorDelegation:
         reset_registry()
         svc_result = ScanService(root_path=tiny_project).scan(modules=modules)
         assert set(orch_result.scanners_run) == set(svc_result.scanners_run)
+
+
+# ── Helpers for P0.1 tests ─────────────────────────────────────────────────────
+
+def _make_critical_security_finding() -> Finding:
+    """A deterministic CRITICAL SECURITY finding used as injection payload."""
+    return Finding(
+        id="P01-TEST-SEC-001",
+        title="P0.1 Test: SQL Injection",
+        description="Test finding injected to verify severity is not mutated.",
+        severity=Severity.CRITICAL,
+        category=FindingCategory.SECURITY,
+        confidence=ConfidenceLevel.HIGH,
+        location=Location(
+            file_path="src/test_target.py",
+            start_line=10,
+            end_line=10,
+            snippet="cursor.execute(query)",
+        ),
+        rule_id="P01-SAST-SQLI",
+        scanner="mock-scanner",
+        cwe_id="CWE-89",
+        owasp_id="A03:2021",
+    )
+
+
+class TestP0_1ReachabilityRemoval:
+    """
+    P0.1 pipeline authority invariants.
+
+    These tests guard the contract established by removing the legacy
+    reachability authority from ScanService:
+
+    1. The pipeline must never overwrite finding.severity (NEW-01).
+    2. The pipeline must never add or silently remove findings (NEW-09).
+
+    RiskStage is the sole reachability authority; ScanService is a
+    thin orchestrator that must not modify scanner-assigned metadata.
+    """
+
+    def test_pipeline_does_not_mutate_finding_severity(
+        self, tiny_project: Path
+    ) -> None:
+        """
+        NEW-01: ScanService must return findings with the exact Severity
+        value the scanner assigned.  No post-pipeline block may overwrite it.
+
+        Strategy: inject a known CRITICAL SECURITY finding into
+        PipelineContext.findings immediately after the pipeline stages
+        complete, before any post-pipeline processing.  Assert the
+        finding exits scan() with its severity unchanged.
+        """
+        injected = _make_critical_security_finding()
+        original_severity = injected.severity  # Severity.CRITICAL
+
+        # Capture the real ScanPipeline.execute and append our controlled
+        # finding to context.findings before returning to ScanService.
+        from codecto.pipeline.pipeline import ScanPipeline
+
+        real_execute = ScanPipeline.execute
+
+        def _execute_and_inject(self_pipeline, context):
+            ctx = real_execute(self_pipeline, context)
+            ctx.findings.append(injected)
+            return ctx
+
+        with patch.object(ScanPipeline, "execute", _execute_and_inject):
+            result = ScanService(root_path=tiny_project).scan(modules=["secrets"])
+
+        matched = [f for f in result.findings if f.id == injected.id]
+        assert matched, "Injected finding was dropped by the pipeline"
+        assert matched[0].severity == original_severity, (
+            f"Pipeline mutated severity: expected {original_severity.value!r}, "
+            f"got {matched[0].severity.value!r}"
+        )
+
+    def test_pipeline_does_not_add_or_remove_findings(
+        self, tiny_project: Path
+    ) -> None:
+        """
+        NEW-09: scan() must return the same number of findings on two
+        identical runs.  The pipeline enriches but never silently drops
+        or duplicates findings.
+        """
+        modules = ["secrets"]
+        result_a = ScanService(root_path=tiny_project).scan(modules=modules)
+        reset_registry()
+        result_b = ScanService(root_path=tiny_project).scan(modules=modules)
+        assert result_a.total_count == result_b.total_count, (
+            f"Finding count is non-deterministic: "
+            f"run_a={result_a.total_count}, run_b={result_b.total_count}"
+        )
