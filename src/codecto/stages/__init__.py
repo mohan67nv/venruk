@@ -19,6 +19,12 @@ Phase 3 / B2 stages:
                       of file-node identity.  Produces context.graph,
                       context.graph_stats, and context.call_site_report.
 
+Phase D1 stages:
+  - EnrichmentStage   Ownership resolution and ownership graph construction.
+                      Calls OwnershipEngine and OwnershipGraphBuilder.
+                      Produces context.ownership_build_result.
+                      Pipeline position: after GraphStage, before RiskStage.
+
 Phase C5 stages:
   - RiskStage         Reachability analysis and attack-path materialization.
                       Runs EntrypointDetector, ReachabilityAnalyzer, and
@@ -27,12 +33,12 @@ Phase C5 stages:
                       and context.attack_path_summary.
 
 Future stages (Phase 6+):
-  - EnrichmentStage
   - ReportingStage
 """
 
 from codecto.stages.correlation import CorrelationStage
 from codecto.stages.discovery import DiscoveryStage
+from codecto.stages.enrichment import EnrichmentStage
 from codecto.stages.graph import GraphStage
 from codecto.stages.risk import RiskStage
 from codecto.stages.scanning import ScannerStage
@@ -40,6 +46,7 @@ from codecto.stages.scanning import ScannerStage
 __all__ = [
     "CorrelationStage",
     "DiscoveryStage",
+    "EnrichmentStage",
     "GraphStage",
     "RiskStage",
     "ScannerStage",

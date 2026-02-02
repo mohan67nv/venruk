@@ -69,6 +69,11 @@ class EdgeType(str, enum.Enum):
     EXPLOITS = "EXPLOITS"
     OWNS = "OWNS"
     EXPOSES = "EXPOSES"
+    # Phase D1: connects a TEAM or OWNER node to a FILE it is accountable for.
+    RESPONSIBLE_FOR = "RESPONSIBLE_FOR"
+    # Phase D2: connects a FINDING/VULNERABILITY node back to a TEAM or OWNER
+    # node to record that risk was attributed.  Reverse complement of OWNS.
+    RISK_ATTRIBUTED_TO = "RISK_ATTRIBUTED_TO"
 
 
 class KnowledgeGraph:
