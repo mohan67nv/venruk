@@ -4,20 +4,20 @@ ScanService — the application-layer entry point for running a full scan.
 CLI commands, CI adapters, and (in future) the API server should call
 ScanService rather than constructing an Orchestrator directly.
 
-Current pipeline (P0.1):
+Current pipeline (P0.2):
   DiscoveryStage → ScannerStage → CorrelationStage → GraphStage
     → EnrichmentStage → RiskStage
 
   1. Builds a PipelineContext from the request parameters.
   2. Runs the ScanPipeline.
   3. Continues with the remaining post-pipeline logic not yet extracted
-     to dedicated stages: tech-debt, AI validation, risk attribution,
+     to dedicated stages: tech-debt, ownership, risk attribution,
      and scoring.
   4. Exposes last_manifest and last_graph after a scan so that the legacy
      Orchestrator wrapper can maintain backward-compatible attributes.
 
-Pipeline authority (P0.1)
---------------------------
+Pipeline authority (P0.1 / P0.2)
+----------------------------------
 - RiskStage is the sole reachability and attack-path authority.
   context.entrypoints, context.reachability_report, context.attack_paths,
   and context.attack_path_summary are the canonical outputs.
@@ -26,6 +26,9 @@ Pipeline authority (P0.1)
 - EnrichmentStage owns ownership enrichment (OwnershipEngine +
   OwnershipGraphBuilder).  The inline ownership pass in step 4 handles
   only tech-debt findings appended after the pipeline completes.
+- ai_filter parameter is accepted for backward compatibility but is a
+  no-op.  The legacy ReachabilityEngine / ExploitabilityEngine /
+  FindingValidationEngine AI-filter path was removed in P0.2.
 
 Migration note
 --------------
@@ -113,7 +116,7 @@ class ScanService:
             profile:      Scan profile (developer / security / devops / …).
             scan_mode:    Quick, full, changed, PR, or watch mode.
             changed_only: Restrict to git-changed files only.
-            ai_filter:    Run AI validation on findings after scanning.
+            ai_filter:    Accepted for backward compatibility; no-op in P0.2+.
 
         Returns:
             ScanResult with findings, scores, and metadata.
@@ -203,11 +206,7 @@ class ScanService:
                 owasp_id="",
             ))
 
-        # ── 3. AI Validation (future: EnrichmentStage) ────────────────────────
-        if ai_filter:
-            all_findings = self._run_validation_pipeline(all_findings, graph)
-
-        # ── 4. Ownership Engine (post-pipeline pass for tech-debt findings) ─────
+        # ── 3. Ownership Engine (post-pipeline pass for tech-debt findings) ─────
         # EnrichmentStage already resolved ownership for context.findings.
         # This pass handles any tech-debt / arch findings appended in step 2.
         # graph=None: OwnershipGraphBuilder already built the graph in
@@ -217,7 +216,7 @@ class ScanService:
         logger.info("Running Ownership Engine (post-pipeline pass)...")
         OwnershipEngine(str(self.root_path)).enrich_findings(all_findings, graph=None)
 
-        # ── 5. Risk Attribution ───────────────────────────────────────────────
+        # ── 4. Risk Attribution ───────────────────────────────────────────────
         # context.risk_attribution_report (Phase D2) contains the enriched
         # RiskAttributionReport covering context.findings + reachability.
         # The legacy call below is kept for all_findings (which includes
@@ -230,7 +229,7 @@ class ScanService:
         risk_attribution = RiskAttributionEngine(graph).calculate_risk(all_findings)
         scan_metadata["risk_attribution"] = risk_attribution
 
-        # ── 6. Graph telemetry ────────────────────────────────────────────────
+        # ── 5. Graph telemetry ────────────────────────────────────────────────
         # Reachability, attack paths, and risk attribution are produced by
         # RiskStage (Phase C5/D2) and stored on PipelineContext.  No severity
         # or description mutation occurs here.
@@ -241,7 +240,7 @@ class ScanService:
             attack_paths=len(context.attack_paths or []),
         )
 
-        # ── 7. Scoring + final ScanResult (future: ReportingStage) ───────────
+        # ── 6. Scoring + final ScanResult (future: ReportingStage) ───────────
         from codecto.scoring.engine import calculate_scores
 
         scores = calculate_scores(all_findings)
@@ -273,32 +272,3 @@ class ScanService:
         )
 
         return result
-
-    # ── Private helpers ───────────────────────────────────────────────────────
-
-    def _run_validation_pipeline(
-        self,
-        findings: list[Finding],
-        graph,  # KnowledgeGraph, typed loosely to avoid circular import
-    ) -> list[Finding]:
-        """Run AI-based false-positive validation (unchanged from Orchestrator)."""
-        import os
-
-        from codecto.ai.providers import DeepSeekProvider, GLMProvider, LocalProvider
-        from codecto.intelligence.finding_validation import FindingValidationEngine
-        from codecto.intelligence.reachability import ReachabilityEngine
-        from codecto.intelligence.exploitability import ExploitabilityEngine
-
-        logger.info("Running AI Validation Pipeline (Reachability + Exploitability)...")
-
-        if os.getenv("DEEPSEEK_API_KEY"):
-            provider = DeepSeekProvider()
-        elif os.getenv("GLM_API_KEY"):
-            provider = GLMProvider()
-        else:
-            provider = LocalProvider()
-
-        reachability = ReachabilityEngine(graph)
-        exploitability = ExploitabilityEngine(graph)
-        validation_engine = FindingValidationEngine(provider, reachability, exploitability)
-        return validation_engine.validate_findings(findings)

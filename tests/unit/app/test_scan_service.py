@@ -229,6 +229,62 @@ def _make_critical_security_finding() -> Finding:
     )
 
 
+class TestP0_2AiFilterRetirement:
+    """
+    P0.2 retirement invariants for the legacy AI validation path.
+
+    After P0.2, ScanService._run_validation_pipeline() is removed.
+    The ai_filter parameter is accepted for backward compatibility but
+    is a no-op — it never invokes ReachabilityEngine, ExploitabilityEngine,
+    or FindingValidationEngine from the scan hot path.
+    """
+
+    def test_ai_filter_false_returns_scan_result(self, tiny_project: Path) -> None:
+        result = ScanService(root_path=tiny_project).scan(
+            modules=["secrets"], ai_filter=False
+        )
+        assert isinstance(result, ScanResult)
+
+    def test_ai_filter_true_accepted_without_error(self, tiny_project: Path) -> None:
+        """ai_filter=True must not raise; the flag is accepted as a no-op."""
+        result = ScanService(root_path=tiny_project).scan(
+            modules=["secrets"], ai_filter=True
+        )
+        assert isinstance(result, ScanResult)
+
+    def test_ai_filter_true_does_not_remove_findings(self, tiny_project: Path) -> None:
+        """Enabling ai_filter must not change the finding count (no-op path)."""
+        result_off = ScanService(root_path=tiny_project).scan(
+            modules=["secrets"], ai_filter=False
+        )
+        reset_registry()
+        result_on = ScanService(root_path=tiny_project).scan(
+            modules=["secrets"], ai_filter=True
+        )
+        assert result_off.total_count == result_on.total_count
+
+    def test_ai_filter_true_does_not_mutate_severity(self, tiny_project: Path) -> None:
+        """Enabling ai_filter must not alter finding severity (no-op path)."""
+        from codecto.pipeline.pipeline import ScanPipeline
+
+        injected = _make_critical_security_finding()
+        real_execute = ScanPipeline.execute
+
+        def _inject(self_pipeline, context):
+            ctx = real_execute(self_pipeline, context)
+            ctx.findings.append(injected)
+            return ctx
+
+        with patch.object(ScanPipeline, "execute", _inject):
+            result = ScanService(root_path=tiny_project).scan(
+                modules=["secrets"], ai_filter=True
+            )
+
+        matched = [f for f in result.findings if f.id == injected.id]
+        assert matched, "Injected finding was dropped"
+        assert matched[0].severity == Severity.CRITICAL
+
+
 class TestP0_1ReachabilityRemoval:
     """
     P0.1 pipeline authority invariants.
