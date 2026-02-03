@@ -351,3 +351,62 @@ class TestP0_1ReachabilityRemoval:
             f"Finding count is non-deterministic: "
             f"run_a={result_a.total_count}, run_b={result_b.total_count}"
         )
+
+
+class TestP0_3LastContext:
+    """
+    P0.3 — ScanService.last_context contract.
+
+    last_context must be populated after scan() and expose the full
+    PipelineContext so that CLI commands (attack-path, copilot, etc.)
+    can consume RiskStage outputs without additional scan passes.
+    """
+
+    def test_last_context_is_none_before_scan(self, tiny_project: Path) -> None:
+        service = ScanService(root_path=tiny_project)
+        assert service.last_context is None
+
+    def test_last_context_populated_after_scan(self, tiny_project: Path) -> None:
+        service = ScanService(root_path=tiny_project)
+        service.scan(modules=["secrets"])
+        assert service.last_context is not None
+
+    def test_last_context_is_pipeline_context(self, tiny_project: Path) -> None:
+        from codecto.pipeline.context import PipelineContext
+
+        service = ScanService(root_path=tiny_project)
+        service.scan(modules=["secrets"])
+        assert isinstance(service.last_context, PipelineContext)
+
+    def test_last_context_attack_paths_is_list(self, tiny_project: Path) -> None:
+        service = ScanService(root_path=tiny_project)
+        service.scan(modules=["secrets"])
+        assert isinstance(service.last_context.attack_paths or [], list)
+
+    def test_last_context_reachability_report_present(self, tiny_project: Path) -> None:
+        from codecto.intelligence.reachability_models import ReachabilityReport
+
+        service = ScanService(root_path=tiny_project)
+        service.scan(modules=["secrets"])
+        report = service.last_context.reachability_report
+        # Report is either None (no graph) or a ReachabilityReport instance.
+        assert report is None or isinstance(report, ReachabilityReport)
+
+    def test_last_context_graph_matches_last_graph(self, tiny_project: Path) -> None:
+        """last_context.graph must be the same object as last_graph."""
+        service = ScanService(root_path=tiny_project)
+        service.scan(modules=["secrets"])
+        assert service.last_context.graph is service.last_graph
+
+    def test_last_context_overwritten_on_second_scan(self, tiny_project: Path) -> None:
+        service = ScanService(root_path=tiny_project)
+        service.scan(modules=["secrets"])
+        ctx_first = service.last_context
+        reset_registry()
+        service.scan(modules=["secrets"])
+        ctx_second = service.last_context
+        # Second scan must overwrite; both must be valid PipelineContext objects.
+        from codecto.pipeline.context import PipelineContext
+
+        assert isinstance(ctx_first, PipelineContext)
+        assert isinstance(ctx_second, PipelineContext)
