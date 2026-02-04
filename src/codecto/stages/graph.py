@@ -131,11 +131,24 @@ class GraphStage:
         graph = KnowledgeGraph()
 
         # ── Step 1: AST pass — parse Python sources into graph ────────────────
-        # PythonGraphBuilder always uses repo-relative POSIX paths for file
-        # nodes, so its output is already canonical.
+        # P0.7: scope AST parsing to the manifest file list so that vendor/,
+        # build/, dist/, .tox/, and generated Python files are excluded.
+        # Prefer original_source_files (full pre-cache list) so that
+        # reachability retains whole-project call graph during incremental scans
+        # where manifest.source_files is narrowed to only changed files.
+        # Falls back to manifest.source_files when original_source_files is empty.
+        # When neither is populated (standalone / test callers), None is passed
+        # and PythonGraphBuilder falls back to its legacy os.walk() behavior.
+        raw_scope: list[str] = context.original_source_files or (
+            context.manifest.source_files if context.manifest else []  # type: ignore[union-attr]
+        )
+        py_source_files: list[str] | None = (
+            [f for f in raw_scope if f.endswith(".py")] if raw_scope else None
+        )
+
         logger.info("parsing_source_ast")
         ast_builder = PythonGraphBuilder(graph, context.root_path)
-        ast_builder.build()
+        ast_builder.build(source_files=py_source_files)
         ast_nodes_after = graph.graph.number_of_nodes()
 
         # ── Step 2: Inject correlated findings as graph nodes ─────────────────
