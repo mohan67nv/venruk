@@ -18,8 +18,8 @@ Design constraints
 - **No AST-builder changes.**  The future ``CallSiteExtractor`` that
   populates these models will live in its own module; the AST builder is
   unchanged by this phase.
-- **No reachability changes.**  ``ReachabilityEngine`` and
-  ``ReachabilityAnalyzer`` are not touched.
+- **No reachability changes.**  ``ReachabilityAnalyzer`` (canonical, P0.3+)
+  is not touched.  ``ReachabilityEngine`` (legacy) was deleted in P0.4.
 - **Deterministic IDs.**  ``CallSite.generate_id()`` always produces the
   same string for the same source location.
 - **JSON serializable.**  Every model provides ``as_dict()`` /

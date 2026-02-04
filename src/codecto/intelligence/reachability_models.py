@@ -13,8 +13,10 @@ They exist here so that:
 
 Relationship to existing code
 ------------------------------
-- ``ReachabilityEngine`` (reachability.py) is unchanged.  It remains the
-  active implementation until Reachability V2 is fully wired in RiskStage.
+- ``ReachabilityEngine`` (reachability.py) was the pre-V2 implementation.
+  It was retired in P0.2 (ScanService) and P0.3 (attack-path CLI) and
+  deleted in P0.4.  The canonical authority is ``ReachabilityAnalyzer``
+  (reachability_analyzer.py) via RiskStage.
 - ``Entrypoint``, ``AttackPath``, ``UnresolvedCall``, ``ReachabilityReport``
   are purely additive.  No existing module imports them yet.
 - ``Finding.metadata["reachability"]`` is the integration point.
