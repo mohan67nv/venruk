@@ -1,7 +1,7 @@
 import re
 from pathlib import Path
 from codecto.core.models import Finding
-from codecto.intelligence.validation import ValidationPipeline, ValidationResult
+from codecto.intelligence.fix_validation import FixValidationPipeline, FixValidationResult
 from codecto.utils.logger import get_logger
 
 import os
@@ -20,9 +20,9 @@ def _get_provider():
 class AiFixAgent:
     def __init__(self, root_dir: Path):
         self.root_dir = root_dir
-        self.pipeline = ValidationPipeline(root_dir)
+        self.pipeline = FixValidationPipeline(root_dir)
 
-    def generate_fix(self, finding: Finding) -> tuple[str, ValidationResult]:
+    def generate_fix(self, finding: Finding) -> tuple[str, FixValidationResult]:
         """
         Generates a fix for a finding and validates it.
         Returns the patched content and the validation result.
@@ -36,7 +36,7 @@ class AiFixAgent:
             original_content = target_file.read_text(encoding="utf-8")
         except Exception as e:
             logger.error(f"Could not read {target_file}: {e}")
-            return "", ValidationResult()
+            return "", FixValidationResult()
 
         logger.info(f"Generating patch for {finding.rule_id}...")
         prompt = self._build_prompt(finding, original_content)

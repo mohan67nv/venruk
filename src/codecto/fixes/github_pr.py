@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from typing import Optional
 
 from codecto.core.models import Finding
-from codecto.intelligence.validation import ValidationResult
+from codecto.intelligence.fix_validation import FixValidationResult
 from codecto.utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -11,7 +11,7 @@ logger = get_logger(__name__)
 
 def create_pull_request(
     finding: Finding,
-    validation_result: ValidationResult,
+    validation_result: FixValidationResult,
     patched_content: str,
     repo_name: str,
     base_branch: str = "main",
