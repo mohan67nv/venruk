@@ -40,6 +40,7 @@ pipeline executor.
 from __future__ import annotations
 
 import time
+from datetime import UTC, datetime
 from pathlib import Path
 
 from codecto.core.config import CodeCTOConfig, load_config
@@ -131,7 +132,9 @@ class ScanService:
         Returns:
             ScanResult with findings, scores, and metadata.
         """
-        start_time = time.time()
+        # Capture scan start epoch before anything executes.
+        scan_started_at = datetime.now(UTC)
+        start_time = time.time()  # monotonic reference for duration
 
         # ── 1. Staged pipeline: Discovery → Scanner → Correlation → Graph ─────
         context = PipelineContext(
@@ -257,9 +260,15 @@ class ScanService:
         scores = calculate_scores(all_findings)
         duration = time.time() - start_time
 
+        # Capture scan completion epoch immediately after scoring finishes.
+        # Both lifecycle fields are set explicitly — no throwaway ScanResult().
+        scan_completed_at = datetime.now(UTC)
+
         result = ScanResult(
             project_name=get_repo_name(self.root_path) or self.root_path.name,
-            timestamp=ScanResult().timestamp,
+            scan_started_at=scan_started_at,
+            scan_completed_at=scan_completed_at,
+            timestamp=scan_completed_at,
             duration_seconds=round(duration, 2),
             findings=all_findings,
             scores=scores,

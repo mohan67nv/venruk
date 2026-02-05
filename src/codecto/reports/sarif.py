@@ -90,8 +90,8 @@ def generate_sarif_report(
                 "invocations": [
                     {
                         "executionSuccessful": True,
-                        "startTimeUtc": result.timestamp.astimezone(UTC).isoformat(),
-                        "endTimeUtc": result.timestamp.astimezone(UTC).isoformat(),
+                        "startTimeUtc": (result.scan_started_at or result.timestamp).astimezone(UTC).isoformat(),
+                        "endTimeUtc": (result.scan_completed_at or result.timestamp).astimezone(UTC).isoformat(),
                         "commandLine": "codecto scan",
                         "toolExecutionNotifications": [],
                     }
