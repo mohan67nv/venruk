@@ -11,7 +11,7 @@ class DBScan(Base):
 
     id = Column(String, primary_key=True)
     project_name = Column(String, index=True)
-    timestamp = Column(DateTime, default=datetime.datetime.utcnow)
+    timestamp = Column(DateTime(timezone=True), default=lambda ctx: datetime.datetime.now(datetime.timezone.utc))
     duration_seconds = Column(Float)
     files_scanned = Column(Integer)
     lines_scanned = Column(Integer)
