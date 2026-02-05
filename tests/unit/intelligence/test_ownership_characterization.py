@@ -67,10 +67,18 @@ def _make_finding(
 
 
 def _engine_no_codeowners(tmp_path: Path) -> OwnershipEngine:
-    """Engine with an empty codeowners list (no file on disk)."""
+    """Engine with an empty codeowners list (no file on disk).
+
+    P0.6a: the three memoization cache dicts must be set whenever __init__
+    is bypassed via __new__, otherwise _get_git_history_owner() and friends
+    raise AttributeError.
+    """
     engine = OwnershipEngine.__new__(OwnershipEngine)
     engine.repo_root = tmp_path
     engine.codeowners = []
+    engine._git_history_cache: dict[str, str | None] = {}
+    engine._git_blame_cache: dict[tuple[str, int], str | None] = {}
+    engine._service_metadata_cache: dict[str, str | None] = {}
     return engine
 
 
@@ -78,10 +86,18 @@ def _engine_with_codeowners(
     tmp_path: Path,
     entries: list[tuple[str, str]],
 ) -> OwnershipEngine:
-    """Engine with a pre-loaded codeowners list (bypasses file parsing)."""
+    """Engine with a pre-loaded codeowners list (bypasses file parsing).
+
+    P0.6a: the three memoization cache dicts must be set whenever __init__
+    is bypassed via __new__, otherwise _get_git_history_owner() and friends
+    raise AttributeError.
+    """
     engine = OwnershipEngine.__new__(OwnershipEngine)
     engine.repo_root = tmp_path
     engine.codeowners = entries
+    engine._git_history_cache: dict[str, str | None] = {}
+    engine._git_blame_cache: dict[tuple[str, int], str | None] = {}
+    engine._service_metadata_cache: dict[str, str | None] = {}
     return engine
 
 
