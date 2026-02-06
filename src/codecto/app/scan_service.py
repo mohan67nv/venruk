@@ -69,6 +69,84 @@ from codecto.utils.logger import get_logger
 logger = get_logger(__name__)
 
 
+# ──────────────────────────────────────────────────────────────────────────────
+# P1.1b — metadata summary builders (pure functions, no I/O)
+# ──────────────────────────────────────────────────────────────────────────────
+
+def _build_reachability_summary(
+    reachability_report: Any,
+    attack_path_summary: Any,
+) -> dict[str, Any] | None:
+    """
+    Derive the V1 reachability summary dict from the objects that RiskStage
+    stored on PipelineContext.
+
+    Returns None when either argument is None (RiskStage was skipped or failed).
+    The caller must check for None and omit the key rather than writing None.
+
+    Field mapping
+    -------------
+    entrypoints_detected    ← len(report.entrypoints)
+    findings_analyzed       ← len(report.finding_meta)
+    findings_reachable      ← len(report.reachable_finding_ids())
+    findings_unreachable    ← len(report.unreachable_finding_ids())
+    findings_unknown        ← len(report.unknown_finding_ids())
+    attack_paths_total      ← summary.total_paths
+    attack_paths_max_length ← summary.max_path_length
+    attack_paths_min_length ← summary.min_path_length
+    entrypoints_used        ← summary.entrypoints_used
+    unresolved_calls        ← len(report.unresolved_calls)
+    """
+    if reachability_report is None or attack_path_summary is None:
+        return None
+
+    report = reachability_report
+    summary = attack_path_summary
+    return {
+        "schema_version": "reachability.v1",
+        "entrypoints_detected": len(report.entrypoints),
+        "findings_analyzed": len(report.finding_meta),
+        "findings_reachable": len(report.reachable_finding_ids()),
+        "findings_unreachable": len(report.unreachable_finding_ids()),
+        "findings_unknown": len(report.unknown_finding_ids()),
+        "attack_paths_total": summary.total_paths,
+        "attack_paths_max_length": summary.max_path_length,
+        "attack_paths_min_length": summary.min_path_length,
+        "entrypoints_used": summary.entrypoints_used,
+        "unresolved_calls": len(report.unresolved_calls),
+    }
+
+
+def _build_ownership_summary(findings: list[Any]) -> dict[str, Any]:
+    """
+    Derive the V1 ownership summary dict from a list of Finding objects.
+
+    A finding is considered "with owner" when finding.owner is a non-empty,
+    non-'Unknown' string.  All other cases (None, empty string, 'Unknown')
+    are counted as "without owner".
+
+    This is a pure function — no I/O, no graph access — so it can be tested
+    in isolation and called safely after all ownership enrichment is complete.
+    """
+    with_owner: list[str] = []
+    without_count = 0
+
+    for f in findings:
+        owner = getattr(f, "owner", None)
+        if owner and owner != "Unknown":
+            with_owner.append(owner)
+        else:
+            without_count += 1
+
+    unique_owners = len(set(with_owner))
+    return {
+        "schema_version": "ownership.v1",
+        "unique_owners": unique_owners,
+        "findings_with_owner": len(with_owner),
+        "findings_without_owner": without_count,
+    }
+
+
 class ScanService:
     """
     Orchestrates a full project scan using the staged pipeline.
@@ -261,7 +339,20 @@ class ScanService:
         risk_attribution = RiskAttributionEngine(graph).calculate_risk(all_findings)
         scan_metadata["risk_attribution"] = risk_attribution
 
-        # ── 5. Graph telemetry ────────────────────────────────────────────────
+        # ── 5. Intelligence summaries (P1.1b) ────────────────────────────────
+        # Derive lightweight summary dicts from the PipelineContext outputs
+        # produced by RiskStage and EnrichmentStage.  These are additive: they
+        # do NOT replace or modify any existing metadata key.
+        reachability_summary = _build_reachability_summary(
+            context.reachability_report,
+            context.attack_path_summary,
+        )
+        if reachability_summary is not None:
+            scan_metadata["reachability"] = reachability_summary
+
+        scan_metadata["ownership"] = _build_ownership_summary(all_findings)
+
+        # ── 6. Graph telemetry ────────────────────────────────────────────────
         # Reachability, attack paths, and risk attribution are produced by
         # RiskStage (Phase C5/D2) and stored on PipelineContext.  No severity
         # or description mutation occurs here.
@@ -272,7 +363,7 @@ class ScanService:
             attack_paths=len(context.attack_paths or []),
         )
 
-        # ── 6. Scoring + final ScanResult (future: ReportingStage) ───────────
+        # ── 7. Scoring + final ScanResult (future: ReportingStage) ───────────
         from codecto.scoring.engine import calculate_scores
 
         scores = calculate_scores(all_findings)
