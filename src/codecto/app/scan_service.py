@@ -168,6 +168,11 @@ class ScanService:
         # Working findings list — starts from the correlated canonical set.
         # Tech-debt, AI validation, and ownership may append or filter.
         all_findings: list[Finding] = list(context.findings)
+        # Capture the boundary index before any tech-debt findings are appended.
+        # P0.6b: the post-pipeline ownership pass uses this to enrich ONLY the
+        # tech-debt delta, not the scanner findings already enriched by
+        # EnrichmentStage.
+        scanner_findings_count = len(all_findings)
 
         # Accumulates arbitrary metadata surfaced in the final ScanResult.
         scan_metadata: dict = {}
@@ -222,13 +227,26 @@ class ScanService:
 
         # ── 3. Ownership Engine (post-pipeline pass for tech-debt findings) ─────
         # EnrichmentStage already resolved ownership for context.findings.
-        # This pass handles any tech-debt / arch findings appended in step 2.
-        # graph=None: OwnershipGraphBuilder already built the graph in
-        # EnrichmentStage; we only need finding.owner + metadata here.
-        from codecto.intelligence.ownership import OwnershipEngine
+        # This pass handles ONLY the tech-debt / arch findings appended in
+        # step 2 above — the delta since scanner_findings_count.
+        # P0.6b: passing all_findings here was a scope bug that re-ran git
+        # lookups on already-enriched scanner findings.  The delta slice
+        # eliminates that redundant work while preserving identical output.
+        tech_debt_findings = all_findings[scanner_findings_count:]
+        if tech_debt_findings:
+            from codecto.intelligence.ownership import OwnershipEngine
 
-        logger.info("Running Ownership Engine (post-pipeline pass)...")
-        OwnershipEngine(str(self.root_path)).enrich_findings(all_findings, graph=None)
+            logger.info(
+                "Running Ownership Engine (post-pipeline pass, %d tech-debt findings)...",
+                len(tech_debt_findings),
+            )
+            OwnershipEngine(str(self.root_path)).enrich_findings(
+                tech_debt_findings, graph=None
+            )
+        else:
+            logger.debug(
+                "Ownership Engine post-pipeline pass skipped — no tech-debt findings."
+            )
 
         # ── 4. Risk Attribution ───────────────────────────────────────────────
         # context.risk_attribution_report (Phase D2) contains the enriched
