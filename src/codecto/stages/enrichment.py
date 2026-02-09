@@ -40,6 +40,8 @@ Pipeline position
 
 from __future__ import annotations
 
+import time
+
 from codecto.pipeline.context import PipelineContext
 from codecto.utils.logger import get_logger
 
@@ -65,9 +67,17 @@ class EnrichmentStage:
         Returns:
             The same ``context`` object with ownership fields populated.
         """
+        stage_start = time.perf_counter()
         findings = list(context.findings)
+
         if not findings:
             logger.debug("enrichment_stage: no findings — skipping")
+            # P1.4a: record truthful "skipped" status so pipeline does not
+            # overwrite it with "success".
+            context.stage_diagnostics[self.name] = {
+                "duration_ms": round((time.perf_counter() - stage_start) * 1000, 2),
+                "status": "skipped",
+            }
             return context
 
         try:
@@ -76,6 +86,12 @@ class EnrichmentStage:
             msg = f"EnrichmentStage: unexpected error — {exc!r}"
             logger.error(msg)
             context.errors.append(msg)
+            # P1.4a: record truthful "failed" status so pipeline does not
+            # overwrite it with "success".
+            context.stage_diagnostics[self.name] = {
+                "duration_ms": round((time.perf_counter() - stage_start) * 1000, 2),
+                "status": "failed",
+            }
             return context
 
     # ── Private ───────────────────────────────────────────────────────────────
