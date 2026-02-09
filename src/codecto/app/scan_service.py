@@ -117,6 +117,32 @@ def _build_reachability_summary(
     }
 
 
+def _build_pipeline_summary(
+    stage_diagnostics: Any,
+    total_duration_ms: float,
+) -> dict[str, Any]:
+    """
+    Derive the V1 pipeline summary dict from context.stage_diagnostics and
+    the total wall-clock duration captured in ScanService.scan().
+
+    stage_diagnostics is a dict[str, {duration_ms, status}] written by
+    ScanPipeline.execute() for every stage that ran (success or failure).
+
+    This function is pure — no I/O, testable in isolation.
+    """
+    stages: dict[str, Any] = {}
+    for stage_name, diag in (stage_diagnostics or {}).items():
+        stages[stage_name] = {
+            "duration_ms": diag.get("duration_ms", 0.0),
+            "status": diag.get("status", "unknown"),
+        }
+    return {
+        "schema_version": "pipeline.v1",
+        "stages": stages,
+        "total_duration_ms": round(total_duration_ms, 2),
+    }
+
+
 def _build_risk_attribution_v2_summary(
     risk_attribution_report: Any,
 ) -> dict[str, Any] | None:
@@ -418,6 +444,18 @@ class ScanService:
         )
         if risk_v2_summary is not None:
             scan_metadata["risk_attribution_v2"] = risk_v2_summary
+
+        # ── P1.4: Pipeline observability ─────────────────────────────────────
+        # context.stage_diagnostics is populated by ScanPipeline.execute() with
+        # per-stage {duration_ms, status}.  total_duration_ms is derived from
+        # context.timings["_pipeline_total"] (seconds → ms).
+        pipeline_total_ms = (
+            context.timings.get("_pipeline_total", 0.0) * 1000
+        )
+        scan_metadata["pipeline"] = _build_pipeline_summary(
+            context.stage_diagnostics,
+            pipeline_total_ms,
+        )
 
         # ── 6. Graph telemetry ────────────────────────────────────────────────
         # Reachability, attack paths, and risk attribution are produced by
