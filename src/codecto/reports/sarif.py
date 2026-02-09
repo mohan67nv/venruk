@@ -97,6 +97,7 @@ def generate_sarif_report(
                     }
                 ],
                 "properties": {
+                    "codecto:schemaVersion": "scan_result.v1",
                     "codecto:scanMode": result.scan_mode.value,
                     "codecto:projectName": result.project_name,
                     "codecto:overallScore": round(result.scores.overall_score, 1),
