@@ -2,6 +2,9 @@
 SAST engine — Static Application Security Testing.
 
 Detects security vulnerabilities using AST analysis and taint tracking.
+
+Python files: full rule set (9 pattern rules + Phase 1 taint tracking)
+JS/TS files:  tree-sitter rule set (8 JS-specific rules)
 """
 
 from __future__ import annotations
@@ -15,31 +18,54 @@ from codecto.parsers.tree_sitter_parser import TreeSitterParser
 from codecto.plugins.base import BaseScannerPlugin
 from codecto.utils.logger import get_logger
 
-from .rules.hardcoded import check_hardcoded_credentials
-from .rules.injection import check_command_injection, check_sql_injection
+from .rules.hardcoded import check_hardcoded_credentials, check_weak_cryptography
+from .rules.injection import (
+    check_command_injection,
+    check_insecure_deserialization,
+    check_open_redirect,
+    check_path_traversal,
+    check_sql_injection,
+    check_ssrf,
+    check_xxe,
+)
+from .rules.injection_js import (
+    check_js_command_injection,
+    check_js_hardcoded_credentials,
+    check_js_path_traversal,
+    check_js_sql_injection,
+    check_js_ssrf,
+    check_js_weak_cryptography,
+    check_js_xss,
+)
+from .taint import check_taint_flows
 
 logger = get_logger(__name__)
+
+_JS_EXTENSIONS = {".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs"}
+_PY_EXTENSIONS = {".py", ".pyw"}
 
 
 class SASTScanner(BaseScannerPlugin):
     """Static Application Security Testing — finds vulnerabilities in source code."""
 
     _name = "sast"
-    _version = "0.1.0"
-    _description = "Detects security vulnerabilities (OWASP Top 10)"
+    _version = "0.2.0"
+    _description = "Detects security vulnerabilities (OWASP Top 10) — Python + JavaScript/TypeScript"
     _categories = ["security"]
-    _supported_languages = ["python", "javascript"]
+    _supported_languages = ["python", "javascript", "typescript"]
 
-    def _get_parser(self, file_path: str) -> ParserProtocol | None:
-        if file_path.endswith(".py"):
-            return PythonAstParser()
-        elif file_path.endswith(".js") or file_path.endswith(".jsx"):
+    def _get_parser(self, file_path: str) -> tuple[ParserProtocol | None, str]:
+        """Return (parser, language) for the given file path."""
+        ext = os.path.splitext(file_path)[1].lower()
+        if ext in _PY_EXTENSIONS:
+            return PythonAstParser(), "python"
+        if ext in _JS_EXTENSIONS:
             try:
-                return TreeSitterParser("javascript")
+                return TreeSitterParser("javascript"), "javascript"
             except Exception as e:
-                logger.debug(f"Failed to load tree-sitter for javascript for {file_path}: {e}")
-                return None
-        return None
+                logger.debug("tree_sitter_js_unavailable", file=file_path, error=str(e))
+                return None, "javascript"
+        return None, "unknown"
 
     def scan(self, context: ScanContext) -> list[Finding]:
         """Run SAST analysis on source files."""
@@ -47,7 +73,7 @@ class SASTScanner(BaseScannerPlugin):
 
         for file_path in context.manifest.source_files:
             full_path = os.path.join(context.manifest.root_path, file_path)
-            parser = self._get_parser(str(file_path))
+            parser, lang = self._get_parser(str(file_path))
             if not parser:
                 continue
 
@@ -57,14 +83,46 @@ class SASTScanner(BaseScannerPlugin):
 
                 root_node = parser.parse(content, str(file_path))
 
-                # Run AST-based SAST rules
-                findings.extend(check_sql_injection(parser, root_node, str(file_path), self._name))
-                findings.extend(check_command_injection(parser, root_node, str(file_path), self._name))
-                findings.extend(check_hardcoded_credentials(parser, root_node, str(file_path), self._name))
+                if lang == "python":
+                    findings.extend(_run_python_rules(parser, root_node, str(file_path), self._name))
+                elif lang == "javascript":
+                    findings.extend(_run_js_rules(root_node, str(file_path), self._name))
 
             except Exception as e:
-                logger.warning(f"Error scanning {file_path} for SAST vulnerabilities: {e}")
+                logger.warning("sast_file_error", file=str(file_path), error=str(e))
 
-        logger.debug(f"sast_scan_complete found={len(findings)}")
+        logger.debug("sast_scan_complete", found=len(findings))
         return findings
+
+
+# ── Rule runners ───────────────────────────────────────────────────────────
+
+def _run_python_rules(parser, root_node, file_path: str, scanner_name: str) -> list[Finding]:
+    """Run all Python SAST rules: pattern-matching + taint tracking."""
+    f: list[Finding] = []
+    f.extend(check_sql_injection(parser, root_node, file_path, scanner_name))
+    f.extend(check_command_injection(parser, root_node, file_path, scanner_name))
+    f.extend(check_path_traversal(parser, root_node, file_path, scanner_name))
+    f.extend(check_ssrf(parser, root_node, file_path, scanner_name))
+    f.extend(check_insecure_deserialization(parser, root_node, file_path, scanner_name))
+    f.extend(check_xxe(parser, root_node, file_path, scanner_name))
+    f.extend(check_open_redirect(parser, root_node, file_path, scanner_name))
+    f.extend(check_hardcoded_credentials(parser, root_node, file_path, scanner_name))
+    f.extend(check_weak_cryptography(parser, root_node, file_path, scanner_name))
+    # Taint tracking Phase 1 — local single-function parameter→sink flows
+    f.extend(check_taint_flows(parser, root_node, file_path, scanner_name))
+    return f
+
+
+def _run_js_rules(root_node, file_path: str, scanner_name: str) -> list[Finding]:
+    """Run all JavaScript/TypeScript SAST rules."""
+    f: list[Finding] = []
+    f.extend(check_js_sql_injection(root_node, file_path, scanner_name))
+    f.extend(check_js_command_injection(root_node, file_path, scanner_name))
+    f.extend(check_js_path_traversal(root_node, file_path, scanner_name))
+    f.extend(check_js_ssrf(root_node, file_path, scanner_name))
+    f.extend(check_js_xss(root_node, file_path, scanner_name))
+    f.extend(check_js_hardcoded_credentials(root_node, file_path, scanner_name))
+    f.extend(check_js_weak_cryptography(root_node, file_path, scanner_name))
+    return f
 
