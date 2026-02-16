@@ -62,7 +62,7 @@ def check_assert_security(root: AstNode, file_path: str, scanner: str,
         names = {n.id.lower() for n in ast.walk(node.test) if isinstance(n, ast.Name)}
         if names & _SECURITY_KEYWORDS:
             findings.append(_finding(
-                "SAST-CFG-B101",
+                "CC-CFG-001",
                 "Assert used for security check (B101)",
                 "assert statements are disabled when Python runs with -O. "
                 "Never use assert to enforce authentication or authorisation checks.",
@@ -101,7 +101,7 @@ def check_chmod_permissive(root: AstNode, file_path: str, scanner: str,
         if isinstance(mode_arg, ast.Constant) and isinstance(mode_arg.value, int):
             if mode_arg.value in _PERMISSIVE_MODES:
                 findings.append(_finding(
-                    "SAST-CFG-B103",
+                    "CC-CFG-002",
                     f"Permissive file mode in chmod ({oct(mode_arg.value)}) (B103)",
                     f"os.chmod() called with mode {oct(mode_arg.value)} which grants "
                     "excessive permissions. World-writable files can be modified by any user.",
@@ -143,7 +143,7 @@ def check_bind_all_interfaces(root: AstNode, file_path: str, scanner: str,
         if host_val and isinstance(host_val, ast.Constant):
             if host_val.value in _ALL_INTERFACES:
                 findings.append(_finding(
-                    "SAST-CFG-B104",
+                    "CC-CFG-003",
                     f"Binding to all interfaces ({host_val.value!r}) (B104)",
                     f"Service bound to `{host_val.value}` listens on ALL network interfaces. "
                     "In production this exposes the service beyond intended boundaries.",
@@ -181,7 +181,7 @@ def check_insecure_tempfile(root: AstNode, file_path: str, scanner: str,
             name = func.id
         if name in _UNSAFE_TMPFILE_FUNCS:
             findings.append(_finding(
-                "SAST-CFG-B108",
+                "CC-CFG-004",
                 "Insecure temp file creation — mktemp() (B108)",
                 "`tempfile.mktemp()` returns a filename without creating the file. "
                 "A race condition (TOCTOU) exists between name generation and file creation.",
@@ -218,7 +218,7 @@ def check_bare_except_swallow(root: AstNode, file_path: str, scanner: str,
                 if len(body) == 1:
                     if isinstance(body[0], ast.Pass):
                         findings.append(_finding(
-                            "SAST-CFG-B110",
+                            "CC-CFG-005",
                             "Bare exception swallowed with pass (B110)",
                             "A bare `except: pass` silently discards all exceptions including "
                             "KeyboardInterrupt and SystemExit. Security-relevant failures become invisible.",
@@ -230,7 +230,7 @@ def check_bare_except_swallow(root: AstNode, file_path: str, scanner: str,
                         ))
                     elif isinstance(body[0], (ast.Continue,)):
                         findings.append(_finding(
-                            "SAST-CFG-B112",
+                            "CC-CFG-006",
                             "Bare exception swallowed with continue (B112)",
                             "A bare `except: continue` silently discards all exceptions in a loop. "
                             "Security failures are hidden.",
@@ -263,7 +263,7 @@ def check_flask_debug(root: AstNode, file_path: str, scanner: str,
             if kw.arg == "debug" and isinstance(kw.value, ast.Constant):
                 if kw.value.value is True:
                     findings.append(_finding(
-                        "SAST-CFG-B201",
+                        "CC-CFG-007",
                         "Flask debug=True in app.run() (B201)",
                         "`app.run(debug=True)` enables Werkzeug's interactive debugger. "
                         "In production this allows arbitrary code execution by any user "
@@ -308,7 +308,7 @@ def check_lxml_xxe(root: AstNode, file_path: str, scanner: str,
         )
         if not safe and node.args:
             findings.append(_finding(
-                "SAST-CFG-B320",
+                "CC-CFG-008",
                 "lxml parser without resolve_entities=False (B320)",
                 f"`{full}` called without `resolve_entities=False`. "
                 "lxml resolves external entities by default, enabling XXE attacks.",
@@ -326,13 +326,13 @@ def check_lxml_xxe(root: AstNode, file_path: str, scanner: str,
 # ---------------------------------------------------------------------------
 
 _DJANGO_UNSAFE_SETTINGS: dict[str, tuple[object, str, str]] = {
-    "DEBUG": (True, "SAST-CFG-DJ001",
+    "DEBUG": (True, "CC-CFG-009",
               "Django DEBUG=True in settings — exposes tracebacks and configuration "
               "to all users. Never enable in production."),
-    "ALLOWED_HOSTS": ([], "SAST-CFG-DJ002",
+    "ALLOWED_HOSTS": ([], "CC-CFG-010",
                       "Django ALLOWED_HOSTS=[] allows any host header. "
                       "Set it to your actual domain names."),
-    "SECRET_KEY": (None, "SAST-CFG-DJ003",
+    "SECRET_KEY": (None, "CC-CFG-011",
                    "Django SECRET_KEY appears hardcoded. "
                    "Load from environment: SECRET_KEY = os.environ['DJANGO_SECRET_KEY']"),
 }
@@ -357,7 +357,7 @@ def check_django_settings(root: AstNode, file_path: str, scanner: str,
             if name == "DEBUG" and isinstance(node.value, ast.Constant):
                 if node.value.value is True:
                     findings.append(_finding(
-                        "SAST-CFG-DJ001",
+                        "CC-CFG-009",
                         "Django DEBUG=True (settings misconfiguration)",
                         "DEBUG=True in Django settings exposes full tracebacks and "
                         "configuration details to all users in production.",
@@ -370,7 +370,7 @@ def check_django_settings(root: AstNode, file_path: str, scanner: str,
                 val = node.value.value
                 if isinstance(val, str) and len(val) > 5 and val not in {"", "changeme"}:
                     findings.append(_finding(
-                        "SAST-CFG-DJ003",
+                        "CC-CFG-011",
                         "Django SECRET_KEY hardcoded in settings",
                         "The Django SECRET_KEY is hardcoded in source code. "
                         "Anyone with repository access can forge signed cookies and sessions.",
@@ -386,7 +386,7 @@ def check_django_settings(root: AstNode, file_path: str, scanner: str,
                 )
                 if has_wildcard:
                     findings.append(_finding(
-                        "SAST-CFG-DJ002",
+                        "CC-CFG-010",
                         "Django ALLOWED_HOSTS contains wildcard '*'",
                         "ALLOWED_HOSTS=['*'] allows any host header, enabling "
                         "HTTP host header injection attacks.",

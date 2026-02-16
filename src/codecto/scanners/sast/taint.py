@@ -48,7 +48,7 @@ class TaintSink:
 
 
 _SQL_SINK = TaintSink(
-    rule_id="SAST-TAINT-SQLI-001",
+    rule_id="CC-TNT-001",
     title="SQL Injection (taint) — tainted variable reaches SQL sink",
     description_template=(
         "Tainted function parameter flows into `{sink}()` without sanitization. "
@@ -61,7 +61,7 @@ _SQL_SINK = TaintSink(
 )
 
 _CMD_SINK = TaintSink(
-    rule_id="SAST-TAINT-CMD-001",
+    rule_id="CC-TNT-002",
     title="Command Injection (taint) — tainted variable reaches OS sink",
     description_template=(
         "Tainted function parameter flows into `{sink}()` without sanitization. "
@@ -74,7 +74,7 @@ _CMD_SINK = TaintSink(
 )
 
 _PATH_SINK = TaintSink(
-    rule_id="SAST-TAINT-PATH-001",
+    rule_id="CC-TNT-003",
     title="Path Traversal (taint) — tainted variable reaches file I/O sink",
     description_template=(
         "Tainted function parameter flows into `{sink}()` without sanitization. "
@@ -90,7 +90,7 @@ _PATH_SINK = TaintSink(
 )
 
 _SSRF_SINK = TaintSink(
-    rule_id="SAST-TAINT-SSRF-001",
+    rule_id="CC-TNT-004",
     title="SSRF (taint) — tainted variable reaches HTTP request sink",
     description_template=(
         "Tainted function parameter flows into `{sink}()` without sanitization. "
@@ -103,7 +103,7 @@ _SSRF_SINK = TaintSink(
 )
 
 _CODE_SINK = TaintSink(
-    rule_id="SAST-TAINT-CODE-001",
+    rule_id="CC-TNT-005",
     title="Code Injection (taint) — tainted variable reaches eval/exec sink",
     description_template=(
         "Tainted function parameter flows into `{sink}()`. "

@@ -5,14 +5,14 @@ Tree-sitter nodes for JS are text-based (no typed Python AST),
 so we use text matching on node types and source text patterns.
 
 Rule coverage:
-  SAST-JS-SQLI-001   SQL injection via template literals / concatenation
-  SAST-JS-CMD-001    Command injection (child_process exec/spawn with dynamic arg)
-  SAST-JS-CMD-002    eval() with dynamic argument
-  SAST-JS-PATH-001   Path traversal (fs.readFile / fs.writeFile with variable)
-  SAST-JS-SSRF-001   SSRF (fetch / axios with dynamic URL)
-  SAST-JS-XSS-001    DOM XSS (innerHTML / document.write with dynamic value)
-  SAST-JS-HARDCODED-001  Hardcoded credentials in assignments
-  SAST-JS-CRYPTO-001 Weak hash (crypto.createHash with md5/sha1)
+  CC-JS-001   SQL injection via template literals / concatenation
+  CC-JS-002    Command injection (child_process exec/spawn with dynamic arg)
+  CC-JS-003    eval() with dynamic argument
+  CC-JS-004   Path traversal (fs.readFile / fs.writeFile with variable)
+  CC-JS-005   SSRF (fetch / axios with dynamic URL)
+  CC-JS-006    DOM XSS (innerHTML / document.write with dynamic value)
+  CC-JS-007  Hardcoded credentials in assignments
+  CC-JS-008 Weak hash (crypto.createHash with md5/sha1)
 """
 
 from __future__ import annotations
@@ -131,7 +131,7 @@ def check_js_sql_injection(root: AstNode, file_path: str, scanner_name: str) -> 
 
         if first_arg.type in ("template_string", "binary_expression"):
             findings.append(Finding(
-                id="SAST-JS-SQLI-001",
+                id="CC-JS-001",
                 title="SQL Injection (JS) — dynamic SQL in query call",
                 description=(
                     f"`{func_text}` called with a dynamic SQL string. "
@@ -141,7 +141,7 @@ def check_js_sql_injection(root: AstNode, file_path: str, scanner_name: str) -> 
                 category=FindingCategory.SECURITY,
                 confidence=ConfidenceLevel.HIGH,
                 location=_loc(node, file_path),
-                rule_id="SAST-JS-SQLI-001",
+                rule_id="CC-JS-001",
                 scanner=scanner_name,
                 cwe_id="CWE-89",
                 owasp_id="A03:2021",
@@ -175,7 +175,7 @@ def check_js_command_injection(root: AstNode, file_path: str, scanner_name: str)
                             if c.type not in ("(", ")", ",")]
             if arg_children and _is_dynamic_js(arg_children[0]):
                 findings.append(Finding(
-                    id="SAST-JS-CMD-002",
+                    id="CC-JS-003",
                     title="Code Injection (JS) — eval() with dynamic argument",
                     description=(
                         "`eval()` called with a dynamic expression. "
@@ -185,7 +185,7 @@ def check_js_command_injection(root: AstNode, file_path: str, scanner_name: str)
                     category=FindingCategory.SECURITY,
                     confidence=ConfidenceLevel.HIGH,
                     location=_loc(node, file_path),
-                    rule_id="SAST-JS-CMD-002",
+                    rule_id="CC-JS-003",
                     scanner=scanner_name,
                     cwe_id="CWE-95",
                     owasp_id="A03:2021",
@@ -199,7 +199,7 @@ def check_js_command_injection(root: AstNode, file_path: str, scanner_name: str)
                             if c.type not in ("(", ")", ",")]
             if arg_children and _is_dynamic_js(arg_children[0]):
                 findings.append(Finding(
-                    id="SAST-JS-CMD-001",
+                    id="CC-JS-002",
                     title=f"Command Injection (JS) — `{method}()` with dynamic command",
                     description=(
                         f"`{method}()` called with a dynamic argument. "
@@ -209,7 +209,7 @@ def check_js_command_injection(root: AstNode, file_path: str, scanner_name: str)
                     category=FindingCategory.SECURITY,
                     confidence=ConfidenceLevel.MEDIUM,
                     location=_loc(node, file_path),
-                    rule_id="SAST-JS-CMD-001",
+                    rule_id="CC-JS-002",
                     scanner=scanner_name,
                     cwe_id="CWE-78",
                     owasp_id="A03:2021",
@@ -252,7 +252,7 @@ def check_js_path_traversal(root: AstNode, file_path: str, scanner_name: str) ->
 
         if arg_children and arg_children[0].type == "identifier":
             findings.append(Finding(
-                id="SAST-JS-PATH-001",
+                id="CC-JS-004",
                 title=f"Path Traversal (JS) — `{method}()` with variable path",
                 description=(
                     f"`{method}()` called with a variable path argument. "
@@ -262,7 +262,7 @@ def check_js_path_traversal(root: AstNode, file_path: str, scanner_name: str) ->
                 category=FindingCategory.SECURITY,
                 confidence=ConfidenceLevel.MEDIUM,
                 location=_loc(node, file_path),
-                rule_id="SAST-JS-PATH-001",
+                rule_id="CC-JS-004",
                 scanner=scanner_name,
                 cwe_id="CWE-22",
                 owasp_id="A01:2021",
@@ -300,7 +300,7 @@ def check_js_ssrf(root: AstNode, file_path: str, scanner_name: str) -> list[Find
 
         if arg_children and arg_children[0].type in ("identifier", "template_string", "binary_expression"):
             findings.append(Finding(
-                id="SAST-JS-SSRF-001",
+                id="CC-JS-005",
                 title=f"SSRF (JS) — `{method}()` with dynamic URL",
                 description=(
                     f"`{method}()` called with a dynamic URL. "
@@ -310,7 +310,7 @@ def check_js_ssrf(root: AstNode, file_path: str, scanner_name: str) -> list[Find
                 category=FindingCategory.SECURITY,
                 confidence=ConfidenceLevel.MEDIUM,
                 location=_loc(node, file_path),
-                rule_id="SAST-JS-SSRF-001",
+                rule_id="CC-JS-005",
                 scanner=scanner_name,
                 cwe_id="CWE-918",
                 owasp_id="A10:2021",
@@ -340,7 +340,7 @@ def check_js_xss(root: AstNode, file_path: str, scanner_name: str) -> list[Findi
                 prop = left_text.split(".")[-1]
                 if prop in _XSS_SINKS and _is_dynamic_js(right_raw):
                     findings.append(Finding(
-                        id="SAST-JS-XSS-001",
+                        id="CC-JS-006",
                         title=f"DOM XSS (JS) — `{prop}` assigned dynamic value",
                         description=(
                             f"`{prop}` assigned a dynamic value. "
@@ -350,7 +350,7 @@ def check_js_xss(root: AstNode, file_path: str, scanner_name: str) -> list[Findi
                         category=FindingCategory.SECURITY,
                         confidence=ConfidenceLevel.MEDIUM,
                         location=_loc(node, file_path),
-                        rule_id="SAST-JS-XSS-001",
+                        rule_id="CC-JS-006",
                         scanner=scanner_name,
                         cwe_id="CWE-79",
                         owasp_id="A03:2021",
@@ -368,7 +368,7 @@ def check_js_xss(root: AstNode, file_path: str, scanner_name: str) -> list[Findi
                                 if c.type not in ("(", ")", ",")]
                 if arg_children and _is_dynamic_js(arg_children[0]):
                     findings.append(Finding(
-                        id="SAST-JS-XSS-001",
+                        id="CC-JS-006",
                         title="DOM XSS (JS) — document.write() with dynamic content",
                         description=(
                             "`document.write()` called with dynamic content. "
@@ -378,7 +378,7 @@ def check_js_xss(root: AstNode, file_path: str, scanner_name: str) -> list[Findi
                         category=FindingCategory.SECURITY,
                         confidence=ConfidenceLevel.MEDIUM,
                         location=_loc(node, file_path),
-                        rule_id="SAST-JS-XSS-001",
+                        rule_id="CC-JS-006",
                         scanner=scanner_name,
                         cwe_id="CWE-79",
                         owasp_id="A03:2021",
@@ -414,7 +414,7 @@ def check_js_hardcoded_credentials(root: AstNode, file_path: str, scanner_name: 
                     val_text = _node_text(right_raw).strip()
                     if right_raw.type in ("string", "template_string") and _JS_STRING_VALUE.match(val_text):
                         findings.append(Finding(
-                            id="SAST-JS-HARDCODED-001",
+                            id="CC-JS-007",
                             title=f"Hardcoded Credential (JS) — `{var_name}`",
                             description=(
                                 f"`{var_name}` is assigned a hardcoded string literal. "
@@ -424,7 +424,7 @@ def check_js_hardcoded_credentials(root: AstNode, file_path: str, scanner_name: 
                             category=FindingCategory.SECURITY,
                             confidence=ConfidenceLevel.HIGH,
                             location=_loc(node, file_path),
-                            rule_id="SAST-JS-HARDCODED-001",
+                            rule_id="CC-JS-007",
                             scanner=scanner_name,
                             cwe_id="CWE-798",
                             owasp_id="A07:2021",
@@ -465,7 +465,7 @@ def check_js_weak_cryptography(root: AstNode, file_path: str, scanner_name: str)
         algo_text = _node_text(arg_children[0]).strip("'\"` ")
         if algo_text.lower() in _WEAK_JS_HASHES:
             findings.append(Finding(
-                id="SAST-JS-CRYPTO-001",
+                id="CC-JS-008",
                 title=f"Weak Hash (JS) — crypto.createHash('{algo_text}')",
                 description=(
                     f"`crypto.createHash('{algo_text}')` uses a broken hash algorithm. "
@@ -475,7 +475,7 @@ def check_js_weak_cryptography(root: AstNode, file_path: str, scanner_name: str)
                 category=FindingCategory.SECURITY,
                 confidence=ConfidenceLevel.HIGH,
                 location=_loc(node, file_path),
-                rule_id="SAST-JS-CRYPTO-001",
+                rule_id="CC-JS-008",
                 scanner=scanner_name,
                 cwe_id="CWE-327",
                 owasp_id="A02:2021",

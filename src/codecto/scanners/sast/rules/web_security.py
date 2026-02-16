@@ -84,7 +84,7 @@ def check_jinja2_autoescape(root: AstNode, file_path: str, scanner: str,
             ae = _kw(node, "autoescape")
             if ae and isinstance(ae, ast.Constant) and ae.value is False:
                 findings.append(_finding(
-                    "SAST-TMPL-B701",
+                    "CC-WEB-001",
                     "Jinja2 Environment with autoescape=False (B701)",
                     "Jinja2 `Environment(autoescape=False)` disables HTML escaping. "
                     "Any variable rendered in a template can inject arbitrary HTML/JS.",
@@ -97,7 +97,7 @@ def check_jinja2_autoescape(root: AstNode, file_path: str, scanner: str,
         if fname in {"render_template_string", "jinja2.Template"}:
             if node.args and isinstance(node.args[0], ast.Name):
                 findings.append(_finding(
-                    "SAST-TMPL-B701A",
+                    "CC-WEB-002",
                     "Server-Side Template Injection — user-controlled Jinja2 template (B701)",
                     f"`{fname}` called with a dynamic string argument. "
                     "An attacker supplying a template with `{{config}}` or `{{''.__class__}}` "
@@ -129,7 +129,7 @@ def check_mako_injection(root: AstNode, file_path: str, scanner: str,
             continue
         if node.args and isinstance(node.args[0], ast.Name):
             findings.append(_finding(
-                "SAST-TMPL-B702",
+                "CC-WEB-003",
                 "Server-Side Template Injection — user-controlled Mako template (B702)",
                 "Mako `Template()` constructed with a dynamic variable. "
                 "Attacker-supplied content executes arbitrary Python via `${...}` expressions.",
@@ -160,7 +160,7 @@ def check_django_mark_safe(root: AstNode, file_path: str, scanner: str,
             continue
         if node.args and _is_dynamic(node.args[0]):
             findings.append(_finding(
-                "SAST-TMPL-B703",
+                "CC-WEB-004",
                 "Django mark_safe() with dynamic content (B703)",
                 "`mark_safe()` marks content as safe from HTML escaping. "
                 "Passing user-controlled data here bypasses Django's XSS protection entirely.",
@@ -205,7 +205,7 @@ def check_jwt_issues(root: AstNode, file_path: str, scanner: str,
                         algo_vals.append(str(elt.value).lower())
                 if not algo_vals:
                     findings.append(_finding(
-                        "SAST-JWT-001",
+                        "CC-WEB-005",
                         "JWT decode with empty algorithms list",
                         "`jwt.decode()` called with `algorithms=[]`. "
                         "An empty algorithm list may bypass signature verification in some versions.",
@@ -215,7 +215,7 @@ def check_jwt_issues(root: AstNode, file_path: str, scanner: str,
                     ))
                 elif "none" in algo_vals:
                     findings.append(_finding(
-                        "SAST-JWT-001",
+                        "CC-WEB-005",
                         "JWT decode allows 'none' algorithm (unsigned tokens)",
                         "`algorithms=['none']` or `algorithms=['RS256', 'none']` allows "
                         "unsigned tokens. Attackers can forge tokens with `alg: none`.",
@@ -232,7 +232,7 @@ def check_jwt_issues(root: AstNode, file_path: str, scanner: str,
                 if isinstance(k, ast.Constant) and k.value == "verify_signature":
                     if isinstance(v, ast.Constant) and v.value is False:
                         findings.append(_finding(
-                            "SAST-JWT-002",
+                            "CC-WEB-006",
                             "JWT signature verification disabled",
                             "`options={'verify_signature': False}` skips JWT signature verification. "
                             "Any token — including forged ones — will be accepted.",
@@ -266,7 +266,7 @@ def check_cors_wildcard(root: AstNode, file_path: str, scanner: str,
         origins = _kw(node, "origins") or _kw(node, "allow_origins")
         if origins and isinstance(origins, ast.Constant) and origins.value == "*":
             findings.append(_finding(
-                "SAST-CORS-001",
+                "CC-WEB-007",
                 "CORS wildcard origin allows any website",
                 f"`{fname}(origins='*')` allows any website to make cross-origin requests "
                 "to this API. Combined with credentialed requests, this enables CSRF.",
@@ -282,7 +282,7 @@ def check_cors_wildcard(root: AstNode, file_path: str, scanner: str,
         if creds and isinstance(creds, ast.Constant) and creds.value is True:
             if origins and isinstance(origins, ast.Constant) and origins.value == "*":
                 findings.append(_finding(
-                    "SAST-CORS-002",
+                    "CC-WEB-008",
                     "CORS wildcard origin with credentials — critical misconfiguration",
                     "`origins='*'` with `supports_credentials=True` is rejected by browsers "
                     "but indicates a serious CORS design flaw.",
@@ -328,7 +328,7 @@ def check_redos(root: AstNode, file_path: str, scanner: str,
         pattern_str = pattern_arg.value
         if _REDOS_PATTERNS.search(pattern_str):
             findings.append(_finding(
-                "SAST-REGEX-001",
+                "CC-WEB-009",
                 "Potential ReDoS — catastrophic backtracking regex",
                 f"Regex pattern `{pattern_str[:60]}` contains nested quantifiers or "
                 "ambiguous alternation that may cause exponential backtracking on crafted input.",
@@ -373,7 +373,7 @@ def check_log_injection(root: AstNode, file_path: str, scanner: str,
             user_indicators = {"input", "request", "data", "user", "body", "param", "query"}
             if names & user_indicators:
                 findings.append(_finding(
-                    "SAST-LOG-001",
+                    "CC-WEB-010",
                     "Log injection — unsanitized user input in log message",
                     f"`{fname}()` logs an f-string containing what appears to be user input. "
                     "An attacker can inject newlines to forge log entries.",

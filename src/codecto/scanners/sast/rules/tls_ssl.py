@@ -92,7 +92,7 @@ def check_ssl_no_verify(root: AstNode, file_path: str, scanner: str,
         verify = _kw_value(node, "verify")
         if _is_false_or_none(verify):
             findings.append(_finding(
-                "SAST-TLS-B501",
+                "CC-TLS-001",
                 "TLS certificate verification disabled (B501)",
                 "HTTP request made with `verify=False` disables TLS certificate validation. "
                 "Man-in-the-middle attacks can intercept all traffic without detection.",
@@ -134,7 +134,7 @@ def check_ssl_broken_protocol(root: AstNode, file_path: str, scanner: str,
             if short in _BROKEN_SSL_PROTOCOLS:
                 is_deprecated = short in _DEPRECATED_TLS_PROTOCOLS
                 findings.append(_finding(
-                    "SAST-TLS-B502",
+                    "CC-TLS-002",
                     f"Broken SSL/TLS protocol: {short} (B502)",
                     f"`ssl_version={proto}` uses a "
                     f"{'deprecated' if is_deprecated else 'broken'} protocol. "
@@ -150,7 +150,7 @@ def check_ssl_broken_protocol(root: AstNode, file_path: str, scanner: str,
             ver_name = _attr_name(min_ver)
             if "SSLv2" in ver_name or "SSLv3" in ver_name or "TLSv1" == ver_name.split(".")[-1]:
                 findings.append(_finding(
-                    "SAST-TLS-B502",
+                    "CC-TLS-002",
                     f"Insecure minimum TLS version: {ver_name}",
                     f"SSLContext configured with minimum_version={ver_name}. "
                     "This allows clients to negotiate broken protocols.",
@@ -184,7 +184,7 @@ def check_ssl_no_cert_reqs(root: AstNode, file_path: str, scanner: str,
                 val = _attr_name(cert_reqs)
                 if "CERT_NONE" in val or "CERT_OPTIONAL" in val:
                     findings.append(_finding(
-                        "SAST-TLS-B503",
+                        "CC-TLS-003",
                         f"SSL wrap_socket with {val} (B503)",
                         f"`wrap_socket(cert_reqs={val})` does not require a valid "
                         "peer certificate, enabling MITM attacks.",
@@ -206,7 +206,7 @@ def check_ssl_no_cert_reqs(root: AstNode, file_path: str, scanner: str,
                 attr = target.attr
                 if attr == "check_hostname" and _is_false_or_none(node.value):
                     findings.append(_finding(
-                        "SAST-TLS-B504",
+                        "CC-TLS-004",
                         "SSL check_hostname disabled (B504)",
                         "`SSLContext.check_hostname = False` disables hostname verification. "
                         "Certificates from any host will be accepted.",
@@ -218,7 +218,7 @@ def check_ssl_no_cert_reqs(root: AstNode, file_path: str, scanner: str,
                     if isinstance(node.value, ast.Attribute):
                         if "CERT_NONE" in node.value.attr:
                             findings.append(_finding(
-                                "SAST-TLS-B504",
+                                "CC-TLS-004",
                                 "SSL verify_mode set to CERT_NONE",
                                 "`SSLContext.verify_mode = ssl.CERT_NONE` disables "
                                 "certificate validation entirely.",
@@ -259,7 +259,7 @@ def check_weak_key_size(root: AstNode, file_path: str, scanner: str,
             if ks and isinstance(ks, ast.Constant) and isinstance(ks.value, int):
                 if ks.value < _RSA_MIN:
                     findings.append(_finding(
-                        "SAST-TLS-B505",
+                        "CC-TLS-005",
                         f"Weak asymmetric key size: {ks.value} bits (B505)",
                         f"Key generated with {ks.value} bits. RSA/DSA keys below "
                         f"{_RSA_MIN} bits are computationally feasible to break.",
@@ -274,7 +274,7 @@ def check_weak_key_size(root: AstNode, file_path: str, scanner: str,
                 if isinstance(arg, ast.Constant) and isinstance(arg.value, int):
                     if 512 <= arg.value < _RSA_MIN:
                         findings.append(_finding(
-                            "SAST-TLS-B505",
+                            "CC-TLS-005",
                             f"Weak asymmetric key size: {arg.value} bits (B505)",
                             f"Key generated with {arg.value} bits positional argument. "
                             f"RSA/DSA keys below {_RSA_MIN} bits are insecure.",
@@ -313,7 +313,7 @@ def check_paramiko_autoadd(root: AstNode, file_path: str, scanner: str,
             policy_name = _attr_name(policy_arg.func)
             if "AutoAddPolicy" in policy_name or "WarningPolicy" in policy_name:
                 findings.append(_finding(
-                    "SAST-TLS-B507",
+                    "CC-TLS-006",
                     f"Paramiko {policy_name.split('.')[-1]} disables host key verification (B507)",
                     f"`set_missing_host_key_policy({policy_name}())` automatically trusts "
                     "unknown SSH host keys, enabling man-in-the-middle attacks.",
@@ -343,7 +343,7 @@ def check_httplib_plaintext(root: AstNode, file_path: str, scanner: str,
         full = _attr_name(node.func)
         if "HTTPConnection" in full and "HTTPS" not in full:
             findings.append(_finding(
-                "SAST-TLS-B509",
+                "CC-TLS-007",
                 "Plaintext HTTP connection (http.client.HTTPConnection)",
                 "`HTTPConnection` sends data without encryption. "
                 "Use `HTTPSConnection` to encrypt traffic in transit.",
