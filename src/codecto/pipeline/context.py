@@ -140,6 +140,11 @@ class PipelineContext:
     # Non-fatal errors; stages should append here instead of raising for
     # recoverable conditions (e.g. a single scanner failing).
     errors: list[str] = field(default_factory=list)
+    # P1.4: per-stage execution diagnostics written by ScanPipeline.execute().
+    # Each entry: {duration_ms: float, status: "success" | "failed"}.
+    # Written even for stages that raise (with status="failed"), enabling
+    # ScanService to surface the data in metadata["pipeline"].
+    stage_diagnostics: dict[str, dict] = field(default_factory=dict)
 
     # ── Backward-compat property ──────────────────────────────────────────────
     @property

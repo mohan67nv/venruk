@@ -43,6 +43,8 @@ Pipeline position
 
 from __future__ import annotations
 
+import time
+
 from codecto.pipeline.context import PipelineContext
 from codecto.utils.logger import get_logger
 
@@ -67,9 +69,17 @@ class RiskStage:
     name = "risk"
 
     def run(self, context: PipelineContext) -> PipelineContext:
+        stage_start = time.perf_counter()
+
         if context.graph is None:
             logger.warning("risk_stage_skip_no_graph")
             context.errors.append("RiskStage: skipped — graph not built")
+            # P1.4a: record truthful "skipped" status so pipeline does not
+            # overwrite it with "success".
+            context.stage_diagnostics[self.name] = {
+                "duration_ms": round((time.perf_counter() - stage_start) * 1000, 2),
+                "status": "skipped",
+            }
             return context
 
         try:
@@ -78,6 +88,12 @@ class RiskStage:
             msg = f"RiskStage: analysis failed — {exc}"
             logger.error("risk_stage_error", error=str(exc), exc_info=True)
             context.errors.append(msg)
+            # P1.4a: record truthful "failed" status so pipeline does not
+            # overwrite it with "success".
+            context.stage_diagnostics[self.name] = {
+                "duration_ms": round((time.perf_counter() - stage_start) * 1000, 2),
+                "status": "failed",
+            }
             return context
 
     def _run_analysis(self, context: PipelineContext) -> PipelineContext:
@@ -108,6 +124,22 @@ class RiskStage:
             unknown=len(report.unknown_finding_ids()),
             unreachable=len(report.unreachable_finding_ids()),
             attack_paths_raw=len(report.attack_paths),
+        )
+
+        # ── 2a. Write reachability metadata back to each analyzed finding ──────
+        # ReachabilityAnalyzer populates report.finding_meta but does not write
+        # back to findings — it is the caller's responsibility to do so (P1.1a).
+        # We write here, after analyze_all(), so that finding.metadata["reachability"]
+        # is available to every downstream consumer (reports, CLI, RiskAttribution,
+        # JSON export) without requiring them to hold a reference to the report.
+        # finding.severity is NEVER modified; only finding.metadata is touched.
+        for finding in findings:
+            meta = report.finding_meta.get(finding.id)
+            if meta is not None:
+                finding.metadata["reachability"] = meta.to_finding_metadata()
+        logger.debug(
+            "risk_stage_reachability_writeback",
+            findings_written=len(report.finding_meta),
         )
 
         # ── 3. Materialize attack paths ───────────────────────────────────────

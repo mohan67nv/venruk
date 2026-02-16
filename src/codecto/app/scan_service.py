@@ -40,6 +40,7 @@ pipeline executor.
 from __future__ import annotations
 
 import time
+from datetime import UTC, datetime
 from pathlib import Path
 
 from codecto.core.config import CodeCTOConfig, load_config
@@ -66,6 +67,166 @@ from codecto.stages.scanning import ScannerStage
 from codecto.utils.logger import get_logger
 
 logger = get_logger(__name__)
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# P1.1b — metadata summary builders (pure functions, no I/O)
+# ──────────────────────────────────────────────────────────────────────────────
+
+def _build_reachability_summary(
+    reachability_report: Any,
+    attack_path_summary: Any,
+) -> dict[str, Any] | None:
+    """
+    Derive the V1 reachability summary dict from the objects that RiskStage
+    stored on PipelineContext.
+
+    Returns None when either argument is None (RiskStage was skipped or failed).
+    The caller must check for None and omit the key rather than writing None.
+
+    Field mapping
+    -------------
+    entrypoints_detected    ← len(report.entrypoints)
+    findings_analyzed       ← len(report.finding_meta)
+    findings_reachable      ← len(report.reachable_finding_ids())
+    findings_unreachable    ← len(report.unreachable_finding_ids())
+    findings_unknown        ← len(report.unknown_finding_ids())
+    attack_paths_total      ← summary.total_paths
+    attack_paths_max_length ← summary.max_path_length
+    attack_paths_min_length ← summary.min_path_length
+    entrypoints_used        ← summary.entrypoints_used
+    unresolved_calls        ← len(report.unresolved_calls)
+    """
+    if reachability_report is None or attack_path_summary is None:
+        return None
+
+    report = reachability_report
+    summary = attack_path_summary
+    return {
+        "schema_version": "reachability.v1",
+        "entrypoints_detected": len(report.entrypoints),
+        "findings_analyzed": len(report.finding_meta),
+        "findings_reachable": len(report.reachable_finding_ids()),
+        "findings_unreachable": len(report.unreachable_finding_ids()),
+        "findings_unknown": len(report.unknown_finding_ids()),
+        "attack_paths_total": summary.total_paths,
+        "attack_paths_max_length": summary.max_path_length,
+        "attack_paths_min_length": summary.min_path_length,
+        "entrypoints_used": summary.entrypoints_used,
+        "unresolved_calls": len(report.unresolved_calls),
+    }
+
+
+def _build_pipeline_summary(
+    stage_diagnostics: Any,
+    total_duration_ms: float,
+) -> dict[str, Any]:
+    """
+    Derive the V1 pipeline summary dict from context.stage_diagnostics and
+    the total wall-clock duration captured in ScanService.scan().
+
+    stage_diagnostics is a dict[str, {duration_ms, status}] written by
+    ScanPipeline.execute() for every stage that ran (success or failure).
+
+    This function is pure — no I/O, testable in isolation.
+    """
+    stages: dict[str, Any] = {}
+    for stage_name, diag in (stage_diagnostics or {}).items():
+        stages[stage_name] = {
+            "duration_ms": diag.get("duration_ms", 0.0),
+            "status": diag.get("status", "unknown"),
+        }
+    return {
+        "schema_version": "pipeline.v1",
+        "stages": stages,
+        "total_duration_ms": round(total_duration_ms, 2),
+    }
+
+
+def _build_risk_attribution_v2_summary(
+    risk_attribution_report: Any,
+) -> dict[str, Any] | None:
+    """
+    Derive the V1 risk_attribution_v2 summary dict from the RiskAttributionReport
+    that RiskStage stored on PipelineContext.
+
+    Returns None when the report is None (RiskStage was skipped or failed).
+    The caller must check for None and omit the key rather than writing None.
+
+    Scope note
+    ----------
+    context.risk_attribution_report covers scanner findings only
+    (context.findings at the time RiskStage ran).  Tech-debt findings appended
+    after the pipeline are NOT included.  This is explicit in findings_scope.
+
+    Exposed per-owner fields (approved V1 whitelist)
+    ------------------------------------------------
+    reachable_findings      — confirmed reachable from at least one entrypoint
+    unreachable_findings    — confirmed unreachable (absence proven)
+    unknown_findings        — reachability could not be determined
+    not_analyzed_findings   — no reachability report was available
+    attack_path_count       — total attack paths leading to this owner's findings
+    total_findings          — total findings owned
+    risk_score              — cumulative severity-weighted score
+
+    Excluded fields (banned from V1)
+    ---------------------------------
+    owner_node_id           — graph implementation detail
+    evidence                — internal provenance
+    blast_radius_services   — already in legacy metadata["risk_attribution"]
+    critical/high/medium/low/info breakdown — already in legacy key
+    RiskRecord records      — per-finding, already in finding.metadata["reachability"]
+    """
+    if risk_attribution_report is None:
+        return None
+
+    owners: dict[str, Any] = {}
+    for owner_name, summary in risk_attribution_report.owner_summaries.items():
+        owners[owner_name] = {
+            "reachable_findings": summary.reachable_findings,
+            "unreachable_findings": summary.unreachable_findings,
+            "unknown_findings": summary.unknown_findings,
+            "not_analyzed_findings": summary.not_analyzed_findings,
+            "attack_path_count": summary.attack_path_count,
+            "total_findings": summary.total_findings,
+            "risk_score": summary.risk_score,
+        }
+
+    return {
+        "schema_version": "risk_attribution_v2.v1",
+        "findings_scope": "scanner_findings_only",
+        "owners": owners,
+    }
+
+
+def _build_ownership_summary(findings: list[Any]) -> dict[str, Any]:
+    """
+    Derive the V1 ownership summary dict from a list of Finding objects.
+
+    A finding is considered "with owner" when finding.owner is a non-empty,
+    non-'Unknown' string.  All other cases (None, empty string, 'Unknown')
+    are counted as "without owner".
+
+    This is a pure function — no I/O, no graph access — so it can be tested
+    in isolation and called safely after all ownership enrichment is complete.
+    """
+    with_owner: list[str] = []
+    without_count = 0
+
+    for f in findings:
+        owner = getattr(f, "owner", None)
+        if owner and owner != "Unknown":
+            with_owner.append(owner)
+        else:
+            without_count += 1
+
+    unique_owners = len(set(with_owner))
+    return {
+        "schema_version": "ownership.v1",
+        "unique_owners": unique_owners,
+        "findings_with_owner": len(with_owner),
+        "findings_without_owner": without_count,
+    }
 
 
 class ScanService:
@@ -131,7 +292,9 @@ class ScanService:
         Returns:
             ScanResult with findings, scores, and metadata.
         """
-        start_time = time.time()
+        # Capture scan start epoch before anything executes.
+        scan_started_at = datetime.now(UTC)
+        start_time = time.time()  # monotonic reference for duration
 
         # ── 1. Staged pipeline: Discovery → Scanner → Correlation → Graph ─────
         context = PipelineContext(
@@ -165,6 +328,11 @@ class ScanService:
         # Working findings list — starts from the correlated canonical set.
         # Tech-debt, AI validation, and ownership may append or filter.
         all_findings: list[Finding] = list(context.findings)
+        # Capture the boundary index before any tech-debt findings are appended.
+        # P0.6b: the post-pipeline ownership pass uses this to enrich ONLY the
+        # tech-debt delta, not the scanner findings already enriched by
+        # EnrichmentStage.
+        scanner_findings_count = len(all_findings)
 
         # Accumulates arbitrary metadata surfaced in the final ScanResult.
         scan_metadata: dict = {}
@@ -219,13 +387,26 @@ class ScanService:
 
         # ── 3. Ownership Engine (post-pipeline pass for tech-debt findings) ─────
         # EnrichmentStage already resolved ownership for context.findings.
-        # This pass handles any tech-debt / arch findings appended in step 2.
-        # graph=None: OwnershipGraphBuilder already built the graph in
-        # EnrichmentStage; we only need finding.owner + metadata here.
-        from codecto.intelligence.ownership import OwnershipEngine
+        # This pass handles ONLY the tech-debt / arch findings appended in
+        # step 2 above — the delta since scanner_findings_count.
+        # P0.6b: passing all_findings here was a scope bug that re-ran git
+        # lookups on already-enriched scanner findings.  The delta slice
+        # eliminates that redundant work while preserving identical output.
+        tech_debt_findings = all_findings[scanner_findings_count:]
+        if tech_debt_findings:
+            from codecto.intelligence.ownership import OwnershipEngine
 
-        logger.info("Running Ownership Engine (post-pipeline pass)...")
-        OwnershipEngine(str(self.root_path)).enrich_findings(all_findings, graph=None)
+            logger.info(
+                "Running Ownership Engine (post-pipeline pass, %d tech-debt findings)...",
+                len(tech_debt_findings),
+            )
+            OwnershipEngine(str(self.root_path)).enrich_findings(
+                tech_debt_findings, graph=None
+            )
+        else:
+            logger.debug(
+                "Ownership Engine post-pipeline pass skipped — no tech-debt findings."
+            )
 
         # ── 4. Risk Attribution ───────────────────────────────────────────────
         # context.risk_attribution_report (Phase D2) contains the enriched
@@ -240,7 +421,43 @@ class ScanService:
         risk_attribution = RiskAttributionEngine(graph).calculate_risk(all_findings)
         scan_metadata["risk_attribution"] = risk_attribution
 
-        # ── 5. Graph telemetry ────────────────────────────────────────────────
+        # ── 5. Intelligence summaries (P1.1b) ────────────────────────────────
+        # Derive lightweight summary dicts from the PipelineContext outputs
+        # produced by RiskStage and EnrichmentStage.  These are additive: they
+        # do NOT replace or modify any existing metadata key.
+        reachability_summary = _build_reachability_summary(
+            context.reachability_report,
+            context.attack_path_summary,
+        )
+        if reachability_summary is not None:
+            scan_metadata["reachability"] = reachability_summary
+
+        scan_metadata["ownership"] = _build_ownership_summary(all_findings)
+
+        # ── P1.1c: D2 Risk Attribution V2 summary ────────────────────────────
+        # context.risk_attribution_report is the RiskAttributionReport produced
+        # by RiskStage (Phase D2), covering scanner findings only.
+        # We project only the approved V1 whitelist; graph internals are hidden.
+        # The key is omitted entirely when the report is None.
+        risk_v2_summary = _build_risk_attribution_v2_summary(
+            context.risk_attribution_report,
+        )
+        if risk_v2_summary is not None:
+            scan_metadata["risk_attribution_v2"] = risk_v2_summary
+
+        # ── P1.4: Pipeline observability ─────────────────────────────────────
+        # context.stage_diagnostics is populated by ScanPipeline.execute() with
+        # per-stage {duration_ms, status}.  total_duration_ms is derived from
+        # context.timings["_pipeline_total"] (seconds → ms).
+        pipeline_total_ms = (
+            context.timings.get("_pipeline_total", 0.0) * 1000
+        )
+        scan_metadata["pipeline"] = _build_pipeline_summary(
+            context.stage_diagnostics,
+            pipeline_total_ms,
+        )
+
+        # ── 6. Graph telemetry ────────────────────────────────────────────────
         # Reachability, attack paths, and risk attribution are produced by
         # RiskStage (Phase C5/D2) and stored on PipelineContext.  No severity
         # or description mutation occurs here.
@@ -251,15 +468,21 @@ class ScanService:
             attack_paths=len(context.attack_paths or []),
         )
 
-        # ── 6. Scoring + final ScanResult (future: ReportingStage) ───────────
+        # ── 7. Scoring + final ScanResult (future: ReportingStage) ───────────
         from codecto.scoring.engine import calculate_scores
 
         scores = calculate_scores(all_findings)
         duration = time.time() - start_time
 
+        # Capture scan completion epoch immediately after scoring finishes.
+        # Both lifecycle fields are set explicitly — no throwaway ScanResult().
+        scan_completed_at = datetime.now(UTC)
+
         result = ScanResult(
             project_name=get_repo_name(self.root_path) or self.root_path.name,
-            timestamp=ScanResult().timestamp,
+            scan_started_at=scan_started_at,
+            scan_completed_at=scan_completed_at,
+            timestamp=scan_completed_at,
             duration_seconds=round(duration, 2),
             findings=all_findings,
             scores=scores,

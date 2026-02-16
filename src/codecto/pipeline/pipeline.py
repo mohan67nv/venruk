@@ -71,10 +71,33 @@ class ScanPipeline:
             stage_start = time.perf_counter()
             logger.debug("pipeline_stage_start", stage=stage.name)
 
-            context = stage.run(context)
+            try:
+                context = stage.run(context)
+            except Exception:
+                elapsed_ms = (time.perf_counter() - stage_start) * 1000
+                context.stage_diagnostics[stage.name] = {
+                    "duration_ms": round(elapsed_ms, 2),
+                    "status": "failed",
+                }
+                logger.error("pipeline_stage_failed", stage=stage.name)
+                raise  # always re-raise; P1.4 records but never suppresses
 
             elapsed = time.perf_counter() - stage_start
+            elapsed_ms = elapsed * 1000
             context.timings[stage.name] = round(elapsed, 4)
+            # P1.4a: if the stage already wrote its own diagnostic (e.g.
+            # "skipped" or "failed" from an internally-swallowed path),
+            # honour that status and only update duration_ms.  Otherwise
+            # record "success" as before.
+            if stage.name in context.stage_diagnostics:
+                context.stage_diagnostics[stage.name]["duration_ms"] = round(
+                    elapsed_ms, 2
+                )
+            else:
+                context.stage_diagnostics[stage.name] = {
+                    "duration_ms": round(elapsed_ms, 2),
+                    "status": "success",
+                }
             logger.debug(
                 "pipeline_stage_complete",
                 stage=stage.name,

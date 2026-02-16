@@ -13,6 +13,12 @@ from datetime import UTC, datetime
 from enum import Enum
 from typing import Any
 
+# Canonical schema version for the top-level ScanResult serialization contract.
+# Increment the minor segment (v1 → v2) on any backward-incompatible change to
+# to_dict() or the JSON report envelope.  Additive changes (new keys only) do
+# not require a version bump.
+SCAN_RESULT_SCHEMA_VERSION: str = "scan_result.v1"
+
 # ─── Enums ────────────────────────────────────────────────────────────────────
 
 
@@ -339,6 +345,14 @@ class ScanResult:
     project_name: str = ""
 
     # ── Timing ──
+    # scan_started_at / scan_completed_at are the authoritative lifecycle
+    # epochs, captured by ScanService before and after pipeline execution.
+    # They are None when ScanResult is constructed outside a live scan
+    # (e.g. offline report generation, tests).
+    # timestamp is kept as an explicit backward-compat field; ScanService
+    # sets it to scan_completed_at so existing consumers are unaffected.
+    scan_started_at: datetime | None = None
+    scan_completed_at: datetime | None = None
     timestamp: datetime = field(default_factory=lambda: datetime.now(UTC))
     duration_seconds: float = 0.0
 
@@ -409,9 +423,12 @@ class ScanResult:
     def to_dict(self) -> dict[str, Any]:
         """Serialize the complete scan result for JSON export."""
         return {
+            "schema_version": SCAN_RESULT_SCHEMA_VERSION,
             "scan_id": self.scan_id,
             "project_name": self.project_name,
             "timestamp": self.timestamp.isoformat(),
+            "scan_started_at": self.scan_started_at.isoformat() if self.scan_started_at else None,
+            "scan_completed_at": self.scan_completed_at.isoformat() if self.scan_completed_at else None,
             "duration_seconds": round(self.duration_seconds, 2),
             "scan_mode": self.scan_mode.value,
             "profile": self.profile,
@@ -430,4 +447,5 @@ class ScanResult:
                 "info": self.info_count,
             },
             "findings": [f.to_dict() for f in self.findings],
+            "metadata": self.metadata,
         }

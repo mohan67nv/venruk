@@ -90,13 +90,14 @@ def generate_sarif_report(
                 "invocations": [
                     {
                         "executionSuccessful": True,
-                        "startTimeUtc": result.timestamp.astimezone(UTC).isoformat(),
-                        "endTimeUtc": result.timestamp.astimezone(UTC).isoformat(),
+                        "startTimeUtc": (result.scan_started_at or result.timestamp).astimezone(UTC).isoformat(),
+                        "endTimeUtc": (result.scan_completed_at or result.timestamp).astimezone(UTC).isoformat(),
                         "commandLine": "codecto scan",
                         "toolExecutionNotifications": [],
                     }
                 ],
                 "properties": {
+                    "codecto:schemaVersion": "scan_result.v1",
                     "codecto:scanMode": result.scan_mode.value,
                     "codecto:projectName": result.project_name,
                     "codecto:overallScore": round(result.scores.overall_score, 1),
