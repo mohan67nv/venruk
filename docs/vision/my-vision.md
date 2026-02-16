@@ -1,7 +1,7 @@
-# CodeCTO — The Engineering Intelligence Platform
+# Venruk — The Engineering Intelligence Platform
 ## Product Vision 3.0 — The Constitution
 
-> **This document is the CodeCTO constitution.**
+> **This document is the Venruk constitution.**
 > Every feature, scanner, graph capability, AI feature, dashboard, and remediation agent must trace back to one of the layers defined here. When in doubt about a product decision, return to this document.
 
 **Last updated:** June 2026  
@@ -13,7 +13,7 @@
 
 Build the world's most trusted Engineering Intelligence Platform.
 
-CodeCTO transforms source code, architecture, security findings, dependencies, ownership data, operational knowledge, and organizational context into **actionable engineering decisions**.
+Venruk transforms source code, architecture, security findings, dependencies, ownership data, operational knowledge, and organizational context into **actionable engineering decisions**.
 
 Our goal is not to build another scanner.
 
@@ -39,7 +39,7 @@ These tools generate thousands of findings every week.
 
 **The real challenge is not detection. The real challenge is understanding:**
 
-| Question | What most tools provide | What CodeCTO provides |
+| Question | What most tools provide | What Venruk provides |
 |---|---|---|
 | What exists? | ✓ A list of findings | ✓ Unified, deduplicated risk objects |
 | What matters? | ✗ All findings equally | ✓ Evidence-based prioritization |
@@ -62,7 +62,7 @@ Become the system engineering leaders trust to answer:
 
 ## Core Philosophy: Intelligence Over Detection
 
-Most tools stop at detection. CodeCTO continues beyond detection.
+Most tools stop at detection. Venruk continues beyond detection.
 
 ```
 Detection
@@ -105,7 +105,7 @@ Engineering Memory
 │                      DETECTION LAYER                            │
 │                                                                 │
 │   ┌─────────────────────────┐  ┌───────────────────────────┐   │
-│   │  CodeCTO Native Engines │  │  External Integrations    │   │
+│   │  Venruk Native Engines │  │  External Integrations    │   │
 │   │                         │  │                           │   │
 │   │  ● SAST                 │  │  ● Semgrep                │   │
 │   │  ● Secrets Detection    │  │  ● CodeQL                 │   │
@@ -264,7 +264,7 @@ Engineering Memory
 
 #### Native Detection Engines (Strategic Priority)
 
-CodeCTO is **Native-First**. External integrations accelerate adoption. Native engines create differentiation and market leadership.
+Venruk is **Native-First**. External integrations accelerate adoption. Native engines create differentiation and market leadership.
 
 | Scanner | Domain | Benchmark Target |
 |---|---|---|
@@ -290,7 +290,7 @@ External integrations enable enterprise adoption for organizations that already 
 - SonarQube
 - Trivy pipelines
 
-Integration means: their findings flow into the CodeCTO correlation engine and benefit from the full intelligence stack above. We do not require them to abandon their existing tools.
+Integration means: their findings flow into the Venruk correlation engine and benefit from the full intelligence stack above. We do not require them to abandon their existing tools.
 
 ---
 
@@ -399,7 +399,7 @@ The graph is the foundation for all intelligence above Layer 3. Without the grap
 - Remediation velocity (how fast teams fix things)
 - Chronic bottlenecks (same files or teams, every sprint)
 
-**Principle:** The engineering organization is a system. CodeCTO should model it.
+**Principle:** The engineering organization is a system. Venruk should model it.
 
 ---
 
@@ -473,25 +473,25 @@ The graph is the foundation for all intelligence above Layer 3. Without the grap
 
 ## The Delivery Platform
 
-CodeCTO is not only a CLI tool. The CLI is the first delivery mechanism. The full platform expands across:
+Venruk is not only a CLI tool. The CLI is the first delivery mechanism. The full platform expands across:
 
 ### Tier 1 — CLI (Current)
 ```bash
-codecto scan .
-codecto review-pr
-codecto release-check
-codecto owner
-codecto attack-path
-codecto tech-debt
-codecto copilot
+venruk scan .
+venruk review-pr
+venruk release-check
+venruk owner
+venruk attack-path
+venruk tech-debt
+venruk copilot
 ```
 
 ### Tier 2 — CI/CD Integration
 ```yaml
 # GitHub Actions, GitLab CI, Azure DevOps, Jenkins, ArgoCD
-- run: codecto scan . --output sarif --output-file results.sarif
-- run: codecto review-pr --fail-on-high
-- run: codecto db check  # assert schema is up to date
+- run: venruk scan . --output sarif --output-file results.sarif
+- run: venruk review-pr --fail-on-high
+- run: venruk db check  # assert schema is up to date
 ```
 
 ### Tier 3 — Enterprise Dashboard
@@ -516,13 +516,13 @@ codecto copilot
 
 ---
 
-## What Makes CodeCTO Different
+## What Makes Venruk Different
 
 ```
 Most tools answer:
     "What vulnerabilities exist?"
 
-CodeCTO answers:
+Venruk answers:
     What exists?
     What matters?
     Why does it matter?
@@ -546,7 +546,7 @@ No single competitor occupies all four quadrants simultaneously:
 ```
               HIGH DETECTION DEPTH
                       │
-      Native SAST     │    CodeCTO
+      Native SAST     │    Venruk
       tools only      │    (Target)
       (Semgrep,        │
        CodeQL,         │
@@ -560,7 +560,7 @@ No single competitor occupies all four quadrants simultaneously:
               LOW DETECTION DEPTH
 ```
 
-CodeCTO targets the upper-right quadrant: deep native detection AND deep intelligence.
+Venruk targets the upper-right quadrant: deep native detection AND deep intelligence.
 
 ---
 
@@ -600,10 +600,10 @@ Every future pull request, feature, or scanner addition must answer:
 
 > *Which layer does this contribute to?*
 > *Which product principle does this uphold?*
-> *What becomes measurably better for the engineering team using CodeCTO?*
+> *What becomes measurably better for the engineering team using Venruk?*
 
 If a feature cannot answer all three questions, it should not be built.
 
 ---
 
-*This document is the CodeCTO constitution. It should be updated when the vision evolves, not when individual features are added.*
+*This document is the Venruk constitution. It should be updated when the vision evolves, not when individual features are added.*

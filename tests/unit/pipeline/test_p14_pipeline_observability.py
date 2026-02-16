@@ -57,11 +57,11 @@ from pathlib import Path
 
 import pytest
 
-from codecto.core.config import CodeCTOConfig
-from codecto.core.models import ScanMode
-from codecto.pipeline.context import PipelineContext
-from codecto.pipeline.pipeline import ScanPipeline
-from codecto.plugins.registry import PluginRegistry
+from venruk.core.config import VenrukConfig
+from venruk.core.models import ScanMode
+from venruk.pipeline.context import PipelineContext
+from venruk.pipeline.pipeline import ScanPipeline
+from venruk.plugins.registry import PluginRegistry
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -71,7 +71,7 @@ from codecto.plugins.registry import PluginRegistry
 def _ctx(tmp_path: Path) -> PipelineContext:
     return PipelineContext(
         root_path=tmp_path,
-        config=CodeCTOConfig(),
+        config=VenrukConfig(),
         registry=PluginRegistry(),
     )
 
@@ -111,12 +111,12 @@ class _SlowStage:
 
 
 def _svc(tmp_path: Path):
-    from codecto.app.scan_service import ScanService
-    from codecto.core.config import CodeCTOConfig
-    from codecto.plugins.registry import PluginRegistry
+    from venruk.app.scan_service import ScanService
+    from venruk.core.config import VenrukConfig
+    from venruk.plugins.registry import PluginRegistry
     return ScanService(
         root_path=tmp_path,
-        config=CodeCTOConfig(),
+        config=VenrukConfig(),
         registry=PluginRegistry(),
     )
 
@@ -333,7 +333,7 @@ class TestMetadataPipelineSchema:
 
     def test_pure_helper_importable(self) -> None:
         """_build_pipeline_summary must be importable from scan_service."""
-        from codecto.app.scan_service import _build_pipeline_summary  # P1.4 symbol
+        from venruk.app.scan_service import _build_pipeline_summary  # P1.4 symbol
         assert callable(_build_pipeline_summary)
 
 
@@ -356,11 +356,11 @@ class TestNonRegression:
         context.timings (legacy float dict) must still be populated by the
         pipeline.  P1.4 adds stage_diagnostics but must not remove timings.
         """
-        from codecto.app.scan_service import ScanService
+        from venruk.app.scan_service import ScanService
 
         svc = ScanService(
             root_path=tmp_path,
-            config=CodeCTOConfig(),
+            config=VenrukConfig(),
             registry=PluginRegistry(),
         )
         svc.scan()

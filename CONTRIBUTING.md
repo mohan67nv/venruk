@@ -1,23 +1,23 @@
-# Contributing to CodeCTO
+# Contributing to Venruk
 
-Thank you for your interest in contributing to CodeCTO! 🎉
+Thank you for your interest in contributing to Venruk! 🎉
 
 ## Development Setup
 
 ```bash
 # Clone the repository
-git clone https://github.com/codecto/codecto.git
-cd codecto
+git clone https://github.com/venruk/venruk.git
+cd venruk
 
 # Create virtual environment with uv
-uv venv codeCTO-env --python 3.12
-source codeCTO-env/bin/activate
+uv venv venruk-env --python 3.12
+source venruk-env/bin/activate
 
 # Install development dependencies
 uv pip install -e ".[dev]"
 
 # Verify installation
-codecto --help
+venruk --help
 ```
 
 ## Making Changes
@@ -28,7 +28,7 @@ codecto --help
 4. **Test**: `pytest tests/ -v`
 5. **Lint**: `ruff check src/ tests/`
 6. **Format**: `ruff format src/ tests/`
-7. **Type check**: `mypy src/codecto`
+7. **Type check**: `mypy src/venruk`
 8. **Commit**: `git commit -m "feat: add my feature"`
 9. **Push**: `git push origin feature/my-feature`
 10. **Open** a Pull Request

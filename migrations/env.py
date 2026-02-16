@@ -29,7 +29,7 @@ from sqlalchemy import engine_from_config, pool
 # ── Application model import ───────────────────────────────────────────────────
 # Import the declarative Base so Alembic can introspect all mapped tables.
 # This must happen before context.configure() so that target_metadata is set.
-from codecto.dashboard.models.db import Base  # noqa: E402
+from venruk.dashboard.models.db import Base  # noqa: E402
 
 # ── Alembic Config object ─────────────────────────────────────────────────────
 # Provides access to values in alembic.ini.
@@ -54,7 +54,7 @@ if config.config_file_name is not None:
 #   • Set pool_pre_ping=True (done below) to survive Supabase's idle-connection
 #     recycling.
 
-_LOCAL_SQLITE = f"sqlite:///{Path.home() / '.codecto' / 'enterprise.db'}"
+_LOCAL_SQLITE = f"sqlite:///{Path.home() / '.venruk' / 'enterprise.db'}"
 
 def _get_database_url() -> str:
     url = (

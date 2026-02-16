@@ -1,4 +1,4 @@
-# CodeCTO V1 Production Readiness Review
+# Venruk V1 Production Readiness Review
 
 Date: 2026-06-22
 
@@ -17,7 +17,7 @@ Current status:
 
 ## Executive Verdict
 
-CodeCTO now has a strong V1 intelligence backbone, but it is not yet production-ready if V1 means trusted by real teams in CI, dashboards, or enterprise security workflows.
+Venruk now has a strong V1 intelligence backbone, but it is not yet production-ready if V1 means trusted by real teams in CI, dashboards, or enterprise security workflows.
 
 It is a very good V1 intelligence prototype. It is not yet a reliable V1 product.
 
@@ -57,7 +57,7 @@ Severity: High
 
 Why it matters: ReachabilityReport, AttackPath, RiskAttributionReport, FixPlan, and ValidationReport mostly live as internal model/context objects.
 
-What breaks if ignored: Users cannot reliably consume the value CodeCTO just built. The product will still feel like a scanner, not an intelligence platform.
+What breaks if ignored: Users cannot reliably consume the value Venruk just built. The product will still feel like a scanner, not an intelligence platform.
 
 Recommended fix: Add stable JSON schema, CLI commands, and API endpoints for reachability, attack paths, ownership, risk attribution, fix plans, and validation.
 
@@ -507,7 +507,7 @@ Breakdown:
 
 ## What Is Required To Reach 11/10 Architecture
 
-CodeCTO becomes 11/10 only if it stops being "a scanner plus graph" and becomes a risk operating system for code:
+Venruk becomes 11/10 only if it stops being "a scanner plus graph" and becomes a risk operating system for code:
 
 1. One canonical pipeline authority.
 2. Durable evidence model across scans.
@@ -520,7 +520,7 @@ CodeCTO becomes 11/10 only if it stops being "a scanner plus graph" and becomes 
 9. Dashboard that tells teams what changed, who owns it, what to fix, and whether fixes worked.
 10. CI/PR workflow that developers trust.
 
-## What Would Make CodeCTO Better Than CodeQL, Semgrep, and Snyk
+## What Would Make Venruk Better Than CodeQL, Semgrep, and Snyk
 
 Do not try to beat CodeQL at query depth first. Do not try to beat Semgrep at rule ergonomics first. Do not try to beat Snyk at advisory databases first.
 
@@ -535,7 +535,7 @@ Was it actually fixed?
 How did organizational risk change over time?
 ```
 
-If CodeCTO can make that loop deterministic, explainable, auditable, and pleasant to use, it can become genuinely differentiated.
+If Venruk can make that loop deterministic, explainable, auditable, and pleasant to use, it can become genuinely differentiated.
 
 ## Final Recommendation
 
@@ -549,4 +549,4 @@ Recommended V1 gate:
 4. Add fixture-repo E2E tests and release CI.
 5. Add observability and schema/versioning documentation.
 
-After those are complete, CodeCTO can credibly ship as a V1 developer/security intelligence CLI with experimental dashboard support.
+After those are complete, Venruk can credibly ship as a V1 developer/security intelligence CLI with experimental dashboard support.

@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import pytest
 
-from codecto.core.exceptions import PluginError
-from codecto.core.models import Finding, ScanContext
-from codecto.plugins.base import BaseScannerPlugin, ScannerPlugin
-from codecto.plugins.registry import PluginRegistry
+from venruk.core.exceptions import PluginError
+from venruk.core.models import Finding, ScanContext
+from venruk.plugins.base import BaseScannerPlugin, ScannerPlugin
+from venruk.plugins.registry import PluginRegistry
 
 
 class MockScanner(BaseScannerPlugin):

@@ -4,8 +4,8 @@ import textwrap
 from pathlib import Path
 from unittest.mock import MagicMock
 
-from codecto.core.models import Finding, FindingCategory, Location, ScanResult, Severity, ConfidenceLevel
-from codecto.fixes.engine import FixEngine
+from venruk.core.models import Finding, FindingCategory, Location, ScanResult, Severity, ConfidenceLevel
+from venruk.fixes.engine import FixEngine
 
 
 def test_fix_engine_ssl_disabled():

@@ -26,8 +26,8 @@ from pathlib import Path
 
 import pytest
 
-from codecto.core.config import CodeCTOConfig
-from codecto.core.models import (
+from venruk.core.config import VenrukConfig
+from venruk.core.models import (
     ConfidenceLevel,
     Finding,
     FindingCategory,
@@ -35,18 +35,18 @@ from codecto.core.models import (
     ProjectManifest,
     Severity,
 )
-from codecto.intelligence.callsite import CallResolution, CallSite, CallSiteReport
-from codecto.intelligence.graph import EdgeType, KnowledgeGraph, NodeType
-from codecto.intelligence.reachability_models import (
+from venruk.intelligence.callsite import CallResolution, CallSite, CallSiteReport
+from venruk.intelligence.graph import EdgeType, KnowledgeGraph, NodeType
+from venruk.intelligence.reachability_models import (
     ReachabilityConfidence,
     ReachabilityReport,
     ReachabilityStatus,
 )
-from codecto.pipeline.context import PipelineContext
-from codecto.pipeline.pipeline import ScanPipeline
-from codecto.plugins.registry import PluginRegistry
-from codecto.stages.graph import GraphStage
-from codecto.stages.risk import RiskStage
+from venruk.pipeline.context import PipelineContext
+from venruk.pipeline.pipeline import ScanPipeline
+from venruk.plugins.registry import PluginRegistry
+from venruk.stages.graph import GraphStage
+from venruk.stages.risk import RiskStage
 
 
 # ── Shared helpers ─────────────────────────────────────────────────────────────
@@ -82,7 +82,7 @@ def _context(
 ) -> PipelineContext:
     ctx = PipelineContext(
         root_path=tmp_path,
-        config=CodeCTOConfig(),
+        config=VenrukConfig(),
         registry=PluginRegistry(),
     )
     ctx.manifest = ProjectManifest(root_path=str(tmp_path))
@@ -159,7 +159,7 @@ class TestRiskStageContract:
         assert result is ctx
 
     def test_satisfies_pipeline_stage_protocol(self):
-        from codecto.pipeline.base import PipelineStage
+        from venruk.pipeline.base import PipelineStage
         assert isinstance(RiskStage(), PipelineStage)
 
     def test_risk_stage_in_pipeline(self, tmp_path):
@@ -297,7 +297,7 @@ class TestEntrypointDetection:
         assert len(ctx.entrypoints) == 1
 
     def test_entrypoint_kind_is_api(self, tmp_path):
-        from codecto.intelligence.reachability_models import EntrypointKind
+        from venruk.intelligence.reachability_models import EntrypointKind
         g, _ = _minimal_graph_with_api()
         ctx = _context(tmp_path, graph=g)
         RiskStage().run(ctx)
@@ -400,7 +400,7 @@ class TestReachabilityReport:
         assert ctx.reachability_report.is_empty()
 
     def test_report_ghost_entrypoints_recorded(self, tmp_path):
-        from codecto.intelligence.reachability_models import (
+        from venruk.intelligence.reachability_models import (
             Entrypoint,
             EntrypointKind,
             EntrypointSource,
@@ -764,7 +764,7 @@ class TestPipelineIntegration:
     ) -> PipelineContext:
         ctx = PipelineContext(
             root_path=tmp_path,
-            config=CodeCTOConfig(),
+            config=VenrukConfig(),
             registry=PluginRegistry(),
         )
         ctx.manifest = ProjectManifest(root_path=str(tmp_path))
@@ -822,30 +822,30 @@ class TestScanServiceBackwardCompat:
 
     def test_scan_service_pipeline_includes_risk_stage(self):
         """ScanService's pipeline must now contain a RiskStage."""
-        from codecto.app.scan_service import ScanService
+        from venruk.app.scan_service import ScanService
         svc = ScanService.__new__(ScanService)
         # Verify RiskStage is imported without errors
-        from codecto.stages.risk import RiskStage as RS
+        from venruk.stages.risk import RiskStage as RS
         assert RS is not None
 
     def test_risk_stage_in_stages_init(self):
-        from codecto.stages import RiskStage as RS
+        from venruk.stages import RiskStage as RS
         assert RS is not None
 
     def test_scan_service_pipeline_stage_names_contain_risk(self, tmp_path):
-        from codecto.app.scan_service import ScanService
-        from codecto.core.config import CodeCTOConfig
-        svc = ScanService(root_path=tmp_path, config=CodeCTOConfig())
+        from venruk.app.scan_service import ScanService
+        from venruk.core.config import VenrukConfig
+        svc = ScanService(root_path=tmp_path, config=VenrukConfig())
         # Partially test the pipeline assembly:
-        from codecto.pipeline.pipeline import ScanPipeline
-        from codecto.stages.correlation import CorrelationStage
-        from codecto.stages.discovery import DiscoveryStage
-        from codecto.stages.graph import GraphStage
-        from codecto.stages.risk import RiskStage
-        from codecto.stages.scanning import ScannerStage
+        from venruk.pipeline.pipeline import ScanPipeline
+        from venruk.stages.correlation import CorrelationStage
+        from venruk.stages.discovery import DiscoveryStage
+        from venruk.stages.graph import GraphStage
+        from venruk.stages.risk import RiskStage
+        from venruk.stages.scanning import ScannerStage
         pipeline = ScanPipeline([
-            DiscoveryStage(CodeCTOConfig()),
-            ScannerStage(CodeCTOConfig()),
+            DiscoveryStage(VenrukConfig()),
+            ScannerStage(VenrukConfig()),
             CorrelationStage(),
             GraphStage(),
             RiskStage(),
@@ -853,16 +853,16 @@ class TestScanServiceBackwardCompat:
         assert "risk" in pipeline.stage_names
 
     def test_pipeline_stage_order(self):
-        from codecto.pipeline.pipeline import ScanPipeline
-        from codecto.stages.correlation import CorrelationStage
-        from codecto.stages.discovery import DiscoveryStage
-        from codecto.stages.graph import GraphStage
-        from codecto.stages.risk import RiskStage
-        from codecto.stages.scanning import ScannerStage
-        from codecto.core.config import CodeCTOConfig
+        from venruk.pipeline.pipeline import ScanPipeline
+        from venruk.stages.correlation import CorrelationStage
+        from venruk.stages.discovery import DiscoveryStage
+        from venruk.stages.graph import GraphStage
+        from venruk.stages.risk import RiskStage
+        from venruk.stages.scanning import ScannerStage
+        from venruk.core.config import VenrukConfig
         pipeline = ScanPipeline([
-            DiscoveryStage(CodeCTOConfig()),
-            ScannerStage(CodeCTOConfig()),
+            DiscoveryStage(VenrukConfig()),
+            ScannerStage(VenrukConfig()),
             CorrelationStage(),
             GraphStage(),
             RiskStage(),

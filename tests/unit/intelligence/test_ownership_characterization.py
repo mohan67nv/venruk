@@ -35,15 +35,15 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from codecto.core.models import (
+from venruk.core.models import (
     ConfidenceLevel,
     Finding,
     FindingCategory,
     Location,
     Severity,
 )
-from codecto.intelligence.graph import EdgeType, KnowledgeGraph, NodeType
-from codecto.intelligence.ownership import OwnershipEngine
+from venruk.intelligence.graph import EdgeType, KnowledgeGraph, NodeType
+from venruk.intelligence.ownership import OwnershipEngine
 
 
 # ── helpers ───────────────────────────────────────────────────────────────────
@@ -811,7 +811,7 @@ class TestMultipleFindingsSameOwner:
         assert graph.graph.has_edge("team:@backend", "F-S4")
 
     def test_risk_attribution_groups_by_owner(self, tmp_path):
-        from codecto.intelligence.risk_attribution import RiskAttributionEngine
+        from venruk.intelligence.risk_attribution import RiskAttributionEngine
         f1 = _make_finding("F-RA1", "src/a.py")
         f2 = _make_finding("F-RA2", "src/b.py")
         f1.owner = "@shared"
@@ -857,7 +857,7 @@ class TestMultipleFindingsDifferentOwners:
         assert "team:@api-team" in graph.graph
 
     def test_risk_attribution_separates_owners(self, tmp_path):
-        from codecto.intelligence.risk_attribution import RiskAttributionEngine
+        from venruk.intelligence.risk_attribution import RiskAttributionEngine
         f1 = _make_finding("F-RA3", "src/auth/login.py")
         f2 = _make_finding("F-RA4", "src/api/routes.py")
         f1.owner = "@auth-team"

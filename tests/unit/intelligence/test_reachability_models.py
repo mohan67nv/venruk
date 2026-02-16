@@ -74,7 +74,7 @@ import json
 
 import pytest
 
-from codecto.intelligence.reachability_models import (
+from venruk.intelligence.reachability_models import (
     AttackPath,
     EdgeDescriptor,
     EntrypointKind,
@@ -506,7 +506,7 @@ class TestReachabilityMeta:
         assert _meta().unresolved_call_count == 0
 
     def test_metadata_does_not_mutate_finding(self) -> None:
-        from codecto.core.models import (
+        from venruk.core.models import (
             ConfidenceLevel, Finding, FindingCategory, Location, Severity
         )
         f = Finding(
@@ -750,8 +750,8 @@ class TestModelIsolation:
     def test_no_existing_code_mutated_by_importing_models(self) -> None:
         # If importing the module changed anything in the existing graph
         # or finding code, this test would fail due to import side effects.
-        from codecto.intelligence import graph as graph_module
-        from codecto.core import models as models_module
+        from venruk.intelligence import graph as graph_module
+        from venruk.core import models as models_module
         assert hasattr(graph_module, "KnowledgeGraph")
         assert hasattr(models_module, "Finding")
 

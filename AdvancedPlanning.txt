@@ -29,7 +29,7 @@ It's actually the type of foundation you'd expect before building serious capabi
 
 ---
 
-# Where I Think CodeCTO Can Beat Everyone
+# Where I Think Venruk Can Beat Everyone
 
 Most people think:
 
@@ -50,7 +50,7 @@ Findings
 You should think differently.
 
 ```text
-CodeCTO
+Venruk
 =
 Engineering Intelligence Platform
 ```
@@ -180,7 +180,7 @@ This is much bigger than a scanner.
 
 # The Idea Nobody Is Building Properly
 
-If I were designing CodeCTO for the next 10 years:
+If I were designing Venruk for the next 10 years:
 
 I'd build:
 
@@ -274,7 +274,7 @@ Confidence increases
 
 ---
 
-Now CodeCTO becomes:
+Now Venruk becomes:
 
 ```text
 Experience Accumulation Engine
@@ -342,7 +342,7 @@ Payment service
 Very high risk
 ```
 
-CodeCTO should become the system that understands this automatically.
+Venruk should become the system that understands this automatically.
 
 ---
 
@@ -418,7 +418,7 @@ F1 AI Fix Agent
 F2 Validation Pipeline
 ```
 
-These are the pieces that transform CodeCTO from:
+These are the pieces that transform Venruk from:
 
 ```text
 scanner wrapper
@@ -478,12 +478,12 @@ Validation
 → Learning Layer
 ```
 
-That's the path that gets CodeCTO closer to competing with the capabilities of the largest platforms, rather than becoming another scanner.
+That's the path that gets Venruk closer to competing with the capabilities of the largest platforms, rather than becoming another scanner.
 
 
-I've saved the parts that are likely to matter across future CodeCTO discussions:
+I've saved the parts that are likely to matter across future Venruk discussions:
 
-* You want CodeCTO optimized for **long-term architectural excellence**, not just feature delivery.
+* You want Venruk optimized for **long-term architectural excellence**, not just feature delivery.
 * Architecture quality is the top priority; you'd rather delay features than introduce foundational design debt.
 * The strategic direction is:
 
@@ -496,7 +496,7 @@ I've saved the parts that are likely to matter across future CodeCTO discussions
   * AI Fix Agent
   * Validation Pipeline
   * Learning Layer
-* You view CodeCTO as an **engineering intelligence platform**, not merely a scanner wrapper.
+* You view Venruk as an **engineering intelligence platform**, not merely a scanner wrapper.
 * Future design reviews should emphasize scalability, correctness, maintainability, and enterprise readiness.
 
 One thing I will continue to do when reviewing future phases is challenge whether a change improves:
@@ -511,7 +511,7 @@ Testability
 
 before looking at whether it adds a new feature.
 
-That said, I won't automatically assume every idea needs maximum complexity. Sometimes a 7/10 implementation today is the correct step if it moves CodeCTO toward the 11/10 architecture without overengineering. The goal is not "most complicated"; it's "strongest foundation with the least future rework."
+That said, I won't automatically assume every idea needs maximum complexity. Sometimes a 7/10 implementation today is the correct step if it moves Venruk toward the 11/10 architecture without overengineering. The goal is not "most complicated"; it's "strongest foundation with the least future rework."
 
 From where you are now, I would keep the immediate sequence:
 

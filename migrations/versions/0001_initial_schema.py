@@ -1,6 +1,6 @@
 """Initial schema — scans, findings, scores tables.
 
-Creates all three tables that power the CodeCTO Enterprise Dashboard:
+Creates all three tables that power the Venruk Enterprise Dashboard:
 
   scans    — one row per scan run (project, timestamp, duration, file counts)
   findings — one row per security/quality finding (linked to a scan)

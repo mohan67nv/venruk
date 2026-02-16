@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import pytest
 
-from codecto.core.models import (
+from venruk.core.models import (
     ConfidenceLevel,
     Finding,
     FindingCategory,
@@ -28,9 +28,9 @@ from codecto.core.models import (
     ScanResult,
     Severity,
 )
-from codecto.intelligence.graph import EdgeType, KnowledgeGraph, NodeType
-from codecto.intelligence.graph_ids import GraphIdResolver
-from codecto.intelligence.graph_schema import LEGACY_ID_PREFIXES
+from venruk.intelligence.graph import EdgeType, KnowledgeGraph, NodeType
+from venruk.intelligence.graph_ids import GraphIdResolver
+from venruk.intelligence.graph_schema import LEGACY_ID_PREFIXES
 
 
 # ── Helpers ────────────────────────────────────────────────────────────────────

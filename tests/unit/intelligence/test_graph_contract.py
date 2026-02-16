@@ -46,7 +46,7 @@ from pathlib import Path
 
 import pytest
 
-from codecto.core.models import (
+from venruk.core.models import (
     ConfidenceLevel,
     Finding,
     FindingCategory,
@@ -54,8 +54,8 @@ from codecto.core.models import (
     ScanResult,
     Severity,
 )
-from codecto.intelligence.graph import EdgeType, KnowledgeGraph, NodeType
-from codecto.intelligence.graph_schema import GRAPH_SCHEMA_VERSION
+from venruk.intelligence.graph import EdgeType, KnowledgeGraph, NodeType
+from venruk.intelligence.graph_schema import GRAPH_SCHEMA_VERSION
 
 
 # ── Shared helpers ─────────────────────────────────────────────────────────────
@@ -310,7 +310,7 @@ class TestAstBuilderNodeIds:
         (tmp_path / "mymod.py").write_text("x = 1\n")
         kg = KnowledgeGraph()
 
-        from codecto.intelligence.ast_builder import PythonGraphBuilder
+        from venruk.intelligence.ast_builder import PythonGraphBuilder
         PythonGraphBuilder(kg, tmp_path).build()
 
         assert "file:mymod.py" in kg.graph
@@ -319,7 +319,7 @@ class TestAstBuilderNodeIds:
         (tmp_path / "funcs.py").write_text("def my_handler():\n    pass\n")
         kg = KnowledgeGraph()
 
-        from codecto.intelligence.ast_builder import PythonGraphBuilder
+        from venruk.intelligence.ast_builder import PythonGraphBuilder
         PythonGraphBuilder(kg, tmp_path).build()
 
         assert "func:funcs.py:my_handler" in kg.graph
@@ -328,7 +328,7 @@ class TestAstBuilderNodeIds:
         (tmp_path / "classes.py").write_text("class MyService:\n    pass\n")
         kg = KnowledgeGraph()
 
-        from codecto.intelligence.ast_builder import PythonGraphBuilder
+        from venruk.intelligence.ast_builder import PythonGraphBuilder
         PythonGraphBuilder(kg, tmp_path).build()
 
         assert "class:classes.py:MyService" in kg.graph
@@ -343,7 +343,7 @@ class TestAstBuilderNodeIds:
         )
         kg = KnowledgeGraph()
 
-        from codecto.intelligence.ast_builder import PythonGraphBuilder
+        from venruk.intelligence.ast_builder import PythonGraphBuilder
         PythonGraphBuilder(kg, tmp_path).build()
 
         func_id = "func:api.py:list_users"
@@ -354,7 +354,7 @@ class TestAstBuilderNodeIds:
         (tmp_path / "utils.py").write_text("def helper():\n    pass\n")
         kg = KnowledgeGraph()
 
-        from codecto.intelligence.ast_builder import PythonGraphBuilder
+        from venruk.intelligence.ast_builder import PythonGraphBuilder
         PythonGraphBuilder(kg, tmp_path).build()
 
         assert kg.graph.nodes["func:utils.py:helper"]["type"] == NodeType.FUNCTION
@@ -363,7 +363,7 @@ class TestAstBuilderNodeIds:
         (tmp_path / "service.py").write_text("class ScanService:\n    pass\n")
         kg = KnowledgeGraph()
 
-        from codecto.intelligence.ast_builder import PythonGraphBuilder
+        from venruk.intelligence.ast_builder import PythonGraphBuilder
         PythonGraphBuilder(kg, tmp_path).build()
 
         assert kg.graph.nodes["class:service.py:ScanService"]["type"] == NodeType.CLASS
@@ -372,7 +372,7 @@ class TestAstBuilderNodeIds:
         (tmp_path / "mod.py").write_text("def run():\n    pass\n")
         kg = KnowledgeGraph()
 
-        from codecto.intelligence.ast_builder import PythonGraphBuilder
+        from venruk.intelligence.ast_builder import PythonGraphBuilder
         PythonGraphBuilder(kg, tmp_path).build()
 
         assert kg.graph.has_edge("file:mod.py", "func:mod.py:run")
@@ -383,7 +383,7 @@ class TestAstBuilderNodeIds:
         (tmp_path / "mod.py").write_text("class Foo:\n    pass\n")
         kg = KnowledgeGraph()
 
-        from codecto.intelligence.ast_builder import PythonGraphBuilder
+        from venruk.intelligence.ast_builder import PythonGraphBuilder
         PythonGraphBuilder(kg, tmp_path).build()
 
         assert kg.graph.has_edge("file:mod.py", "class:mod.py:Foo")
@@ -396,7 +396,7 @@ class TestAstBuilderNodeIds:
         )
         kg = KnowledgeGraph()
 
-        from codecto.intelligence.ast_builder import PythonGraphBuilder
+        from venruk.intelligence.ast_builder import PythonGraphBuilder
         PythonGraphBuilder(kg, tmp_path).build()
 
         assert kg.graph.has_edge("class:mod.py:Foo", "func:mod.py:bar")
@@ -412,7 +412,7 @@ class TestAstBuilderNodeIds:
         (tmp_path / "mod.py").write_text(source)
         kg = KnowledgeGraph()
 
-        from codecto.intelligence.ast_builder import PythonGraphBuilder
+        from venruk.intelligence.ast_builder import PythonGraphBuilder
         PythonGraphBuilder(kg, tmp_path).build()
 
         assert kg.graph.has_edge("func:mod.py:main", "func:mod.py:helper")
@@ -431,7 +431,7 @@ class TestAstBuilderNodeIds:
         (tmp_path / "real.py").write_text("def real_func():\n    pass\n")
 
         kg = KnowledgeGraph()
-        from codecto.intelligence.ast_builder import PythonGraphBuilder
+        from venruk.intelligence.ast_builder import PythonGraphBuilder
         PythonGraphBuilder(kg, tmp_path).build()
 
         func_ids = [n for n in kg.graph if n.startswith("func:")]

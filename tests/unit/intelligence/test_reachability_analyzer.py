@@ -23,27 +23,27 @@ from __future__ import annotations
 
 import pytest
 
-from codecto.core.models import (
+from venruk.core.models import (
     ConfidenceLevel,
     Finding,
     FindingCategory,
     Location,
     Severity,
 )
-from codecto.intelligence.callsite import (
+from venruk.intelligence.callsite import (
     CallResolution,
     CallResolutionState,
     CallSite,
     CallSiteReport,
 )
-from codecto.intelligence.entrypoints import EntrypointDetector
-from codecto.intelligence.graph import EdgeType, KnowledgeGraph, NodeType
-from codecto.intelligence.reachability_analyzer import (
+from venruk.intelligence.entrypoints import EntrypointDetector
+from venruk.intelligence.graph import EdgeType, KnowledgeGraph, NodeType
+from venruk.intelligence.reachability_analyzer import (
     ReachabilityAnalyzer,
     _CallEdge,
     _PathInfo,
 )
-from codecto.intelligence.reachability_models import (
+from venruk.intelligence.reachability_models import (
     AttackPath,
     Entrypoint,
     EntrypointKind,
@@ -2034,7 +2034,7 @@ class TestEdgeCases:
         analyzer = _make_analyzer(g, CallSiteReport(), [ep])
         meta = analyzer.analyze(finding)
         raw = meta.to_finding_metadata()
-        from codecto.intelligence.reachability_models import ReachabilityMeta as RM
+        from venruk.intelligence.reachability_models import ReachabilityMeta as RM
         restored = RM.from_finding_metadata("ROUND", raw)
         assert restored.status == meta.status
         assert restored.confidence == meta.confidence

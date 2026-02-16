@@ -29,27 +29,27 @@ import copy
 
 import pytest
 
-from codecto.core.models import (
+from venruk.core.models import (
     ConfidenceLevel,
     Finding,
     FindingCategory,
     Location,
     Severity,
 )
-from codecto.intelligence.attack_path_builder import (
+from venruk.intelligence.attack_path_builder import (
     AttackPathBuilder,
     BuildResult,
     BuildSummary,
     _strip_node_id,
 )
-from codecto.intelligence.callsite import (
+from venruk.intelligence.callsite import (
     CallResolution,
     CallSite,
     CallSiteReport,
 )
-from codecto.intelligence.graph import EdgeType, KnowledgeGraph, NodeType
-from codecto.intelligence.reachability_analyzer import ReachabilityAnalyzer
-from codecto.intelligence.reachability_models import (
+from venruk.intelligence.graph import EdgeType, KnowledgeGraph, NodeType
+from venruk.intelligence.reachability_analyzer import ReachabilityAnalyzer
+from venruk.intelligence.reachability_models import (
     AttackPath,
     EdgeDescriptor,
     Entrypoint,
@@ -1868,7 +1868,7 @@ class TestEdgeCases:
             confidence=ReachabilityConfidence.HIGH,
             explain="direct",
         )
-        from codecto.intelligence.reachability_models import ReachabilityMeta
+        from venruk.intelligence.reachability_models import ReachabilityMeta
         report = ReachabilityReport(
             attack_paths=[single_ap],
             finding_meta={

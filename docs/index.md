@@ -1,6 +1,6 @@
-# CodeCTO Documentation
+# Venruk Documentation
 
-Welcome to the CodeCTO documentation.
+Welcome to the Venruk documentation.
 
 ## Getting Started
 

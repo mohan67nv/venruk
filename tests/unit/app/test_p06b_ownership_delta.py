@@ -31,7 +31,7 @@ from unittest.mock import MagicMock, call, patch
 
 import pytest
 
-from codecto.core.models import (
+from venruk.core.models import (
     ConfidenceLevel,
     Finding,
     FindingCategory,
@@ -74,7 +74,7 @@ class TestScanServiceSourceInspection:
     """
 
     def _get_scan_service_src(self) -> str:
-        import codecto.app.scan_service as mod
+        import venruk.app.scan_service as mod
         return inspect.getsource(mod)
 
     def test_enrich_findings_not_called_with_all_findings(self) -> None:
@@ -142,7 +142,7 @@ class TestDeltaBoundary:
         Returns:
             (scanner_findings, tech_debt_findings_captured_by_engine)
         """
-        from codecto.app.scan_service import ScanService
+        from venruk.app.scan_service import ScanService
 
         captured: list[list[Finding]] = []
 
@@ -153,7 +153,7 @@ class TestDeltaBoundary:
             if original_enrich is not None:
                 original_enrich(self_engine, findings, graph)
 
-        from codecto.intelligence import ownership as own_mod
+        from venruk.intelligence import ownership as own_mod
 
         original_enrich = own_mod.OwnershipEngine.enrich_findings.__wrapped__ \
             if hasattr(own_mod.OwnershipEngine.enrich_findings, "__wrapped__") \
@@ -182,8 +182,8 @@ class TestDeltaBoundary:
         findings from the original scanner set (those are already enriched
         by EnrichmentStage).
         """
-        from codecto.app.scan_service import ScanService
-        from codecto.intelligence import ownership as own_mod
+        from venruk.app.scan_service import ScanService
+        from venruk.intelligence import ownership as own_mod
 
         # Track every enrich_findings call and its argument lengths
         call_args: list[int] = []
@@ -228,7 +228,7 @@ class TestDeltaBoundary:
         Tech-debt findings appended by TechDebtPredictor must still have
         finding.owner set after the post-pipeline pass.
         """
-        from codecto.app.scan_service import ScanService
+        from venruk.app.scan_service import ScanService
 
         svc = ScanService(root_path=tmp_path)
         result = svc.scan()
@@ -263,8 +263,8 @@ class TestOwnershipValuePreservation:
         Scanner findings must have identical owners before and after
         the post-pipeline pass.
         """
-        from codecto.app.scan_service import ScanService
-        from codecto.intelligence import ownership as own_mod
+        from venruk.app.scan_service import ScanService
+        from venruk.intelligence import ownership as own_mod
 
         # owners set during EnrichmentStage (first call)
         owners_after_enrichment_stage: dict[str, str | None] = {}
@@ -306,8 +306,8 @@ class TestOwnershipValuePreservation:
         ownership_resolution_method metadata set by EnrichmentStage must
         be identical after scan() completes.
         """
-        from codecto.app.scan_service import ScanService
-        from codecto.intelligence import ownership as own_mod
+        from venruk.app.scan_service import ScanService
+        from venruk.intelligence import ownership as own_mod
 
         methods_after_enrichment: dict[str, str] = {}
         call_count = [0]
@@ -359,8 +359,8 @@ class TestSkipGuard:
         With an empty TechDebtReport, the post-pipeline OwnershipEngine
         instantiation must be skipped entirely.
         """
-        from codecto.app.scan_service import ScanService
-        from codecto.intelligence import ownership as own_mod
+        from venruk.app.scan_service import ScanService
+        from venruk.intelligence import ownership as own_mod
 
         instantiation_count = [0]
         original_init = own_mod.OwnershipEngine.__init__
@@ -370,13 +370,13 @@ class TestSkipGuard:
             original_init(self_engine, repo_root)
 
         # Mock TechDebtPredictor to return an empty report
-        from codecto.intelligence.tech_debt import TechDebtReport
+        from venruk.intelligence.tech_debt import TechDebtReport
 
         empty_report = TechDebtReport(god_classes=[], chokepoints=[], average_coupling=0.0)
 
         with patch.object(own_mod.OwnershipEngine, "__init__", counting_init):
             with patch(
-                "codecto.intelligence.tech_debt.TechDebtPredictor.predict",
+                "venruk.intelligence.tech_debt.TechDebtPredictor.predict",
                 return_value=empty_report,
             ):
                 svc = ScanService(root_path=tmp_path)

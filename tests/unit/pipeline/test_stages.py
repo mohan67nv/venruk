@@ -33,8 +33,8 @@ from unittest.mock import patch
 
 import pytest
 
-from codecto.core.config import CodeCTOConfig
-from codecto.core.models import (
+from venruk.core.config import VenrukConfig
+from venruk.core.models import (
     ConfidenceLevel,
     Finding,
     FindingCategory,
@@ -44,12 +44,12 @@ from codecto.core.models import (
     ScanMode,
     Severity,
 )
-from codecto.pipeline.context import PipelineContext
-from codecto.plugins.base import BaseScannerPlugin
-from codecto.plugins.registry import PluginRegistry
-from codecto.stages.correlation import CorrelationStage
-from codecto.stages.discovery import DiscoveryStage
-from codecto.stages.scanning import ScannerStage
+from venruk.pipeline.context import PipelineContext
+from venruk.plugins.base import BaseScannerPlugin
+from venruk.plugins.registry import PluginRegistry
+from venruk.stages.correlation import CorrelationStage
+from venruk.stages.discovery import DiscoveryStage
+from venruk.stages.scanning import ScannerStage
 
 
 # ── Shared helpers ─────────────────────────────────────────────────────────────
@@ -84,7 +84,7 @@ def _make_context(
 ) -> PipelineContext:
     ctx = PipelineContext(
         root_path=tmp_path,
-        config=CodeCTOConfig(),
+        config=VenrukConfig(),
         registry=registry or PluginRegistry(),
         modules=modules,
         profile=profile,
@@ -133,49 +133,49 @@ class ExplodingScanner(BaseScannerPlugin):
 
 class TestDiscoveryStage:
     def test_name_is_discovery(self) -> None:
-        assert DiscoveryStage(CodeCTOConfig()).name == "discovery"
+        assert DiscoveryStage(VenrukConfig()).name == "discovery"
 
     def test_manifest_populated_after_run(self, tmp_path: Path) -> None:
         (tmp_path / "app.py").write_text("x = 1\n")
         ctx = _make_context(tmp_path)
-        DiscoveryStage(CodeCTOConfig()).run(ctx)
+        DiscoveryStage(VenrukConfig()).run(ctx)
         assert ctx.manifest is not None
         assert ctx.manifest.root_path == str(tmp_path)
 
     def test_ignore_manager_populated_after_run(self, tmp_path: Path) -> None:
         ctx = _make_context(tmp_path)
-        DiscoveryStage(CodeCTOConfig()).run(ctx)
+        DiscoveryStage(VenrukConfig()).run(ctx)
         assert ctx.ignore_manager is not None
 
     def test_original_source_files_captured(self, tmp_path: Path) -> None:
         (tmp_path / "main.py").write_text("pass\n")
         ctx = _make_context(tmp_path)
-        DiscoveryStage(CodeCTOConfig()).run(ctx)
+        DiscoveryStage(VenrukConfig()).run(ctx)
         assert isinstance(ctx.original_source_files, list)
 
     def test_cached_findings_default_empty_on_cold_cache(self, tmp_path: Path) -> None:
         ctx = _make_context(tmp_path)
-        DiscoveryStage(CodeCTOConfig()).run(ctx)
+        DiscoveryStage(VenrukConfig()).run(ctx)
         assert ctx.cached_findings == []
 
     def test_scan_mode_upgraded_to_changed_when_changed_only(
         self, tmp_path: Path
     ) -> None:
         ctx = _make_context(tmp_path, changed_only=True)
-        with patch("codecto.stages.discovery.is_git_repo", return_value=False):
-            DiscoveryStage(CodeCTOConfig()).run(ctx)
+        with patch("venruk.stages.discovery.is_git_repo", return_value=False):
+            DiscoveryStage(VenrukConfig()).run(ctx)
         assert ctx.scan_mode == ScanMode.CHANGED
 
     def test_returns_context(self, tmp_path: Path) -> None:
         ctx = _make_context(tmp_path)
-        result = DiscoveryStage(CodeCTOConfig()).run(ctx)
+        result = DiscoveryStage(VenrukConfig()).run(ctx)
         assert result is ctx
 
     def test_stage_name_in_pipeline_timings(self, tmp_path: Path) -> None:
-        from codecto.pipeline.pipeline import ScanPipeline
+        from venruk.pipeline.pipeline import ScanPipeline
 
         ctx = _make_context(tmp_path)
-        ScanPipeline([DiscoveryStage(CodeCTOConfig())]).execute(ctx)
+        ScanPipeline([DiscoveryStage(VenrukConfig())]).execute(ctx)
         assert "discovery" in ctx.timings
 
 
@@ -183,20 +183,20 @@ class TestDiscoveryStage:
 
 class TestScannerStage:
     def test_name_is_scanning(self) -> None:
-        assert ScannerStage(CodeCTOConfig()).name == "scanning"
+        assert ScannerStage(VenrukConfig()).name == "scanning"
 
     def test_returns_context(self, tmp_path: Path) -> None:
         registry = PluginRegistry()
         registry.register(StubScanner())
         ctx = _scanner_ctx_with_manifest(tmp_path, registry=registry, modules=["stub"])
-        result = ScannerStage(CodeCTOConfig()).run(ctx)
+        result = ScannerStage(VenrukConfig()).run(ctx)
         assert result is ctx
 
     def test_scanner_names_set_from_modules(self, tmp_path: Path) -> None:
         registry = PluginRegistry()
         registry.register(StubScanner())
         ctx = _scanner_ctx_with_manifest(tmp_path, registry=registry, modules=["stub"])
-        ScannerStage(CodeCTOConfig()).run(ctx)
+        ScannerStage(VenrukConfig()).run(ctx)
         assert ctx.scanner_names == ["stub"]
 
     def test_scanner_findings_populated(self, tmp_path: Path) -> None:
@@ -204,7 +204,7 @@ class TestScannerStage:
         registry = PluginRegistry()
         registry.register(StubScanner(findings=[f]))
         ctx = _scanner_ctx_with_manifest(tmp_path, registry=registry, modules=["stub"])
-        ScannerStage(CodeCTOConfig()).run(ctx)
+        ScannerStage(VenrukConfig()).run(ctx)
         assert any(r.rule_id == "TEST-001" for r in ctx.scanner_findings)
 
     def test_scanner_findings_not_deduplicated(self, tmp_path: Path) -> None:
@@ -216,7 +216,7 @@ class TestScannerStage:
         registry = PluginRegistry()
         registry.register(StubScanner(findings=[f1, f2]))
         ctx = _scanner_ctx_with_manifest(tmp_path, registry=registry, modules=["stub"])
-        ScannerStage(CodeCTOConfig()).run(ctx)
+        ScannerStage(VenrukConfig()).run(ctx)
 
         # Both copies must survive into scanner_findings
         dup_findings = [r for r in ctx.scanner_findings if r.rule_id == "DUP-001"]
@@ -230,12 +230,12 @@ class TestScannerStage:
         registry.register(StubScanner())
         ctx = _scanner_ctx_with_manifest(tmp_path, registry=registry, modules=["stub"])
         ctx.cached_findings = [cached]
-        ScannerStage(CodeCTOConfig()).run(ctx)
+        ScannerStage(VenrukConfig()).run(ctx)
         assert any(r.rule_id == "CACHED-001" for r in ctx.scanner_findings)
 
     def test_missing_scanner_does_not_crash(self, tmp_path: Path) -> None:
         ctx = _scanner_ctx_with_manifest(tmp_path, modules=["does-not-exist"])
-        ScannerStage(CodeCTOConfig()).run(ctx)
+        ScannerStage(VenrukConfig()).run(ctx)
         assert ctx.scanner_findings == []
 
     def test_exploding_scanner_appends_error_not_raise(
@@ -244,11 +244,11 @@ class TestScannerStage:
         registry = PluginRegistry()
         registry.register(ExplodingScanner())
         ctx = _scanner_ctx_with_manifest(tmp_path, registry=registry, modules=["boom"])
-        ScannerStage(CodeCTOConfig()).run(ctx)
+        ScannerStage(VenrukConfig()).run(ctx)
         assert any("boom" in e for e in ctx.errors)
 
     def test_default_modules_used_when_none_given(self, tmp_path: Path) -> None:
-        from codecto.core.constants import QUICK_SCAN_MODULES
+        from venruk.core.constants import QUICK_SCAN_MODULES
 
         ctx = _scanner_ctx_with_manifest(tmp_path)
         registry = PluginRegistry()
@@ -267,7 +267,7 @@ class TestScannerStage:
             registry.register(_S())
 
         ctx.registry = registry
-        ScannerStage(CodeCTOConfig()).run(ctx)
+        ScannerStage(VenrukConfig()).run(ctx)
         assert set(ctx.scanner_names) == set(QUICK_SCAN_MODULES)
 
     def test_findings_field_not_written_by_scanner_stage(self, tmp_path: Path) -> None:
@@ -276,7 +276,7 @@ class TestScannerStage:
         registry = PluginRegistry()
         registry.register(StubScanner(findings=[f]))
         ctx = _scanner_ctx_with_manifest(tmp_path, registry=registry, modules=["stub"])
-        ScannerStage(CodeCTOConfig()).run(ctx)
+        ScannerStage(VenrukConfig()).run(ctx)
         assert ctx.findings == []  # still default — CorrelationStage not run yet
 
 
@@ -473,7 +473,7 @@ class TestScannerCorrelationRegression:
         ctx = _scanner_ctx_with_manifest(tmp_path, registry=registry, modules=["stub"])
         if cached:
             ctx.cached_findings = cached
-        ScannerStage(CodeCTOConfig()).run(ctx)
+        ScannerStage(VenrukConfig()).run(ctx)
         CorrelationStage().run(ctx)
         return ctx
 

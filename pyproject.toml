@@ -3,14 +3,14 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "codecto"
+name = "venruk"
 version = "0.1.0"
-description = "CodeCTO — CTO-in-a-Box: A unified, modular, developer-first code auditing platform."
+description = "Venruk — CTO-in-a-Box: A unified, modular, developer-first code auditing platform."
 readme = "README.md"
 license = {text = "Apache-2.0"}
 requires-python = ">=3.12"
 authors = [
-    {name = "CodeCTO Team"},
+    {name = "Venruk Team"},
 ]
 keywords = [
     "security", "sast", "code-quality", "devops", "devsecops",
@@ -108,35 +108,35 @@ dev = [
 
 # All extras
 all = [
-    "codecto[ai,dashboard,treesitter,dev]",
+    "venruk[ai,dashboard,treesitter,dev]",
 ]
 
 [project.scripts]
-codecto = "codecto.cli.app:main"
+venruk = "venruk.cli.app:main"
 
-[project.entry-points."codecto.plugins"]
+[project.entry-points."venruk.plugins"]
 # Built-in scanners registered as plugins
-secrets = "codecto.scanners.secrets:SecretsScanner"
-quality = "codecto.scanners.quality:QualityScanner"
-sast = "codecto.scanners.sast:SASTScanner"
-dependencies = "codecto.scanners.dependencies:DependencyScanner"
-architecture = "codecto.scanners.architecture:ArchitectureScanner"
-config_audit = "codecto.scanners.config_audit:ConfigAuditScanner"
-docker = "codecto.scanners.docker.scanner:DockerScanner"
-kubernetes = "codecto.scanners.kubernetes.scanner:KubernetesScanner"
-terraform = "codecto.scanners.iac.scanner:TerraformScanner"
-external = "codecto.scanners.external.plugin:ExternalScannerPlugin"
+secrets = "venruk.scanners.secrets:SecretsScanner"
+quality = "venruk.scanners.quality:QualityScanner"
+sast = "venruk.scanners.sast:SASTScanner"
+dependencies = "venruk.scanners.dependencies:DependencyScanner"
+architecture = "venruk.scanners.architecture:ArchitectureScanner"
+config_audit = "venruk.scanners.config_audit:ConfigAuditScanner"
+docker = "venruk.scanners.docker.scanner:DockerScanner"
+kubernetes = "venruk.scanners.kubernetes.scanner:KubernetesScanner"
+terraform = "venruk.scanners.iac.scanner:TerraformScanner"
+external = "venruk.scanners.external.plugin:ExternalScannerPlugin"
 
 [project.urls]
-Homepage = "https://github.com/codecto/codecto"
-Documentation = "https://codecto.dev/docs"
-Repository = "https://github.com/codecto/codecto"
-Issues = "https://github.com/codecto/codecto/issues"
+Homepage = "https://github.com/venruk/venruk"
+Documentation = "https://venruk.dev/docs"
+Repository = "https://github.com/venruk/venruk"
+Issues = "https://github.com/venruk/venruk/issues"
 
 # ─── Tool Configuration ────────────────────────────────────────
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/codecto"]
+packages = ["src/venruk"]
 
 [tool.ruff]
 target-version = "py312"
@@ -159,7 +159,7 @@ select = [
 ignore = ["E501"]  # line length handled by formatter
 
 [tool.ruff.lint.isort]
-known-first-party = ["codecto"]
+known-first-party = ["venruk"]
 
 [tool.ruff.format]
 quote-style = "double"
@@ -180,11 +180,11 @@ python_version = "3.12"
 strict = true
 warn_return_any = true
 warn_unused_configs = true
-packages = ["codecto"]
+packages = ["venruk"]
 mypy_path = "src"
 
 [tool.coverage.run]
-source = ["src/codecto"]
+source = ["src/venruk"]
 omit = ["tests/*"]
 
 [tool.coverage.report]

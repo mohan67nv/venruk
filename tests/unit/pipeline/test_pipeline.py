@@ -17,12 +17,12 @@ from pathlib import Path
 
 import pytest
 
-from codecto.core.config import CodeCTOConfig
-from codecto.core.models import ScanMode
-from codecto.pipeline.base import PipelineStage
-from codecto.pipeline.context import PipelineContext
-from codecto.pipeline.pipeline import ScanPipeline
-from codecto.plugins.registry import PluginRegistry
+from venruk.core.config import VenrukConfig
+from venruk.core.models import ScanMode
+from venruk.pipeline.base import PipelineStage
+from venruk.pipeline.context import PipelineContext
+from venruk.pipeline.pipeline import ScanPipeline
+from venruk.plugins.registry import PluginRegistry
 
 
 # ── Stub stages ──────────────────────────────────────────────────────────────
@@ -83,7 +83,7 @@ class ScanModeWriterStage:
 def ctx(tmp_path: Path) -> PipelineContext:
     return PipelineContext(
         root_path=tmp_path,
-        config=CodeCTOConfig(),
+        config=VenrukConfig(),
         registry=PluginRegistry(),
     )
 

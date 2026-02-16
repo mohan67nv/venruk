@@ -25,17 +25,17 @@ from unittest.mock import patch
 
 import pytest
 
-from codecto.core.models import (
+from venruk.core.models import (
     ConfidenceLevel,
     Finding,
     FindingCategory,
     Location,
     Severity,
 )
-from codecto.intelligence.analysis_provenance import AnalysisEvidence, EvidenceKind
-from codecto.intelligence.graph import EdgeType, KnowledgeGraph, NodeType
-from codecto.intelligence.graph_ids import GraphIdResolver
-from codecto.intelligence.ownership_graph import (
+from venruk.intelligence.analysis_provenance import AnalysisEvidence, EvidenceKind
+from venruk.intelligence.graph import EdgeType, KnowledgeGraph, NodeType
+from venruk.intelligence.graph_ids import GraphIdResolver
+from venruk.intelligence.ownership_graph import (
     OwnershipBuildResult,
     OwnershipGraphBuilder,
     files_for_owner,
@@ -577,7 +577,7 @@ class TestMissingLocation:
         assert result.owns_edge_count == 1
 
     def test_no_responsible_for_when_empty_path(self):
-        from codecto.core.models import Location
+        from venruk.core.models import Location
         graph = _make_graph()
         f = _make_finding(owner="@team", method="CODEOWNERS")
         f.location = Location(file_path="", start_line=1, end_line=1)

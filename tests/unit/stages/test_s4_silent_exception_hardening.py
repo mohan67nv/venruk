@@ -67,18 +67,18 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from codecto.pipeline.context import PipelineContext
-from codecto.plugins.registry import PluginRegistry
-from codecto.stages.scanning import ScannerStage
-from codecto.core.config import CodeCTOConfig
+from venruk.pipeline.context import PipelineContext
+from venruk.plugins.registry import PluginRegistry
+from venruk.stages.scanning import ScannerStage
+from venruk.core.config import VenrukConfig
 
 
 # ──────────────────────────────────────────────────────────────────────────────
 # Helpers
 # ──────────────────────────────────────────────────────────────────────────────
 
-def _make_empty_config() -> CodeCTOConfig:
-    return CodeCTOConfig()
+def _make_empty_config() -> VenrukConfig:
+    return VenrukConfig()
 
 
 def _make_context(root: Path | None = None, registry: PluginRegistry | None = None) -> PipelineContext:
@@ -106,8 +106,8 @@ class TestExistingCoverageVerification:
 
     def test_enrichment_stage_sets_failed_status_on_swallowed_exception(self) -> None:
         """EnrichmentStage records status='failed' when _run_enrichment raises."""
-        from codecto.stages.enrichment import EnrichmentStage
-        from codecto.core.models import Finding, Severity, FindingCategory, Location, ConfidenceLevel
+        from venruk.stages.enrichment import EnrichmentStage
+        from venruk.core.models import Finding, Severity, FindingCategory, Location, ConfidenceLevel
 
         ctx = _make_context()
         ctx.findings = [
@@ -125,7 +125,7 @@ class TestExistingCoverageVerification:
         ]
 
         with patch(
-            "codecto.stages.enrichment.EnrichmentStage._run_enrichment",
+            "venruk.stages.enrichment.EnrichmentStage._run_enrichment",
             side_effect=RuntimeError("boom"),
         ):
             EnrichmentStage().run(ctx)
@@ -135,14 +135,14 @@ class TestExistingCoverageVerification:
 
     def test_risk_stage_sets_failed_status_on_swallowed_exception(self) -> None:
         """RiskStage records status='failed' when _run_analysis raises."""
-        from codecto.stages.risk import RiskStage
+        from venruk.stages.risk import RiskStage
         from unittest.mock import MagicMock
 
         ctx = _make_context()
         ctx.graph = MagicMock()  # non-None so skipped guard doesn't fire
 
         with patch(
-            "codecto.stages.risk.RiskStage._run_analysis",
+            "venruk.stages.risk.RiskStage._run_analysis",
             side_effect=RuntimeError("analysis boom"),
         ):
             RiskStage().run(ctx)
@@ -152,7 +152,7 @@ class TestExistingCoverageVerification:
 
     def test_enrichment_stage_sets_skipped_status_on_no_findings(self) -> None:
         """EnrichmentStage records status='skipped' when findings list is empty."""
-        from codecto.stages.enrichment import EnrichmentStage
+        from venruk.stages.enrichment import EnrichmentStage
 
         ctx = _make_context()
         ctx.findings = []
@@ -161,7 +161,7 @@ class TestExistingCoverageVerification:
 
     def test_risk_stage_sets_skipped_status_on_no_graph(self) -> None:
         """RiskStage records status='skipped' when context.graph is None."""
-        from codecto.stages.risk import RiskStage
+        from venruk.stages.risk import RiskStage
 
         ctx = _make_context()
         ctx.graph = None
@@ -201,11 +201,11 @@ class TestPluginLoadFailureLogging:
         ctx = _make_context(registry=registry)
 
         with (
-            patch("codecto.stages.scanning.load_plugins", side_effect=RuntimeError("ep broken")),
-            patch("codecto.stages.scanning.load_builtin_plugins") as mock_builtins,
+            patch("venruk.stages.scanning.load_plugins", side_effect=RuntimeError("ep broken")),
+            patch("venruk.stages.scanning.load_builtin_plugins") as mock_builtins,
             patch.object(stage, "_resolve_modules", return_value=[]),
             patch.object(stage, "_execute_scanners", return_value=[]),
-            patch("codecto.stages.scanning.logger") as mock_logger,
+            patch("venruk.stages.scanning.logger") as mock_logger,
         ):
             mock_builtins.return_value = registry
             stage.run(ctx)
@@ -229,11 +229,11 @@ class TestPluginLoadFailureLogging:
         error_msg = "entry_point_load_exploded_uniquely_xyz"
 
         with (
-            patch("codecto.stages.scanning.load_plugins", side_effect=RuntimeError(error_msg)),
-            patch("codecto.stages.scanning.load_builtin_plugins", return_value=registry),
+            patch("venruk.stages.scanning.load_plugins", side_effect=RuntimeError(error_msg)),
+            patch("venruk.stages.scanning.load_builtin_plugins", return_value=registry),
             patch.object(stage, "_resolve_modules", return_value=[]),
             patch.object(stage, "_execute_scanners", return_value=[]),
-            patch("codecto.stages.scanning.logger") as mock_logger,
+            patch("venruk.stages.scanning.logger") as mock_logger,
         ):
             stage.run(ctx)
 
@@ -255,8 +255,8 @@ class TestPluginLoadFailureLogging:
         ctx = _make_context(registry=registry)
 
         with (
-            patch("codecto.stages.scanning.load_plugins", side_effect=RuntimeError("ep broken")),
-            patch("codecto.stages.scanning.load_builtin_plugins") as mock_builtins,
+            patch("venruk.stages.scanning.load_plugins", side_effect=RuntimeError("ep broken")),
+            patch("venruk.stages.scanning.load_builtin_plugins") as mock_builtins,
             patch.object(stage, "_resolve_modules", return_value=[]),
             patch.object(stage, "_execute_scanners", return_value=[]),
         ):
@@ -282,10 +282,10 @@ class TestPluginLoadFailureLogging:
             return reg
 
         with (
-            patch("codecto.stages.scanning.load_plugins", side_effect=_succeed),
+            patch("venruk.stages.scanning.load_plugins", side_effect=_succeed),
             patch.object(stage, "_resolve_modules", return_value=[]),
             patch.object(stage, "_execute_scanners", return_value=[]),
-            patch("codecto.stages.scanning.logger") as mock_logger,
+            patch("venruk.stages.scanning.logger") as mock_logger,
         ):
             stage.run(ctx)
 
@@ -315,8 +315,8 @@ class TestNonRegression:
         ctx = _make_context(registry=registry)
 
         with (
-            patch("codecto.stages.scanning.load_plugins", side_effect=RuntimeError("boom")),
-            patch("codecto.stages.scanning.load_builtin_plugins", return_value=registry),
+            patch("venruk.stages.scanning.load_plugins", side_effect=RuntimeError("boom")),
+            patch("venruk.stages.scanning.load_builtin_plugins", return_value=registry),
             patch.object(stage, "_resolve_modules", return_value=[]),
             patch.object(stage, "_execute_scanners", return_value=[]),
         ):
@@ -338,7 +338,7 @@ class TestNonRegression:
         fake_plugin.configure = MagicMock()
         registry._plugins["crash_scanner"] = fake_plugin
 
-        from codecto.core.models import ScanContext, ProjectManifest
+        from venruk.core.models import ScanContext, ProjectManifest
 
         scan_ctx = ScanContext(
             manifest=ProjectManifest(root_path="/tmp", source_files=[]),
@@ -365,8 +365,8 @@ class TestNonRegression:
         ctx = _make_context(registry=registry)
 
         with (
-            patch("codecto.stages.scanning.load_plugins") as mock_load,
-            patch("codecto.stages.scanning.load_builtin_plugins") as mock_builtins,
+            patch("venruk.stages.scanning.load_plugins") as mock_load,
+            patch("venruk.stages.scanning.load_builtin_plugins") as mock_builtins,
             patch.object(stage, "_resolve_modules", return_value=[]),
             patch.object(stage, "_execute_scanners", return_value=[]),
         ):
@@ -380,8 +380,8 @@ class TestNonRegression:
         P1.4a coverage of EnrichmentStage and RiskStage must not regress.
         Stage diagnostics must still be correctly populated.
         """
-        from codecto.stages.enrichment import EnrichmentStage
-        from codecto.stages.risk import RiskStage
+        from venruk.stages.enrichment import EnrichmentStage
+        from venruk.stages.risk import RiskStage
 
         # EnrichmentStage empty-findings → skipped
         ctx1 = _make_context()
