@@ -38,7 +38,7 @@ from pathlib import Path
 
 import pytest
 
-from codecto.core.models import (
+from venruk.core.models import (
     ConfidenceLevel,
     Finding,
     FindingCategory,
@@ -233,7 +233,7 @@ class TestJsonReportIntegration:
         generate_json_report() must include metadata in its output.
         json_report.py calls result.to_dict() so this is a direct consequence of B1.
         """
-        from codecto.reports.json_report import generate_json_report
+        from venruk.reports.json_report import generate_json_report
 
         result = _make_result_with_full_metadata()
         json_str = generate_json_report(result)

@@ -1,4 +1,4 @@
-from codecto.core.models import (
+from venruk.core.models import (
     ConfidenceLevel,
     Finding,
     FindingCategory,
@@ -6,7 +6,7 @@ from codecto.core.models import (
     Location,
     Severity,
 )
-from codecto.scoring.engine import _clamp, calculate_scores, score_to_grade
+from venruk.scoring.engine import _clamp, calculate_scores, score_to_grade
 
 
 def test_clamp():

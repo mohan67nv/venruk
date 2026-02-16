@@ -1,4 +1,4 @@
-# CodeCTO — Changelog
+# Venruk — Changelog
 
 All notable changes to this project will be documented in this file.
 
@@ -16,6 +16,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CLI shell with Typer + Rich (scan, init, config, report commands)
 - Orchestrator with profile system and parallel execution
 - Scoring engine with weighted formulas and letter grades
-- Configuration system (`.codecto.yml` with defaults)
+- Configuration system (`.venruk.yml` with defaults)
 - Logging with structlog
 - Git integration for incremental scanning

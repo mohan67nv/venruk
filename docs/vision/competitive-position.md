@@ -1,7 +1,7 @@
-# CodeCTO — Current State vs. Competitive Landscape
+# Venruk — Current State vs. Competitive Landscape
 ## Where We Stand: Honest Assessment
 
-> **Purpose:** This document measures CodeCTO's current implementation against the 14-layer vision and compares our position against the competitive landscape. It is a navigation instrument, not a marketing document. Every claim is grounded in what is actually built and shipped as of June 2026.
+> **Purpose:** This document measures Venruk's current implementation against the 14-layer vision and compares our position against the competitive landscape. It is a navigation instrument, not a marketing document. Every claim is grounded in what is actually built and shipped as of June 2026.
 
 **Date:** June 2026  
 **Test Suite:** 2,722 passing, 0 failures  
@@ -65,7 +65,7 @@ Layer 14  Engineering Memory          ██░░░░░░░░  15%  Found
 **What is built:**
 - `CorrelationEngine` + `CorrelationStage` — fully operational
 - Fingerprint-based deduplication
-- Ignore rule application (`.codecto-ignore`)
+- Ignore rule application (`.venruk-ignore`)
 - Root-cause grouping
 - Evidence merging from multiple scanners
 - Correlation statistics surfaced in `ScanResult.metadata`
@@ -114,7 +114,7 @@ Layer 14  Engineering Memory          ██░░░░░░░░  15%  Found
 - `AttackPathBuilder` — constructs ordered attack paths from entrypoints to vulnerable nodes
 - Path scoring and sorting
 - `AttackSimulationEngine` — blast radius simulation
-- `codecto attack-path` CLI command
+- `venruk attack-path` CLI command
 - Attack path summary in `ScanResult.metadata["reachability"]`
 
 **Gap:**
@@ -131,7 +131,7 @@ Layer 14  Engineering Memory          ██░░░░░░░░  15%  Found
 - P0.6a memoization (eliminates redundant git subprocesses)
 - P0.6b delta-only enrichment
 - `OwnershipGraphBuilder` — TEAM/OWNER nodes, OWNS/RESPONSIBLE_FOR edges
-- `codecto owner` CLI command
+- `venruk owner` CLI command
 - Ownership summary in `ScanResult.metadata["ownership"]`
 
 **Gap:**
@@ -149,7 +149,7 @@ Layer 14  Engineering Memory          ██░░░░░░░░  15%  Found
 - `RiskAttributionReport` with `OwnerRiskSummary` per owner
 - `metadata["risk_attribution"]` and `metadata["risk_attribution_v2"]` both in `ScanResult`
 - `findings_scope` tag for transparency about population differences
-- `codecto owner` consumes risk attribution
+- `venruk owner` consumes risk attribution
 
 **Gap:**
 - Dual-engine architecture (legacy + D2) is a known technical debt (S7)
@@ -163,7 +163,7 @@ Layer 14  Engineering Memory          ██░░░░░░░░  15%  Found
 **What is built:**
 - `ArchitectureScanner` — anti-pattern detection
 - `TechDebtPredictor` — god class detection, chokepoint analysis, coupling metrics
-- `codecto tech-debt` CLI command
+- `venruk tech-debt` CLI command
 - Tech-debt findings appended to scan results
 
 **Gap:**
@@ -178,7 +178,7 @@ Layer 14  Engineering Memory          ██░░░░░░░░  15%  Found
 
 **What is built:**
 - Per-owner risk scores visible in `metadata["risk_attribution"]`
-- `codecto owner` shows which team owns what
+- `venruk owner` shows which team owns what
 - Dashboard has per-finding ownership visibility
 
 **Gap:** No team-level trend tracking, no ownership gap alerting, no velocity metrics, no organizational benchmark.
@@ -207,7 +207,7 @@ Layer 14  Engineering Memory          ██░░░░░░░░  15%  Found
 
 **What is built:**
 - `CopilotContextBuilder` — full graph-backed context assembly
-- `codecto copilot` CLI interactive mode
+- `venruk copilot` CLI interactive mode
 - AI provider support: DeepSeek, GLM-5.2, Local fallback
 - Graph-context-injected queries
 
@@ -225,7 +225,7 @@ Layer 14  Engineering Memory          ██░░░░░░░░  15%  Found
 - `FixEngine` — auto-fix orchestration
 - `FixValidator` — correctness validation
 - `ValidationPipeline` — multi-step validation
-- `codecto fix` CLI command
+- `venruk fix` CLI command
 - `github_pr.py` — PR creation integration
 
 **Gap:**
@@ -261,7 +261,7 @@ Layer 14  Engineering Memory          ██░░░░░░░░  15%  Found
 HIGH  │  Snyk / Dependabot     │  Endor Labs, Ox Security
       │  (Dep scanning only)   │  (Reachability + exposure mgmt)
 SCAN  │                        │
-DEPTH │  Checkov / KICS         │  ◆ CodeCTO (current)
+DEPTH │  Checkov / KICS         │  ◆ Venruk (current)
       │  (IaC only)            │  (Detection + Graph + Reachability
       │                        │   + Ownership + Risk + Copilot)
       ├─────────────────────────┤
@@ -278,7 +278,7 @@ DEPTH │   no intelligence)      │
 
 #### vs. Semgrep
 
-| Dimension | Semgrep | CodeCTO |
+| Dimension | Semgrep | Venruk |
 |---|---|---|
 | SAST detection depth | ★★★★★ (best-in-class rules engine) | ★★★☆☆ (Python-focused, expanding) |
 | Multi-language | ★★★★★ (30+ languages) | ★★☆☆☆ (Python primary) |
@@ -293,13 +293,13 @@ DEPTH │   no intelligence)      │
 | Enterprise pricing | $$$ | OSS + Enterprise tier |
 | **Summary** | Best SAST rules engine | Best intelligence layer |
 
-**Our position:** Semgrep wins on raw detection breadth today. We win on everything after detection. Long-term: CodeCTO native SAST must close the gap; we can also integrate Semgrep as an external source.
+**Our position:** Semgrep wins on raw detection breadth today. We win on everything after detection. Long-term: Venruk native SAST must close the gap; we can also integrate Semgrep as an external source.
 
 ---
 
 #### vs. CodeQL
 
-| Dimension | CodeQL | CodeCTO |
+| Dimension | CodeQL | Venruk |
 |---|---|---|
 | Semantic analysis depth | ★★★★★ (taint tracking, dataflow) | ★★★☆☆ (call graph, no taint yet) |
 | Multi-language | ★★★★★ (C/C++, Java, Python, JS, etc.) | ★★☆☆☆ (Python primary) |
@@ -319,7 +319,7 @@ DEPTH │   no intelligence)      │
 
 #### vs. Trivy
 
-| Dimension | Trivy | CodeCTO |
+| Dimension | Trivy | Venruk |
 |---|---|---|
 | Container scanning | ★★★★★ | ✓ Basic |
 | Dependency CVEs | ★★★★★ | ★★★ (growing) |
@@ -338,7 +338,7 @@ DEPTH │   no intelligence)      │
 
 #### vs. Checkov / Bandit
 
-| Dimension | Checkov / Bandit | CodeCTO |
+| Dimension | Checkov / Bandit | Venruk |
 |---|---|---|
 | IaC/Python detection | ★★★★ | ★★★ |
 | Intelligence layer | ✗ None | ★★★★ |
@@ -353,7 +353,7 @@ DEPTH │   no intelligence)      │
 
 #### vs. Endor Labs / Ox Security (Exposure Management)
 
-| Dimension | Endor Labs / Ox | CodeCTO |
+| Dimension | Endor Labs / Ox | Venruk |
 |---|---|---|
 | Dependency reachability | ★★★★★ (best-in-class) | ★★★ |
 | Supply chain risk | ★★★★★ | ★★★ |
@@ -371,7 +371,7 @@ DEPTH │   no intelligence)      │
 
 #### vs. LinearB / Code Climate (Developer Intelligence)
 
-| Dimension | LinearB / Code Climate | CodeCTO |
+| Dimension | LinearB / Code Climate | Venruk |
 |---|---|---|
 | DORA metrics | ★★★★★ | ✗ Not built |
 | PR velocity tracking | ★★★★★ | ✗ Not built |
@@ -381,13 +381,13 @@ DEPTH │   no intelligence)      │
 | Risk intelligence | ✗ No | ✓ Yes |
 | **Summary** | Engineering velocity metrics | Engineering risk intelligence |
 
-**Our position:** These tools measure how fast teams ship. We measure what risk they're shipping. Both matter to CTOs. The long-term opportunity is combining both views in CodeCTO's Executive Intelligence layer (Layer 11).
+**Our position:** These tools measure how fast teams ship. We measure what risk they're shipping. Both matter to CTOs. The long-term opportunity is combining both views in Venruk's Executive Intelligence layer (Layer 11).
 
 ---
 
 #### vs. Sourcegraph / Qwiet AI (Code Graph Companies)
 
-| Dimension | Sourcegraph / Qwiet | CodeCTO |
+| Dimension | Sourcegraph / Qwiet | Venruk |
 |---|---|---|
 | Code search | ★★★★★ | ✗ Not a search tool |
 | Graph traversal queries | ★★★★ | ★★★ (intelligence-focused) |
@@ -398,13 +398,13 @@ DEPTH │   no intelligence)      │
 | OSS | ✓ OSS available | ✓ OSS |
 | **Summary** | Code navigation tools | Security intelligence platform |
 
-**Our position:** Sourcegraph is a code navigation and developer productivity tool. Qwiet is the closest competitor to CodeCTO in the graph + security space. We are more full-stack (detection through fix). Qwiet is ahead on enterprise sales and Java/C++ support.
+**Our position:** Sourcegraph is a code navigation and developer productivity tool. Qwiet is the closest competitor to Venruk in the graph + security space. We are more full-stack (detection through fix). Qwiet is ahead on enterprise sales and Java/C++ support.
 
 ---
 
 ## Part 3 — Honest Strengths and Gaps
 
-### Where CodeCTO is Ahead of Most Competitors
+### Where Venruk is Ahead of Most Competitors
 
 1. **Full-stack architecture:** Detection → Graph → Reachability → Attack Paths → Ownership → Risk → Copilot → Fix Agent is a complete pipeline. No single competitor owns this end-to-end.
 
@@ -412,7 +412,7 @@ DEPTH │   no intelligence)      │
 
 3. **Ownership-aware risk:** Combining code-level ownership resolution (CODEOWNERS + git blame) with risk attribution per owner is rare in the market. Most tools show "who wrote the file" but not "who is responsible for this risk."
 
-4. **OSS accessibility:** Enterprise exposure management platforms (Endor, Ox, ArmorCode) are commercial-only and require enterprise contracts. CodeCTO is OSS-first.
+4. **OSS accessibility:** Enterprise exposure management platforms (Endor, Ox, ArmorCode) are commercial-only and require enterprise contracts. Venruk is OSS-first.
 
 5. **Pipeline observability:** The `metadata["pipeline"]` with per-stage timing and truthful status reporting (success/skipped/failed) is production-grade operational observability most CLI tools don't provide.
 
@@ -467,13 +467,13 @@ DEPTH │   no intelligence)      │
 
 ## Conclusion
 
-CodeCTO V1.0 is the foundation of an Engineering Intelligence Platform, not just another scanner.
+Venruk V1.0 is the foundation of an Engineering Intelligence Platform, not just another scanner.
 
 We have already built what most competitors have not: a full-stack pipeline from detection through graph-backed intelligence to AI copilot and fix agent. That is the moat.
 
 The immediate work is solidifying what exists (V1.1: dashboard write path, B3 fix, multi-language preview) and benchmarking the native detection engines against industry leaders.
 
-The medium-term work is expanding detection breadth (JavaScript, TypeScript, Java) and building the organizational intelligence and predictive layers that will make CodeCTO indispensable to engineering leaders, not just security engineers.
+The medium-term work is expanding detection breadth (JavaScript, TypeScript, Java) and building the organizational intelligence and predictive layers that will make Venruk indispensable to engineering leaders, not just security engineers.
 
 The long-term work is becoming the system where engineering decisions are made.
 

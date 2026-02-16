@@ -3,8 +3,8 @@ Unit tests for Phase 2 parsers (PythonAstParser + TreeSitterParser).
 """
 import pytest
 
-from codecto.parsers.python_ast import PythonAstParser
-from codecto.parsers.tree_sitter_parser import TreeSitterParser
+from venruk.parsers.python_ast import PythonAstParser
+from venruk.parsers.tree_sitter_parser import TreeSitterParser
 
 SIMPLE_CODE = """
 import os

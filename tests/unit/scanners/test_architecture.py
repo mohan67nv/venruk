@@ -1,5 +1,5 @@
 import textwrap
-from codecto.scanners.architecture.coupling import (
+from venruk.scanners.architecture.coupling import (
     analyse_class_metrics,
     analyse_module_metrics,
 )

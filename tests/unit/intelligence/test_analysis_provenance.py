@@ -27,12 +27,12 @@ import json
 
 import pytest
 
-from codecto.intelligence.analysis_provenance import (
+from venruk.intelligence.analysis_provenance import (
     AnalysisEvidence,
     EvidenceKind,
     EvidenceRef,
 )
-from codecto.intelligence.reachability_models import (
+from venruk.intelligence.reachability_models import (
     AttackPath,
     EdgeDescriptor,
     ReachabilityConfidence,

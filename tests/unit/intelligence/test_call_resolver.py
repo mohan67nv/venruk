@@ -31,7 +31,7 @@ import json
 
 import pytest
 
-from codecto.intelligence.call_resolver import (
+from venruk.intelligence.call_resolver import (
     DYNAMIC_CALL_NAMES,
     CallResolver,
     _classify,
@@ -39,9 +39,9 @@ from codecto.intelligence.call_resolver import (
     _IMPACT_DYNAMIC,
     _IMPACT_MISSING,
 )
-from codecto.intelligence.graph import EdgeType, KnowledgeGraph, NodeType
-from codecto.intelligence.graph_ids import GraphIdResolver
-from codecto.intelligence.reachability_models import UnresolvedCallReason
+from venruk.intelligence.graph import EdgeType, KnowledgeGraph, NodeType
+from venruk.intelligence.graph_ids import GraphIdResolver
+from venruk.intelligence.reachability_models import UnresolvedCallReason
 
 
 # ── Graph builder helpers ─────────────────────────────────────────────────────
@@ -277,7 +277,7 @@ class TestDeterministicOrdering:
         """Corner case: same caller_node_id and callee_name — sort by reason.value."""
         # In practice this shouldn't arise (same caller can't have two reasons for
         # the same callee), but the sort key includes reason for completeness.
-        from codecto.intelligence.reachability_models import UnresolvedCall
+        from venruk.intelligence.reachability_models import UnresolvedCall
         ucs = [
             UnresolvedCall("a", "fn", "src/a.py", UnresolvedCallReason.MISSING_SYMBOL),
             UnresolvedCall("a", "fn", "src/a.py", UnresolvedCallReason.AMBIGUOUS_MATCH),
@@ -338,7 +338,7 @@ class TestSerializationCompatibility:
         assert json.dumps(result[0].to_dict())
 
     def test_from_dict_round_trip(self) -> None:
-        from codecto.intelligence.reachability_models import UnresolvedCall
+        from venruk.intelligence.reachability_models import UnresolvedCall
         g = _graph()
         _add_func(g, "src/a.py", "fn", calls=["missing_fn"])
         original = CallResolver().resolve(g)[0]

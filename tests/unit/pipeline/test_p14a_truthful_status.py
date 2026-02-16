@@ -45,8 +45,8 @@ from unittest.mock import patch
 
 import pytest
 
-from codecto.core.config import CodeCTOConfig
-from codecto.core.models import (
+from venruk.core.config import VenrukConfig
+from venruk.core.models import (
     ConfidenceLevel,
     Finding,
     FindingCategory,
@@ -54,9 +54,9 @@ from codecto.core.models import (
     ScanMode,
     Severity,
 )
-from codecto.pipeline.context import PipelineContext
-from codecto.pipeline.pipeline import ScanPipeline
-from codecto.plugins.registry import PluginRegistry
+from venruk.pipeline.context import PipelineContext
+from venruk.pipeline.pipeline import ScanPipeline
+from venruk.plugins.registry import PluginRegistry
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -66,7 +66,7 @@ from codecto.plugins.registry import PluginRegistry
 def _ctx(tmp_path: Path) -> PipelineContext:
     return PipelineContext(
         root_path=tmp_path,
-        config=CodeCTOConfig(),
+        config=VenrukConfig(),
         registry=PluginRegistry(),
     )
 
@@ -94,7 +94,7 @@ def _risk_ctx_no_graph(tmp_path: Path) -> PipelineContext:
 
 def _risk_ctx_with_graph(tmp_path: Path) -> PipelineContext:
     """Context with a real (empty) graph so RiskStage runs analysis."""
-    from codecto.intelligence.graph import KnowledgeGraph
+    from venruk.intelligence.graph import KnowledgeGraph
     ctx = _ctx(tmp_path)
     ctx.graph = KnowledgeGraph()
     ctx.findings = [_make_finding()]
@@ -103,7 +103,7 @@ def _risk_ctx_with_graph(tmp_path: Path) -> PipelineContext:
 
 def _enrichment_ctx_no_findings(tmp_path: Path) -> PipelineContext:
     """Context with empty findings that triggers EnrichmentStage's skip path."""
-    from codecto.intelligence.graph import KnowledgeGraph
+    from venruk.intelligence.graph import KnowledgeGraph
     ctx = _ctx(tmp_path)
     ctx.graph = KnowledgeGraph()
     ctx.findings = []
@@ -112,7 +112,7 @@ def _enrichment_ctx_no_findings(tmp_path: Path) -> PipelineContext:
 
 def _enrichment_ctx_with_findings(tmp_path: Path) -> PipelineContext:
     """Context with findings so EnrichmentStage runs normally."""
-    from codecto.intelligence.graph import KnowledgeGraph
+    from venruk.intelligence.graph import KnowledgeGraph
     ctx = _ctx(tmp_path)
     ctx.graph = KnowledgeGraph()
     ctx.findings = [_make_finding()]
@@ -132,7 +132,7 @@ class TestRiskStageSkipped:
         When context.graph is None, RiskStage.run() must write
         stage_diagnostics["risk"]["status"] = "skipped" before returning.
         """
-        from codecto.stages.risk import RiskStage
+        from venruk.stages.risk import RiskStage
 
         ctx = _risk_ctx_no_graph(tmp_path)
         RiskStage().run(ctx)
@@ -146,7 +146,7 @@ class TestRiskStageSkipped:
 
     def test_risk_stage_skipped_has_duration_ms(self, tmp_path: Path) -> None:
         """duration_ms must be present even on the skipped path."""
-        from codecto.stages.risk import RiskStage
+        from venruk.stages.risk import RiskStage
 
         ctx = _risk_ctx_no_graph(tmp_path)
         RiskStage().run(ctx)
@@ -164,7 +164,7 @@ class TestRiskStageSkipped:
         When ScanPipeline runs RiskStage with a None graph, the pipeline must
         NOT overwrite RiskStage's self-written 'skipped' with 'success'.
         """
-        from codecto.stages.risk import RiskStage
+        from venruk.stages.risk import RiskStage
 
         ctx = _risk_ctx_no_graph(tmp_path)
         pipeline = ScanPipeline([RiskStage()])
@@ -190,7 +190,7 @@ class TestRiskStageFailed:
         When _run_analysis() raises and is caught internally, RiskStage must
         write stage_diagnostics["risk"]["status"] = "failed".
         """
-        from codecto.stages.risk import RiskStage
+        from venruk.stages.risk import RiskStage
 
         ctx = _risk_ctx_with_graph(tmp_path)
 
@@ -208,7 +208,7 @@ class TestRiskStageFailed:
         )
 
     def test_risk_stage_failed_has_duration_ms(self, tmp_path: Path) -> None:
-        from codecto.stages.risk import RiskStage
+        from venruk.stages.risk import RiskStage
 
         ctx = _risk_ctx_with_graph(tmp_path)
         with patch.object(
@@ -228,7 +228,7 @@ class TestRiskStageFailed:
         ScanPipeline must honour the 'failed' status written by RiskStage
         when analysis fails internally (exception swallowed).
         """
-        from codecto.stages.risk import RiskStage
+        from venruk.stages.risk import RiskStage
 
         ctx = _risk_ctx_with_graph(tmp_path)
         with patch.object(
@@ -257,7 +257,7 @@ class TestEnrichmentStageSkipped:
         When context.findings is empty, EnrichmentStage.run() must write
         stage_diagnostics["enrichment"]["status"] = "skipped".
         """
-        from codecto.stages.enrichment import EnrichmentStage
+        from venruk.stages.enrichment import EnrichmentStage
 
         ctx = _enrichment_ctx_no_findings(tmp_path)
         EnrichmentStage().run(ctx)
@@ -271,7 +271,7 @@ class TestEnrichmentStageSkipped:
     def test_enrichment_stage_skipped_has_duration_ms(
         self, tmp_path: Path
     ) -> None:
-        from codecto.stages.enrichment import EnrichmentStage
+        from venruk.stages.enrichment import EnrichmentStage
 
         ctx = _enrichment_ctx_no_findings(tmp_path)
         EnrichmentStage().run(ctx)
@@ -283,7 +283,7 @@ class TestEnrichmentStageSkipped:
     def test_pipeline_reflects_skipped_status_for_enrichment(
         self, tmp_path: Path
     ) -> None:
-        from codecto.stages.enrichment import EnrichmentStage
+        from venruk.stages.enrichment import EnrichmentStage
 
         ctx = _enrichment_ctx_no_findings(tmp_path)
         pipeline = ScanPipeline([EnrichmentStage()])
@@ -308,7 +308,7 @@ class TestEnrichmentStageFailed:
         When _run_enrichment() raises and is caught internally, EnrichmentStage
         must write stage_diagnostics["enrichment"]["status"] = "failed".
         """
-        from codecto.stages.enrichment import EnrichmentStage
+        from venruk.stages.enrichment import EnrichmentStage
 
         ctx = _enrichment_ctx_with_findings(tmp_path)
 
@@ -328,7 +328,7 @@ class TestEnrichmentStageFailed:
     def test_enrichment_stage_failed_has_duration_ms(
         self, tmp_path: Path
     ) -> None:
-        from codecto.stages.enrichment import EnrichmentStage
+        from venruk.stages.enrichment import EnrichmentStage
 
         ctx = _enrichment_ctx_with_findings(tmp_path)
         with patch.object(
@@ -344,7 +344,7 @@ class TestEnrichmentStageFailed:
     def test_pipeline_reflects_failed_status_for_enrichment(
         self, tmp_path: Path
     ) -> None:
-        from codecto.stages.enrichment import EnrichmentStage
+        from venruk.stages.enrichment import EnrichmentStage
 
         ctx = _enrichment_ctx_with_findings(tmp_path)
         with patch.object(
@@ -443,7 +443,7 @@ class TestSuccessPathUnchanged:
         self, tmp_path: Path
     ) -> None:
         """A normal RiskStage run (graph present, no exception) must still produce 'success'."""
-        from codecto.stages.risk import RiskStage
+        from venruk.stages.risk import RiskStage
 
         ctx = _risk_ctx_with_graph(tmp_path)
         RiskStage().run(ctx)
@@ -466,11 +466,11 @@ class TestSuccessPathUnchanged:
         After a full ScanService.scan(), metadata['pipeline']['stages'] must have
         exactly "success", "skipped", or "failed" for every stage — never None.
         """
-        from codecto.app.scan_service import ScanService
+        from venruk.app.scan_service import ScanService
 
         result = ScanService(
             root_path=tmp_path,
-            config=CodeCTOConfig(),
+            config=VenrukConfig(),
             registry=PluginRegistry(),
         ).scan()
 

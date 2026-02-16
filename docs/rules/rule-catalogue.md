@@ -1,6 +1,6 @@
-# CodeCTO SAST Rule Catalogue
+# Venruk SAST Rule Catalogue
 
-All CodeCTO SAST rules use the format **`CC-<CATEGORY>-<NNN>`**.
+All Venruk SAST rules use the format **`CC-<CATEGORY>-<NNN>`**.
 
 The category tells you the vulnerability class at a glance.
 The three-digit number is sequential within the category.
@@ -165,7 +165,7 @@ the ImportContext pre-scan. No AST body walk required.
 
 ## Bandit Coverage Summary
 
-| Bandit Range | Description | CodeCTO Coverage |
+| Bandit Range | Description | Venruk Coverage |
 |---|---|---|
 | B101–B112 | Misc checks | CC-CFG-001 to CC-CFG-006 (6/8 relevant) |
 | B201 | Flask debug | CC-CFG-007 ✓ |
@@ -180,7 +180,7 @@ the ImportContext pre-scan. No AST body walk required.
 
 ## CWE Quick-lookup
 
-| CWE | Name | CodeCTO rules |
+| CWE | Name | Venruk rules |
 |---|---|---|
 | CWE-22 | Path Traversal | CC-INJ-007/008, CC-TNT-003 |
 | CWE-78 | OS Command Injection | CC-INJ-004/005/006, CC-TNT-002 |

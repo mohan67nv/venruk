@@ -26,14 +26,14 @@ from unittest.mock import MagicMock, call, patch
 
 import pytest
 
-from codecto.core.models import (
+from venruk.core.models import (
     ConfidenceLevel,
     Finding,
     FindingCategory,
     Location,
     Severity,
 )
-from codecto.intelligence.ownership import OwnershipEngine
+from venruk.intelligence.ownership import OwnershipEngine
 
 
 # ── helpers ───────────────────────────────────────────────────────────────────

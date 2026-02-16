@@ -26,18 +26,18 @@ from typing import Any
 
 import pytest
 
-from codecto.core.config import CodeCTOConfig
-from codecto.core.models import (
+from venruk.core.config import VenrukConfig
+from venruk.core.models import (
     ConfidenceLevel,
     Finding,
     FindingCategory,
     Location,
     Severity,
 )
-from codecto.intelligence.graph import KnowledgeGraph, NodeType
-from codecto.pipeline.context import PipelineContext
-from codecto.plugins.registry import PluginRegistry
-from codecto.stages.graph import GraphStage
+from venruk.intelligence.graph import KnowledgeGraph, NodeType
+from venruk.pipeline.context import PipelineContext
+from venruk.plugins.registry import PluginRegistry
+from venruk.stages.graph import GraphStage
 
 
 # ── helpers ───────────────────────────────────────────────────────────────────
@@ -67,10 +67,10 @@ def _make_ctx(
     findings: list[Finding] | None = None,
 ) -> PipelineContext:
     """Return a PipelineContext ready for GraphStage, with manifest populated."""
-    from codecto.core.models import ProjectManifest
+    from venruk.core.models import ProjectManifest
     ctx = PipelineContext(
         root_path=tmp_path,
-        config=CodeCTOConfig(),
+        config=VenrukConfig(),
         registry=PluginRegistry(),
     )
     manifest = ProjectManifest(root_path=str(tmp_path))
@@ -246,7 +246,7 @@ class TestEntrypointDetectorScope:
     def test_vendor_api_node_not_detected_as_entrypoint(
         self, tmp_path: Path
     ) -> None:
-        from codecto.intelligence.entrypoints import EntrypointDetector
+        from venruk.intelligence.entrypoints import EntrypointDetector
 
         # Vendor file with API decorator — NOT in manifest
         _py_file(tmp_path, "vendor/flask_app.py", _api_py())
@@ -268,7 +268,7 @@ class TestEntrypointDetectorScope:
         )
 
     def test_only_manifest_api_nodes_are_entrypoints(self, tmp_path: Path) -> None:
-        from codecto.intelligence.entrypoints import EntrypointDetector
+        from venruk.intelligence.entrypoints import EntrypointDetector
 
         _py_file(tmp_path, "src/real_api.py", _api_py())
         _py_file(tmp_path, "vendor/flask_app.py", _api_py())
@@ -338,7 +338,7 @@ class TestPythonGraphBuilderSourceFilesParam:
     def test_build_with_source_files_parses_only_those_files(
         self, tmp_path: Path
     ) -> None:
-        from codecto.intelligence.ast_builder import PythonGraphBuilder
+        from venruk.intelligence.ast_builder import PythonGraphBuilder
 
         _py_file(tmp_path, "included.py", "def included_func(): pass\n")
         _py_file(tmp_path, "excluded.py", "def excluded_func(): pass\n")
@@ -354,7 +354,7 @@ class TestPythonGraphBuilderSourceFilesParam:
     def test_build_with_empty_source_files_parses_nothing(
         self, tmp_path: Path
     ) -> None:
-        from codecto.intelligence.ast_builder import PythonGraphBuilder
+        from venruk.intelligence.ast_builder import PythonGraphBuilder
 
         _py_file(tmp_path, "module.py", "def fn(): pass\n")
         kg = KnowledgeGraph()
@@ -368,7 +368,7 @@ class TestPythonGraphBuilderSourceFilesParam:
     def test_build_with_source_files_nonexistent_file_does_not_raise(
         self, tmp_path: Path
     ) -> None:
-        from codecto.intelligence.ast_builder import PythonGraphBuilder
+        from venruk.intelligence.ast_builder import PythonGraphBuilder
 
         kg = KnowledgeGraph()
         # Should not raise even if a file in source_files doesn't exist on disk
@@ -379,7 +379,7 @@ class TestPythonGraphBuilderSourceFilesParam:
     def test_build_with_source_files_filters_non_python_entries(
         self, tmp_path: Path
     ) -> None:
-        from codecto.intelligence.ast_builder import PythonGraphBuilder
+        from venruk.intelligence.ast_builder import PythonGraphBuilder
 
         _py_file(tmp_path, "app.py", "def fn(): pass\n")
         (tmp_path / "README.md").write_text("# hello\n")
@@ -491,7 +491,7 @@ class TestStandaloneBuildFallback:
     """
 
     def test_build_without_source_files_uses_os_walk(self, tmp_path: Path) -> None:
-        from codecto.intelligence.ast_builder import PythonGraphBuilder
+        from venruk.intelligence.ast_builder import PythonGraphBuilder
 
         _py_file(tmp_path, "mod.py", "def walkfunc(): pass\n")
         kg = KnowledgeGraph()
@@ -502,7 +502,7 @@ class TestStandaloneBuildFallback:
         )
 
     def test_build_with_none_source_files_uses_os_walk(self, tmp_path: Path) -> None:
-        from codecto.intelligence.ast_builder import PythonGraphBuilder
+        from venruk.intelligence.ast_builder import PythonGraphBuilder
 
         _py_file(tmp_path, "mod.py", "def walkfunc2(): pass\n")
         kg = KnowledgeGraph()
@@ -513,7 +513,7 @@ class TestStandaloneBuildFallback:
     def test_build_signature_accepts_source_files_keyword(
         self, tmp_path: Path
     ) -> None:
-        from codecto.intelligence.ast_builder import PythonGraphBuilder
+        from venruk.intelligence.ast_builder import PythonGraphBuilder
 
         kg = KnowledgeGraph()
         # Must not raise — confirms new parameter exists

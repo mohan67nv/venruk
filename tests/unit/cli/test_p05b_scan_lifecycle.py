@@ -26,7 +26,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from codecto.core.models import ScanResult
+from venruk.core.models import ScanResult
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -116,7 +116,7 @@ class TestScanServiceLifecycleTimestamps:
 
     def test_scan_service_sets_scan_started_at(self, tmp_path: Path) -> None:
         """scan() must populate result.scan_started_at (not None)."""
-        from codecto.app.scan_service import ScanService
+        from venruk.app.scan_service import ScanService
 
         svc = ScanService(root_path=tmp_path)
         result = svc.scan()
@@ -127,7 +127,7 @@ class TestScanServiceLifecycleTimestamps:
 
     def test_scan_service_sets_scan_completed_at(self, tmp_path: Path) -> None:
         """scan() must populate result.scan_completed_at (not None)."""
-        from codecto.app.scan_service import ScanService
+        from venruk.app.scan_service import ScanService
 
         svc = ScanService(root_path=tmp_path)
         result = svc.scan()
@@ -138,7 +138,7 @@ class TestScanServiceLifecycleTimestamps:
 
     def test_scan_started_at_before_scan_completed_at(self, tmp_path: Path) -> None:
         """Temporal ordering invariant: started < completed."""
-        from codecto.app.scan_service import ScanService
+        from venruk.app.scan_service import ScanService
 
         svc = ScanService(root_path=tmp_path)
         result = svc.scan()
@@ -159,7 +159,7 @@ class TestScanServiceLifecycleTimestamps:
         get the same value as the new scan_completed_at field.
         Also verifies the throwaway ScanResult().timestamp antipattern is gone.
         """
-        from codecto.app.scan_service import ScanService
+        from venruk.app.scan_service import ScanService
 
         svc = ScanService(root_path=tmp_path)
         result = svc.scan()
@@ -220,7 +220,7 @@ class TestSarifLifecycleTimestamps:
         startTimeUtc must not equal endTimeUtc when scan_started_at and
         scan_completed_at are both set and distinct.
         """
-        from codecto.reports.sarif import generate_sarif_report
+        from venruk.reports.sarif import generate_sarif_report
 
         result = self._make_result_with_lifecycle(delay_seconds=2.0)
         data = json.loads(generate_sarif_report(result))
@@ -235,7 +235,7 @@ class TestSarifLifecycleTimestamps:
 
     def test_sarif_start_time_is_before_end_time(self) -> None:
         """Parsed startTimeUtc must precede endTimeUtc."""
-        from codecto.reports.sarif import generate_sarif_report
+        from venruk.reports.sarif import generate_sarif_report
 
         result = self._make_result_with_lifecycle(delay_seconds=3.0)
         data = json.loads(generate_sarif_report(result))
@@ -249,7 +249,7 @@ class TestSarifLifecycleTimestamps:
 
     def test_sarif_invocation_timestamps_are_utc_aware(self) -> None:
         """Both startTimeUtc and endTimeUtc must parse as UTC-aware datetimes."""
-        from codecto.reports.sarif import generate_sarif_report
+        from venruk.reports.sarif import generate_sarif_report
 
         result = self._make_result_with_lifecycle(delay_seconds=1.0)
         data = json.loads(generate_sarif_report(result))
@@ -269,7 +269,7 @@ class TestSarifLifecycleTimestamps:
         startTimeUtc must fall back to result.timestamp.
         The report must not raise and must produce valid UTC-aware strings.
         """
-        from codecto.reports.sarif import generate_sarif_report
+        from venruk.reports.sarif import generate_sarif_report
 
         result = self._make_result_offline()
         try:

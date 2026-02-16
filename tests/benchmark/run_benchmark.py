@@ -4,8 +4,8 @@ SAST Benchmark Runner — Precision and Recall measurement.
 Usage:
     uv run python tests/benchmark/run_benchmark.py
 
-    # or via codecto (future):
-    codecto scan tests/benchmark/vulnerable_samples/ --module sast --benchmark
+    # or via venruk (future):
+    venruk scan tests/benchmark/vulnerable_samples/ --module sast --benchmark
 
 Output:
     Per-rule precision/recall table
@@ -24,12 +24,12 @@ from pathlib import Path
 # Ensure src/ is on the path when running directly
 sys.path.insert(0, str(Path(__file__).parent.parent.parent / "src"))
 
-from codecto.parsers.python_ast import PythonAstParser
-from codecto.scanners.sast.rules.hardcoded import (
+from venruk.parsers.python_ast import PythonAstParser
+from venruk.scanners.sast.rules.hardcoded import (
     check_hardcoded_credentials,
     check_weak_cryptography,
 )
-from codecto.scanners.sast.rules.injection import (
+from venruk.scanners.sast.rules.injection import (
     check_command_injection,
     check_insecure_deserialization,
     check_open_redirect,
@@ -208,7 +208,7 @@ def run_benchmark(benchmark_dir: Path) -> None:
 
     # ── Report ─────────────────────────────────────────────────────────────
     print("\n" + "=" * 70)
-    print("  CodeCTO SAST Benchmark Report")
+    print("  Venruk SAST Benchmark Report")
     print("=" * 70)
 
     total_expected = sum(len(r.expected_rule_ids) for r in all_results if not r.is_safe)

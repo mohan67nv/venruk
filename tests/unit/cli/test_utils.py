@@ -1,5 +1,5 @@
 """
-Tests for codecto.cli.utils — canonical CLI finding-lookup helper.
+Tests for venruk.cli.utils — canonical CLI finding-lookup helper.
 
 P0.3: ``find_finding()`` is the single resolution point for all CLI commands
 that accept a finding identifier as an argument.
@@ -17,8 +17,8 @@ from __future__ import annotations
 
 import pytest
 
-from codecto.cli.utils import find_finding
-from codecto.core.models import (
+from venruk.cli.utils import find_finding
+from venruk.core.models import (
     ConfidenceLevel,
     Finding,
     FindingCategory,
@@ -158,9 +158,9 @@ class TestFindFindingNoImportOfLegacyEngines:
 
     def test_module_does_not_import_reachability_engine(self) -> None:
         import importlib
-        import codecto.cli.utils as utils_mod
+        import venruk.cli.utils as utils_mod
         assert not hasattr(utils_mod, "ReachabilityEngine")
 
     def test_module_does_not_import_graph_id_resolver(self) -> None:
-        import codecto.cli.utils as utils_mod
+        import venruk.cli.utils as utils_mod
         assert not hasattr(utils_mod, "GraphIdResolver")

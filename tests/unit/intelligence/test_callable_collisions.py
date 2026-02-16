@@ -21,19 +21,19 @@ from pathlib import Path
 
 import pytest
 
-from codecto.intelligence.ast_builder import ASTVisitor, PythonGraphBuilder
-from codecto.intelligence.callable_collision import (
+from venruk.intelligence.ast_builder import ASTVisitor, PythonGraphBuilder
+from venruk.intelligence.callable_collision import (
     CallableCollision,
     CollisionReport,
     _build_migration_readiness,
 )
-from codecto.intelligence.graph import EdgeType, KnowledgeGraph, NodeType
-from codecto.intelligence.graph_ids import GraphIdResolver
-from codecto.intelligence.graph_schema import (
+from venruk.intelligence.graph import EdgeType, KnowledgeGraph, NodeType
+from venruk.intelligence.graph_ids import GraphIdResolver
+from venruk.intelligence.graph_schema import (
     CALLABLE_COLLISION_KEY,
     CALLABLE_ID_PREFIX,
 )
-from codecto.intelligence.graph_validation import GraphValidationReport, GraphValidator
+from venruk.intelligence.graph_validation import GraphValidationReport, GraphValidator
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────

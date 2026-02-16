@@ -2,12 +2,12 @@ import os
 from unittest.mock import patch, MagicMock
 
 import pytest
-from codecto.ai.providers import DeepSeekProvider, GLMProvider, LocalProvider
+from venruk.ai.providers import DeepSeekProvider, GLMProvider, LocalProvider
 
 
 class TestDeepSeekProvider:
     @patch.dict(os.environ, {"DEEPSEEK_API_KEY": "test_key"})
-    @patch("codecto.ai.providers.deepseek.OpenAI")
+    @patch("venruk.ai.providers.deepseek.OpenAI")
     def test_generate(self, mock_openai):
         # Setup mock
         mock_client = MagicMock()
@@ -38,7 +38,7 @@ class TestDeepSeekProvider:
 
 class TestGLMProvider:
     @patch.dict(os.environ, {"GLM_API_KEY": "test_key"})
-    @patch("codecto.ai.providers.glm.OpenAI")
+    @patch("venruk.ai.providers.glm.OpenAI")
     def test_generate(self, mock_openai):
         # Setup mock
         mock_client = MagicMock()
@@ -58,7 +58,7 @@ class TestGLMProvider:
 
 
 class TestLocalProvider:
-    @patch("codecto.ai.providers.local.urllib.request.urlopen")
+    @patch("venruk.ai.providers.local.urllib.request.urlopen")
     def test_generate_success(self, mock_urlopen):
         mock_response = MagicMock()
         mock_response.read.return_value = b'{"response": "Local Mock Response"}'
@@ -74,7 +74,7 @@ class TestLocalProvider:
         assert response == "Local Mock Response"
         mock_urlopen.assert_called_once()
         
-    @patch("codecto.ai.providers.local.urllib.request.urlopen")
+    @patch("venruk.ai.providers.local.urllib.request.urlopen")
     def test_generate_error(self, mock_urlopen):
         import urllib.error
         mock_urlopen.side_effect = urllib.error.URLError("Connection refused")

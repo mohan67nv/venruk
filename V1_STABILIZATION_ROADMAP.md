@@ -1,8 +1,8 @@
-# CodeCTO V1 Stabilization Roadmap
+# Venruk V1 Stabilization Roadmap
 
 Date: 2026-06-22
 
-Scope: Convert CodeCTO from an intelligence prototype into a production-ready V1 after completion of C2.x through F2 (Callable Identity, Reachability, Attack Paths, RiskStage, Ownership Graph, Risk Attribution, Copilot Context, Fix Agent, Validation Pipeline).
+Scope: Convert Venruk from an intelligence prototype into a production-ready V1 after completion of C2.x through F2 (Callable Identity, Reachability, Attack Paths, RiskStage, Ownership Graph, Risk Attribution, Copilot Context, Fix Agent, Validation Pipeline).
 
 Current baseline:
 
@@ -63,7 +63,7 @@ This roadmap sequences stabilization work into P0 (must fix before V1), P1 (shou
 | **Severity** | Critical |
 | **Architectural impact** | Eliminates second reachability system that post-processes findings after RiskStage and mutates severity, undermining deterministic pipeline authority |
 | **Root cause** | `ScanService.scan()` step 6 calls `graph.find_attack_paths()` on hardcoded entry point and downgrades severity for "unreachable" findings |
-| **Files affected** | `src/codecto/app/scan_service.py` (lines ~239–259) |
+| **Files affected** | `src/venruk/app/scan_service.py` (lines ~239–259) |
 | **Estimated complexity** | 1 day |
 | **Regression risk** | Low |
 | **Gate** | Must Fix Before V1 |
@@ -84,7 +84,7 @@ This roadmap sequences stabilization work into P0 (must fix before V1), P1 (shou
 | **Severity** | Critical |
 | **Architectural impact** | Two unrelated classes share identical names; import confusion and shadowing risk |
 | **Root cause** | `intelligence/validation.py` (file-writing fix validation) vs `intelligence/validation_pipeline.py` (F2 read-only scan comparison) |
-| **Files affected** | `src/codecto/intelligence/validation.py`, `src/codecto/intelligence/fixer.py`, `src/codecto/fixes/github_pr.py` |
+| **Files affected** | `src/venruk/intelligence/validation.py`, `src/venruk/intelligence/fixer.py`, `src/venruk/fixes/github_pr.py` |
 | **Estimated complexity** | 2 hours |
 | **Regression risk** | Low |
 | **Gate** | Must Fix Before V1 |
@@ -108,7 +108,7 @@ This roadmap sequences stabilization work into P0 (must fix before V1), P1 (shou
 |-------|-------|
 | **Severity** | High |
 | **Architectural impact** | Pre-V2 engine uses `nx.has_path` + unbounded `nx.all_simple_paths`; contradicts ReachabilityAnalyzer V2 |
-| **Files affected** | `src/codecto/intelligence/reachability.py`, `src/codecto/cli/commands/attack_path.py`, `src/codecto/intelligence/finding_validation.py`, `src/codecto/app/scan_service.py` |
+| **Files affected** | `src/venruk/intelligence/reachability.py`, `src/venruk/cli/commands/attack_path.py`, `src/venruk/intelligence/finding_validation.py`, `src/venruk/app/scan_service.py` |
 | **Estimated complexity** | 2 days |
 | **Regression risk** | Medium |
 | **Gate** | Must Fix Before V1 |
@@ -136,7 +136,7 @@ This roadmap sequences stabilization work into P0 (must fix before V1), P1 (shou
 |-------|-------|
 | **Severity** | High |
 | **Architectural impact** | `find_attack_paths()` uses unbounded `all_simple_paths`; `build_from_scan()` creates duplicate file nodes (pre-B2 path format) |
-| **Files affected** | `src/codecto/intelligence/graph.py`, `src/codecto/cli/commands/graph.py` |
+| **Files affected** | `src/venruk/intelligence/graph.py`, `src/venruk/cli/commands/graph.py` |
 | **Estimated complexity** | 1 day |
 | **Regression risk** | Low (cutoff); Medium (graph CLI refactor) |
 | **Gate** | Must Fix Before V1 |
@@ -160,7 +160,7 @@ This roadmap sequences stabilization work into P0 (must fix before V1), P1 (shou
 |-------|-------|
 | **Severity** | Medium |
 | **Architectural impact** | `ScanResult().timestamp` creates throwaway object; fragile if ScanResult gains required fields |
-| **Files affected** | `src/codecto/app/scan_service.py` (~line 269) |
+| **Files affected** | `src/venruk/app/scan_service.py` (~line 269) |
 | **Estimated complexity** | 15 minutes |
 | **Regression risk** | None |
 | **Gate** | Should Fix Before V1 |
@@ -177,7 +177,7 @@ This roadmap sequences stabilization work into P0 (must fix before V1), P1 (shou
 |-------|-------|
 | **Severity** | High |
 | **Architectural impact** | Up to 2×N subprocess calls (git log + git blame) per scan for N findings |
-| **Files affected** | `src/codecto/intelligence/ownership.py` |
+| **Files affected** | `src/venruk/intelligence/ownership.py` |
 | **Estimated complexity** | 2 hours |
 | **Regression risk** | None (behavior-identical) |
 | **Gate** | Should Fix Before V1 |
@@ -197,7 +197,7 @@ This roadmap sequences stabilization work into P0 (must fix before V1), P1 (shou
 |-------|-------|
 | **Severity** | High |
 | **Architectural impact** | `os.walk(root_dir)` ignores changed-only mode, cache pruning, and manifest scope |
-| **Files affected** | `src/codecto/intelligence/ast_builder.py`, `src/codecto/stages/graph.py` |
+| **Files affected** | `src/venruk/intelligence/ast_builder.py`, `src/venruk/stages/graph.py` |
 | **Estimated complexity** | 3 hours |
 | **Regression risk** | Low |
 | **Gate** | Should Fix Before V1 |
@@ -218,7 +218,7 @@ This roadmap sequences stabilization work into P0 (must fix before V1), P1 (shou
 |-------|-------|
 | **Severity** | High |
 | **Architectural impact** | V2 intelligence computed but not reachable via public ScanResult API |
-| **Files affected** | `src/codecto/app/scan_service.py`, `src/codecto/core/models.py`, `src/codecto/reports/json_report.py` |
+| **Files affected** | `src/venruk/app/scan_service.py`, `src/venruk/core/models.py`, `src/venruk/reports/json_report.py` |
 | **Estimated complexity** | 1 day |
 | **Regression risk** | Low (additive) |
 | **Gate** | Must Fix Before V1 |
@@ -242,7 +242,7 @@ Add `schema_version: str = "scan_result.v1"` to ScanResult.
 |-------|-------|
 | **Severity** | High |
 | **Architectural impact** | CLI users receive pre-V2 path results |
-| **Files affected** | `src/codecto/cli/commands/attack_path.py` |
+| **Files affected** | `src/venruk/cli/commands/attack_path.py` |
 | **Estimated complexity** | 3 hours |
 | **Regression risk** | Medium |
 | **Gate** | Must Fix Before V1 |
@@ -259,7 +259,7 @@ Add `schema_version: str = "scan_result.v1"` to ScanResult.
 |-------|-------|
 | **Severity** | Medium |
 | **Architectural impact** | Consumers cannot detect format changes or invalidate stale cache |
-| **Files affected** | `src/codecto/reports/json_report.py`, `src/codecto/reports/sarif.py`, `src/codecto/core/cache.py` |
+| **Files affected** | `src/venruk/reports/json_report.py`, `src/venruk/reports/sarif.py`, `src/venruk/core/cache.py` |
 | **Estimated complexity** | 2 hours |
 | **Regression risk** | Low |
 | **Gate** | Should Fix Before V1 |
@@ -268,8 +268,8 @@ Add `schema_version: str = "scan_result.v1"` to ScanResult.
 
 | Output | Version key |
 |--------|-------------|
-| JSON report | `codecto_schema_version: "scan_result.v1"` |
-| SARIF | `codecto:schemaVersion: "sarif_export.v1"` in run.properties |
+| JSON report | `venruk_schema_version: "scan_result.v1"` |
+| SARIF | `venruk:schemaVersion: "sarif_export.v1"` in run.properties |
 | Cache | `_schema_version: "cache.v1"` with mismatch → empty cache |
 
 **Test strategy:** Version key presence; cache invalidation on mismatch.
@@ -282,7 +282,7 @@ Add `schema_version: str = "scan_result.v1"` to ScanResult.
 |-------|-------|
 | **Severity** | Medium |
 | **Architectural impact** | `context.timings` and `context.errors` never exposed to callers |
-| **Files affected** | `src/codecto/app/scan_service.py`, `src/codecto/core/models.py` |
+| **Files affected** | `src/venruk/app/scan_service.py`, `src/venruk/core/models.py` |
 | **Estimated complexity** | 2 hours |
 | **Regression risk** | None |
 | **Gate** | Should Fix Before V1 |
@@ -303,7 +303,7 @@ Add `schema_version: str = "scan_result.v1"` to ScanResult.
 |-------|-------|
 | **Severity** | Low |
 | **Architectural impact** | Deprecated setter writes through to `findings`; risks misuse |
-| **Files affected** | `src/codecto/pipeline/context.py`, callers in tests |
+| **Files affected** | `src/venruk/pipeline/context.py`, callers in tests |
 | **Estimated complexity** | 1 hour |
 | **Regression risk** | Low |
 | **Gate** | Can Wait Until V1.1 (warn in V1, remove in V1.1) |
@@ -338,7 +338,7 @@ Add `schema_version: str = "scan_result.v1"` to ScanResult.
 |-------|-------|
 | **Severity** | Medium |
 | **Architectural impact** | `AiFixAgent` writes files; `FixAgentBuilder` is read-only — opposite safety properties, same conceptual name |
-| **Files affected** | `src/codecto/intelligence/fixer.py`, `src/codecto/cli/commands/fix.py`, `src/codecto/intelligence/fix_agent.py` |
+| **Files affected** | `src/venruk/intelligence/fixer.py`, `src/venruk/cli/commands/fix.py`, `src/venruk/intelligence/fix_agent.py` |
 | **Estimated complexity** | 1 hour |
 | **Regression risk** | None |
 | **Gate** | Should Fix Before V1 |
@@ -357,7 +357,7 @@ Add `schema_version: str = "scan_result.v1"` to ScanResult.
 |-------|-------|
 | **Severity** | Medium |
 | **Architectural impact** | File-writing validation pipeline must not live beside read-only intelligence modules |
-| **Files affected** | `src/codecto/intelligence/validation.py` → `src/codecto/fixes/fix_validation.py`, `fixer.py`, `fixes/github_pr.py` |
+| **Files affected** | `src/venruk/intelligence/validation.py` → `src/venruk/fixes/fix_validation.py`, `fixer.py`, `fixes/github_pr.py` |
 | **Estimated complexity** | 2 hours |
 | **Regression risk** | Low |
 | **Gate** | Should Fix Before V1 |

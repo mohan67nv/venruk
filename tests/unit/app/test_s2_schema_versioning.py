@@ -14,7 +14,7 @@ Context (V1 Stabilization Reconciliation Review, S2):
 Fix:
     1. ScanResult.to_dict() must include "schema_version": "scan_result.v1"
        as the FIRST key so it is immediately visible to consumers.
-    2. SARIF run.properties must include "codecto:schemaVersion": "scan_result.v1".
+    2. SARIF run.properties must include "venruk:schemaVersion": "scan_result.v1".
 
 Constant:
     SCAN_RESULT_SCHEMA_VERSION = "scan_result.v1"
@@ -38,7 +38,7 @@ import json
 
 import pytest
 
-from codecto.core.models import ScanResult
+from venruk.core.models import ScanResult
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -123,7 +123,7 @@ class TestJsonSchemaVersion:
 
         RED: key does not exist in to_dict() yet.
         """
-        from codecto.reports.json_report import generate_json_report
+        from venruk.reports.json_report import generate_json_report
 
         result = _make_result()
         data = json.loads(generate_json_report(result))
@@ -138,20 +138,20 @@ class TestJsonSchemaVersion:
 
 class TestSarifSchemaVersion:
 
-    def test_sarif_run_properties_contains_codecto_schema_version(self) -> None:
+    def test_sarif_run_properties_contains_venruk_schema_version(self) -> None:
         """
-        SARIF run.properties must include 'codecto:schemaVersion'.
+        SARIF run.properties must include 'venruk:schemaVersion'.
 
         RED: currently absent from sarif.py:99-105.
         """
-        from codecto.reports.sarif import generate_sarif_report
+        from venruk.reports.sarif import generate_sarif_report
 
         result = _make_result()
         sarif = json.loads(generate_sarif_report(result))
         props = sarif["runs"][0]["properties"]
-        assert "codecto:schemaVersion" in props, (
-            "S2: SARIF run.properties does not contain 'codecto:schemaVersion'. "
-            "Add 'codecto:schemaVersion': 'scan_result.v1' to the properties block."
+        assert "venruk:schemaVersion" in props, (
+            "S2: SARIF run.properties does not contain 'venruk:schemaVersion'. "
+            "Add 'venruk:schemaVersion': 'scan_result.v1' to the properties block."
         )
 
     def test_sarif_schema_version_value_is_scan_result_v1(self) -> None:
@@ -160,32 +160,32 @@ class TestSarifSchemaVersion:
 
         RED: key is absent.
         """
-        from codecto.reports.sarif import generate_sarif_report
+        from venruk.reports.sarif import generate_sarif_report
 
         result = _make_result()
         sarif = json.loads(generate_sarif_report(result))
         props = sarif["runs"][0]["properties"]
-        assert props.get("codecto:schemaVersion") == "scan_result.v1", (
-            f"Expected 'scan_result.v1', got {props.get('codecto:schemaVersion')!r}."
+        assert props.get("venruk:schemaVersion") == "scan_result.v1", (
+            f"Expected 'scan_result.v1', got {props.get('venruk:schemaVersion')!r}."
         )
 
     def test_sarif_existing_properties_remain_intact(self) -> None:
         """
-        Adding codecto:schemaVersion must not remove any existing SARIF properties.
+        Adding venruk:schemaVersion must not remove any existing SARIF properties.
 
         RED: key is absent, but the existing keys are present — these must stay.
         """
-        from codecto.reports.sarif import generate_sarif_report
+        from venruk.reports.sarif import generate_sarif_report
 
         result = _make_result()
         sarif = json.loads(generate_sarif_report(result))
         props = sarif["runs"][0]["properties"]
         existing = {
-            "codecto:scanMode",
-            "codecto:projectName",
-            "codecto:overallScore",
-            "codecto:grade",
-            "codecto:filesScanned",
+            "venruk:scanMode",
+            "venruk:projectName",
+            "venruk:overallScore",
+            "venruk:grade",
+            "venruk:filesScanned",
         }
         missing = existing - set(props.keys())
         assert not missing, (
@@ -291,17 +291,17 @@ class TestRoundTripCompatibility:
 
     def test_constant_importable_from_models(self) -> None:
         """
-        SCAN_RESULT_SCHEMA_VERSION must be importable from codecto.core.models
+        SCAN_RESULT_SCHEMA_VERSION must be importable from venruk.core.models
         so downstream code can reference the canonical value without a magic string.
 
         RED: constant does not yet exist.
         """
         try:
-            from codecto.core.models import SCAN_RESULT_SCHEMA_VERSION
+            from venruk.core.models import SCAN_RESULT_SCHEMA_VERSION
         except ImportError:
             pytest.fail(
                 "S2: SCAN_RESULT_SCHEMA_VERSION is not importable from "
-                "codecto.core.models. Add the constant before using it in to_dict()."
+                "venruk.core.models. Add the constant before using it in to_dict()."
             )
         assert SCAN_RESULT_SCHEMA_VERSION == "scan_result.v1", (
             f"Expected 'scan_result.v1', got {SCAN_RESULT_SCHEMA_VERSION!r}."

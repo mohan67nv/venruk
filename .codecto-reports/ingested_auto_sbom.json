@@ -7,14 +7,14 @@
     "timestamp": "2026-06-21T13:42:28.728028Z",
     "tools": [
       {
-        "vendor": "CodeCTO",
-        "name": "codecto",
+        "vendor": "Venruk",
+        "name": "venruk",
         "version": "1.0.0"
       }
     ],
     "component": {
       "type": "application",
-      "name": "codeCTO",
+      "name": "venruk",
       "version": "latest"
     }
   },
@@ -26,7 +26,7 @@
       "purl": "pkg:pypi/typer@>=0.15.0",
       "properties": [
         {
-          "name": "codecto:is_dev",
+          "name": "venruk:is_dev",
           "value": "false"
         }
       ]
@@ -38,7 +38,7 @@
       "purl": "pkg:pypi/rich@>=13.9.0",
       "properties": [
         {
-          "name": "codecto:is_dev",
+          "name": "venruk:is_dev",
           "value": "false"
         }
       ]
@@ -50,7 +50,7 @@
       "purl": "pkg:pypi/rich-click@>=1.8.0",
       "properties": [
         {
-          "name": "codecto:is_dev",
+          "name": "venruk:is_dev",
           "value": "false"
         }
       ]
@@ -62,7 +62,7 @@
       "purl": "pkg:pypi/pyyaml@>=6.0",
       "properties": [
         {
-          "name": "codecto:is_dev",
+          "name": "venruk:is_dev",
           "value": "false"
         }
       ]
@@ -74,7 +74,7 @@
       "purl": "pkg:pypi/pydantic@>=2.10.0",
       "properties": [
         {
-          "name": "codecto:is_dev",
+          "name": "venruk:is_dev",
           "value": "false"
         }
       ]
@@ -86,7 +86,7 @@
       "purl": "pkg:pypi/pydantic-settings@>=2.6.0",
       "properties": [
         {
-          "name": "codecto:is_dev",
+          "name": "venruk:is_dev",
           "value": "false"
         }
       ]
@@ -98,7 +98,7 @@
       "purl": "pkg:pypi/structlog@>=24.4.0",
       "properties": [
         {
-          "name": "codecto:is_dev",
+          "name": "venruk:is_dev",
           "value": "false"
         }
       ]
@@ -110,7 +110,7 @@
       "purl": "pkg:pypi/gitpython@>=3.1.0",
       "properties": [
         {
-          "name": "codecto:is_dev",
+          "name": "venruk:is_dev",
           "value": "false"
         }
       ]
@@ -122,7 +122,7 @@
       "purl": "pkg:pypi/watchdog@>=6.0.0",
       "properties": [
         {
-          "name": "codecto:is_dev",
+          "name": "venruk:is_dev",
           "value": "false"
         }
       ]
@@ -134,7 +134,7 @@
       "purl": "pkg:pypi/httpx@>=0.28.0",
       "properties": [
         {
-          "name": "codecto:is_dev",
+          "name": "venruk:is_dev",
           "value": "false"
         }
       ]
@@ -146,7 +146,7 @@
       "purl": "pkg:pypi/xxhash@>=3.5.0",
       "properties": [
         {
-          "name": "codecto:is_dev",
+          "name": "venruk:is_dev",
           "value": "false"
         }
       ]
@@ -158,7 +158,7 @@
       "purl": "pkg:pypi/sarif-om@>=1.0.4",
       "properties": [
         {
-          "name": "codecto:is_dev",
+          "name": "venruk:is_dev",
           "value": "false"
         }
       ]
@@ -170,7 +170,7 @@
       "purl": "pkg:pypi/jschema-to-python@>=1.2.3",
       "properties": [
         {
-          "name": "codecto:is_dev",
+          "name": "venruk:is_dev",
           "value": "false"
         }
       ]
@@ -182,7 +182,7 @@
       "purl": "pkg:pypi/anyio@>=4.7.0",
       "properties": [
         {
-          "name": "codecto:is_dev",
+          "name": "venruk:is_dev",
           "value": "false"
         }
       ]
@@ -194,7 +194,7 @@
       "purl": "pkg:pypi/tree-sitter@>=0.24.0",
       "properties": [
         {
-          "name": "codecto:is_dev",
+          "name": "venruk:is_dev",
           "value": "false"
         }
       ]
@@ -206,7 +206,7 @@
       "purl": "pkg:pypi/tree-sitter-python@>=0.24.0",
       "properties": [
         {
-          "name": "codecto:is_dev",
+          "name": "venruk:is_dev",
           "value": "false"
         }
       ]
@@ -218,7 +218,7 @@
       "purl": "pkg:pypi/pygithub@>=2.9.1",
       "properties": [
         {
-          "name": "codecto:is_dev",
+          "name": "venruk:is_dev",
           "value": "false"
         }
       ]
@@ -230,7 +230,7 @@
       "purl": "pkg:pypi/tree-sitter-javascript@>=0.25.0",
       "properties": [
         {
-          "name": "codecto:is_dev",
+          "name": "venruk:is_dev",
           "value": "false"
         }
       ]
@@ -242,7 +242,7 @@
       "purl": "pkg:pypi/psycopg2-binary@>=2.9.12",
       "properties": [
         {
-          "name": "codecto:is_dev",
+          "name": "venruk:is_dev",
           "value": "false"
         }
       ]
@@ -254,7 +254,7 @@
       "purl": "pkg:pypi/python-dotenv@>=1.2.2",
       "properties": [
         {
-          "name": "codecto:is_dev",
+          "name": "venruk:is_dev",
           "value": "false"
         }
       ]
@@ -266,7 +266,7 @@
       "purl": "pkg:pypi/openai@>=2.43.0",
       "properties": [
         {
-          "name": "codecto:is_dev",
+          "name": "venruk:is_dev",
           "value": "false"
         }
       ]
@@ -278,7 +278,7 @@
       "purl": "pkg:pypi/fastapi@>=0.115.0",
       "properties": [
         {
-          "name": "codecto:is_dev",
+          "name": "venruk:is_dev",
           "value": "false"
         }
       ]
@@ -290,7 +290,7 @@
       "purl": "pkg:pypi/uvicorn@>=0.34.0",
       "properties": [
         {
-          "name": "codecto:is_dev",
+          "name": "venruk:is_dev",
           "value": "false"
         }
       ]
@@ -302,7 +302,7 @@
       "purl": "pkg:pypi/sqlalchemy@>=2.0.0",
       "properties": [
         {
-          "name": "codecto:is_dev",
+          "name": "venruk:is_dev",
           "value": "false"
         }
       ]
@@ -314,7 +314,7 @@
       "purl": "pkg:pypi/alembic@>=1.14.0",
       "properties": [
         {
-          "name": "codecto:is_dev",
+          "name": "venruk:is_dev",
           "value": "false"
         }
       ]
@@ -326,7 +326,7 @@
       "purl": "pkg:pypi/networkx@>=3.6.1",
       "properties": [
         {
-          "name": "codecto:is_dev",
+          "name": "venruk:is_dev",
           "value": "false"
         }
       ]
@@ -338,7 +338,7 @@
       "purl": "pkg:pypi/anthropic@>=0.40.0",
       "properties": [
         {
-          "name": "codecto:is_dev",
+          "name": "venruk:is_dev",
           "value": "true"
         }
       ]
@@ -350,7 +350,7 @@
       "purl": "pkg:pypi/ollama@>=0.4.0",
       "properties": [
         {
-          "name": "codecto:is_dev",
+          "name": "venruk:is_dev",
           "value": "true"
         }
       ]
@@ -362,7 +362,7 @@
       "purl": "pkg:pypi/tree-sitter-languages@>=1.10.0",
       "properties": [
         {
-          "name": "codecto:is_dev",
+          "name": "venruk:is_dev",
           "value": "true"
         }
       ]
@@ -374,7 +374,7 @@
       "purl": "pkg:pypi/pytest@>=8.3.0",
       "properties": [
         {
-          "name": "codecto:is_dev",
+          "name": "venruk:is_dev",
           "value": "true"
         }
       ]
@@ -386,7 +386,7 @@
       "purl": "pkg:pypi/pytest-cov@>=6.0.0",
       "properties": [
         {
-          "name": "codecto:is_dev",
+          "name": "venruk:is_dev",
           "value": "true"
         }
       ]
@@ -398,7 +398,7 @@
       "purl": "pkg:pypi/pytest-asyncio@>=0.25.0",
       "properties": [
         {
-          "name": "codecto:is_dev",
+          "name": "venruk:is_dev",
           "value": "true"
         }
       ]
@@ -410,7 +410,7 @@
       "purl": "pkg:pypi/pytest-xdist@>=3.5.0",
       "properties": [
         {
-          "name": "codecto:is_dev",
+          "name": "venruk:is_dev",
           "value": "true"
         }
       ]
@@ -422,7 +422,7 @@
       "purl": "pkg:pypi/ruff@>=0.8.0",
       "properties": [
         {
-          "name": "codecto:is_dev",
+          "name": "venruk:is_dev",
           "value": "true"
         }
       ]
@@ -434,7 +434,7 @@
       "purl": "pkg:pypi/mypy@>=1.13.0",
       "properties": [
         {
-          "name": "codecto:is_dev",
+          "name": "venruk:is_dev",
           "value": "true"
         }
       ]
@@ -446,7 +446,7 @@
       "purl": "pkg:pypi/pre-commit@>=4.0.0",
       "properties": [
         {
-          "name": "codecto:is_dev",
+          "name": "venruk:is_dev",
           "value": "true"
         }
       ]

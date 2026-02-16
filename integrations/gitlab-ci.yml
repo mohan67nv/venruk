@@ -1,25 +1,25 @@
 stages:
   - security-audit
 
-codecto-scan:
+venruk-scan:
   stage: security-audit
   image: python:3.11-slim
   
   before_script:
-    - pip install codecto
+    - pip install venruk
   
   script:
     # Run PR gate if this is a merge request
     - |
       if [ "$CI_PIPELINE_SOURCE" == "merge_request_event" ]; then
-        codecto review-pr --fail-on-high
+        venruk review-pr --fail-on-high
       else
-        codecto release-check
+        venruk release-check
       fi
   
   after_script:
     # Generate JSON report for GitLab's generic artifact system
-    - codecto report --format json --output gl-code-quality-report.json
+    - venruk report --format json --output gl-code-quality-report.json
   
   artifacts:
     when: always

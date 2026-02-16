@@ -53,10 +53,10 @@ from pathlib import Path
 
 import pytest
 
-from codecto.intelligence.graph import EdgeType, KnowledgeGraph, NodeType
-from codecto.intelligence.graph_ids import GraphIdResolver
-from codecto.intelligence.graph_schema import CALLABLE_ID_PREFIX, CallableKind
-from codecto.intelligence.graph_validation import GraphValidator
+from venruk.intelligence.graph import EdgeType, KnowledgeGraph, NodeType
+from venruk.intelligence.graph_ids import GraphIdResolver
+from venruk.intelligence.graph_schema import CALLABLE_ID_PREFIX, CallableKind
+from venruk.intelligence.graph_validation import GraphValidator
 
 
 # ── Shared helpers ─────────────────────────────────────────────────────────────
@@ -64,7 +64,7 @@ from codecto.intelligence.graph_validation import GraphValidator
 def _build(source: str, tmp_path: Path) -> KnowledgeGraph:
     """Write *source* to ``mod.py`` in *tmp_path*, parse it, return the graph."""
     (tmp_path / "mod.py").write_text(source)
-    from codecto.intelligence.ast_builder import PythonGraphBuilder
+    from venruk.intelligence.ast_builder import PythonGraphBuilder
     kg = KnowledgeGraph()
     PythonGraphBuilder(kg, tmp_path).build()
     return kg
@@ -572,7 +572,7 @@ class TestDeterminism:
         run1.mkdir()
         run2.mkdir()
 
-        from codecto.intelligence.ast_builder import PythonGraphBuilder
+        from venruk.intelligence.ast_builder import PythonGraphBuilder
         (run1 / "mod.py").write_text(src)
         kg1 = KnowledgeGraph()
         PythonGraphBuilder(kg1, run1).build()
@@ -591,7 +591,7 @@ class TestDeterminism:
         src = "def process():\n    pass\n"
         (tmp_path / "a.py").write_text(src)
         (tmp_path / "b.py").write_text(src)
-        from codecto.intelligence.ast_builder import PythonGraphBuilder
+        from venruk.intelligence.ast_builder import PythonGraphBuilder
         kg = KnowledgeGraph()
         PythonGraphBuilder(kg, tmp_path).build()
 

@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import textwrap
 
-from codecto.scanners.architecture.coupling import (
+from venruk.scanners.architecture.coupling import (
     GOD_CLASS_ATTR_THRESHOLD,
     GOD_CLASS_METHOD_THRESHOLD,
     GOD_MODULE_DEF_THRESHOLD,
@@ -20,7 +20,7 @@ from codecto.scanners.architecture.coupling import (
     analyse_class_metrics,
     analyse_module_metrics,
 )
-from codecto.scanners.architecture.import_graph import (
+from venruk.scanners.architecture.import_graph import (
     ImportGraph,
     build_import_graph,
 )
