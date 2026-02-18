@@ -1,5 +1,6 @@
 """
 Phase C2 — EntrypointDetector unit and contract tests.
+Phase C2.1 — Extended surface types: CLI, task, lambda, webhook, MQ consumer.
 
 Required test cases (from spec):
   1.  Empty graph returns []
@@ -12,20 +13,20 @@ Required test cases (from spec):
   8.  NodeType.FUNCTION ignored
   9.  NodeType.CLASS ignored
   10. Evidence payload correct
-  11. Confidence HIGH
+  11. Confidence HIGH for explicit decorator surfaces
   12. Source AST
-  13. Kind API
+  13. Kind API for HTTP routes
   14. Serialization compatibility
 
-Additional tests cover:
-  - All non-API node types are ignored
-  - Evidence includes api_method and api_route when present
-  - Evidence omits api_method/api_route when absent or "UNKNOWN"
-  - Mixed graph (API + non-API) only returns API nodes
-  - Sorting is stable with many nodes
-  - Entrypoint.id is consistent with GraphIdResolver.format_func_id output
-  - Detector is stateless (same instance, multiple calls)
-  - Empty graph node count unchanged after detection
+Phase C2.1 additions:
+  15. CLI handler emits EntrypointKind.CLI
+  16. Celery task emits EntrypointKind.JOB
+  17. Lambda handler emits EntrypointKind.JOB with MEDIUM confidence
+  18. Webhook handler emits EntrypointKind.WEBHOOK
+  19. Message consumer emits EntrypointKind.MESSAGE_CONSUMER
+  20. Scheduled job emits EntrypointKind.JOB
+  21. Mixed surface types in one graph — each kind detected correctly
+  22. Evidence payload includes callable_kind and surface_kind
 """
 
 from __future__ import annotations
@@ -34,9 +35,10 @@ import json
 
 import pytest
 
-from venruk.intelligence.entrypoints import EntrypointDetector, _build_api_evidence
+from venruk.intelligence.entrypoints import EntrypointDetector, _build_evidence
 from venruk.intelligence.graph import EdgeType, KnowledgeGraph, NodeType
 from venruk.intelligence.graph_ids import GraphIdResolver
+from venruk.intelligence.graph_schema import CallableKind
 from venruk.intelligence.reachability_models import (
     EntrypointKind,
     EntrypointSource,
@@ -58,6 +60,7 @@ def _add_api_node(
     api_method: str = "GET",
     api_route: str = "/items",
     name: str = "handler",
+    callable_kind: str = CallableKind.API_HANDLER,
 ) -> str:
     """Add a NodeType.API node to the graph and return its node_id."""
     graph.add_node(
@@ -68,6 +71,7 @@ def _add_api_node(
             "api_method": api_method,
             "api_route": api_route,
             "title": f"{api_method} {api_route}",
+            "callable_kind": callable_kind,
         },
     )
     return node_id
@@ -482,35 +486,40 @@ class TestSerializationCompatibility:
         assert evidence_payload["api_method"] == "POST"
 
 
-# ── _build_api_evidence helper ────────────────────────────────────────────────
+# ── _build_evidence helper ────────────────────────────────────────────────────
 
-class TestBuildApiEvidence:
+class TestBuildEvidence:
     def test_always_contains_node_type_and_graph_node_id(self) -> None:
-        ev = _build_api_evidence("func:src/a.py:fn", {})
+        ev = _build_evidence("func:src/a.py:fn", {}, EntrypointKind.API)
         parsed = json.loads(ev)
         assert parsed["node_type"] == "API"
         assert parsed["graph_node_id"] == "func:src/a.py:fn"
 
+    def test_includes_surface_kind(self) -> None:
+        ev = _build_evidence("func:src/a.py:fn", {}, EntrypointKind.CLI)
+        assert json.loads(ev)["surface_kind"] == "cli"
+
     def test_includes_known_api_method(self) -> None:
-        ev = _build_api_evidence("func:src/a.py:fn", {"api_method": "DELETE"})
+        ev = _build_evidence("func:src/a.py:fn", {"api_method": "DELETE"}, EntrypointKind.API)
         assert json.loads(ev)["api_method"] == "DELETE"
 
     def test_includes_known_api_route(self) -> None:
-        ev = _build_api_evidence("func:src/a.py:fn", {"api_route": "/resources/{id}"})
+        ev = _build_evidence("func:src/a.py:fn", {"api_route": "/resources/{id}"}, EntrypointKind.API)
         assert json.loads(ev)["api_route"] == "/resources/{id}"
 
     def test_omits_unknown_api_method(self) -> None:
-        ev = _build_api_evidence("func:src/a.py:fn", {"api_method": "UNKNOWN"})
+        ev = _build_evidence("func:src/a.py:fn", {"api_method": "UNKNOWN"}, EntrypointKind.API)
         assert "api_method" not in json.loads(ev)
 
     def test_omits_unknown_api_route(self) -> None:
-        ev = _build_api_evidence("func:src/a.py:fn", {"api_route": "UNKNOWN"})
+        ev = _build_evidence("func:src/a.py:fn", {"api_route": "UNKNOWN"}, EntrypointKind.API)
         assert "api_route" not in json.loads(ev)
 
     def test_output_is_valid_json(self) -> None:
-        ev = _build_api_evidence(
+        ev = _build_evidence(
             "func:src/a.py:fn",
             {"api_method": "GET", "api_route": "/items"},
+            EntrypointKind.API,
         )
         assert json.loads(ev)
 
@@ -544,3 +553,212 @@ class TestDetectorStateless:
         r1 = detector.detect(graph)
         r2 = detector.detect(graph)
         assert [ep.id for ep in r1] == [ep.id for ep in r2]
+
+
+# ── Phase C2.1: Non-HTTP entrypoint surface types ─────────────────────────────
+
+def _add_surface_node(
+    graph: KnowledgeGraph,
+    node_id: str,
+    callable_kind: str,
+    *,
+    api_method: str = "CLI",
+    name: str = "my_handler",
+) -> str:
+    """Add a NodeType.API node with a non-HTTP callable_kind."""
+    graph.add_node(
+        node_id,
+        NodeType.API,
+        {
+            "name": name,
+            "callable_kind": callable_kind,
+            "api_method": api_method,
+            "api_route": name,
+            "title": f"{api_method} {name}",
+        },
+    )
+    return node_id
+
+
+class TestCliHandler:
+    def test_cli_handler_detected(self) -> None:
+        graph = _fresh_graph()
+        nid = "func:src/cli.py:scan"
+        _add_surface_node(graph, nid, CallableKind.CLI_HANDLER, api_method="CLI", name="scan")
+        result = EntrypointDetector().detect(graph)
+        assert len(result) == 1
+        assert result[0].kind == EntrypointKind.CLI
+
+    def test_cli_handler_confidence_high(self) -> None:
+        graph = _fresh_graph()
+        nid = "func:src/cli.py:scan"
+        _add_surface_node(graph, nid, CallableKind.CLI_HANDLER)
+        result = EntrypointDetector().detect(graph)
+        assert result[0].confidence == ReachabilityConfidence.HIGH
+
+    def test_cli_handler_source_ast(self) -> None:
+        graph = _fresh_graph()
+        nid = "func:src/cli.py:scan"
+        _add_surface_node(graph, nid, CallableKind.CLI_HANDLER)
+        result = EntrypointDetector().detect(graph)
+        assert result[0].source == EntrypointSource.AST
+
+    def test_cli_handler_evidence_surface_kind(self) -> None:
+        graph = _fresh_graph()
+        nid = "func:src/cli.py:scan"
+        _add_surface_node(graph, nid, CallableKind.CLI_HANDLER)
+        result = EntrypointDetector().detect(graph)
+        payload = json.loads(result[0].evidence)
+        assert payload["surface_kind"] == "cli"
+        assert payload["callable_kind"] == CallableKind.CLI_HANDLER
+
+
+class TestCeleryTask:
+    def test_celery_task_detected(self) -> None:
+        graph = _fresh_graph()
+        nid = "func:src/tasks.py:send_email"
+        _add_surface_node(graph, nid, CallableKind.CELERY_TASK, api_method="TASK", name="send_email")
+        result = EntrypointDetector().detect(graph)
+        assert len(result) == 1
+        assert result[0].kind == EntrypointKind.JOB
+
+    def test_celery_task_confidence_high(self) -> None:
+        graph = _fresh_graph()
+        nid = "func:src/tasks.py:send_email"
+        _add_surface_node(graph, nid, CallableKind.CELERY_TASK)
+        result = EntrypointDetector().detect(graph)
+        assert result[0].confidence == ReachabilityConfidence.HIGH
+
+    def test_celery_task_evidence_surface_kind(self) -> None:
+        graph = _fresh_graph()
+        nid = "func:src/tasks.py:send_email"
+        _add_surface_node(graph, nid, CallableKind.CELERY_TASK)
+        result = EntrypointDetector().detect(graph)
+        assert json.loads(result[0].evidence)["surface_kind"] == "job"
+
+
+class TestLambdaHandler:
+    def test_lambda_handler_detected(self) -> None:
+        graph = _fresh_graph()
+        nid = "func:src/handler.py:handler"
+        _add_surface_node(graph, nid, CallableKind.LAMBDA_HANDLER, api_method="LAMBDA", name="handler")
+        result = EntrypointDetector().detect(graph)
+        assert len(result) == 1
+        assert result[0].kind == EntrypointKind.JOB
+
+    def test_lambda_handler_confidence_medium(self) -> None:
+        """Lambda is detected by naming convention — MEDIUM confidence."""
+        graph = _fresh_graph()
+        nid = "func:src/handler.py:handler"
+        _add_surface_node(graph, nid, CallableKind.LAMBDA_HANDLER)
+        result = EntrypointDetector().detect(graph)
+        assert result[0].confidence == ReachabilityConfidence.MEDIUM
+
+    def test_lambda_handler_evidence_surface_kind(self) -> None:
+        graph = _fresh_graph()
+        nid = "func:src/handler.py:lambda_handler"
+        _add_surface_node(graph, nid, CallableKind.LAMBDA_HANDLER)
+        result = EntrypointDetector().detect(graph)
+        assert json.loads(result[0].evidence)["surface_kind"] == "job"
+
+
+class TestWebhookHandler:
+    def test_webhook_handler_detected(self) -> None:
+        graph = _fresh_graph()
+        nid = "func:src/webhooks.py:on_push"
+        _add_surface_node(graph, nid, CallableKind.WEBHOOK_HANDLER, api_method="WEBHOOK")
+        result = EntrypointDetector().detect(graph)
+        assert len(result) == 1
+        assert result[0].kind == EntrypointKind.WEBHOOK
+
+    def test_webhook_handler_confidence_high(self) -> None:
+        graph = _fresh_graph()
+        nid = "func:src/webhooks.py:on_push"
+        _add_surface_node(graph, nid, CallableKind.WEBHOOK_HANDLER)
+        result = EntrypointDetector().detect(graph)
+        assert result[0].confidence == ReachabilityConfidence.HIGH
+
+
+class TestMessageConsumer:
+    def test_message_consumer_detected(self) -> None:
+        graph = _fresh_graph()
+        nid = "func:src/consumers.py:process_order"
+        _add_surface_node(graph, nid, CallableKind.MESSAGE_CONSUMER, api_method="SUBSCRIBE")
+        result = EntrypointDetector().detect(graph)
+        assert len(result) == 1
+        assert result[0].kind == EntrypointKind.MESSAGE_CONSUMER
+
+    def test_message_consumer_confidence_high(self) -> None:
+        graph = _fresh_graph()
+        nid = "func:src/consumers.py:process_order"
+        _add_surface_node(graph, nid, CallableKind.MESSAGE_CONSUMER)
+        result = EntrypointDetector().detect(graph)
+        assert result[0].confidence == ReachabilityConfidence.HIGH
+
+
+class TestScheduledJob:
+    def test_scheduled_job_detected(self) -> None:
+        graph = _fresh_graph()
+        nid = "func:src/jobs.py:cleanup_old_records"
+        _add_surface_node(graph, nid, CallableKind.SCHEDULED_JOB, api_method="SCHEDULED")
+        result = EntrypointDetector().detect(graph)
+        assert len(result) == 1
+        assert result[0].kind == EntrypointKind.JOB
+
+    def test_scheduled_job_confidence_high(self) -> None:
+        graph = _fresh_graph()
+        nid = "func:src/jobs.py:cleanup_old_records"
+        _add_surface_node(graph, nid, CallableKind.SCHEDULED_JOB)
+        result = EntrypointDetector().detect(graph)
+        assert result[0].confidence == ReachabilityConfidence.HIGH
+
+
+class TestMixedSurfaceTypes:
+    """All surface types in a single graph are detected and classified correctly."""
+
+    def test_all_surface_types_detected(self) -> None:
+        graph = _fresh_graph()
+        surfaces = {
+            "func:src/api.py:get_items":       (CallableKind.API_HANDLER,     EntrypointKind.API),
+            "func:src/cli.py:scan":            (CallableKind.CLI_HANDLER,     EntrypointKind.CLI),
+            "func:src/tasks.py:send_email":    (CallableKind.CELERY_TASK,     EntrypointKind.JOB),
+            "func:src/handler.py:handler":     (CallableKind.LAMBDA_HANDLER,  EntrypointKind.JOB),
+            "func:src/webhooks.py:on_push":    (CallableKind.WEBHOOK_HANDLER, EntrypointKind.WEBHOOK),
+            "func:src/consumers.py:process":   (CallableKind.MESSAGE_CONSUMER, EntrypointKind.MESSAGE_CONSUMER),
+            "func:src/jobs.py:cleanup":        (CallableKind.SCHEDULED_JOB,  EntrypointKind.JOB),
+        }
+        for nid, (ck, _) in surfaces.items():
+            _add_surface_node(graph, nid, ck)
+
+        result = EntrypointDetector().detect(graph)
+        assert len(result) == len(surfaces)
+
+        by_node = {ep.node_id: ep for ep in result}
+        for nid, (_, expected_kind) in surfaces.items():
+            assert by_node[nid].kind == expected_kind, (
+                f"node {nid}: expected {expected_kind}, got {by_node[nid].kind}"
+            )
+
+    def test_mixed_graph_with_function_nodes_ignored(self) -> None:
+        graph = _fresh_graph()
+        _add_surface_node(graph, "func:src/api.py:get_items", CallableKind.API_HANDLER)
+        _add_surface_node(graph, "func:src/cli.py:scan", CallableKind.CLI_HANDLER)
+        _add_function_node(graph, "src/utils.py", "helper")
+        _add_file_node(graph, "src/utils.py")
+        result = EntrypointDetector().detect(graph)
+        assert len(result) == 2
+        assert all(r.kind in (EntrypointKind.API, EntrypointKind.CLI) for r in result)
+
+    def test_ordering_stable_across_surface_types(self) -> None:
+        """Sorting by (node_id, kind.value) must be stable regardless of insertion order."""
+        graph = _fresh_graph()
+        nids = [
+            ("func:src/z_api.py:get_z", CallableKind.API_HANDLER),
+            ("func:src/a_cli.py:cmd_a", CallableKind.CLI_HANDLER),
+            ("func:src/m_task.py:job_m", CallableKind.CELERY_TASK),
+        ]
+        for nid, ck in nids:
+            _add_surface_node(graph, nid, ck)
+        result = EntrypointDetector().detect(graph)
+        returned_ids = [ep.node_id for ep in result]
+        assert returned_ids == sorted(nid for nid, _ in nids)

@@ -280,6 +280,47 @@ class CallableKind:
     enclosing callable unless they escape through return values or closures.
     """
 
+    CLI_HANDLER = "cli_handler"
+    """
+    CLI command handler detected via a CLI framework decorator:
+    Typer ``@app.command()``, Click ``@cli.command()`` / ``@click.command()``.
+    Directly reachable by any user who can run the CLI binary.
+    """
+
+    CELERY_TASK = "celery_task"
+    """
+    Celery / Huey / RQ task detected via ``@app.task``, ``@celery.task``,
+    ``@shared_task``, ``@huey.task``, or ``@queue.task``.
+    Reachable by the message broker (Redis, RabbitMQ, SQS).
+    """
+
+    LAMBDA_HANDLER = "lambda_handler"
+    """
+    AWS Lambda / GCP Cloud Function / Azure Function entry point detected
+    via conventional naming (``def handler``, ``def lambda_handler``,
+    ``def main``) in handler-pattern files, or via ``@app.lambda_handler``.
+    """
+
+    WEBHOOK_HANDLER = "webhook_handler"
+    """
+    Inbound webhook handler detected via framework-specific webhook decorators
+    (``@app.webhook``, ``@bot.event``, Discord/Slack webhook patterns).
+    Reachable by external services that can POST to the webhook endpoint.
+    """
+
+    MESSAGE_CONSUMER = "message_consumer"
+    """
+    Event/queue consumer detected via messaging framework decorators:
+    ``@app.on_event``, ``@consumer.subscribe``, ``@kafka_consumer``,
+    ``@sqs_consumer``, ``@app.subscribe``.
+    """
+
+    SCHEDULED_JOB = "scheduled_job"
+    """
+    Scheduled / cron job handler detected via APScheduler, Celery Beat,
+    or Django-Q decorators (``@scheduler.scheduled_job``, ``@periodic_task``).
+    """
+
 
 # ── Callable identity metadata properties (Phase C2.6) ───────────────────────
 
