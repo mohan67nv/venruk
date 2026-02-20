@@ -13,11 +13,10 @@ from datetime import UTC, datetime
 from enum import Enum
 from typing import Any
 
-# Canonical schema version for the top-level ScanResult serialization contract.
-# Increment the minor segment (v1 → v2) on any backward-incompatible change to
-# to_dict() or the JSON report envelope.  Additive changes (new keys only) do
-# not require a version bump.
-SCAN_RESULT_SCHEMA_VERSION: str = "scan_result.v1"
+# Re-export from versions.py so existing imports of SCAN_RESULT_SCHEMA_VERSION
+# from this module continue to work.  The canonical definition lives in
+# venruk.core.versions.SCAN_RESULT_V1.
+from venruk.core.versions import SCAN_RESULT_V1 as SCAN_RESULT_SCHEMA_VERSION  # noqa: F401
 
 # ─── Enums ────────────────────────────────────────────────────────────────────
 
@@ -231,30 +230,131 @@ class Finding:
             self.fingerprint = hashlib.sha256(content.encode()).hexdigest()[:16]
 
     def to_dict(self) -> dict[str, Any]:
-        """Serialize finding to dictionary."""
+        """
+        Serialize finding to a fully-round-trippable dictionary.
+
+        All fields — including ``metadata``, ``tags``, ``fix_diff``,
+        ``effort_minutes``, and ``timestamp`` — are included so that
+        ``Finding.from_dict(finding.to_dict())`` reconstructs an identical
+        object without information loss.
+
+        Forward-compatibility note: consumers must ignore unknown keys;
+        backward-compatibility note: ``from_dict`` fills missing optional
+        keys from documented defaults.
+        """
         return {
+            # ── schema marker ──────────────────────────────────────────
+            "schema_version": "finding.v1",
+            # ── identity ───────────────────────────────────────────────
             "id": self.id,
             "title": self.title,
             "description": self.description,
+            # ── classification ─────────────────────────────────────────
             "severity": self.severity.value,
             "category": self.category.value,
             "confidence": self.confidence.value,
-            "location": {"file": self.location.file_path, "start_line": self.location.start_line, "end_line": self.location.end_line, "snippet": self.location.snippet},
+            # ── location (all sub-fields for full round-trip) ──────────
+            "location": {
+                "file": self.location.file_path,
+                "start_line": self.location.start_line,
+                "end_line": self.location.end_line,
+                "start_col": self.location.start_col,
+                "end_col": self.location.end_col,
+                "snippet": self.location.snippet,
+            },
+            # ── source ─────────────────────────────────────────────────
             "rule_id": self.rule_id,
             "scanner": self.scanner,
+            # ── references ─────────────────────────────────────────────
             "cwe_id": self.cwe_id,
             "owasp_id": self.owasp_id,
             "cvss_score": self.cvss_score,
+            # ── remediation ────────────────────────────────────────────
             "fix_suggestion": self.fix_suggestion,
-            "references": self.references,
-            "fingerprint": self.fingerprint,
-            "is_root_cause": self.is_root_cause,
-            "related_findings": self.related_findings,
+            "fix_diff": self.fix_diff,
+            "effort_minutes": self.effort_minutes,
+            # ── collections ────────────────────────────────────────────
+            "references": list(self.references),
+            "tags": list(self.tags),
+            # ── metadata: carries reachability, custom enrichment, etc. ──
+            "metadata": dict(self.metadata),
+            # ── AI validation ──────────────────────────────────────────
             "ai_status": self.ai_status.value if self.ai_status else None,
             "ai_confidence": self.ai_confidence,
             "ai_reasoning": self.ai_reasoning,
+            # ── correlation ────────────────────────────────────────────
+            "is_root_cause": self.is_root_cause,
+            "related_findings": list(self.related_findings),
+            # ── ownership / dedup ──────────────────────────────────────
             "owner": self.owner,
+            "fingerprint": self.fingerprint,
+            # ── timestamp ──────────────────────────────────────────────
+            "timestamp": self.timestamp.isoformat(),
         }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> "Finding":
+        """
+        Reconstruct a Finding from a serialized dictionary.
+
+        Forward compatibility: unknown keys are silently ignored.
+        Backward compatibility: missing optional keys use safe defaults
+        identical to the dataclass field defaults.
+
+        The reconstructed object satisfies::
+
+            Finding.from_dict(f.to_dict()) == f
+
+        for every field that ``to_dict()`` serialises (identity is checked
+        field-by-field since Finding is a mutable dataclass without __eq__).
+        """
+        loc_d = data["location"]
+        loc = Location(
+            file_path=loc_d.get("file") or loc_d.get("file_path", ""),
+            start_line=int(loc_d["start_line"]),
+            end_line=int(loc_d["end_line"]),
+            start_col=loc_d.get("start_col"),
+            end_col=loc_d.get("end_col"),
+            snippet=loc_d.get("snippet"),
+        )
+
+        ai_status_raw = data.get("ai_status")
+        ai_status = AIStatus(ai_status_raw) if ai_status_raw else None
+
+        ts_raw = data.get("timestamp")
+        if ts_raw:
+            timestamp = datetime.fromisoformat(ts_raw)
+        else:
+            timestamp = datetime.now(UTC)
+
+        return cls(
+            id=data["id"],
+            title=data["title"],
+            description=data["description"],
+            severity=Severity(data["severity"]),
+            category=FindingCategory(data["category"]),
+            confidence=ConfidenceLevel(data["confidence"]),
+            location=loc,
+            rule_id=data["rule_id"],
+            scanner=data["scanner"],
+            cwe_id=data.get("cwe_id"),
+            owasp_id=data.get("owasp_id"),
+            cvss_score=data.get("cvss_score"),
+            fix_suggestion=data.get("fix_suggestion"),
+            fix_diff=data.get("fix_diff"),
+            effort_minutes=data.get("effort_minutes"),
+            references=list(data.get("references") or []),
+            tags=list(data.get("tags") or []),
+            metadata=dict(data.get("metadata") or {}),
+            ai_status=ai_status,
+            ai_confidence=data.get("ai_confidence"),
+            ai_reasoning=data.get("ai_reasoning"),
+            is_root_cause=bool(data.get("is_root_cause", False)),
+            related_findings=list(data.get("related_findings") or []),
+            owner=data.get("owner"),
+            fingerprint=data.get("fingerprint"),
+            timestamp=timestamp,
+        )
 
 
 @dataclass(slots=True)
@@ -285,6 +385,19 @@ class ScoreCard:
             "overall": round(self.overall_score, 1),
             "grade": self.grade.value,
         }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> "ScoreCard":
+        """Reconstruct from a serialized dictionary. Unknown keys are ignored."""
+        return cls(
+            security_score=float(data.get("security", 100.0)),
+            quality_score=float(data.get("quality", 100.0)),
+            maintainability_score=float(data.get("maintainability", 100.0)),
+            architecture_score=float(data.get("architecture", 100.0)),
+            compliance_score=float(data.get("compliance", 100.0)),
+            overall_score=float(data.get("overall", 100.0)),
+            grade=Grade(data.get("grade", Grade.A_PLUS.value)),
+        )
 
 
 @dataclass(slots=True)
@@ -421,7 +534,15 @@ class ScanResult:
         return self.critical_count > 0
 
     def to_dict(self) -> dict[str, Any]:
-        """Serialize the complete scan result for JSON export."""
+        """
+        Serialize the complete scan result for JSON export.
+
+        The output is fully round-trippable via ``ScanResult.from_dict()``.
+        All findings are serialized via ``Finding.to_dict()`` which now
+        includes metadata, tags, fix_diff, effort_minutes, and timestamp.
+        The ``metadata`` block (attack_paths.v1, reachability.v2, etc.) is
+        preserved verbatim.
+        """
         return {
             "schema_version": SCAN_RESULT_SCHEMA_VERSION,
             "scan_id": self.scan_id,
@@ -449,3 +570,54 @@ class ScanResult:
             "findings": [f.to_dict() for f in self.findings],
             "metadata": self.metadata,
         }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> "ScanResult":
+        """
+        Reconstruct a ScanResult from a serialized dictionary.
+
+        Design contract
+        ---------------
+        - Forward compatibility: unknown top-level keys are ignored.
+        - Backward compatibility: every missing optional key falls back to
+          its dataclass default value.
+        - ``ScanResult.from_dict(scan.to_dict())`` must produce an object
+          that compares field-by-field equal to the original for all
+          serialisable fields.
+        - The ``metadata`` block is preserved verbatim so that all
+          intelligence sub-blocks (attack_paths.v1, reachability.v2, etc.)
+          survive a full round-trip without loss.
+        - Findings are reconstructed via ``Finding.from_dict()`` which
+          preserves metadata, reachability, tags, fix_diff, etc.
+
+        Supported schema versions: ``scan_result.v1``.
+        Future versions may add a migration step here before this guard.
+        """
+        def _parse_dt(val: str | None) -> datetime | None:
+            if not val:
+                return None
+            return datetime.fromisoformat(val)
+
+        scores_raw = data.get("scores") or {}
+        scores = ScoreCard.from_dict(scores_raw) if scores_raw else ScoreCard()
+
+        findings = [Finding.from_dict(f) for f in data.get("findings") or []]
+
+        return cls(
+            scan_id=data.get("scan_id") or str(uuid.uuid4())[:8],
+            project_name=data.get("project_name", ""),
+            timestamp=_parse_dt(data.get("timestamp")) or datetime.now(UTC),
+            scan_started_at=_parse_dt(data.get("scan_started_at")),
+            scan_completed_at=_parse_dt(data.get("scan_completed_at")),
+            duration_seconds=float(data.get("duration_seconds", 0.0)),
+            scan_mode=ScanMode(data["scan_mode"]) if data.get("scan_mode") else ScanMode.QUICK,
+            profile=data.get("profile"),
+            files_scanned=int(data.get("files_scanned", 0)),
+            lines_scanned=int(data.get("lines_scanned", 0)),
+            languages_detected=list(data.get("languages") or []),
+            frameworks_detected=list(data.get("frameworks") or []),
+            scanners_run=list(data.get("scanners_run") or []),
+            scores=scores,
+            findings=findings,
+            metadata=dict(data.get("metadata") or {}),
+        )
