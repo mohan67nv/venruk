@@ -229,21 +229,43 @@ def init_db() -> None:
     """
     Ensure database tables exist.
 
-    Production: run ``alembic upgrade head`` instead.  This function is
-    intentionally a thin safety-net for developers who have not yet run
-    migrations.  It will NOT alter existing columns — only Alembic can do that.
+    SQLite (development):
+        ``create_all`` runs as a convenience for developers who have not yet
+        run Alembic.  It is idempotent — existing tables are never dropped.
+
+    PostgreSQL / Supabase (production):
+        ``create_all`` is intentionally **skipped**.  Alembic owns the schema;
+        running ``create_all`` on Postgres would create tables without
+        initialising the ``alembic_version`` table, making future
+        ``alembic upgrade head`` runs ambiguous or broken.
+        Run ``alembic upgrade head`` to apply migrations.
     """
     import logging
     from sqlalchemy.exc import OperationalError
 
+    _logger = logging.getLogger("venruk.db")
+
     _ensure_engine()
+
+    # F-ALEMBIC-GUARD: only create schema automatically for SQLite.
+    # PostgreSQL schema is owned exclusively by Alembic migrations.
+    dialect = getattr(getattr(_engine, "dialect", None), "name", "")
+    if dialect != "sqlite":
+        _logger.warning(
+            "venruk.db: PostgreSQL detected; schema must be managed via Alembic. "
+            "Run 'alembic upgrade head' to apply pending migrations. "
+            "Skipping Base.metadata.create_all()."
+        )
+        return
+
+    _logger.info("venruk.db: Initializing local SQLite schema.")
 
     try:
         # create_all is idempotent: it skips tables that already exist.
         # Existing columns are never modified — that is Alembic's job.
         Base.metadata.create_all(bind=_engine)
     except OperationalError as exc:
-        logging.error(
+        _logger.error(
             "venruk.db: failed to initialise database. "
             "Run 'alembic upgrade head' to apply pending migrations. "
             "If using Supabase, ensure IPv4 Direct mode is enabled or use "

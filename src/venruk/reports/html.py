@@ -13,6 +13,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from venruk.core.models import ScanResult, Severity
+from venruk.reports._write import atomic_write_text
 
 _SEVERITY_COLOR = {
     Severity.CRITICAL: "#ef4444",
@@ -155,7 +156,7 @@ def generate_html_report(
 
     if output_path:
         output_path.parent.mkdir(parents=True, exist_ok=True)
-        output_path.write_text(html, encoding="utf-8")
+        atomic_write_text(output_path, html)
 
     return html
 

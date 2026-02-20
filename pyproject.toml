@@ -137,6 +137,22 @@ Issues = "https://github.com/venruk/venruk/issues"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/venruk"]
+exclude = [
+    "src/venruk/dashboard/web/node_modules",
+    "src/venruk/dashboard/web/.next",
+    "**/.next/**",
+    "**/node_modules/**",
+]
+
+[tool.hatch.build.targets.sdist]
+exclude = [
+    "src/venruk/dashboard/web/node_modules",
+    "src/venruk/dashboard/web/.next",
+    "**/.next/**",
+    "**/node_modules/**",
+    ".venv",
+    "*.egg-info",
+]
 
 [tool.ruff]
 target-version = "py312"

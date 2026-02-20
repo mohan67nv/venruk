@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -70,7 +71,20 @@ class CacheManager:
                     }
             
             self._cache_data["files"] = new_files_cache
-            self.cache_file.write_text(json.dumps(self._cache_data, indent=2), encoding="utf-8")
+
+            # V1-1: atomic write — write to sibling .tmp, fsync, then os.replace().
+            # On POSIX (Linux/macOS) rename(2) is atomic: readers always see either
+            # the old complete file or the new complete file, never a partial write.
+            # On Windows, os.replace() maps to MoveFileExW with MOVEFILE_REPLACE_EXISTING
+            # which is effectively atomic for same-volume operations.
+            payload = json.dumps(self._cache_data, indent=2)
+            tmp_path = self.cache_file.with_suffix(".json.tmp")
+            with open(tmp_path, "w", encoding="utf-8") as fh:
+                fh.write(payload)
+                fh.flush()
+                os.fsync(fh.fileno())
+            os.replace(tmp_path, self.cache_file)
+
             logger.debug("cache_saved", file_count=len(new_files_cache))
             
         except Exception as e:

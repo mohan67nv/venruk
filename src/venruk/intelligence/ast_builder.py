@@ -207,18 +207,18 @@ class ASTVisitor(ast.NodeVisitor):
             # Module-level function
             return func_name
 
-    def _compute_callable_kind(self, is_api: bool) -> str:
+    def _compute_callable_kind(self, is_entrypoint: bool, entrypoint_kind: str = CallableKind.API_HANDLER) -> str:
         """
         Return the appropriate ``CallableKind`` value for this callable.
 
         Priority:
-          1. API decorator → API_HANDLER (regardless of scope)
+          1. Entrypoint surface detected → use ``entrypoint_kind`` (regardless of scope)
           2. Inside another function → NESTED_FUNCTION
           3. Inside a class → METHOD
           4. Otherwise → MODULE_FUNCTION
         """
-        if is_api:
-            return CallableKind.API_HANDLER
+        if is_entrypoint:
+            return entrypoint_kind
         if self.current_function_qname:
             return CallableKind.NESTED_FUNCTION
         if self.current_class_name:
@@ -249,29 +249,129 @@ class ASTVisitor(ast.NodeVisitor):
     def _handle_function(self, node):
         func_name = node.name
 
-        # ── Detect API route decorator ────────────────────────────────────────
-        is_api = False
+        # ── Detect entrypoint surface type from decorator list ─────────────────
+        #
+        # Priority (first match wins; a function cannot be two surface types):
+        #   1. HTTP route  → NodeType.API  / CallableKind.API_HANDLER
+        #   2. CLI command → NodeType.API  / CallableKind.CLI_HANDLER
+        #   3. Celery/job  → NodeType.API  / CallableKind.CELERY_TASK
+        #   4. Lambda      → NodeType.API  / CallableKind.LAMBDA_HANDLER
+        #   5. Webhook     → NodeType.API  / CallableKind.WEBHOOK_HANDLER
+        #   6. MQ consumer → NodeType.API  / CallableKind.MESSAGE_CONSUMER
+        #   7. Scheduled   → NodeType.API  / CallableKind.SCHEDULED_JOB
+        #
+        # All detected entrypoint surfaces use NodeType.API so that
+        # EntrypointDetector.detect() can query a single node type.
+        # callable_kind carries the finer-grained classification.
+        # ─────────────────────────────────────────────────────────────────────
+
+        is_entrypoint = False
+        entrypoint_kind: str = CallableKind.API_HANDLER  # default if is_entrypoint
         api_method = "UNKNOWN"
         api_path = "UNKNOWN"
 
         for dec in node.decorator_list:
-            if isinstance(dec, ast.Call):
-                # e.g., @app.get('/route') or @router.post()
-                if isinstance(dec.func, ast.Attribute):
-                    if dec.func.attr in ("get", "post", "put", "delete", "route"):
-                        is_api = True
-                        api_method = dec.func.attr.upper()
-                        if dec.args and isinstance(dec.args[0], ast.Constant):
-                            api_path = str(dec.args[0].value)
+            # ── 1. HTTP route: @app.get/post/put/delete/route/patch/options ──
+            if isinstance(dec, ast.Call) and isinstance(dec.func, ast.Attribute):
+                attr = dec.func.attr
+                if attr in ("get", "post", "put", "delete", "route", "patch", "options",
+                            "head", "websocket"):
+                    is_entrypoint = True
+                    entrypoint_kind = CallableKind.API_HANDLER
+                    api_method = attr.upper()
+                    if dec.args and isinstance(dec.args[0], ast.Constant):
+                        api_path = str(dec.args[0].value)
+                    break
 
-        node_type = NodeType.API if is_api else NodeType.FUNCTION
+                # ── 2. CLI: @app.command() / @cli.command() ──────────────────
+                if attr in ("command", "group") and not is_entrypoint:
+                    is_entrypoint = True
+                    entrypoint_kind = CallableKind.CLI_HANDLER
+                    api_method = "CLI"
+                    api_path = func_name
+                    # Don't break — an HTTP decorator on the same function takes
+                    # priority, but we haven't seen one yet.
+
+                # ── 3. Celery / Huey / RQ tasks ─────────────────────────────
+                if attr in ("task", "periodic_task") and not is_entrypoint:
+                    is_entrypoint = True
+                    entrypoint_kind = CallableKind.CELERY_TASK
+                    api_method = "TASK"
+                    api_path = func_name
+
+                # ── 6. Message-queue consumer ────────────────────────────────
+                if attr in ("subscribe", "consumer", "on_message") and not is_entrypoint:
+                    is_entrypoint = True
+                    entrypoint_kind = CallableKind.MESSAGE_CONSUMER
+                    api_method = "SUBSCRIBE"
+                    api_path = func_name
+
+                # ── 7. Scheduled job (APScheduler) ────────────────────────────
+                if attr in ("scheduled_job",) and not is_entrypoint:
+                    is_entrypoint = True
+                    entrypoint_kind = CallableKind.SCHEDULED_JOB
+                    api_method = "SCHEDULED"
+                    api_path = func_name
+
+                # ── 4. Lambda / cloud-function handler ───────────────────────
+                if attr in ("lambda_handler", "handler") and not is_entrypoint:
+                    is_entrypoint = True
+                    entrypoint_kind = CallableKind.LAMBDA_HANDLER
+                    api_method = "LAMBDA"
+                    api_path = func_name
+
+                # ── 5. Webhook ────────────────────────────────────────────────
+                if attr in ("webhook", "on_event") and not is_entrypoint:
+                    is_entrypoint = True
+                    entrypoint_kind = CallableKind.WEBHOOK_HANDLER
+                    api_method = "WEBHOOK"
+                    api_path = func_name
+
+            # ── Bare-name decorators (no call): @click.command, @shared_task ──
+            elif isinstance(dec, ast.Attribute) and not is_entrypoint:
+                attr = dec.attr
+                if attr in ("command", "group"):
+                    is_entrypoint = True
+                    entrypoint_kind = CallableKind.CLI_HANDLER
+                    api_method = "CLI"
+                    api_path = func_name
+                elif attr in ("task", "shared_task", "periodic_task"):
+                    is_entrypoint = True
+                    entrypoint_kind = CallableKind.CELERY_TASK
+                    api_method = "TASK"
+                    api_path = func_name
+
+            # ── @click.command / @click.group as plain Name node ─────────────
+            elif isinstance(dec, ast.Name) and not is_entrypoint:
+                if dec.id in ("command", "shared_task"):
+                    is_entrypoint = True
+                    entrypoint_kind = (
+                        CallableKind.CLI_HANDLER
+                        if dec.id == "command"
+                        else CallableKind.CELERY_TASK
+                    )
+                    api_method = "CLI" if dec.id == "command" else "TASK"
+                    api_path = func_name
+
+        # ── 4b. Conventional Lambda handler names (no decorator required) ─────
+        # AWS Lambda and GCP Cloud Functions use the filename + function name
+        # convention: "handler" or "lambda_handler" at module scope in a file
+        # whose name suggests a Lambda/function entry point.
+        if not is_entrypoint and not self.current_function_qname and not self.current_class_name:
+            if func_name in ("handler", "lambda_handler", "main_handler"):
+                is_entrypoint = True
+                entrypoint_kind = CallableKind.LAMBDA_HANDLER
+                api_method = "LAMBDA"
+                api_path = func_name
+
+        node_type = NodeType.API if is_entrypoint else NodeType.FUNCTION
 
         # ── Legacy primary node ID (Phase B1 contract — unchanged) ───────────
         func_id = GraphIdResolver.format_func_id(self.file_path, func_name)
 
         # ── Phase C2.6: callable identity metadata ────────────────────────────
         qualified_name = self._compute_qualified_name(func_name)
-        callable_kind = self._compute_callable_kind(is_api)
+        callable_kind = self._compute_callable_kind(is_entrypoint, entrypoint_kind)
         start_line: int = node.lineno
         end_line: int = getattr(node, "end_lineno", node.lineno)
 
@@ -293,7 +393,7 @@ class ASTVisitor(ast.NodeVisitor):
             # Canonical ID discoverable via GraphIdResolver.resolve() alias lookup
             "aliases": [canonical_id],
         }
-        if is_api:
+        if is_entrypoint:
             props["api_method"] = api_method
             props["api_route"] = api_path
             props["title"] = f"{api_method} {api_path}"
