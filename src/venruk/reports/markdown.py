@@ -11,6 +11,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from venruk.core.models import ScanResult, Severity
+from venruk.reports._write import atomic_write_text
 
 _SEVERITY_EMOJI = {
     Severity.CRITICAL: "🔴",
@@ -129,7 +130,7 @@ def generate_markdown_report(
 
     if output_path:
         output_path.parent.mkdir(parents=True, exist_ok=True)
-        output_path.write_text(md_str, encoding="utf-8")
+        atomic_write_text(output_path, md_str)
 
     return md_str
 

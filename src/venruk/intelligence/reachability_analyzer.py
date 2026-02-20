@@ -137,47 +137,6 @@ class _PathInfo:
 
 # ── ReachabilityAnalyzer ──────────────────────────────────────────────────────
 
-def _count_paths_available(
-    finding: "Finding",
-    reachability_cache: dict[str, dict[str, "_PathInfo"]] | None,
-    entrypoints: list[Entrypoint],
-) -> int:
-    """
-    Count how many attack paths WOULD be produced for ``finding`` without
-    any per-finding cap.  Used by ``analyze_all`` to detect when the
-    per-finding limit was actually binding.
-
-    Pure function — reads caches, never mutates anything.
-    """
-    if reachability_cache is None:
-        return 0
-    count = 0
-    for ep in entrypoints:
-        ep_cache = reachability_cache.get(ep.node_id, {})
-        file_path = finding.location.file_path
-        line = finding.location.start_line
-        # A path exists for this EP if any target callable for the finding is reached.
-        # We use a simplified check: any node in the cache whose path property
-        # matches the finding location.  Since the exact target lookup requires
-        # the full index, we approximate: count EPs that have ANY cached nodes
-        # at the finding's file.  Over-counts slightly but is conservative —
-        # meaning the per-finding cap appears "binding" more often than not, which
-        # is safe (we'd rather log a false warning than miss a real one).
-        # Accurate-enough for the guardrail observability purpose.
-        for node_id in ep_cache:
-            pi = ep_cache[node_id]
-            if node_id.startswith(f"func:") or node_id.startswith(f"callable:"):
-                # Heuristic: if any path end node is in the finding's file at its line range
-                pass
-        # Simplified: just check if the EP has any reachable nodes
-        if ep_cache:
-            count += 1
-    return count
-
-
-# ── ReachabilityAnalyzer ──────────────────────────────────────────────────────
-
-
 class ReachabilityAnalyzer:
     """
     Determines reachability of findings from entrypoints.
@@ -879,7 +838,16 @@ class ReachabilityAnalyzer:
         attack_paths: list[AttackPath] = []
         _was_capped = False  # GA-3A: becomes True when max_paths is binding
 
-        for ep in self._entrypoints:
+        # F-CONF-ORDER: evaluate higher-confidence entrypoints first so that
+        # when max_paths truncation fires, the strongest evidence is preserved.
+        # Ties are broken by node_id ascending for determinism.
+        # self._entrypoints is NOT mutated; the sort is evaluation-time only.
+        _eval_order = sorted(
+            self._entrypoints,
+            key=lambda ep: (-_CONF_RANK[ep.confidence], ep.node_id),
+        )
+
+        for ep in _eval_order:
             # GA-3A: stop building paths once per-finding (or total) cap is reached
             if len(attack_paths) >= max_paths:
                 _was_capped = True

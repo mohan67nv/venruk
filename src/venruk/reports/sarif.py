@@ -33,6 +33,7 @@ from typing import Any
 from urllib.parse import quote
 
 from venruk.core.models import ConfidenceLevel, Finding, ScanResult, Severity
+from venruk.reports._write import atomic_write_text
 
 # SARIF severity mapping
 _SEVERITY_TO_SARIF_LEVEL: dict[Severity, str] = {
@@ -59,6 +60,13 @@ _CONFIDENCE_TO_SARIF: dict[ConfidenceLevel, float] = {
 
 VENRUK_VERSION = "0.2.0"
 SARIF_SCHEMA = "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json"
+
+# F-SARIF-CAP: export-only cap on codeFlows per finding.
+# GitHub Advanced Security enforces a hard 10 MB SARIF upload limit.
+# This cap applies only inside _build_code_flows() and does NOT affect
+# ReachabilityAnalyzer, attack_paths.v1 persistence, or GA-3A guardrails.
+# The persisted block always retains the full analysis output.
+MAX_CODE_FLOWS_PER_FINDING: int = 3
 
 
 def generate_sarif_report(
@@ -132,7 +140,7 @@ def generate_sarif_report(
 
     if output_path:
         output_path.parent.mkdir(parents=True, exist_ok=True)
-        output_path.write_text(sarif_str, encoding="utf-8")
+        atomic_write_text(output_path, sarif_str)
 
     return sarif_str
 
@@ -348,13 +356,18 @@ def _build_code_flows(
     knows to omit the ``codeFlows`` key entirely (keeping SARIF minimal
     for non-reachable findings).
 
+    F-SARIF-CAP: only the first ``MAX_CODE_FLOWS_PER_FINDING`` paths are
+    exported.  This is an export-only cap; it does not affect the persisted
+    ``attack_paths.v1`` block or the analysis results.  Paths are exported
+    in persisted order — no re-ranking or confidence recalculation.
+
     SARIF 2.1.0 §3.36–3.38.
     """
     if not attack_paths:
         return []
 
     thread_flows = []
-    for ap in attack_paths:
+    for ap in attack_paths[:MAX_CODE_FLOWS_PER_FINDING]:
         locations = [
             _build_thread_flow_location(node_id, node_locations)
             for node_id in ap.get("path", [])
