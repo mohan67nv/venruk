@@ -56,9 +56,12 @@ class TestAttackPathImportContracts:
             "attack_path.py must not import NodeType after P0.3 (no raw graph access)"
         )
 
-    def test_scan_service_is_imported(self) -> None:
-        """ScanService must be imported as the scan entry point."""
-        assert hasattr(self.mod, "ScanService")
+    def test_scan_service_is_not_imported(self) -> None:
+        """ScanService must NOT be imported after GA-4C migration — consumers use the provider."""
+        assert not hasattr(self.mod, "ScanService"), (
+            "GA-4C: attack_path.py must not import ScanService. "
+            "Use IntelligenceContextProvider instead."
+        )
 
     def test_find_finding_is_imported(self) -> None:
         """find_finding must be the canonical resolution helper."""
@@ -114,10 +117,12 @@ class TestAttackPathImportContracts:
         src = inspect.getsource(self.mod)
         assert "nx.has_path" not in src
 
-    def test_source_uses_last_context(self) -> None:
-        """The CLI must read from service.last_context."""
+    def test_source_uses_intelligence_context_provider(self) -> None:
+        """The CLI must use IntelligenceContextProvider (GA-4C migration)."""
         src = inspect.getsource(self.mod)
-        assert "last_context" in src
+        assert "IntelligenceContextProvider" in src, (
+            "GA-4C: attack_path.py must use IntelligenceContextProvider, not ScanService.last_context"
+        )
 
 
 # ── Unit tests for pure helpers ────────────────────────────────────────────────

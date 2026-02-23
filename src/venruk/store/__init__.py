@@ -52,6 +52,7 @@ architecture design and future roadmap.
 """
 
 from venruk.store._base import IntelligenceStore
+from venruk.store._factory import StoreFactory
 from venruk.store._filesystem import FilesystemStore
 from venruk.store._models import ScanManifest, StoreIndex, StoreManifest
 from venruk.store._writer import StoreWriter
@@ -87,6 +88,8 @@ from venruk.store.exceptions import (
 __all__ = [
     # ABC
     "IntelligenceStore",
+    # Factory
+    "StoreFactory",
     # Concrete
     "FilesystemStore",
     # Models
