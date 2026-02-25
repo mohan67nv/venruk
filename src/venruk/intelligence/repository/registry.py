@@ -130,3 +130,9 @@ class CapabilityRegistry:
 
     def __repr__(self) -> str:
         return f"CapabilityRegistry(registered={self._order}, planned={len(PLANNED_CAPABILITIES)})"
+
+
+# Canonical alias — RepositoryCapabilityRegistry is the preferred name
+# going forward (Platform Contract v2).  CapabilityRegistry is retained
+# for backward compatibility with all GA-5A v1 tests and consumers.
+RepositoryCapabilityRegistry = CapabilityRegistry

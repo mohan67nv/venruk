@@ -1,33 +1,45 @@
 """
-RepositoryIntelligenceEngine — GA-5A.
+RepositoryIntelligenceEngine — GA-5A Platform Contract v2.
 
-The orchestrator for all repository intelligence capabilities.
+Orchestrator for all repository intelligence capabilities.
 
 Architecture
 ------------
     Consumer
         ↓
-    RepositoryIntelligenceEngine(registry)
+    RepositoryIntelligenceEngine(registry, budget, policy)
         ↓  engine.run(knowledge)
-    Capability 1 → observations, patterns, recommendations
-    Capability 2 → observations, patterns, recommendations
+    Capability 1 → CapabilityResult(observations, patterns, recommendations)
+    Capability 2 → CapabilityResult(...)
     ...
-    Capability N → observations, patterns, recommendations
+    Capability N → CapabilityResult(...)
         ↓
-    Insight synthesis (cross-capability)
+    Insight synthesis (cross-capability, baseline only in GA-5A)
         ↓
-    RepositoryIntelligenceResult
+    RepositoryIntelligenceResult(
+        observations, patterns, insights, recommendations,
+        capability_results, knowledge_snapshot,
+        repository_diagnostics, repository_metrics
+    )
 
-Design contract
----------------
+Design contract (Platform Contract v2)
+---------------------------------------
 - The engine is immutable after construction.
-- Capabilities are registered before run() is called.
 - Each capability runs independently; failures are isolated.
-- run() never raises; errors are captured in CapabilityDiagnostics.
+- run() never raises; errors are in RepositoryDiagnostics.
 - The engine calls capability.can_run() before capability.run().
-- Insight synthesis happens after all capabilities complete.
-- The engine accepts Trust Foundation parameters (identity_context,
-  audit_emitter) as optional — following TF-1 engine integration contract.
+- Every run produces a RepositoryKnowledgeSnapshot for reproducibility.
+- PerformanceBudget is advisory in GA-5A (enforcement: GA-5M).
+- ResourcePolicy defines hard architectural invariants.
+- Trust Foundation parameters accepted (identity_context, audit_emitter).
+
+Performance Review
+------------------
+Time:   O(C × F) — C capabilities, F findings per capability.
+Memory: O(O + P + R) — output objects only; no AST/graph copies.
+Disk:   0 reads, 0 writes during run().
+CPU:    single-threaded in GA-5A; parallelization reserved for GA-5M.
+Cache:  indexes pre-built by RepositoryQueryEngine (GA-4D).
 """
 from __future__ import annotations
 
@@ -37,12 +49,15 @@ from typing import TYPE_CHECKING, Any
 
 from venruk.intelligence.repository.models import (
     CapabilityDiagnostics,
+    CapabilityResult,
     CapabilityStatus,
     InsightKind,
     ObservationKind,
+    RepositoryDiagnostics,
     RepositoryInsight,
-    RepositoryIntelligenceMetrics,
     RepositoryIntelligenceResult,
+    RepositoryKnowledgeSnapshot,
+    RepositoryMetrics,
     RepositoryObservation,
     RepositoryPattern,
     RepositoryRecommendation,
@@ -52,39 +67,26 @@ from venruk.intelligence.repository.registry import CapabilityRegistry
 if TYPE_CHECKING:
     from venruk.intelligence.repository.capability import RepositoryCapability
     from venruk.intelligence.repository.knowledge import RepositoryKnowledge
+    from venruk.intelligence.repository.performance import PerformanceBudget, ResourcePolicy
 
 
 class RepositoryIntelligenceEngine:
     """
     Orchestrator for repository intelligence capabilities.
 
-    Constructs a RepositoryIntelligenceResult by running all registered
-    capabilities against a RepositoryKnowledge instance, then synthesizing
-    cross-capability insights.
-
     Parameters
     ----------
     registry:
         CapabilityRegistry containing all capabilities to run.
         If None, an empty registry is created.
+    budget:
+        Optional PerformanceBudget (advisory in GA-5A).
+    policy:
+        Optional ResourcePolicy. Defaults to DEFAULT_RESOURCE_POLICY.
     identity_context:
-        Optional TF-1 identity context (future use).
+        Optional TF-1 identity context (future enforcement).
     audit_emitter:
-        Optional TF-1 audit emitter (future use).
-
-    Usage
-    -----
-    ::
-
-        registry = CapabilityRegistry()
-        registry.register(SecurityHotspotCapability())
-        registry.register(OwnershipGapCapability())
-
-        engine = RepositoryIntelligenceEngine(registry)
-        result = engine.run(knowledge)
-
-        for rec in result.top_recommendations(5):
-            print(rec.priority, rec.title)
+        Optional TF-1 audit emitter (future enforcement).
     """
 
     ENGINE_VERSION = "repository-intelligence/1.0"
@@ -93,21 +95,23 @@ class RepositoryIntelligenceEngine:
         self,
         registry: CapabilityRegistry | None = None,
         *,
+        budget: "PerformanceBudget | None" = None,
+        policy: "ResourcePolicy | None" = None,
         identity_context: Any = None,
         audit_emitter: Any = None,
     ) -> None:
         self._registry = registry if registry is not None else CapabilityRegistry()
+        self._budget = budget
+        self._policy = policy
         self._identity_context = identity_context
         self._audit_emitter = audit_emitter
 
-    # ── Registration shortcut ────────────────────────────────────────────────
+    # ── Registration shortcuts ────────────────────────────────────────────────
 
     def register(self, capability: "RepositoryCapability") -> None:
-        """Convenience: register a capability in the engine's registry."""
         self._registry.register(capability)
 
     def capabilities(self) -> list["RepositoryCapability"]:
-        """Return all registered capabilities."""
         return self._registry.all_capabilities()
 
     # ── Engine run ────────────────────────────────────────────────────────────
@@ -116,85 +120,125 @@ class RepositoryIntelligenceEngine:
         """
         Execute all registered capabilities and return the intelligence result.
 
-        Capabilities run in registration order.  Failures are isolated:
-        a failing capability produces a CapabilityDiagnostics with
-        status=FAILED and does not abort the run.
-
-        Parameters
-        ----------
-        knowledge:
-            RepositoryKnowledge providing the read-only intelligence surface.
-
-        Returns
-        -------
-        RepositoryIntelligenceResult (always — never raises).
+        Always returns a valid RepositoryIntelligenceResult — never raises.
+        Failures are captured in RepositoryDiagnostics.capabilities_failed.
         """
         run_start = time.monotonic()
 
         all_observations: list[RepositoryObservation] = []
         all_patterns: list[RepositoryPattern] = []
         all_recommendations: list[RepositoryRecommendation] = []
-        diagnostics: list[CapabilityDiagnostics] = []
+        cap_diagnostics: list[CapabilityDiagnostics] = []
+        cap_results: list[CapabilityResult] = []
 
         succeeded = skipped = failed = 0
+        failed_ids: list[str] = []
+        skipped_ids: list[str] = []
+        run_warnings: list[str] = []
+        run_errors: list[str] = []
 
         for cap in self._registry.all_capabilities():
             cap_start = time.monotonic()
-            warnings: list[str] = []
 
             if not cap.can_run(knowledge):
-                diagnostics.append(CapabilityDiagnostics(
+                diag = CapabilityDiagnostics(
                     capability_id=cap.capability_id,
                     status=CapabilityStatus.SKIPPED,
                     duration_ms=0.0,
+                )
+                cap_diagnostics.append(diag)
+                cap_results.append(CapabilityResult(
+                    capability_id=cap.capability_id,
+                    status=CapabilityStatus.SKIPPED,
+                    diagnostics=diag,
                 ))
                 skipped += 1
+                skipped_ids.append(cap.capability_id)
                 continue
 
             try:
                 outputs = cap.run(knowledge)
                 cap_duration = (time.monotonic() - cap_start) * 1000.0
 
-                obs_count = pat_count = rec_count = 0
+                cap_obs: list[RepositoryObservation] = []
+                cap_pat: list[RepositoryPattern] = []
+                cap_rec: list[RepositoryRecommendation] = []
+
                 for item in outputs:
                     if isinstance(item, RepositoryObservation):
                         all_observations.append(item)
-                        obs_count += 1
+                        cap_obs.append(item)
                     elif isinstance(item, RepositoryPattern):
                         all_patterns.append(item)
-                        pat_count += 1
+                        cap_pat.append(item)
                     elif isinstance(item, RepositoryRecommendation):
                         all_recommendations.append(item)
-                        rec_count += 1
+                        cap_rec.append(item)
 
-                diagnostics.append(CapabilityDiagnostics(
+                diag = CapabilityDiagnostics(
                     capability_id=cap.capability_id,
                     status=CapabilityStatus.SUCCESS,
                     duration_ms=cap_duration,
-                    observation_count=obs_count,
-                    pattern_count=pat_count,
-                    recommendation_count=rec_count,
-                    warnings=tuple(warnings),
+                    observation_count=len(cap_obs),
+                    pattern_count=len(cap_pat),
+                    recommendation_count=len(cap_rec),
+                )
+                cap_diagnostics.append(diag)
+                cap_results.append(CapabilityResult(
+                    capability_id=cap.capability_id,
+                    status=CapabilityStatus.SUCCESS,
+                    observations=tuple(cap_obs),
+                    patterns=tuple(cap_pat),
+                    recommendations=tuple(cap_rec),
+                    diagnostics=diag,
                 ))
                 succeeded += 1
 
             except Exception as exc:
                 cap_duration = (time.monotonic() - cap_start) * 1000.0
-                diagnostics.append(CapabilityDiagnostics(
+                err_msg = str(exc)
+                diag = CapabilityDiagnostics(
                     capability_id=cap.capability_id,
                     status=CapabilityStatus.FAILED,
                     duration_ms=cap_duration,
-                    error_message=str(exc),
+                    error_message=err_msg,
+                )
+                cap_diagnostics.append(diag)
+                cap_results.append(CapabilityResult(
+                    capability_id=cap.capability_id,
+                    status=CapabilityStatus.FAILED,
+                    diagnostics=diag,
                 ))
                 failed += 1
+                failed_ids.append(cap.capability_id)
+                run_errors.append(f"{cap.capability_id}: {err_msg}")
 
-        # Synthesize cross-capability insights
+        # Cross-capability insight synthesis
         insights = self._synthesize_insights(
             all_observations, all_patterns, knowledge
         )
 
         total_duration = (time.monotonic() - run_start) * 1000.0
-        metrics = RepositoryIntelligenceMetrics(
+
+        # Knowledge Snapshot — full provenance record
+        knowledge_snapshot = RepositoryKnowledgeSnapshot(
+            scan_id=knowledge.scan_id,
+            engine_version=self.ENGINE_VERSION,
+            produced_at=datetime.now(UTC),
+        )
+
+        # Run-level diagnostics
+        repo_diagnostics = RepositoryDiagnostics(
+            analysis_complete=knowledge.analysis_complete,
+            truncated=False,
+            warnings=tuple(run_warnings),
+            errors=tuple(run_errors),
+            capabilities_failed=tuple(failed_ids),
+            capabilities_skipped=tuple(skipped_ids),
+        )
+
+        # Extended performance metrics
+        repo_metrics = RepositoryMetrics(
             total_observations=len(all_observations),
             total_patterns=len(all_patterns),
             total_insights=len(insights),
@@ -212,8 +256,11 @@ class RepositoryIntelligenceEngine:
             patterns=tuple(all_patterns),
             insights=tuple(insights),
             recommendations=tuple(all_recommendations),
-            diagnostics=tuple(diagnostics),
-            metrics=metrics,
+            diagnostics=tuple(cap_diagnostics),
+            capability_results=tuple(cap_results),
+            knowledge_snapshot=knowledge_snapshot,
+            repository_diagnostics=repo_diagnostics,
+            repository_metrics=repo_metrics,
             scan_id=knowledge.scan_id,
             produced_at=datetime.now(UTC),
             engine_version=self.ENGINE_VERSION,
@@ -228,15 +275,13 @@ class RepositoryIntelligenceEngine:
         knowledge: "RepositoryKnowledge",
     ) -> list[RepositoryInsight]:
         """
-        Synthesize cross-capability insights from observations and patterns.
+        Baseline cross-capability insight synthesis.
 
-        This is the GA-5A baseline synthesizer.  It produces structural
-        insights (hotspots, coverage, risk summary) without semantic analysis.
-        Future GA-5B+ capabilities will add richer synthesis here.
+        Produces structural insights (risk posture, hotspot, dominant pattern)
+        without semantic analysis.  Runs in O(O + P) time.
         """
         insights: list[RepositoryInsight] = []
 
-        # Insight 1: Risk posture summary
         risk_summary = knowledge.risk_summary()
         if risk_summary.total_findings > 0:
             insights.append(RepositoryInsight(
@@ -256,7 +301,6 @@ class RepositoryIntelligenceEngine:
                 )[:10],
             ))
 
-        # Insight 2: Security hotspot (file with most security observations)
         file_obs_counts: dict[str, int] = {}
         for obs in observations:
             if obs.kind == ObservationKind.SECURITY:
@@ -280,7 +324,6 @@ class RepositoryIntelligenceEngine:
                 )[:5],
             ))
 
-        # Insight 3: Pattern density
         if len(patterns) >= 2:
             most_common = max(patterns, key=lambda p: p.occurrence_count)
             insights.append(RepositoryInsight(
@@ -290,7 +333,8 @@ class RepositoryIntelligenceEngine:
                 description=(
                     f"'{most_common.name}' appears {most_common.occurrence_count} "
                     f"times — the most recurring pattern in this scan. "
-                    f"Addressing it systematically would eliminate {most_common.occurrence_count} occurrences."
+                    f"Addressing it systematically would eliminate "
+                    f"{most_common.occurrence_count} occurrences."
                 ),
                 confidence=most_common.confidence,
                 supporting_pattern_ids=(most_common.pattern_id,),
