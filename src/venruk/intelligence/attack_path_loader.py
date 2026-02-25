@@ -52,6 +52,7 @@ from typing import Any
 from venruk.intelligence.reachability_models import (
     AttackPath,
     Entrypoint,
+    FindingDiagnostics,
     ReachabilityMeta,
 )
 
@@ -81,6 +82,21 @@ class AttackPathsBlock:
     ``node_locations`` (GA-1.1) maps node_id → location dict with keys
     ``file_path``, ``start_line`` (optional), ``end_line`` (optional).
     Old blocks that predate GA-1.1 will have an empty dict here — never None.
+
+    ``limits_hit`` (GA-3A observability) contains the guardrail flags that
+    fired during analysis (e.g. ``max_total_attack_paths_hit: True``).
+    Empty dict ``{}`` when no guardrail triggered.  Old blocks that predate
+    this field will have an empty dict here — never None.
+
+    ``finding_diagnostics`` (GA-3A observability) maps finding_id →
+    ``FindingDiagnostics`` for every finding that was analyzed.  Allows
+    downstream consumers to understand why a verdict was reached.  Old blocks
+    will have an empty dict here — never None.
+
+    ``analysis_complete`` (GA-3A observability) is True when ``limits_hit``
+    is empty (no guardrail fired) and False when any guardrail truncated
+    the analysis.  Old blocks that predate this field default to True —
+    the conservative assumption that pre-fix scans were complete.
     """
 
     schema_version: str
@@ -89,6 +105,9 @@ class AttackPathsBlock:
     finding_meta: dict[str, ReachabilityMeta] = field(default_factory=dict)
     stats: dict[str, Any] = field(default_factory=dict)
     node_locations: dict[str, dict[str, Any]] = field(default_factory=dict)
+    limits_hit: dict[str, Any] = field(default_factory=dict)
+    finding_diagnostics: dict[str, FindingDiagnostics] = field(default_factory=dict)
+    analysis_complete: bool = True
 
     @property
     def is_empty(self) -> bool:
@@ -184,6 +203,18 @@ def load_attack_paths_block(
             for nid, loc in raw.get("node_locations", {}).items()
             if isinstance(loc, dict)
         }
+        # GA-3A observability: all three fields are optional and absent in
+        # pre-fix blocks.  Safe defaults preserve backward compatibility:
+        #   limits_hit          → {}    (no guardrail data available)
+        #   finding_diagnostics → {}    (no diagnostic data available)
+        #   analysis_complete   → True  (conservative: assume pre-fix scans complete)
+        limits_hit: dict[str, Any] = dict(raw.get("limits_hit") or {})
+        finding_diagnostics: dict[str, FindingDiagnostics] = {
+            fid: FindingDiagnostics.from_dict(d)
+            for fid, d in (raw.get("finding_diagnostics") or {}).items()
+            if isinstance(d, dict)
+        }
+        analysis_complete: bool = bool(raw.get("analysis_complete", True))
     except (KeyError, ValueError, TypeError):
         return None
 
@@ -194,6 +225,9 @@ def load_attack_paths_block(
         finding_meta=finding_meta,
         stats=stats,
         node_locations=node_locations,
+        limits_hit=limits_hit,
+        finding_diagnostics=finding_diagnostics,
+        analysis_complete=analysis_complete,
     )
 
 

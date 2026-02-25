@@ -149,12 +149,35 @@ def _build_attack_path_block(
     Schema (``attack_paths.v1``)
     ----------------------------
     {
-      "schema_version": "attack_paths.v1",
-      "entrypoints":  [ <Entrypoint.to_dict()>, … ],
-      "attack_paths": [ <AttackPath.to_dict()>, … ],
-      "finding_meta": { finding_id: <ReachabilityMeta.to_dict()>, … },
-      "stats":        { … }          ← verbatim from ReachabilityReport.stats
+      "schema_version":      "attack_paths.v1",
+      "entrypoints":         [ <Entrypoint.to_dict()>, … ],
+      "attack_paths":        [ <AttackPath.to_dict()>, … ],
+      "finding_meta":        { finding_id: <ReachabilityMeta.to_dict()>, … },
+      "stats":               { … }          ← verbatim from ReachabilityReport.stats
+      "node_locations":      { node_id: {file_path, start_line, end_line}, … }
+      "limits_hit":          { flag: bool, … }   ← GA-3A guardrail flags; {} when clean
+      "finding_diagnostics": { finding_id: <FindingDiagnostics.to_dict()>, … }
+      "analysis_complete":   bool   ← False when any limits_hit flag was set
     }
+
+    GA-3A observability fields
+    --------------------------
+    ``limits_hit``          — verbatim from ``ReachabilityReport.limits_hit``.
+                              Contains keys set by the analyser when a guardrail
+                              fires (e.g. ``max_total_attack_paths_hit: true``).
+                              Empty dict ``{}`` when no guardrail triggered.
+
+    ``finding_diagnostics`` — per-finding ``FindingDiagnostics.to_dict()`` for
+                              every finding that was analyzed.  Allows downstream
+                              consumers to understand why a verdict was reached
+                              (e.g. ``depth_limit_hit``, ``hard_gaps_in_scope``).
+                              Empty dict when no diagnostics were recorded.
+
+    ``analysis_complete``   — convenience boolean: ``not bool(limits_hit)``.
+                              ``False`` means one or more guardrails fired and
+                              some entrypoints or paths were silently truncated.
+                              CI policy gates SHOULD check this flag before
+                              accepting UNREACHABLE verdicts for compliance use.
 
     Design notes
     ------------
@@ -185,6 +208,16 @@ def _build_attack_path_block(
     report = reachability_report
     paths: list[Any] = attack_paths
 
+    # GA-3A observability: limits_hit is a plain dict (may be empty when no
+    # guardrail fired).  finding_diagnostics uses FindingDiagnostics.to_dict()
+    # which is already JSON-serialisable.  analysis_complete is derived so that
+    # consumers do not need to know which limit keys to inspect.
+    limits_hit: dict = dict(getattr(report, "limits_hit", None) or {})
+    finding_diagnostics: dict = {
+        fid: diag.to_dict()
+        for fid, diag in (getattr(report, "finding_diagnostics", None) or {}).items()
+    }
+
     return {
         "schema_version": "attack_paths.v1",
         "entrypoints": [ep.to_dict() for ep in report.entrypoints],
@@ -195,6 +228,9 @@ def _build_attack_path_block(
         },
         "stats": dict(report.stats),
         "node_locations": _extract_node_locations(paths, graph),
+        "limits_hit": limits_hit,
+        "finding_diagnostics": finding_diagnostics,
+        "analysis_complete": not bool(limits_hit),
     }
 
 
