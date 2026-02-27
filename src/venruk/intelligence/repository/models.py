@@ -266,6 +266,9 @@ class RepositoryKnowledgeSnapshot:
     # executed_capability_versions[i] (same length).
     executed_capability_ids: tuple[str, ...] = ()
     executed_capability_versions: tuple[str, ...] = ()
+    # ── DNA provenance (GA-5C) — additive, backward compatible ─────────────────
+    dna_version: str | None = None          # e.g. "dna/1.0"; None if not generated
+    dna_generated_at: datetime | None = None  # UTC timestamp of DNA generation
 
     def is_reproducible(self) -> bool:
         """Return True when sufficient provenance exists to replay the run."""
@@ -516,6 +519,10 @@ class RepositoryMetrics:
     utility_clusters: int = 0           # utility/helper file clusters detected
     architectural_patterns: int = 0     # architectural pattern occurrences
     naming_consistency_score: float = 1.0  # 0.0 (chaotic) to 1.0 (consistent)
+    # ── DNA Engine metrics (GA-5C) — additive, backward compatible ─────────────
+    dna_generation_time_ms: float = 0.0     # wall-clock time to generate DNA
+    dna_characteristics_count: int = 0      # number of DNACharacteristics produced
+    dna_confidence_score: float = 0.0       # composite confidence 0.0-1.0
 
     @property
     def success_rate(self) -> float:

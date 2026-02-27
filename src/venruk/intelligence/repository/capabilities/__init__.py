@@ -27,7 +27,11 @@ Every capability in this package MUST enforce this invariant.
 from venruk.intelligence.repository.capabilities.pattern import (
     RepositoryPatternCapability,
 )
+from venruk.intelligence.repository.capabilities.dna import (
+    RepositoryDNACapability,
+)
 
 __all__ = [
     "RepositoryPatternCapability",
+    "RepositoryDNACapability",
 ]
