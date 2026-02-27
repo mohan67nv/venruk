@@ -1,52 +1,14 @@
 """
-Repository Intelligence Foundation — GA-5A Platform Contract v2.
-
-Public API
-----------
-
-Core orchestration
-~~~~~~~~~~~~~~~~~~
-RepositoryIntelligenceEngine    Orchestrator. Register capabilities, call run().
-RepositoryCapability            ABC. Subclass to implement a capability.
-RepositoryCapabilityRegistry    Canonical registry name (Platform Contract v2).
-CapabilityRegistry              Backward-compatible alias.
-RepositoryKnowledge             Read-only knowledge surface for capabilities.
-RepositoryIntelligenceProvider  Entry point: build() → RepositoryIntelligenceContext.
-RepositoryIntelligenceContext   Immutable result context.
-
-Provenance
-~~~~~~~~~~
-RepositoryKnowledgeSnapshot     Full reproducibility record for every run.
-
-Domain models
-~~~~~~~~~~~~~
-RepositoryObservation           Factual observation from one capability.
-RepositoryPattern               Recurring structural pattern.
-RepositoryInsight               Cross-capability synthesized conclusion.
-RepositoryRecommendation        Actionable recommendation (priority 1-5).
-RepositoryIntelligenceResult    Permanent output contract.
-CapabilityResult                Per-capability output bundle.
-CapabilityDiagnostics           Per-capability execution metadata.
-RepositoryDiagnostics           Run-level health report.
-RepositoryMetrics               Extended performance metrics.
-
-Enums
-~~~~~
-ObservationKind, InsightKind, CapabilityStatus
-
-Registry constants
-~~~~~~~~~~~~~~~~~~
-PLANNED_CAPABILITIES  Tuple of 11 future capability IDs.
-
-Performance
-~~~~~~~~~~~
-PerformanceBudget    Per-run resource targets.
-ResourcePolicy       Platform-wide architectural invariants.
-BUDGET_DEVELOPER     Pre-defined developer budget.
-BUDGET_CI            Pre-defined CI budget.
-BUDGET_SERVER        Pre-defined server budget.
-DEFAULT_RESOURCE_POLICY  Default (strict) resource policy.
+Repository Intelligence Foundation - GA-5A Platform Contract v2 / GA-5B.
 """
+
+# Platform invariant - formally adopted in GA-5B
+PLATFORM_INVARIANT_NO_TRAVERSAL: str = (
+    "No intelligence engine is allowed to perform repository traversal "
+    "if the Repository Query Engine already exposes the required knowledge."
+)
+
+from venruk.intelligence.repository.capabilities import RepositoryPatternCapability
 from venruk.intelligence.repository.capability import RepositoryCapability
 from venruk.intelligence.repository.context import (
     RepositoryIntelligenceContext,
@@ -60,6 +22,9 @@ from venruk.intelligence.repository.models import (
     CapabilityStatus,
     InsightKind,
     ObservationKind,
+    PatternCategory,
+    PatternEvidence,
+    PatternSeverity,
     RepositoryDiagnostics,
     RepositoryInsight,
     RepositoryIntelligenceMetrics,
@@ -87,24 +52,19 @@ from venruk.intelligence.repository.registry import (
 )
 
 __all__ = [
-    # Engine
+    "PLATFORM_INVARIANT_NO_TRAVERSAL",
     "RepositoryIntelligenceEngine",
-    # Capability
     "RepositoryCapability",
-    # Registry
+    "RepositoryPatternCapability",
     "RepositoryCapabilityRegistry",
     "CapabilityRegistry",
     "PLANNED_CAPABILITIES",
     "CapabilityAlreadyRegisteredError",
     "CapabilityNotFoundError",
-    # Knowledge
     "RepositoryKnowledge",
-    # Provider + Context
     "RepositoryIntelligenceProvider",
     "RepositoryIntelligenceContext",
-    # Provenance
     "RepositoryKnowledgeSnapshot",
-    # Models
     "RepositoryObservation",
     "RepositoryPattern",
     "RepositoryInsight",
@@ -115,11 +75,12 @@ __all__ = [
     "RepositoryDiagnostics",
     "RepositoryMetrics",
     "RepositoryIntelligenceMetrics",
-    # Enums
+    "PatternCategory",
+    "PatternSeverity",
+    "PatternEvidence",
     "ObservationKind",
     "InsightKind",
     "CapabilityStatus",
-    # Performance
     "PerformanceBudget",
     "ResourcePolicy",
     "BUDGET_DEVELOPER",

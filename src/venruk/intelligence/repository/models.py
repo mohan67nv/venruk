@@ -89,6 +89,100 @@ class ObservationKind(str, Enum):
     GENERIC = "generic"
 
 
+class PatternCategory(str, Enum):
+    """
+    Category of a structural or behavioural pattern.
+
+    Used by RepositoryPatternCapability and future capabilities to classify
+    the kind of pattern detected.
+
+    GA-5B adds: NAMING, STRUCTURAL, BEHAVIORAL, ARCHITECTURAL, DEPENDENCY.
+    Future GA-5+ epics may add further categories without breaking consumers.
+    """
+    NAMING = "naming"               # naming inconsistencies, mixed conventions
+    STRUCTURAL = "structural"       # repeated class / function shapes
+    BEHAVIORAL = "behavioral"       # repeated behavioral contracts
+    ARCHITECTURAL = "architectural" # architectural pattern repetition
+    DEPENDENCY = "dependency"       # repeated dependency coupling
+    KNOWLEDGE = "knowledge"         # knowledge reuse opportunities
+    DEAD_CODE = "dead_code"         # unreachable / unused patterns
+    GENERIC = "generic"
+
+
+class PatternSeverity(str, Enum):
+    """
+    Severity level for a detected pattern.
+
+    Independent from Finding.severity — pattern severity describes the
+    *engineering risk* of the pattern, not a security severity.
+
+    CRITICAL: must fix before next release
+    HIGH:     should fix in current sprint
+    MEDIUM:   should be in backlog
+    LOW:      optional improvement
+    INFO:     informational only
+    """
+    CRITICAL = "critical"
+    HIGH = "high"
+    MEDIUM = "medium"
+    LOW = "low"
+    INFO = "info"
+
+
+@dataclass(frozen=True)
+class PatternEvidence:
+    """
+    A single piece of evidence supporting a detected pattern.
+
+    PatternEvidence connects abstract patterns to concrete locations
+    in the codebase.  Every RepositoryPattern should carry at least
+    one PatternEvidence entry.
+
+    This model is designed to survive future semantic/embedding-backed
+    discovery: evidence_type becomes the discriminator for different
+    detection mechanisms (structural vs semantic vs embedding-based).
+
+    Trust Review: Auditable, Explainable.
+    No hidden heuristics — evidence_type + value + confidence must
+    fully explain why the pattern was detected.
+
+    Fields
+    ------
+    evidence_id:
+        Deterministic ID: hash(capability_id + pattern_id + value).
+    evidence_type:
+        How the evidence was found.
+        E.g. "duplicate_rule_id", "utility_name_cluster",
+             "naming_convention_mismatch", "factory_name_suffix".
+        Future types: "semantic_similarity", "embedding_distance".
+    value:
+        The actual evidence string (e.g. the repeated name, the rule_id).
+    confidence:
+        0.0–1.0.  For deterministic structural analysis this is 1.0.
+        For future semantic analysis it will reflect similarity score.
+    file_path:
+        Optional file path where this evidence was observed.
+    finding_id:
+        Optional ID of the finding that contributed this evidence.
+    line_number:
+        Optional line number within file_path.
+    metadata:
+        Capability-specific extra context.  Never contains source code.
+    """
+    evidence_id: str
+    evidence_type: str
+    value: str
+    confidence: float = 1.0
+    file_path: str | None = None
+    finding_id: str | None = None
+    line_number: int | None = None
+    metadata: dict[str, Any] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        if not 0.0 <= self.confidence <= 1.0:
+            raise ValueError(f"confidence must be 0.0–1.0, got {self.confidence}")
+
+
 class InsightKind(str, Enum):
     """Broad category of a synthesized insight."""
     RISK = "risk"
@@ -164,6 +258,14 @@ class RepositoryKnowledgeSnapshot:
     embedding_version: str | None = None
     model_version: str | None = None
     produced_at: datetime | None = None
+    # ── Capability execution tracking (GA-5B) ─────────────────────────────────
+    # Records which capabilities ran and their versions at snapshot time.
+    # Enables reproducibility audit: given the same scan_id + capability
+    # versions, the same result can be reproduced deterministically.
+    # parallel ordering: executed_capability_ids[i] maps to
+    # executed_capability_versions[i] (same length).
+    executed_capability_ids: tuple[str, ...] = ()
+    executed_capability_versions: tuple[str, ...] = ()
 
     def is_reproducible(self) -> bool:
         """Return True when sufficient provenance exists to replay the run."""
@@ -409,6 +511,11 @@ class RepositoryMetrics:
     serialization_calls: int = 0
     disk_reads: int = 0
     disk_writes: int = 0
+    # ── Pattern Engine metrics (GA-5B) — additive, backward compatible ────────
+    duplicate_candidates: int = 0       # findings with same rule_id in 3+ files
+    utility_clusters: int = 0           # utility/helper file clusters detected
+    architectural_patterns: int = 0     # architectural pattern occurrences
+    naming_consistency_score: float = 1.0  # 0.0 (chaotic) to 1.0 (consistent)
 
     @property
     def success_rate(self) -> float:
