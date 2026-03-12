@@ -435,3 +435,89 @@ class PlatformResult(PlatformArtifact):
     @property
     def is_empty(self) -> bool:
         return self.payload is None
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# Runtime services — discovered during GA-7.2B migration of 2 engines
+# ══════════════════════════════════════════════════════════════════════════════
+
+# ── Execution timer ──────────────────────────────────────────────────────
+
+@dataclass(frozen=True)
+class PlatformTimer:
+    """
+    Simple execution timer backed by time.monotonic().
+
+    Every engine manually does ``t0 = monotonic(); ... ; elapsed = monotonic() - t0``.
+    This timer standardizes that pattern.
+
+    Usage
+    -----
+    >>> timer = PlatformTimer.start()
+    >>> # ... engine work ...
+    >>> elapsed_ms = timer.elapsed_ms
+    >>> elapsed_ms = timer.stop()  # also freezes the timer
+
+    Once stopped, further calls return the frozen value.
+    """
+    _start: float
+    _end: float | None = None
+
+    @classmethod
+    def start(cls) -> "PlatformTimer":
+        """Start a new timer."""
+        from time import monotonic
+        return cls(_start=monotonic())
+
+    def stop(self) -> float:
+        """Stop the timer and return elapsed milliseconds."""
+        from time import monotonic
+        if self._end is not None:
+            return self.elapsed_ms
+        object.__setattr__(self, "_end", monotonic())
+        return self.elapsed_ms
+
+    @property
+    def elapsed_ms(self) -> float:
+        """Elapsed time in milliseconds."""
+        from time import monotonic
+        end = self._end if self._end is not None else monotonic()
+        return round((end - self._start) * 1000, 2)
+
+
+# ── Version helper ────────────────────────────────────────────────────────
+
+_ENVIRONMENT_ENGINE_VERSIONS: dict[str, str] = {
+    "knowledge": "knowledge/1.0",
+    "reasoning": "reasoning/1.0",
+    "correlation": "correlation/1.0",
+    "evolution": "evolution/1.0",
+    "memory": "memory/1.0",
+    "capabilities": "capability/1.0",
+    "platform": "platform-api/1.0",
+}
+
+
+def platform_version_for(engine_name: str, engine_version: str) -> PlatformVersion:
+    """
+    Build a PlatformVersion with known environment engine versions pre-filled.
+
+    Parameters
+    ----------
+    engine_name:       canonical engine name (e.g., "knowledge", "reasoning")
+    engine_version:    version of this engine
+
+    Returns
+    -------
+    PlatformVersion with all known downstream engine versions populated.
+    """
+    return PlatformVersion(
+        platform_api_version=_ENVIRONMENT_ENGINE_VERSIONS.get("platform", ""),
+        engine_version=engine_version,
+        knowledge_version=_ENVIRONMENT_ENGINE_VERSIONS.get("knowledge", ""),
+        memory_version=_ENVIRONMENT_ENGINE_VERSIONS.get("memory", ""),
+        reasoning_version=_ENVIRONMENT_ENGINE_VERSIONS.get("reasoning", ""),
+        correlation_version=_ENVIRONMENT_ENGINE_VERSIONS.get("correlation", ""),
+        evolution_version=_ENVIRONMENT_ENGINE_VERSIONS.get("evolution", ""),
+        capability_version=_ENVIRONMENT_ENGINE_VERSIONS.get("capabilities", ""),
+    )
