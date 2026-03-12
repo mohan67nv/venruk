@@ -4,8 +4,8 @@ GA-7D EngineeringIntelligencePlatform — the canonical unified API.
 This is the permanent entry point for ALL consumers of Venruk's
 engineering intelligence engines. No consumer should access
 RepositoryMemory, KnowledgeEngine, ReasoningEngine, CorrelationEngine,
-EvolutionEngine, RepositoryQueryEngine, or RepositoryCapabilityEngine
-directly.
+EvolutionEngine, RepositoryQueryEngine, RepositoryCapabilityEngine,
+ImpactPlatform, or ExplainabilityEngine directly.
 
 Every consumer talks only to EngineeringIntelligencePlatform.
 
@@ -16,6 +16,8 @@ Architecture
     │     (Repository Query → Knowledge → Reasoning → Correlation → Evolution)
     ├── GA-7B: RepositoryMemory (persistent institutional memory)
     ├── GA-7C: RepositoryCapabilityEngine (capabilities, duplicates, search)
+    ├── GA-7E: ExplainabilityEngine (transparency layer)
+    ├── GA-7F: ImpactPlatform (impact analysis and change simulation)
     └── Unified Public API (this class)
           ├── Repository API
           ├── Knowledge API
@@ -131,6 +133,12 @@ class EngineeringIntelligencePlatform:
         # GA-7C capability engine — lazily constructed
         self._capability_engine: Any = _SENTINEL
         self._capability_result: Any = _SENTINEL
+
+        # GA-7E explainability engine — lazily constructed
+        self._explainability_engine: Any = _SENTINEL
+
+        # GA-7F impact platform — lazily constructed
+        self._impact_platform: Any = _SENTINEL
 
         # Cache slots for lazy computation
         self._cache_result: Any = _SENTINEL
@@ -290,7 +298,7 @@ class EngineeringIntelligencePlatform:
         """All relationships from RepositoryMemory."""
         mem = self._get_memory()
         if mem:
-            return mem._graph.all_edges()
+            return mem.graph.all_edges()
         return ()
 
     # ==================================================================
@@ -441,7 +449,8 @@ class EngineeringIntelligencePlatform:
 
     def explain(self, entity_id: str) -> dict[str, Any]:
         """
-        Explain an entity — return its full data, history, and decisions.
+        Explain an entity — return its full data, history, decisions,
+        and generate a human-readable explanation via GA-7E.
 
         This is the primary explainability entry point for the platform.
         """
@@ -460,6 +469,22 @@ class EngineeringIntelligencePlatform:
             if self._decision_matches_entity(d, entity_id)
         )
 
+        # Attempt to use GA-7E for structured explainability
+        explanation_text = ""
+        try:
+            from venruk.intelligence.explainability.engine import (
+                ExplainabilityEngine,
+            )
+            exp_engine = ExplainabilityEngine()
+            exp_record = exp_engine.explain(node=node, memory=mem)
+            explanation_text = str(exp_record) if exp_record else ""
+        except Exception:
+            explanation_text = (
+                f"Entity {node.entity_name} ({node.entity_type}) "
+                f"seen in {node.scan_count} scans. "
+                f"Confidence: {node.confidence:.2f}."
+            )
+
         return {
             "entity_id": entity_id,
             "found": True,
@@ -472,6 +497,7 @@ class EngineeringIntelligencePlatform:
             "history_length": len(history),
             "related_decisions": len(entity_decisions),
             "confidence": node.confidence,
+            "explanation": explanation_text,
         }
 
     def why(self, decision_id: str) -> dict[str, Any]:
@@ -537,14 +563,40 @@ class EngineeringIntelligencePlatform:
 
     def impact(self, entity_id: str) -> dict[str, Any]:
         """
-        Estimate impact of an entity on the repository.
+        Full impact analysis for an entity.
 
-        Returns consumers, providers, and related capabilities.
+        Delegates to GA-7F ImpactPlatform for canonical impact computation.
+        Returns a dict with blast radius, affected entities, capabilities,
+        dependency chain, and risk assessment.
         """
+        mem = self._get_memory()
+        if not mem:
+            return {"entity_id": entity_id, "error": "No memory available"}
+        from venruk.intelligence.impact.engine import ImpactPlatform
+        p = self._get_impact_platform()
+        result = self.analyze()
+        analysis = p.impact(
+            entity_id,
+            platform_result=result,
+            memory=mem,
+            catalog=self._get_capability_engine().catalog
+            if self._get_capability_engine() else None,
+        )
         return {
             "entity_id": entity_id,
-            "affected_capabilities": self.affected_capabilities(entity_id),
-            "dependency_chain": self.dependency_chain(entity_id),
+            "impact_id": analysis.impact_id,
+            "blast_radius": analysis.blast_radius.level.value,
+            "blast_score": analysis.blast_radius.score,
+            "affected_entities": list(analysis.affected_entities),
+            "affected_capabilities": list(analysis.affected_capabilities),
+            "affected_decisions": list(analysis.affected_decisions),
+            "affected_recommendations": list(analysis.affected_recommendations),
+            "affected_initiatives": list(analysis.affected_initiatives),
+            "dependency_chain": list(analysis.dependency_chain),
+            "owner_impact": list(analysis.owner_impact),
+            "risk_delta": analysis.risk_delta,
+            "confidence": analysis.confidence,
+            "explanation": analysis.blast_radius.explanation,
         }
 
     def affected_capabilities(self, entity_id: str) -> tuple[str, ...]:
@@ -576,28 +628,63 @@ class EngineeringIntelligencePlatform:
         )
 
     def dependency_chain(self, entity_id: str, max_depth: int = 5) -> list[str]:
-        """Trace the dependency chain from an entity outward (BFS)."""
+        """Trace the dependency chain from an entity outward (BFS — O(E))."""
         mem = self._get_memory()
         if not mem:
             return []
+        from collections import deque
+        graph = mem.graph
         visited: set[str] = set()
-        queue: list[tuple[str, int]] = [(entity_id, 0)]
+        queue: deque[tuple[str, int]] = deque([(entity_id, 0)])
         result: list[str] = []
         while queue:
-            current, depth = queue.pop(0)
+            current, depth = queue.popleft()
             if current in visited or depth > max_depth:
                 continue
             visited.add(current)
             result.append(current)
-            # Find outgoing edges from the graph
-            for edge in mem._graph.all_edges():
-                if edge.source_node_id == current and edge.target_node_id not in visited:
+            # Use O(1) outgoing_edges lookup (never scan all_edges() in a loop)
+            for edge in graph.outgoing_edges(current):
+                if edge.target_node_id not in visited:
                     queue.append((edge.target_node_id, depth + 1))
         return result
 
     def blast_radius(self, entity_id: str) -> int:
         """Number of entities in the dependency chain (impact radius)."""
         return len(self.dependency_chain(entity_id))
+
+    def simulate_change(
+        self, entity_id: str, change_type: str = "modify"
+    ) -> dict[str, Any]:
+        """
+        Simulate a change to an entity.
+
+        Delegates to GA-7F SimulationEngine for canonical what-if analysis.
+        Returns a dict with before/after impact comparison, risk delta,
+        and safety assessment.
+        """
+        mem = self._get_memory()
+        if not mem:
+            return {"entity_id": entity_id, "error": "No memory available"}
+        p = self._get_impact_platform()
+        result = self.analyze()
+        sim = p.simulate_change(
+            entity_id, change_type,
+            platform_result=result,
+            memory=mem,
+            catalog=self._get_capability_engine().catalog
+            if self._get_capability_engine() else None,
+        )
+        return {
+            "entity_id": entity_id,
+            "change_type": sim.change_type,
+            "simulation_id": sim.simulation_id,
+            "is_safe": sim.is_safe,
+            "risk_increase": sim.risk_increase,
+            "confidence": sim.confidence,
+            "recommendations": list(sim.recommendations),
+            "impacted_entities": list(sim.impacted_entities),
+        }
 
     # ==================================================================
     # Summary
@@ -661,3 +748,25 @@ class EngineeringIntelligencePlatform:
 
         self._capability_engine = RepositoryCapabilityEngine()
         return self._capability_engine
+
+    def _get_explainability_engine(self) -> Any:
+        """Lazy-construct the GA-7E ExplainabilityEngine."""
+        if self._explainability_engine is not _SENTINEL:
+            return self._explainability_engine
+
+        from venruk.intelligence.explainability.engine import (
+            ExplainabilityEngine,
+        )
+
+        self._explainability_engine = ExplainabilityEngine()
+        return self._explainability_engine
+
+    def _get_impact_platform(self) -> Any:
+        """Lazy-construct the GA-7F ImpactPlatform."""
+        if self._impact_platform is not _SENTINEL:
+            return self._impact_platform
+
+        from venruk.intelligence.impact.engine import ImpactPlatform
+
+        self._impact_platform = ImpactPlatform()
+        return self._impact_platform

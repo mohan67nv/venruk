@@ -132,7 +132,7 @@ class ImpactEngine:
             capability_references=len(affected_caps),
             owner_spread=len(owner_impact),
             reasoning_references=len(affected_decs),
-            correlation_references=0,
+            correlation_references=len(affected_inits),  # initiatives = correlations
             recommendation_references=len(affected_recs),
         )
 
@@ -144,6 +144,15 @@ class ImpactEngine:
             + (1 if affected_recs else 0)
             + (1 if affected_inits else 0)
         ))
+
+        # Extract trust versions from available sources
+        mem_version = ""
+        platform_version = ""
+        if memory:
+            ms = memory.summary()
+            mem_version = getattr(ms, "memory_version", "")
+        if platform_result:
+            platform_version = getattr(platform_result, "platform_api_version", "")
 
         return ImpactAnalysis.build(
             entity_id=entity_id,
@@ -158,6 +167,8 @@ class ImpactEngine:
             dependency_chain=tuple(chain),
             owner_impact=tuple(owner_impact),
             confidence=round(confidence, 4),
+            memory_version=mem_version,
+            platform_api_version=platform_version,
         )
 
     def analyze_capability(
@@ -196,20 +207,22 @@ class ImpactEngine:
     def _dependency_chain(
         self, entity_id: str, graph: Any, max_depth: int
     ) -> list[str]:
-        """BFS traversal of graph edges from entity_id."""
+        """BFS traversal of graph edges from entity_id — O(E) using outgoing_edges."""
         if graph is None:
             return [entity_id]
+        from collections import deque
         visited: set[str] = set()
-        queue: list[tuple[str, int]] = [(entity_id, 0)]
+        queue: deque[tuple[str, int]] = deque([(entity_id, 0)])
         result: list[str] = []
         while queue:
-            current, depth = queue.pop(0)
+            current, depth = queue.popleft()
             if current in visited or depth > max_depth:
                 continue
             visited.add(current)
             result.append(current)
-            for edge in getattr(graph, "all_edges", lambda: ())():
-                if edge.source_node_id == current and edge.target_node_id not in visited:
+            # Use O(1) outgoing_edges lookup — never scan all_edges() in a loop
+            for edge in getattr(graph, "outgoing_edges", lambda _: ())(current):
+                if edge.target_node_id not in visited:
                     queue.append((edge.target_node_id, depth + 1))
         return result
 

@@ -154,6 +154,9 @@ class PersistentSemanticGraph:
         self._edges: list[MemoryEdge] = []
         # All timeline entries (append-only)
         self._entries: list[MemoryEntry] = []
+        # Pre-built adjacency indexes for O(1) outgoing/incoming lookups
+        self._edges_by_source: dict[str, list[MemoryEdge]] = {}
+        self._edges_by_target: dict[str, list[MemoryEdge]] = {}
         # Ordered scan history
         self._scan_history: list[str] = []
 
@@ -251,6 +254,9 @@ class PersistentSemanticGraph:
             weight=weight,
         )
         self._edges.append(edge)
+        # Maintain O(1) adjacency indexes
+        self._edges_by_source.setdefault(source_node_id, []).append(edge)
+        self._edges_by_target.setdefault(target_node_id, []).append(edge)
         return edge
 
     # ── Scan registration ──────────────────────────────────────────────────────
@@ -271,6 +277,14 @@ class PersistentSemanticGraph:
 
     def all_edges(self) -> tuple[MemoryEdge, ...]:
         return tuple(self._edges)
+
+    def outgoing_edges(self, node_id: str) -> tuple[MemoryEdge, ...]:
+        """O(1) lookup — edges where node_id is the source. Uses pre-built index."""
+        return tuple(self._edges_by_source.get(node_id, []))
+
+    def incoming_edges(self, node_id: str) -> tuple[MemoryEdge, ...]:
+        """O(1) lookup — edges where node_id is the target. Uses pre-built index."""
+        return tuple(self._edges_by_target.get(node_id, []))
 
     def all_entries(self) -> tuple[MemoryEntry, ...]:
         return tuple(self._entries)
@@ -328,4 +342,8 @@ class PersistentSemanticGraph:
         graph._edges.extend(state.edges)
         graph._entries.extend(state.entries)
         graph._scan_history.extend(state.scan_history)
+        # Rebuild adjacency indexes from edges
+        for edge in state.edges:
+            graph._edges_by_source.setdefault(edge.source_node_id, []).append(edge)
+            graph._edges_by_target.setdefault(edge.target_node_id, []).append(edge)
         return graph
