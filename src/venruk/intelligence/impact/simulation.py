@@ -28,7 +28,13 @@ from __future__ import annotations
 
 from typing import Any
 
-from venruk.intelligence.impact.impact_models import IMPACT_VERSION, SimulationResult
+from venruk.intelligence.impact.impact_models import (
+    IMPACT_VERSION,
+    BlastRadius,
+    BlastRadiusLevel,
+    ImpactAnalysis,
+    SimulationResult,
+)
 from venruk.intelligence.impact.impact import ImpactEngine
 
 
@@ -185,16 +191,100 @@ class SimulationEngine:
         catalog: Any,
         memory: Any,
     ) -> Any | None:
-        """Simulate the post-change state."""
-        # For "remove": return an empty analysis (entity gone)
+        """Simulate the post-change state deterministically.
+
+        modify:  simulate propagation through consumer edges
+        remove:  entity is removed → empty dependency chain
+        split:   entity's consumers double (conservative estimate)
+        merge:   entity's consumers combine
+        replace: entity is swapped — same consumer count, different entity_id
+        """
         if change_type == "remove":
-            return None  # entity removed → no impact
+            # Entity removed — consumers lose this provider
+            if before is None:
+                return None
+            empty_br = BlastRadius(
+                level=BlastRadiusLevel.NONE,
+                explanation="Entity removed — zero blast radius after removal.",
+            )
+            return ImpactAnalysis.build(
+                entity_id=entity_id,
+                entity_type=before.entity_type,
+                blast_radius=empty_br,
+                affected_entities=(),
+                confidence=0.5,
+            )
 
-        # For "modify": slightly higher dependency depth
         if change_type == "modify":
-            # Same analysis but flag the entity as changed
-            return before  # No change in references for a modification
+            # Modification: propagate impact based on number of consumers affected
+            # Conservative model: blast radius increases proportional to consumer count
+            if before is None:
+                return None
+            consumer_count = len(before.affected_entities) + len(before.affected_capabilities)
+            adjusted_br = BlastRadius.compute(
+                dependency_depth=before.blast_radius.dependency_depth,
+                affected_entity_count=consumer_count,
+                capability_references=before.blast_radius.capability_references + 1,
+                owner_spread=before.blast_radius.owner_spread,
+                reasoning_references=before.blast_radius.reasoning_references,
+            )
+            recs = tuple()
+            if before.affected_entities:
+                recs = (f"{len(before.affected_entities)} entities in dependency chain will be impacted.",)
+            return ImpactAnalysis.build(
+                entity_id=entity_id,
+                entity_type=before.entity_type,
+                blast_radius=adjusted_br,
+                affected_entities=before.affected_entities,
+                affected_capabilities=before.affected_capabilities,
+                affected_patterns=before.affected_patterns,
+                affected_decisions=before.affected_decisions,
+                affected_recommendations=before.affected_recommendations,
+                affected_initiatives=before.affected_initiatives,
+                dependency_chain=before.dependency_chain,
+                owner_impact=before.owner_impact,
+                confidence=min(0.85, 0.5 + consumer_count * 0.05),
+            )
 
+        if change_type == "split":
+            # Entity split into two — consumers roughly double
+            if before is None:
+                return None
+            doubled_entities = len(before.affected_entities) * 2
+            adjusted_br = BlastRadius.compute(
+                dependency_depth=before.blast_radius.dependency_depth + 1,
+                affected_entity_count=doubled_entities,
+                capability_references=before.blast_radius.capability_references + 1,
+                owner_spread=before.blast_radius.owner_spread + 1,
+            )
+            return ImpactAnalysis.build(
+                entity_id=entity_id,
+                entity_type=before.entity_type,
+                blast_radius=adjusted_br,
+                affected_entities=before.affected_entities,
+                confidence=min(0.8, 0.4 + doubled_entities * 0.02),
+            )
+
+        if change_type == "merge":
+            # Two entities merge — consumers combine
+            if before is None:
+                return None
+            combined_count = max(1, len(before.affected_entities))
+            adjusted_br = BlastRadius.compute(
+                dependency_depth=before.blast_radius.dependency_depth + 1,
+                affected_entity_count=combined_count,
+                capability_references=before.blast_radius.capability_references + 2,
+                owner_spread=before.blast_radius.owner_spread,
+            )
+            return ImpactAnalysis.build(
+                entity_id=entity_id,
+                entity_type=before.entity_type,
+                blast_radius=adjusted_br,
+                affected_entities=before.affected_entities,
+                confidence=min(0.8, 0.4 + combined_count * 0.02),
+            )
+
+        # Unknown change type — treat as identity (no propagation)
         return before
 
     @staticmethod
