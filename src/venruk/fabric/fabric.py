@@ -8,6 +8,11 @@ Stabilization changes (GA-8A.1):
   - Added notify_scan_complete(), stale_repositories()
   - Removed redundant organization_memory_provider() alias
   - Uses canonical OrganizationMemory from organization.py
+
+GA-8B additions:
+  - organization_knowledge() — federated knowledge across all repos
+  - organization_entities() — all org-scoped entities
+  - shared_capabilities() — entities present in multiple repos
 """
 from __future__ import annotations
 
@@ -167,6 +172,50 @@ class EngineeringIntelligenceFabric:
         }
 
     # ── Federation queries (skeleton — GA-8B implements) ─────────────────────
+
+    def organization_knowledge(
+        self, entity_types: tuple[str, ...] = ()
+    ) -> "KnowledgeFederationResult":
+        """Federate knowledge across all active repositories.
+
+        Delegates to KnowledgeFederationEngine. Returns a
+        KnowledgeFederationResult with all discovered organization entities
+        and detected conflicts. RepositoryMemory remains authoritative.
+
+        Parameters
+        ----------
+        entity_types: optional filter; empty = include all entity types
+        """
+        from venruk.fabric.knowledge_engine import KnowledgeFederationEngine
+        from venruk.fabric.knowledge import KnowledgeFederationResult
+        engine = KnowledgeFederationEngine()
+        return engine.federate(
+            repo_memories=self._org_memory.repository_memories(),
+            organization_id=self._config.organization_id,
+            entity_types=entity_types,
+        )
+
+    def organization_entities(
+        self, entity_types: tuple[str, ...] = ()
+    ) -> "tuple[OrganizationEntity, ...]":
+        """All organization-scoped entities federated from all repos."""
+        from venruk.fabric.knowledge import OrganizationEntity
+        return self.organization_knowledge(entity_types=entity_types).entities
+
+    def shared_capabilities(self) -> "tuple[OrganizationEntity, ...]":
+        """Entities present in more than one repository — potential duplicates."""
+        return self.organization_knowledge().shared_entities
+
+    def knowledge_summary(self) -> dict[str, Any]:
+        """Summary of organization knowledge for dashboards."""
+        result = self.organization_knowledge()
+        return {
+            "organization_id": self._config.organization_id,
+            "total_entities": result.entities_found,
+            "shared_entities": len(result.shared_entities),
+            "sources_count": result.sources_count,
+            "conflicts": result.conflicts_found,
+        }
 
     def search(self, query: str, repo_ids: tuple[str, ...] = ()) -> dict[str, Any]:
         """Federated search across repositories (skeleton)."""
