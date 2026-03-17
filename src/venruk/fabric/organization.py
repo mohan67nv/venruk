@@ -1,35 +1,59 @@
-"""GA-8A OrganizationMemory — federated memory across repositories.
+"""GA-8A.1 OrganizationMemory — canonical federated memory layer (stabilized).
 
-Implements MemoryProvider. Coordinates RepositoryMemory instances
-for the entire organization. FEDERATION, not centralization —
-OrganizationMemory never duplicates RepositoryMemory data.
-It maintains organization-level indexes and delegates per-repo
-queries to individual RepositoryMemory instances.
+Implements MemoryProvider. Coordinates RepositoryMemory instances for the
+entire organization. FEDERATION, not centralization.
+
+Design principles
+-----------------
+  - Owns:     organization-level indexes and metadata
+  - Delegates: entity/graph queries → per-repo RepositoryMemory
+  - Never:    duplicates repository graphs or intelligence
+
+This is the SINGLE canonical OrganizationMemory implementation.
+GA-7.3 skeleton (fabric/__init__.py) re-exports from here.
 """
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Any
 
-from venruk.platform import PlatformScope
+from venruk.platform import (
+    PlatformResult,
+    PlatformScope,
+    PlatformVersion,
+    PlatformProvenance,
+    platform_version_for,
+    generate_id,
+)
 from venruk.fabric import (
     MemoryProvider,
     OrganizationMemoryConfig,
     OrganizationMemorySummary,
 )
 from venruk.fabric.registry import RepositoryRegistry
-from venruk.fabric.descriptor import RepositoryDescriptor
+from venruk.fabric.descriptor import RepositoryDescriptor, RepositoryStatus
 
 
 class OrganizationMemory(MemoryProvider):
     """Federated memory across all repositories in an organization.
 
     Implements MemoryProvider so that cross-repo consumers can treat
-    an OrganizationMemory identically to a RepositoryMemory.
+    OrganizationMemory identically to RepositoryMemory.
 
-    Federation principle:
-      - Owns: OrganizationIdentityIndex, RepositoryRegistry
-      - Delegates: entity queries → per-repo RepositoryMemory
-      - Never duplicates: per-repo graphs, per-repo knowledge
+    Architecture
+    ------------
+    OrganizationMemory owns:
+      - RepositoryRegistry (descriptor lifecycle)
+      - Per-repo memory references (for federation)
+      - Organization-level counters
+
+    OrganizationMemory delegates to:
+      - RepositoryMemory instances for entity/graph queries
+
+    OrganizationMemory never:
+      - Copies repository graphs
+      - Maintains parallel entity data
+      - Performs repository traversal
     """
 
     def __init__(
@@ -42,16 +66,36 @@ class OrganizationMemory(MemoryProvider):
             organization_id=organization_id,
         )
         self._registry = RepositoryRegistry()
-        # Per-repo memories — lazy loaded, not duplicated
+        # Per-repo memories — lazy-loaded, never duplicated
         self._repo_memories: dict[str, Any] = {}
-        # Organization-level entity index
+        # Cached counts — recomputed on ingest_scan()
         self._entity_count: int = 0
         self._edge_count: int = 0
+        self._scans_merged: int = 0
 
-    # ── MemoryProvider interface ──────────────────────────────────────────
+    # ── Properties ────────────────────────────────────────────────────────────
+
+    @property
+    def organization_id(self) -> str:
+        return self._organization_id
+
+    @property
+    def scope(self) -> PlatformScope:
+        return PlatformScope.ORGANIZATION
+
+    @property
+    def identity(self) -> str:
+        return self._organization_id
+
+    @property
+    def registry(self) -> RepositoryRegistry:
+        """Registry owned by this organization memory."""
+        return self._registry
+
+    # ── MemoryProvider interface ──────────────────────────────────────────────
 
     def entity(self, entity_id: str) -> Any | None:
-        # Delegate to per-repo memories — search across all
+        """Look up entity across all registered repos. First match wins."""
         for mem in self._repo_memories.values():
             e = mem.entity(entity_id)
             if e is not None:
@@ -59,6 +103,7 @@ class OrganizationMemory(MemoryProvider):
         return None
 
     def all_entities(self) -> tuple[Any, ...]:
+        """All entities federated across all repos."""
         result: list[Any] = []
         for mem in self._repo_memories.values():
             result.extend(mem.all_entities())
@@ -72,12 +117,13 @@ class OrganizationMemory(MemoryProvider):
         return ()
 
     def summary(self) -> OrganizationMemorySummary:
-        s = self._registry.statistics()
+        stats = self._registry.statistics()
         return OrganizationMemorySummary(
             organization_id=self._organization_id,
-            total_repositories=s["total_repos"],
+            total_repositories=stats["total_repos"],
             total_entities=self._entity_count,
             total_edges=self._edge_count,
+            total_scans_merged=self._scans_merged,
             scope=PlatformScope.ORGANIZATION.value,
         )
 
@@ -87,50 +133,77 @@ class OrganizationMemory(MemoryProvider):
     def edge_count(self) -> int:
         return self._edge_count
 
-    @property
-    def scope(self) -> PlatformScope:
-        return PlatformScope.ORGANIZATION
+    # ── Repository management ─────────────────────────────────────────────────
 
-    @property
-    def identity(self) -> str:
-        return self._organization_id
+    def register_repository(self, descriptor_or_id: "Any", memory: "Any | None" = None) -> "Any":
+        """Register a repository with this organization memory.
 
-    # ── Federation ────────────────────────────────────────────────────────
+        Accepts either:
+          - register_repository(descriptor: RepositoryDescriptor)
+          - register_repository(repo_id: str, memory: RepositoryMemory)
 
-    @property
-    def registry(self) -> RepositoryRegistry:
-        """The repository registry owned by this organization memory."""
-        return self._registry
+        The second form is provided for backward compatibility. Prefer
+        the first form in new code — pass a RepositoryDescriptor.
+        """
+        from venruk.fabric.descriptor import RepositoryDescriptor as _RD
+        if isinstance(descriptor_or_id, _RD):
+            result = self._registry.register(descriptor_or_id)
+            if memory is not None:
+                self._repo_memories[descriptor_or_id.repo_id] = memory
+                self._recompute_counts()
+            return result
+        else:
+            # Backward compat: (repo_id: str, memory: Any)
+            repo_id = descriptor_or_id
+            if memory is not None:
+                self._repo_memories[repo_id] = memory
+                self._recompute_counts()
+            return repo_id
 
-    def register_repository(
-        self,
-        descriptor: RepositoryDescriptor,
-    ) -> RepositoryDescriptor:
-        """Register a repository with this organization's memory."""
-        return self._registry.register(descriptor)
+    def deregister_repository(self, repo_id: str) -> None:
+        """Remove a repository from organization memory."""
+        self._registry.remove(repo_id)
+        removed_mem = self._repo_memories.pop(repo_id, None)
+        if removed_mem is not None:
+            # Recompute counts without the removed repo
+            self._recompute_counts()
 
     def attach_memory(self, repo_id: str, memory: Any) -> None:
-        """Attach a RepositoryMemory instance for federation."""
+        """Attach a RepositoryMemory for federation. Does not copy data."""
         self._repo_memories[repo_id] = memory
-        self._entity_count += memory.node_count() if hasattr(memory, "node_count") else 0
-        self._edge_count += memory.edge_count() if hasattr(memory, "edge_count") else 0
-
-    def repository_memory(self, repo_id: str) -> Any | None:
-        """Access a specific repository's memory (for query federation)."""
-        return self._repo_memories.get(repo_id)
+        self._recompute_counts()
 
     def ingest_scan(self, repo_id: str, memory: Any) -> None:
         """Ingest scan results from a repository.
 
-        Updates per-repo memory and organization-level indexes.
+        Updates per-repo memory reference and recomputes org-level counts.
+        The scan result is NOT duplicated — only referenced.
         """
         self._repo_memories[repo_id] = memory
-        # Recompute organization-level counts
-        self._entity_count = sum(
-            m.node_count() if hasattr(m, "node_count") else 0
-            for m in self._repo_memories.values()
-        )
-        self._edge_count = sum(
-            m.edge_count() if hasattr(m, "edge_count") else 0
-            for m in self._repo_memories.values()
-        )
+        self._scans_merged += 1
+        self._recompute_counts()
+
+    def repository_memory(self, repo_id: str) -> Any | None:
+        """Access a specific repository's memory (for query delegation)."""
+        return self._repo_memories.get(repo_id)
+
+    def repository_memories(self) -> dict[str, Any]:
+        """All per-repo memory instances (for federation utilities)."""
+        return dict(self._repo_memories)
+
+    def repository_ids(self) -> tuple[str, ...]:
+        """IDs of repositories with attached memory."""
+        return tuple(self._repo_memories.keys())
+
+    # ── Internal ──────────────────────────────────────────────────────────────
+
+    def _recompute_counts(self) -> None:
+        """Recompute organization-level entity/edge counts from all repos."""
+        self._entity_count = 0
+        self._edge_count = 0
+        for mem in self._repo_memories.values():
+            try:
+                self._entity_count += mem.graph.node_count
+                self._edge_count += mem.graph.edge_count
+            except Exception:
+                pass

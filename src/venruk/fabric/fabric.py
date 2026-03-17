@@ -1,10 +1,13 @@
-"""GA-8A — EngineeringIntelligenceFabric.
+"""GA-8A.1 EngineeringIntelligenceFabric — stabilized canonical API.
 
 Organization-scale coordinator for Generation 2.
 Routes queries, manages registry, coordinates OrganizationMemory.
 
-Federation principle: delegate, never centralize. Each repository
-remains autonomous. The Fabric coordinates, never controls.
+Stabilization changes (GA-8A.1):
+  - Single canonical method names (no dual stats/statistics)
+  - Added notify_scan_complete(), stale_repositories()
+  - Removed redundant organization_memory_provider() alias
+  - Uses canonical OrganizationMemory from organization.py
 """
 from __future__ import annotations
 
@@ -13,26 +16,32 @@ from typing import Any
 from venruk.platform import PlatformScope
 from venruk.fabric import FabricConfig
 from venruk.fabric.registry import RepositoryRegistry, RepositoryDescriptor
-from venruk.fabric.memory import OrganizationMemory
+from venruk.fabric.organization import OrganizationMemory
 
 
 class EngineeringIntelligenceFabric:
-    """Organization-scale intelligence coordinator (GA-8A).
+    """Organization-scale intelligence coordinator (GA-8A.1).
 
-    The Fabric is the single entry point for Generation 2 consumers.
-    It coordinates the RepositoryRegistry and OrganizationMemory, routes
-    queries across the repository fleet, and provides a unified public API.
+    The Fabric is the SINGLE entry point for Generation 2 consumers.
+    It coordinates the RepositoryRegistry and OrganizationMemory,
+    routes queries across the repository fleet, and provides a
+    unified public API.
 
-    Federation principle: delegate, never centralize. Each repository
-    remains autonomous. The Fabric coordinates, never controls.
+    Architecture
+    ------------
+    Fabric owns:  RepositoryRegistry + OrganizationMemory
+    Delegates to: OrganizationMemory for federation
+    Never:        Directly accesses per-repo internals
 
     Public API groups
     -----------------
-    Repository Lifecycle:  register_repository, remove_repository
-    Repository Queries:    repositories(), repository()
-    Organization Queries:  summary(), organization_health(), organization_memory()
+    Repository Lifecycle:  register_repository(), remove_repository()
+    Queries:               repositories(), repository()
+    Organization:          organization_health(), summary()
     Intelligence:          search(), query()
     Observability:         statistics(), diagnostics(), metrics()
+    Notifications:         notify_scan_complete()
+    Staleness:             stale_repositories()
     """
 
     def __init__(self, config: FabricConfig | None = None) -> None:
@@ -40,18 +49,20 @@ class EngineeringIntelligenceFabric:
         self._registry = RepositoryRegistry()
         self._org_memory = OrganizationMemory(self._config.organization_id)
 
+    # ── Properties ────────────────────────────────────────────────────────────
+
     @property
     def scope(self) -> PlatformScope:
         return PlatformScope.ORGANIZATION
 
     @property
     def registry(self) -> RepositoryRegistry:
-        """Direct access to the RepositoryRegistry for advanced queries."""
+        """The canonical repository registry."""
         return self._registry
 
     @property
     def organization_memory(self) -> OrganizationMemory:
-        """Direct access to OrganizationMemory for advanced federation."""
+        """The canonical organization memory (federated over all repos)."""
         return self._org_memory
 
     # ── Repository lifecycle ─────────────────────────────────────────────────
@@ -59,15 +70,49 @@ class EngineeringIntelligenceFabric:
     def register_repository(self, descriptor: RepositoryDescriptor) -> RepositoryDescriptor:
         """Register a repository with the fabric.
 
-        Returns the registered descriptor for chaining.
+        Registers in both the registry and organization memory.
+        Returns the registered descriptor.
         """
         self._registry.register(descriptor)
+        self._org_memory.register_repository(descriptor)
         return descriptor
 
     def remove_repository(self, repo_id: str) -> None:
         """Remove a repository from registry and organization memory."""
         self._registry.remove(repo_id)
         self._org_memory.deregister_repository(repo_id)
+
+    def notify_scan_complete(
+        self,
+        repo_id: str,
+        scan_id: str,
+        memory: Any = None,
+    ) -> None:
+        """Notify the fabric that a repository scan has completed.
+
+        This is the standard ingest entry point for GA-8B intelligence engines.
+        Updates the repository's last_scan metadata and ingests the scan
+        into OrganizationMemory.
+
+        Parameters
+        ----------
+        repo_id:  the repository that was scanned
+        scan_id:  the scan identifier
+        memory:   optional RepositoryMemory from the completed scan.
+                  If provided, ingested into OrganizationMemory.
+        """
+        import dataclasses, datetime as dt
+        desc = self._registry.lookup(repo_id)
+        if desc is not None:
+            updated = dataclasses.replace(
+                desc,
+                last_scan=dt.datetime.now(dt.UTC),
+                scan_count=desc.scan_count + 1,
+                status="active",
+            )
+            self._registry.register(updated)
+        if memory is not None:
+            self._org_memory.ingest_scan(repo_id, memory)
 
     # ── Repository queries ───────────────────────────────────────────────────
 
@@ -79,14 +124,23 @@ class EngineeringIntelligenceFabric:
         """Look up a specific repository by ID. O(1)."""
         return self._registry.lookup(repo_id)
 
+    def stale_repositories(self, days: int = 30) -> tuple[RepositoryDescriptor, ...]:
+        """Repositories that have not been scanned within the staleness window."""
+        import datetime as dt
+        now = dt.datetime.now(dt.UTC)
+        threshold = now - dt.timedelta(days=days)
+        result = []
+        for d in self._registry.all_repositories():
+            if d.last_scan is None:
+                result.append(d)
+            elif d.last_scan < threshold:
+                result.append(d)
+        return tuple(result)
+
     # ── Organization queries ─────────────────────────────────────────────────
 
     def organization_health(self) -> dict[str, Any]:
-        """Organization health indicators.
-
-        Aggregates registry statistics and memory federation state.
-        GA-8B will extend this with intelligence-level health scoring.
-        """
+        """Organization health indicators."""
         stats = self._registry.statistics()
         return {
             "organization_id": self._config.organization_id,
@@ -94,55 +148,9 @@ class EngineeringIntelligenceFabric:
             "active_repos": stats["active"],
             "stale_repos": stats["stale"],
             "archived_repos": stats["archived"],
+            "failed_repos": stats["failed"],
             "health": "healthy" if stats["active"] > 0 else "empty",
         }
-
-    def organization_summary(self) -> dict[str, Any]:
-        """Lightweight organization summary for dashboards.
-
-        Replaces the old summary() pattern for clarity.
-        """
-        return self.summary()
-
-    def organization_memory_provider(self) -> OrganizationMemory:
-        """Access the federated OrganizationMemory instance."""
-        return self._org_memory
-
-    # ── Federation queries ───────────────────────────────────────────────────
-
-    def search(self, query: str, repo_ids: tuple[str, ...] = ()) -> dict[str, Any]:
-        """Federated search across repositories.
-
-        Currently a skeleton — GA-8B implements deep capability and
-        entity search using OrganizationMemory federation.
-        """
-        target_repos = repo_ids or tuple(r.repo_id for r in self._registry.all_repositories())
-        return {
-            "query": query,
-            "total_repos_searched": len(target_repos),
-            "results": [],
-            "federated": True,
-        }
-
-    def query(self, query_type: str, target: str = "",
-              repo_ids: tuple[str, ...] = ()) -> dict[str, Any]:
-        """Cross-repository query (skeleton — GA-8B implements).
-
-        Parameters
-        ----------
-        query_type:  "capability" | "entity" | "dependency_chain" | "pattern"
-        target:      entity_id, capability_name, or search term
-        repo_ids:    repos to query (empty = all registered repos)
-        """
-        target_repos = repo_ids or tuple(r.repo_id for r in self._registry.all_repositories())
-        return {
-            "query_type": query_type,
-            "target": target,
-            "repos_queried": len(target_repos),
-            "results": [],
-        }
-
-    # ── Observability ────────────────────────────────────────────────────────
 
     def summary(self) -> dict[str, Any]:
         """Organization summary for dashboards."""
@@ -157,6 +165,39 @@ class EngineeringIntelligenceFabric:
             "total_edges": mem_summary.total_edges,
             "scope": self.scope.value,
         }
+
+    # ── Federation queries (skeleton — GA-8B implements) ─────────────────────
+
+    def search(self, query: str, repo_ids: tuple[str, ...] = ()) -> dict[str, Any]:
+        """Federated search across repositories (skeleton)."""
+        target_repos = repo_ids or tuple(
+            r.repo_id for r in self._registry.active_repositories()
+        )
+        return {
+            "query": query,
+            "total_repos_searched": len(target_repos),
+            "results": [],
+            "federated": True,
+        }
+
+    def query(
+        self,
+        query_type: str,
+        target: str = "",
+        repo_ids: tuple[str, ...] = (),
+    ) -> dict[str, Any]:
+        """Cross-repository query (skeleton — GA-8B implements)."""
+        target_repos = repo_ids or tuple(
+            r.repo_id for r in self._registry.active_repositories()
+        )
+        return {
+            "query_type": query_type,
+            "target": target,
+            "repos_queried": len(target_repos),
+            "results": [],
+        }
+
+    # ── Observability ────────────────────────────────────────────────────────
 
     def statistics(self) -> dict[str, Any]:
         """Full statistics across the fabric."""
