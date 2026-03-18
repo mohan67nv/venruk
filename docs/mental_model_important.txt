@@ -1,0 +1,17 @@
+Platform Core
+        │
+        ▼
+Repository Intelligence
+(Knowledge, Memory, Capability, Impact, Explainability)
+        │
+        ▼
+Organization Intelligence
+(Fabric, Knowledge Federation, Organization Reasoning)
+        │
+        ▼
+Organization Decision Layer
+(Recommendations, Risk, Standards, Governance)
+        │
+        ▼
+Future AI Layer
+(Copilot, Learning, Autonomous Engineering)
