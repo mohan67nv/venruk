@@ -176,3 +176,49 @@ class RecommendationFeedbackEngine:
             avg_net_adjustment=round(avg_net, 4),
             version=vers, provenance=PlatformProvenance(engine_name="feedback", engine_version=FEEDBACK_VERSION),
         )
+
+
+# Part 8 additional types
+@dataclass(frozen=True)
+class RecommendationHistory(PlatformResult):
+    """Full history of feedback for a recommendation."""
+    recommendation_id: str = ""
+    feedback_records: tuple[RecommendationFeedback, ...] = ()
+    latest_outcome: str = ""
+
+    @classmethod
+    def build(cls, recommendation_id: str, feedback_records: tuple[RecommendationFeedback, ...]) -> "RecommendationHistory":
+        latest = feedback_records[-1].feedback_type if feedback_records else ""
+        vers = platform_version_for("learning", FEEDBACK_VERSION)
+        return cls(
+            identity=generate_id("rhist", recommendation_id, scope=PlatformScope.ORGANIZATION),
+            recommendation_id=recommendation_id,
+            feedback_records=feedback_records,
+            latest_outcome=latest,
+            version=vers, provenance=PlatformProvenance(engine_name="feedback", engine_version=FEEDBACK_VERSION),
+        )
+
+
+@dataclass(frozen=True)
+class RecommendationLearning(PlatformResult):
+    """What the platform has learned about a specific recommendation rule."""
+    rule_id: str = ""
+    total_generated: int = 0
+    total_acted_upon: int = 0
+    current_confidence: float = 0.8
+    confidence_trend: str = "stable"
+
+    @classmethod
+    def build(cls, rule_id: str, confidence_evolution: ConfidenceEvolution) -> "RecommendationLearning":
+        vers = platform_version_for("learning", FEEDBACK_VERSION)
+        total = confidence_evolution.adopted_count + confidence_evolution.ignored_count + confidence_evolution.rejected_count
+        net = confidence_evolution.net_adjustment
+        trend = "improving" if net > 0 else "declining" if net < 0 else "stable"
+        return cls(
+            identity=generate_id("rlearn", rule_id, scope=PlatformScope.ORGANIZATION),
+            rule_id=rule_id, total_generated=total,
+            total_acted_upon=confidence_evolution.adopted_count,
+            current_confidence=confidence_evolution.adjusted_confidence,
+            confidence_trend=trend,
+            version=vers, provenance=PlatformProvenance(engine_name="feedback", engine_version=FEEDBACK_VERSION),
+        )
