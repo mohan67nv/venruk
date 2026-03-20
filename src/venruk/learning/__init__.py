@@ -1,29 +1,36 @@
 """venruk.learning — Generation 3 Engineering Learning Platform."""
 from venruk.learning.snapshot import (
-    SnapshotStore, InMemorySnapshotStore, LearningRegistry, SnapshotRef,
+    SnapshotStore, InMemorySnapshotStore, FilesystemSnapshotStore,
+    LearningRegistry, SnapshotRef,
     BaseSnapshot, OrganizationSnapshot, HealthSnapshot, ReasoningSnapshot,
-    KnowledgeSnapshot, RiskSnapshot, SNAPSHOT_VERSION,
+    KnowledgeSnapshot, RiskSnapshot, RepositorySnapshot, PortfolioSnapshot,
+    RecommendationSnapshot, LearningSnapshot, SNAPSHOT_VERSION,
 )
-from venruk.learning.timeline import Timeline, TimelineEvent, TimelineIndex, EventType
+from venruk.learning.timeline import (
+    Timeline, TimelineEvent, TimelineIndex, EventType,
+    TimelineRange, TimelineQuery, TimelineReplay, Checkpoint, Epoch, Period,
+)
 from venruk.learning.engines import (
-    TrendEngine, TrendDirection, Trend,
-    PatternEngine, Pattern, PatternType,
-    EvolutionEngine, EvolutionSummary,
-    OutcomeEngine, RecommendationOutcome, OutcomeType, OutcomeSummary,
+    TrendEngine, TrendDirection, Trend, TrendSummary, TrendEvidence,
+    PatternEngine, Pattern, PatternType, PatternAccumulator, PatternSummary,
+    EvolutionEngine, EvolutionSummary, EvolutionTimeline,
+    OutcomeEngine, RecommendationOutcome, OutcomeType, OutcomeSummary, OutcomeStatistics,
     HistoricalSearchEngine, HistoricalSearchResult, HistoricalDelta,
+    HistoricalQuery, HistoricalSummary,
     LEARNING_VERSION,
 )
+from venruk.learning.session import (
+    LearningSession, LearningSessionResult, LearningSessionMetrics, LearningSessionDiagnostics,
+)
+from venruk.learning.policy import (
+    SnapshotPolicy, RetentionPolicy, CompressionPolicy, EncryptionPolicy,
+    ArchivePolicy, CleanupPolicy, StoragePolicy, LegalHoldPolicy, GDPRPolicy,
+)
+from venruk.learning.evidence import (
+    EvidenceGraph, EvidenceNode, EvidenceEdge, EvidenceChain, EvidenceReference, EvidenceSummary,
+)
+from venruk.learning.feedback import (
+    RecommendationFeedbackEngine, RecommendationFeedback, ConfidenceEvolution,
+    AdjustedRecommendation, RecommendationStatistics,
+)
 from venruk.learning.fabric import LearningFabric
-
-__all__ = [
-    "SnapshotStore", "InMemorySnapshotStore", "LearningRegistry", "SnapshotRef",
-    "BaseSnapshot", "OrganizationSnapshot", "HealthSnapshot", "ReasoningSnapshot",
-    "KnowledgeSnapshot", "RiskSnapshot", "SNAPSHOT_VERSION",
-    "Timeline", "TimelineEvent", "TimelineIndex", "EventType",
-    "TrendEngine", "TrendDirection", "Trend",
-    "PatternEngine", "Pattern", "PatternType",
-    "EvolutionEngine", "EvolutionSummary",
-    "OutcomeEngine", "RecommendationOutcome", "OutcomeType", "OutcomeSummary",
-    "HistoricalSearchEngine", "HistoricalSearchResult", "HistoricalDelta",
-    "LEARNING_VERSION", "LearningFabric",
-]

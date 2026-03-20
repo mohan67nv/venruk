@@ -497,3 +497,164 @@ class HistoricalSearchEngine:
             for i in range(1, len(snapshots))
             if HistoricalDelta.build(subject_id, metric, snapshots[i-1], snapshots[i]).delta != 0
         )
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# Missing summary/statistics types — added for GA-9 completeness
+# ══════════════════════════════════════════════════════════════════════════════
+
+@dataclass(frozen=True)
+class PatternAccumulator(PlatformResult):
+    """Incremental pattern accumulator for O(1) live updates."""
+    subject_id: str = ""
+    patterns: tuple[Pattern, ...] = ()
+    snapshot_count: int = 0
+
+    def with_new_snapshot(self, new_patterns: tuple[Pattern, ...]) -> "PatternAccumulator":
+        """Return new accumulator with additional patterns (immutable update)."""
+        existing = {p.pattern_type: p for p in self.patterns}
+        for np in new_patterns:
+            existing[np.pattern_type] = np
+        return PatternAccumulator(
+            identity=self.identity, subject_id=self.subject_id,
+            patterns=tuple(existing.values()), snapshot_count=self.snapshot_count + 1,
+        )
+
+    @classmethod
+    def empty(cls, subject_id: str) -> "PatternAccumulator":
+        from venruk.platform import generate_id, PlatformScope
+        return cls(
+            identity=generate_id("pacc", subject_id, scope=PlatformScope.ORGANIZATION),
+            subject_id=subject_id, patterns=(), snapshot_count=0,
+        )
+
+
+@dataclass(frozen=True)
+class PatternSummary(PlatformResult):
+    """Summary statistics for patterns detected in a subject."""
+    subject_id: str = ""
+    total_patterns: int = 0
+    by_type: dict[str, int] = field(default_factory=dict)
+    most_frequent_type: str = ""
+    most_frequent_occurrences: int = 0
+
+    @classmethod
+    def build(cls, subject_id: str, patterns: tuple[Pattern, ...]) -> "PatternSummary":
+        from venruk.platform import generate_id, PlatformScope, platform_version_for, PlatformProvenance
+        by_type: dict[str, int] = {}
+        for p in patterns:
+            by_type[p.pattern_type] = by_type.get(p.pattern_type, 0) + 1
+        most_freq = max(by_type.items(), key=lambda x: x[1], default=("", 0))
+        return cls(
+            identity=generate_id("psum", subject_id, str(len(patterns)), scope=PlatformScope.ORGANIZATION),
+            subject_id=subject_id, total_patterns=len(patterns),
+            by_type=by_type, most_frequent_type=most_freq[0], most_frequent_occurrences=most_freq[1],
+            version=platform_version_for("learning", LEARNING_VERSION),
+            provenance=PlatformProvenance(engine_name="pattern", engine_version=LEARNING_VERSION),
+        )
+
+
+@dataclass(frozen=True)
+class TrendSummary(PlatformResult):
+    """Summary of all trends for a subject."""
+    subject_id: str = ""
+    total_trends: int = 0
+    improving: int = 0
+    degrading: int = 0
+    stable: int = 0
+    insufficient_data: int = 0
+    overall_direction: str = ""
+
+    @classmethod
+    def build(cls, subject_id: str, trends: tuple[Trend, ...]) -> "TrendSummary":
+        from venruk.platform import generate_id, PlatformScope, platform_version_for, PlatformProvenance
+        improving = sum(1 for t in trends if t.direction == TrendDirection.IMPROVING.value)
+        degrading = sum(1 for t in trends if t.direction == TrendDirection.DEGRADING.value)
+        stable = sum(1 for t in trends if t.direction == TrendDirection.STABLE.value)
+        insuf = sum(1 for t in trends if t.direction == TrendDirection.INSUFFICIENT_DATA.value)
+        overall = "improving" if improving > degrading else "degrading" if degrading > improving else "mixed"
+        return cls(
+            identity=generate_id("tsum", subject_id, str(len(trends)), scope=PlatformScope.ORGANIZATION),
+            subject_id=subject_id, total_trends=len(trends),
+            improving=improving, degrading=degrading, stable=stable, insufficient_data=insuf,
+            overall_direction=overall,
+            version=platform_version_for("learning", LEARNING_VERSION),
+            provenance=PlatformProvenance(engine_name="trend", engine_version=LEARNING_VERSION),
+        )
+
+
+@dataclass(frozen=True)
+class TrendEvidence(PlatformResult):
+    """Evidence supporting a specific trend conclusion."""
+    trend_id: str = ""
+    supporting_snapshot_ids: tuple[str, ...] = ()
+    metric_values: tuple[float, ...] = ()
+    explanation: str = ""
+
+
+@dataclass(frozen=True)
+class EvolutionTimeline(PlatformResult):
+    """Timeline of evolution events for a subject."""
+    subject_id: str = ""
+    snapshots_analyzed: int = 0
+    evolution_summaries: tuple[EvolutionSummary, ...] = ()
+    start_at: Any = None
+    end_at: Any = None
+
+
+@dataclass(frozen=True)
+class OutcomeStatistics(PlatformResult):
+    """Detailed statistics about recommendation outcomes."""
+    organization_id: str = ""
+    total: int = 0
+    adopted: int = 0
+    ignored: int = 0
+    rejected: int = 0
+    partial: int = 0
+    outdated: int = 0
+    unknown: int = 0
+    adoption_rate: float = 0.0
+    success_rate: float = 0.0
+
+    @classmethod
+    def build(cls, organization_id: str, outcomes: tuple[RecommendationOutcome, ...]) -> "OutcomeStatistics":
+        from venruk.platform import generate_id, PlatformScope, platform_version_for, PlatformProvenance
+        total = len(outcomes)
+        adopted = sum(1 for o in outcomes if o.outcome_type == OutcomeType.ADOPTED.value)
+        ignored = sum(1 for o in outcomes if o.outcome_type == OutcomeType.IGNORED.value)
+        rejected = sum(1 for o in outcomes if o.outcome_type == OutcomeType.REJECTED.value)
+        partial = sum(1 for o in outcomes if o.outcome_type == OutcomeType.PARTIAL.value)
+        outdated = sum(1 for o in outcomes if o.outcome_type == OutcomeType.OUTDATED.value)
+        unknown = total - adopted - ignored - rejected - partial - outdated
+        adoption_rate = adopted / total if total > 0 else 0.0
+        success_rate = (adopted + partial) / total if total > 0 else 0.0
+        return cls(
+            identity=generate_id("ostats", organization_id, scope=PlatformScope.ORGANIZATION),
+            organization_id=organization_id, total=total, adopted=adopted, ignored=ignored,
+            rejected=rejected, partial=partial, outdated=outdated, unknown=unknown,
+            adoption_rate=round(adoption_rate, 4), success_rate=round(success_rate, 4),
+            version=platform_version_for("learning", LEARNING_VERSION),
+            provenance=PlatformProvenance(engine_name="outcome", engine_version=LEARNING_VERSION),
+        )
+
+
+@dataclass(frozen=True)
+class HistoricalQuery(PlatformResult):
+    """Specification for a historical search query."""
+    subject_id: str = ""
+    metric: str = ""
+    from_ts: Any = None
+    to_ts: Any = None
+    query_type: str = "compare"  # compare | what_changed | trend_history
+
+
+@dataclass(frozen=True)
+class HistoricalSummary(PlatformResult):
+    """Aggregate summary of historical changes for a subject."""
+    subject_id: str = ""
+    metrics_analyzed: int = 0
+    metrics_changed: int = 0
+    improving_metrics: int = 0
+    degrading_metrics: int = 0
+    unchanged_metrics: int = 0
+    snapshot_span_days: float = 0.0
