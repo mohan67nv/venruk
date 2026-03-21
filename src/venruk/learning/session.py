@@ -15,6 +15,39 @@ SESSION_VERSION: str = "learning-session/1.0"
 
 
 @dataclass(frozen=True)
+class LearningSessionContext(PlatformResult):
+    """Context provided to a learning session at start time.
+
+    Carries the organization_id, scope, and optional configuration
+    that governs this session's behavior. Immutable — set at creation.
+    """
+    organization_id: str = ""
+    scope: str = PlatformScope.ORGANIZATION.value
+    max_snapshots: int = 0    # 0 = unlimited
+    dry_run: bool = False
+    session_label: str = ""   # human-readable label for audit
+
+    @classmethod
+    def build(
+        cls,
+        organization_id: str,
+        session_label: str = "",
+        max_snapshots: int = 0,
+        dry_run: bool = False,
+    ) -> "LearningSessionContext":
+        vers = platform_version_for("learning", SESSION_VERSION)
+        return cls(
+            identity=generate_id("sctx", organization_id, session_label, scope=PlatformScope.ORGANIZATION),
+            organization_id=organization_id,
+            session_label=session_label,
+            max_snapshots=max_snapshots,
+            dry_run=dry_run,
+            version=vers,
+            provenance=PlatformProvenance(engine_name="learning-session", engine_version=SESSION_VERSION),
+        )
+
+
+@dataclass(frozen=True)
 class LearningSessionMetrics(PlatformMetrics):
     """Metrics from a single learning session."""
     snapshots_captured: int = 0

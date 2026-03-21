@@ -661,6 +661,149 @@ class HistoricalSummary(PlatformResult):
 
 
 # ══════════════════════════════════════════════════════════════════════════════
+# Part 4: PatternGroup, PatternStatistics
+# ══════════════════════════════════════════════════════════════════════════════
+
+@dataclass(frozen=True)
+class PatternGroup(PlatformResult):
+    """A group of related patterns by type/subject."""
+    group_id: str = ""
+    pattern_type: str = ""
+    subject_id: str = ""
+    patterns: tuple[Pattern, ...] = ()
+    total_occurrences: int = 0
+
+    @classmethod
+    def build(cls, pattern_type: str, subject_id: str, patterns: tuple[Pattern, ...]) -> "PatternGroup":
+        from venruk.platform import generate_id, PlatformScope, platform_version_for, PlatformProvenance
+        return cls(
+            identity=generate_id("pgroup", subject_id, pattern_type, scope=PlatformScope.ORGANIZATION),
+            group_id=generate_id("pgroup", subject_id, pattern_type, scope=PlatformScope.ORGANIZATION),
+            pattern_type=pattern_type, subject_id=subject_id, patterns=patterns,
+            total_occurrences=sum(p.occurrences for p in patterns),
+            version=platform_version_for("learning", LEARNING_VERSION),
+            provenance=PlatformProvenance(engine_name="pattern", engine_version=LEARNING_VERSION),
+        )
+
+
+@dataclass(frozen=True)
+class PatternStatistics(PlatformResult):
+    """Statistical summary of all patterns for a subject."""
+    subject_id: str = ""
+    total_patterns: int = 0
+    total_occurrences: int = 0
+    avg_occurrences: float = 0.0
+    max_occurrences: int = 0
+    most_common_type: str = ""
+
+    @classmethod
+    def build(cls, subject_id: str, patterns: tuple[Pattern, ...]) -> "PatternStatistics":
+        from venruk.platform import generate_id, PlatformScope, platform_version_for, PlatformProvenance
+        total = len(patterns)
+        total_occ = sum(p.occurrences for p in patterns)
+        avg = total_occ / total if total > 0 else 0.0
+        max_occ = max((p.occurrences for p in patterns), default=0)
+        by_type: dict[str, int] = {}
+        for p in patterns:
+            by_type[p.pattern_type] = by_type.get(p.pattern_type, 0) + p.occurrences
+        most_common = max(by_type.items(), key=lambda x: x[1], default=("", 0))[0]
+        return cls(
+            identity=generate_id("pstats", subject_id, str(total), scope=PlatformScope.ORGANIZATION),
+            subject_id=subject_id, total_patterns=total, total_occurrences=total_occ,
+            avg_occurrences=round(avg, 2), max_occurrences=max_occ, most_common_type=most_common,
+            version=platform_version_for("learning", LEARNING_VERSION),
+            provenance=PlatformProvenance(engine_name="pattern", engine_version=LEARNING_VERSION),
+        )
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# Part 5: TrendStatistics, TrendCategory
+# ══════════════════════════════════════════════════════════════════════════════
+
+class TrendCategory(str, Enum):
+    """Category of trend being tracked."""
+    HEALTH = "health"
+    KNOWLEDGE = "knowledge"
+    RISK = "risk"
+    CAPABILITY = "capability"
+    OWNERSHIP = "ownership"
+    TECHNOLOGY = "technology"
+    ARCHITECTURE = "architecture"
+    PERFORMANCE = "performance"
+
+
+@dataclass(frozen=True)
+class TrendStatistics(PlatformResult):
+    """Statistical summary of all trends for a subject."""
+    subject_id: str = ""
+    total_trends: int = 0
+    improving: int = 0
+    degrading: int = 0
+    stable: int = 0
+    volatile: int = 0
+    insufficient_data: int = 0
+    avg_change_pct: float = 0.0
+    most_improved_metric: str = ""
+    most_declined_metric: str = ""
+
+    @classmethod
+    def build(cls, subject_id: str, trends: tuple[Trend, ...]) -> "TrendStatistics":
+        from venruk.platform import generate_id, PlatformScope, platform_version_for, PlatformProvenance
+        improving = sum(1 for t in trends if t.direction == TrendDirection.IMPROVING.value)
+        degrading = sum(1 for t in trends if t.direction == TrendDirection.DEGRADING.value)
+        stable = sum(1 for t in trends if t.direction == TrendDirection.STABLE.value)
+        volatile = sum(1 for t in trends if t.direction == TrendDirection.VOLATILE.value)
+        insuf = sum(1 for t in trends if t.direction == TrendDirection.INSUFFICIENT_DATA.value)
+        avg_chg = sum(t.change_pct for t in trends) / len(trends) if trends else 0.0
+        best = max((t for t in trends), key=lambda t: t.change_pct, default=None)
+        worst = min((t for t in trends), key=lambda t: t.change_pct, default=None)
+        return cls(
+            identity=generate_id("tstats", subject_id, str(len(trends)), scope=PlatformScope.ORGANIZATION),
+            subject_id=subject_id, total_trends=len(trends),
+            improving=improving, degrading=degrading, stable=stable, volatile=volatile, insufficient_data=insuf,
+            avg_change_pct=round(avg_chg, 2),
+            most_improved_metric=best.metric if best else "",
+            most_declined_metric=worst.metric if worst else "",
+            version=platform_version_for("learning", LEARNING_VERSION),
+            provenance=PlatformProvenance(engine_name="trend", engine_version=LEARNING_VERSION),
+        )
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# Part 7: OutcomeCategory, OutcomeConfidence
+# ══════════════════════════════════════════════════════════════════════════════
+
+class OutcomeCategory(str, Enum):
+    """Category of recommendation outcome."""
+    SUCCESSFUL = "successful"    # adopted and proved effective
+    UNSUCCESSFUL = "unsuccessful" # adopted but no visible improvement
+    PENDING = "pending"          # recently adopted, outcome unclear
+    DECLINED = "declined"        # explicitly rejected
+    EXPIRED = "expired"          # became outdated without action
+
+
+@dataclass(frozen=True)
+class OutcomeConfidence(PlatformResult):
+    """Confidence in an outcome classification."""
+    outcome_id: str = ""
+    confidence_score: float = 0.0
+    basis: str = ""  # "snapshot_comparison" | "explicit_feedback" | "inference"
+    evidence_count: int = 0
+
+    @classmethod
+    def build(cls, outcome_id: str, score: float, basis: str, evidence_count: int = 0) -> "OutcomeConfidence":
+        from venruk.platform import generate_id, PlatformScope, platform_version_for, PlatformProvenance, PlatformConfidence
+        return cls(
+            identity=generate_id("oconf", outcome_id, scope=PlatformScope.ORGANIZATION),
+            outcome_id=outcome_id, confidence_score=round(score, 4),
+            basis=basis, evidence_count=evidence_count,
+            version=platform_version_for("learning", LEARNING_VERSION),
+            provenance=PlatformProvenance(engine_name="outcome", engine_version=LEARNING_VERSION),
+            confidence=PlatformConfidence(score=round(score, 4), source="outcome-confidence"),
+        )
+
+
+# ══════════════════════════════════════════════════════════════════════════════
 # Final GA-9 missing items — Part 5, 6, 7, 9
 # ══════════════════════════════════════════════════════════════════════════════
 
