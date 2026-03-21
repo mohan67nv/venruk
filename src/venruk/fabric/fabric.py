@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from venruk.platform import PlatformScope
+from venruk.platform import PlatformScope, generate_id
 from venruk.fabric import FabricConfig
 from venruk.fabric.registry import RepositoryRegistry, RepositoryDescriptor
 from venruk.fabric.organization import OrganizationMemory
@@ -391,3 +391,76 @@ class EngineeringIntelligenceFabric:
             total_decisions=len(reas.decisions),
             total_risks=len(reas.decisions) + fed.conflicts_found,
         )
+
+    # ── GA-8D Completion: missing Fabric APIs ─────────────────────────────────
+
+    def organization_reports(self) -> Any:
+        """Generate all organization reports."""
+        from venruk.fabric.completion import (
+            OrganizationSummary, ExecutiveSummary, HealthReport, RiskReport,
+            RecommendationReport, PortfolioReport, ArchitectureReport,
+        )
+        health = self.organization_health_report()
+        reasoning = self.organization_reasoning()
+        risks = self.organization_risks()
+        portfolio = self.organization_portfolio()
+        knowledge = self.organization_knowledge()
+        return {
+            "summary": OrganizationSummary(
+                identity=generate_id("orgsummary", self._config.organization_id, scope=PlatformScope.ORGANIZATION),
+                organization_id=self._config.organization_id,
+                total_repos=self._registry.statistics()["total_repos"],
+                active_repos=self._registry.statistics()["active"],
+                health_score=health.overall_score,
+                total_entities=knowledge.entities_found,
+                total_risks=risks.total_risks,
+                total_recommendations=len(reasoning.recommendations),
+            ),
+            "health": HealthReport(
+                identity=generate_id("healthreport", self._config.organization_id, scope=PlatformScope.ORGANIZATION),
+                organization_id=self._config.organization_id,
+                overall_score=health.overall_score,
+                overall_label=health.overall_label,
+            ),
+            "risk": RiskReport(
+                identity=generate_id("riskreport", self._config.organization_id, scope=PlatformScope.ORGANIZATION),
+                organization_id=self._config.organization_id,
+                total_risks=risks.total_risks,
+                critical=risks.critical_risks,
+                high=risks.high_risks,
+            ),
+            "recommendations": RecommendationReport(
+                identity=generate_id("recreport", self._config.organization_id, scope=PlatformScope.ORGANIZATION),
+                organization_id=self._config.organization_id,
+                total_recommendations=len(reasoning.recommendations),
+            ),
+        }
+
+    def organization_summary(self) -> Any:
+        """Canonical organization summary as PlatformResult."""
+        from venruk.fabric.completion import OrganizationSummary
+        health = self.organization_health_report()
+        knowledge = self.organization_knowledge()
+        risks = self.organization_risks()
+        reasoning = self.organization_reasoning()
+        stats = self._registry.statistics()
+        return OrganizationSummary(
+            identity=generate_id("orgsummary", self._config.organization_id, scope=PlatformScope.ORGANIZATION),
+            organization_id=self._config.organization_id,
+            total_repos=stats["total_repos"],
+            active_repos=stats["active"],
+            health_score=health.overall_score,
+            total_entities=knowledge.entities_found,
+            total_risks=risks.total_risks,
+            total_recommendations=len(reasoning.recommendations),
+        )
+
+    def capability_explorer(self) -> Any:
+        """Access the CapabilityExplorer for browsing org capabilities."""
+        from venruk.fabric.completion import CapabilityExplorer
+        return CapabilityExplorer().browse(self.organization_knowledge())
+
+    def recommendation_center(self) -> Any:
+        """Access the RecommendationCenter for grouped recommendations."""
+        from venruk.fabric.completion import RecommendationCenter
+        return RecommendationCenter().summary(self.organization_reasoning())
