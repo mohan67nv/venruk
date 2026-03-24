@@ -1,0 +1,47 @@
+flowchart TB
+    subgraph surface [ProductSurface]
+        CLI[CLI]
+        API[REST_and_MCP]
+        GH[GitHub_App]
+        IDE[IDE_Extensions]
+        SaaS[SaaS_Dashboard]
+    end
+
+    subgraph iro [IntelligenceRuntimeOrchestrator]
+        DP[DeploymentProfile]
+        coord[profile_aware_coordinator]
+    end
+
+    subgraph write [WritePlane]
+        scan[venruk_scan]
+        SS[ScanService]
+        ST[IntelligenceStore]
+    end
+
+    subgraph read [ReadPlane_FROZEN]
+        G1[Gen1_Platform]
+        G2[Gen2_Fabric]
+        G3[Gen3_Learning]
+    end
+
+    subgraph trust [TrustFoundation_TF2_TF6]
+        TF[Identity_RBAC_Audit_Encryption_Tenant]
+    end
+
+    subgraph gen45 [Gen4_Gen5]
+        G4[Copilot_GA10]
+        G5[Autonomous_Governed]
+    end
+
+    surface --> iro
+    DP --> coord
+    iro --> scan
+    scan --> SS --> ST
+    ST --> G1
+    G1 --> G2
+    G2 --> G3
+    TF -.-> ST
+    TF -.-> API
+    G1 --> G4
+    G3 --> G4
+    G4 --> G5
