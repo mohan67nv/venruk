@@ -17,12 +17,19 @@ Consumers: FilesystemStore, ManifestManager.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
 
 from venruk.reports._write import atomic_write_text
 from venruk.store.exceptions import StoreWriteError
+
+
+def compute_integrity_hash(payload: dict[str, Any]) -> str:
+    """SHA-256 content hash for TF-2 integrity verification."""
+    content = json.dumps(payload, sort_keys=True, ensure_ascii=False)
+    return hashlib.sha256(content.encode()).hexdigest()
 
 
 class StoreWriter:
@@ -70,6 +77,24 @@ class StoreWriter:
             raise StoreWriteError(
                 f"Failed to write store artefact to '{target}': {exc}"
             ) from exc
+
+    @staticmethod
+    def write_json_with_integrity(
+        target: Path,
+        payload: dict[str, Any],
+        *,
+        indent: int = 2,
+    ) -> str:
+        """
+        Write JSON atomically and return integrity_hash (TF-2).
+
+        Adds ``integrity_hash`` to payload before write if not already set.
+        """
+        ih = compute_integrity_hash(payload)
+        if "integrity_hash" not in payload:
+            payload = {**payload, "integrity_hash": ih}
+        StoreWriter.write_json(target, payload, indent=indent)
+        return ih
 
     @staticmethod
     def write_text(target: Path, content: str) -> None:

@@ -55,10 +55,14 @@ def _filesystem_factory(project_root: Path, **_kwargs: object) -> IntelligenceSt
     return FilesystemStore.init(project_root)
 
 
+def _postgresql_factory(project_root: Path, **kwargs: object) -> IntelligenceStore:
+    from venruk.store._postgres import PostgreSQLStore
+    return PostgreSQLStore.init(project_root, **kwargs)
+
+
 _REGISTRY: dict[str, object] = {
     "filesystem": _filesystem_factory,
-    # Future entries:
-    # "postgresql": _postgresql_factory,
+    "postgresql": _postgresql_factory,
     # "supabase":   _supabase_factory,
     # "s3":         _s3_factory,
 }
