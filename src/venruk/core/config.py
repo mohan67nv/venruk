@@ -18,6 +18,7 @@ from venruk.core.constants import (
     CONFIG_FILE_NAME,
     DEFAULT_EXCLUDES,
     SCAN_PROFILES,
+    normalize_scanner_modules,
 )
 from venruk.core.exceptions import ConfigError
 
@@ -124,6 +125,23 @@ class GateConfig(BaseModel):
     min_overall_score: float | None = None
     min_security_score: float | None = None
     max_findings: int | None = None
+    block_reachable_critical: bool = True
+
+
+class DeploymentConfig(BaseModel):
+    """Deployment profile and orchestration settings (ADR-003)."""
+
+    profile: str = "solo"
+    store_path: str | None = None
+    fleet_registry_path: str | None = None
+    organization_id: str = "default"
+    enable_scheduled_snapshots: bool = False
+
+    @property
+    def deployment_profile(self):
+        from venruk.app.deployment_profile import DeploymentProfile
+
+        return DeploymentProfile.from_string(self.profile)
 
 
 class VenrukConfig(BaseModel):
@@ -143,6 +161,12 @@ class VenrukConfig(BaseModel):
     report: ReportConfig = Field(default_factory=ReportConfig)
     ai: AIConfig = Field(default_factory=AIConfig)
     gate: GateConfig = Field(default_factory=GateConfig)
+    deployment: DeploymentConfig = Field(default_factory=DeploymentConfig)
+
+    @property
+    def profile(self):
+        """Deployment profile enum for orchestrator."""
+        return self.deployment.deployment_profile
 
 
 def load_config(project_root: Path | None = None) -> VenrukConfig:
@@ -216,7 +240,7 @@ def get_profile_modules(profile: str) -> list[str]:
             f"Unknown profile '{profile}'. Available: {available}",
             hint=f"Use one of: {available}",
         )
-    return SCAN_PROFILES[profile]
+    return normalize_scanner_modules(SCAN_PROFILES[profile]) or []
 
 
 def _apply_env_overrides(config_data: dict[str, Any]) -> None:
