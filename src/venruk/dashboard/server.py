@@ -11,7 +11,9 @@ from sqlalchemy import func
 
 from venruk.dashboard.models.db import init_db, get_db, DBFinding, DBScan, DBScore
 
-app = FastAPI(title="Venruk Enterprise Dashboard", version="1.0.0")
+from venruk.dashboard.store_sync import sync_store_to_db
+
+app = FastAPI(title="Venruk Enterprise Dashboard", version="1.1.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -42,9 +44,18 @@ class DashboardData(BaseModel):
     findings: list[dict]
     metrics: dict
 
+@app.get("/api/sync-store")
+def sync_store_to_dashboard(
+    project_root: str = ".",
+    db: Session = Depends(get_db),
+) -> dict:
+    """Sync latest Intelligence Store scan into dashboard DB (preferred)."""
+    return sync_store_to_db(Path(project_root).resolve(), db)
+
+
 @app.get("/api/sync")
 def sync_cache_to_db(db: Session = Depends(get_db)) -> dict:
-    """Sync the latest cache.json into the SQLite database."""
+    """Legacy: sync cache.json. Prefer /api/sync-store."""
     if not CACHE_PATH.exists():
         return {"status": "error", "message": "No cache found."}
         
