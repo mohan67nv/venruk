@@ -184,8 +184,22 @@ class FilesystemStore(IntelligenceStore):
             "manifest": manifest.to_dict(),
             "scan_result": result.to_dict(),
         }
-        StoreWriter.write_json(artifact_path, artifact)
+        integrity_hash = StoreWriter.write_json_with_integrity(artifact_path, artifact)
         self._index_mgr.add(manifest)
+
+        try:
+            from venruk.trust.audit import AuditEmitter, FilesystemAuditSink, AuditEvent
+            from datetime import UTC, datetime
+
+            audit_path = self._root / "audit.jsonl"
+            emitter = AuditEmitter(FilesystemAuditSink(audit_path))
+            emitter.scan_created(
+                result.scan_id,
+                metadata={"integrity_hash": integrity_hash, "engine_version": __version__},
+            )
+        except Exception:
+            pass
+
         return manifest
 
     def load_scan(self, scan_id: str) -> "ScanResult":

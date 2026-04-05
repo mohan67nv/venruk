@@ -1,0 +1,24 @@
+sequenceDiagram
+    autonumber
+    actor User
+    participant Copilot as ConversationEngine
+    participant Kernel as CopilotKernel
+    participant Evidence as EvidenceResolver
+    participant G1 as Gen1_Platform
+    participant Auto as AutonomousEngine
+    participant SaaS as SaaSControlPlane
+
+    User->>Copilot: ask(session, query)
+    Copilot->>G1: analyze via store
+    Copilot->>Kernel: ask with PlatformResult
+    Kernel->>Evidence: resolve citations
+    Kernel-->>User: cited answer + AIDecisionRecord
+
+    User->>Auto: propose jira_ticket
+    Auto-->>User: PROPOSED
+    User->>Auto: approve
+    User->>Auto: execute
+    Auto-->>User: EXECUTED + audit trail
+
+    User->>SaaS: provision tenant + SSO
+    SaaS-->>User: isolated TenantContext

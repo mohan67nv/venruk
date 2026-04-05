@@ -1,0 +1,26 @@
+flowchart LR
+    subgraph done [Mostly_Done]
+        P0a[Phase0_ADRs]
+        P1a[Phase1_Orchestrator]
+        P1b[Phase1_intelligence_run]
+    end
+
+    subgraph inprogress [In_Progress_NEXT]
+        P1c[Phase1_Dashboard_Store]
+        P1d[Phase1_PR_Explain]
+        P2a[Phase2_Trust_Wire]
+        P2b[Phase2_config_audit]
+    end
+
+    subgraph pending [Pending_Later]
+        P3[Phase3_GA10B_to_D]
+        P4[Phase4_Gen5_SaaS]
+        P5[Phase5_Parity_123]
+        P6[Phase6_GTM_SOC2]
+    end
+
+    done --> inprogress
+    inprogress --> P3
+    P3 --> P4
+    P4 --> P5
+    P5 --> P6

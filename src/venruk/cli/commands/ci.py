@@ -71,6 +71,17 @@ def review_pr(
     # For now, just run QUICK
     result = orchestrator.run(scan_mode=ScanMode.QUICK)
 
+    # Persist to Intelligence Store for Team+ profiles (Phase 1.6)
+    try:
+        from venruk.cli.commands.scan import _persist_scan_to_store
+        from venruk.core.config import load_config
+
+        cfg = load_config(path.resolve())
+        if cfg.deployment.profile in ("team", "organization", "enterprise"):
+            _persist_scan_to_store(path.resolve(), result)
+    except Exception:
+        pass
+
     print_scores(result)
     print_findings(result)
     print_summary(result)
@@ -112,6 +123,45 @@ def review_pr(
             console.print(Markdown(review_md))
         except Exception as e:
             console.print(f"[red]Failed to generate AI review: {e}[/red]")
+
+    try:
+        from venruk.core.config import load_config
+        from venruk.policy.engine import PolicyEngine, PolicyVerdict
+
+        cfg = load_config(path.resolve())
+        if cfg.deployment.profile in ("team", "organization", "enterprise"):
+            for ev in PolicyEngine().evaluate_scan(result):
+                if ev.verdict == PolicyVerdict.BLOCK:
+                    console.print(f"\n[bold red]❌ Policy BLOCK:[/bold red] {ev.message}")
+                    raise typer.Exit(code=1)
+
+            # Gen1 explain for top critical findings (wiring only — no engine changes)
+            try:
+                from venruk.intelligence.context import IntelligenceContextProvider
+                from venruk.intelligence.platform.platform import EngineeringIntelligencePlatform
+                from venruk.store import StoreFactory
+
+                store = StoreFactory.resolve(path.resolve())
+                load = IntelligenceContextProvider(store).load_latest()
+                if load.ok and load.context is not None:
+                    platform = EngineeringIntelligencePlatform(context=load.context)
+                    platform.analyze()
+                    critical = [f for f in result.findings if f.severity == Severity.CRITICAL][:3]
+                    for finding in critical:
+                        loc = finding.location
+                        entity_hint = loc.file_path if loc else finding.id
+                        exp = platform.explain(entity_hint)
+                        if exp.get("found"):
+                            console.print(
+                                f"[dim]Gen1 explain ({entity_hint}):[/dim] "
+                                f"{exp.get('explanation', exp.get('name', ''))[:120]}"
+                            )
+            except Exception:
+                pass
+    except typer.Exit:
+        raise
+    except Exception:
+        pass
 
     console.print("\n[bold green]✅ PR REVIEW PASSED:[/bold green] No blocking findings detected.")
 

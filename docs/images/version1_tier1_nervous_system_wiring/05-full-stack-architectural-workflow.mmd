@@ -1,0 +1,129 @@
+flowchart TB
+    subgraph users [Users_and_CI]
+        Dev[Developer_CLI]
+        CI[GitHub_Actions]
+        IDE[IDE_Extensions_Phase5]
+        Buyer[Enterprise_Buyer]
+    end
+
+    subgraph surface [Product_Surface_Layer]
+        CLI[venruk_CLI]
+        API[REST_API_v1]
+        MCP[MCP_Server]
+        Dash[SaaS_Dashboard_GA11]
+        GHApp[GitHub_App_Phase5]
+    end
+
+    subgraph orchestration [Orchestration_Layer]
+        IRO[IntelligenceRuntimeOrchestrator]
+        DP[DeploymentProfile_solo_team_org_enterprise]
+        PRGate[review_pr_release_check]
+    end
+
+    subgraph write [Write_Plane]
+        ScanCmd[venruk_scan]
+        ScanSvc[ScanService]
+        Store[IntelligenceStore]
+        Audit[AuditEmitter_integrity_hash]
+    end
+
+    subgraph trust [Trust_Foundation_TF2_TF6]
+        RBAC[Identity_RBAC_TF3]
+        Sign[Signed_Bundles_TF2]
+        Enc[Encryption_TF4_Phase3]
+        Tenant[Multi_Tenant_TF5_Phase4]
+    end
+
+    subgraph read [Read_Plane_FROZEN_Gen1_Gen3]
+        Ctx[IntelligenceContextProvider]
+        G1[Gen1_EngineeringIntelligencePlatform]
+        Mem[RepositoryMemory]
+        G2[Gen2_EngineeringIntelligenceFabric]
+        G3[Gen3_LearningFabric]
+    end
+
+    subgraph intelligence [Intelligence_Layers]
+        Policy[PolicyEngine]
+        Compliance[StandardsComplianceEngine]
+        Fleet[Fleet_Registry]
+    end
+
+    subgraph gen4 [Gen4_Copilot_GA10]
+        Kernel[CopilotKernel]
+        CtxB[ContextBuilder_store_backed]
+        Prov[AI_Provider_Adapter]
+    end
+
+    subgraph gen5 [Gen5_Autonomous_GA11_Phase4]
+        Auto[AutonomousEngine_stub]
+        CP[SaaS_ControlPlane_stub]
+    end
+
+    subgraph parity [Phase5_6_Parity_Layers]
+        Runtime[Runtime_Bridge_Datadog_Sentry]
+        Market[Ecosystem_Marketplace]
+        SOC2[SOC2_Type_II_observation]
+    end
+
+    Dev --> CLI
+    CI --> GHApp
+    CI --> CLI
+    Buyer --> Dash
+    IDE --> MCP
+
+    CLI --> IRO
+    CLI --> ScanCmd
+    CLI --> PRGate
+    CLI --> Kernel
+    API --> RBAC
+    MCP --> Store
+    Dash --> Store
+
+    DP --> IRO
+    IRO --> ScanCmd
+    ScanCmd --> ScanSvc
+    ScanSvc --> Store
+    Store --> Audit
+    RBAC -.-> Store
+    RBAC -.-> API
+    Sign -.-> Store
+
+    PRGate --> ScanSvc
+    PRGate --> Store
+    PRGate --> Policy
+    PRGate --> G1
+
+    Store --> Ctx
+    Ctx --> G1
+    G1 --> Mem
+    G1 --> G2
+    G2 --> Fleet
+    G2 --> G3
+    G3 --> Fleet
+
+    G1 --> Kernel
+    G3 --> Kernel
+    CtxB --> Kernel
+    Prov --> Kernel
+
+    G1 --> Policy
+    G1 --> Compliance
+    API --> Policy
+    API --> Compliance
+    API --> Fleet
+
+    Kernel --> Auto
+    Auto --> CP
+    CP --> Dash
+
+    Runtime -.-> G2
+    Market -.-> CLI
+    SOC2 -.-> trust
+
+    classDef frozen fill:#e8f4fc,stroke:#0366d6
+    classDef stub fill:#fff3cd,stroke:#856404
+    classDef pause fill:#f8d7da,stroke:#721c24
+
+    class G1,G2,G3,Mem frozen
+    class Auto,CP,Runtime,Market,GHApp,IDE stub
+    class SOC2,Tenant,Enc pause

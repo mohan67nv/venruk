@@ -1,0 +1,37 @@
+sequenceDiagram
+    participant User
+    participant CLI as venruk_intelligence_run
+    participant OR as RuntimeOrchestrator
+    participant SS as ScanService
+    participant ST as IntelligenceStore
+    participant ICP as ContextProvider
+    participant G1 as Gen1_Platform
+    participant Mem as RepositoryMemory
+    participant G2 as Gen2_Fabric
+    participant G3 as Gen3_Learning
+
+    User->>CLI: venruk intelligence run
+    CLI->>OR: run(scan=true, persist=true)
+
+    OR->>SS: scan()
+    SS-->>OR: ScanResult
+    OR->>ST: save_scan(result)
+
+    OR->>ICP: load_latest()
+    ICP->>ST: load_scan
+    ICP-->>OR: IntelligenceContext
+
+    OR->>G1: analyze()
+    G1-->>OR: PlatformResult
+    OR->>Mem: merge_scan(...)
+
+    alt profile Team or higher
+        OR->>G2: notify_scan_complete()
+    end
+
+    alt profile Org and snapshots enabled
+        OR->>G3: snapshot_now()
+    end
+
+    OR-->>CLI: IntelligenceRunResult
+    CLI-->>User: diagnostics table
