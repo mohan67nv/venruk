@@ -44,6 +44,8 @@ dependencies = [
     "structlog>=24.4.0",
     # Git integration
     "gitpython>=3.1.0",
+    # File ignore patterns (.venrukignore)
+    "pathspec>=0.12.0",
     # File watching
     "watchdog>=6.0.0",
     # HTTP (for CVE lookups, AI providers)
