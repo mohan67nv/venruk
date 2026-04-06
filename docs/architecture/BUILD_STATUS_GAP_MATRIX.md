@@ -5,7 +5,8 @@
 **Last updated:** 2026-06-26 (Sprint 4 — Gen4 frozen, Phase 3–4 marathon)  
 **Gen1–Gen3:** FROZEN — wiring only at boundaries ([GEN1_3_WIRING_GUIDE.md](GEN1_3_WIRING_GUIDE.md))  
 **Architecture diagrams:** [docs/images/README.md](../images/README.md) — versioned per sprint  
-**Must-pause items:** [Must_pauseF500_SOC2_PenTest_Full_roadMap.md](Must_pauseF500_SOC2_PenTest_Full_roadMap.md)
+**Must-pause items:** [Must_pauseF500_SOC2_PenTest_Full_roadMap.md](Must_pauseF500_SOC2_PenTest_Full_roadMap.md)  
+**Phase 5–6 + wiring sprint plans:** [PHASE5_6_WIRING_PLANS_INDEX.md](PHASE5_6_WIRING_PLANS_INDEX.md)
 
 > **Living document:** Update this file after every implementation sprint. Add a row, bump percentages, and save new diagrams under `docs/images/versionN_*/`.
 
@@ -206,6 +207,6 @@
 2. ✅ **Phase 3 marathon** — PR copilot, PostgreSQL RLS tests  
 3. ✅ **Phase 4 pilot** — Jira connector, SSO OIDC pilot  
 4. ✅ **Gen1–Gen3 wiring review** — [GEN1_3_WIRING_REVIEW.md](GEN1_3_WIRING_REVIEW.md)  
-5. **Phase 5** — IDE extension repos, GitHub Check App  
-6. **Phase 1–2 cleanup** — ScanService persist, dashboard cache retirement  
-7. **Phase 6 + Must-pause** — SOC2, pen test, marketplace signing
+5. **Gen1–Gen3 wiring sprint** — [GEN1_3_WIRING_SPRINT_PLAN.md](GEN1_3_WIRING_SPRINT_PLAN.md) (4 sprints, boundary only)  
+6. **Phase 5** — [PHASE5_SPRINT_PLAN.md](PHASE5_SPRINT_PLAN.md) (13 sprints)  
+7. **Phase 6 + Must-pause** — [PHASE6_SPRINT_PLAN.md](PHASE6_SPRINT_PLAN.md) + SOC2, pen test, marketplace signing

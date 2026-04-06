@@ -11,6 +11,7 @@ Each folder is an **architectural upgrade** over the previous version. Use along
 | [version2b_ga10_architecture_freeze](version2b_ga10_architecture_freeze/) | Sprint 2b | **GA-10 v2.0 frozen architecture (GDL Phase 1)** |
 | [version3_gen4_implementation_complete](version3_gen4_implementation_complete/) | Sprint 3 | Gen4 v2.0 pipeline implementation |
 | [version4_gen4_freeze_phase34_complete](version4_gen4_freeze_phase34_complete/) | Sprint 4 | Gen4 freeze, PR copilot, RLS, Jira, SSO pilot |
+| [planning_phase5_6](planning_phase5_6/) | Planning | Phase 5–6 + Gen1–3 wiring sprint diagrams (`.mmd` only — no implementation) |
 | `version5_*` | Future | Phase 5: IDE, GitHub App, runtime bridge, specialist parity |
 | `version6_*` | Future | Phase 6: scale, marketplace, procurement-complete |
 

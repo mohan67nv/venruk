@@ -1,0 +1,12 @@
+gantt
+    title Gen1-3 Wiring vs Phase 5
+    dateFormat YYYY-MM-DD
+    section Wiring
+    W-1 ScanService        :w1, 2026-07-01, 2w
+    W-2 Dashboard+Fleet    :w2, after w1, 2w
+    W-3 Outcomes           :w3, after w2, 2w
+    W-4 Cron+RBAC          :w4, after w3, 2w
+    section Phase5
+    P5-1 Blueprint         :p1, 2026-07-01, 2w
+    P5-2 to P5-4 Layer1+2  :p2, after p1, 6w
+    P5-5 to P5-8 Surfaces  :p5, after w2, 8w
