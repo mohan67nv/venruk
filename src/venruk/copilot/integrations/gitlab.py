@@ -45,7 +45,7 @@ class GitLabMRIntegration:
         return PRCommentResult(
             body=body,
             has_evidence=response.has_evidence,
-            citations=response.citations,
+            citations=response.citation_labels,
         )
 
     def post_comment(

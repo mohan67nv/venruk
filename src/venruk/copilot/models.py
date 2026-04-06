@@ -1,6 +1,7 @@
 """Generation 4 shared models and enums."""
 from __future__ import annotations
 
+from dataclasses import dataclass
 from enum import Enum
 
 
@@ -12,6 +13,9 @@ class OutputFormat(str, Enum):
     PR_COMMENT = "pr_comment"
     DASHBOARD = "dashboard"
     EXEC_SUMMARY = "exec_summary"
+    ARCHITECTURE_REPORT = "architecture_report"
+    SECURITY_REPORT = "security_report"
+    ROOT_CAUSE_REPORT = "root_cause_report"
 
 
 class ConversationState(str, Enum):
@@ -31,6 +35,16 @@ class SkillLifecycle(str, Enum):
     ACTIVE = "active"
     DEPRECATED = "deprecated"
     DISABLED = "disabled"
+
+
+@dataclass(frozen=True)
+class CopilotScope:
+    """Frozen public API scope (Part 15)."""
+
+    organization_id: str = "default"
+    tenant_id: str = "default"
+    project_root: str = "."
+    output_format: OutputFormat = OutputFormat.MARKDOWN
 
 
 NO_EVIDENCE_MESSAGE = (

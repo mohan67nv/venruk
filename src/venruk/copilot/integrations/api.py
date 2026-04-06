@@ -25,7 +25,7 @@ def ask_via_api(query: str, project_root: str = ".") -> dict[str, Any]:
     kernel.end_session(sid)
     return {
         "answer": response.answer,
-        "citations": list(response.citations),
+        "citations": list(response.citation_labels),
         "has_evidence": response.has_evidence,
         "confidence": response.confidence.score,
     }

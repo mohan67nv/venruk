@@ -12,41 +12,40 @@ from venruk.copilot.planner.models import (
     PlannerResult,
     ProviderRequirements,
     TokenAllocation,
+    ToolCall,
 )
 from venruk.copilot.skills.registry import SkillRegistry
+from venruk.copilot.tools.registry import ToolRegistry
 
 
 _INTENT_CAPABILITY_MAP: dict[str, str] = {
     "dependency": "impact_analysis",
     "risk": "risk_explanation",
     "history": "historical_analysis",
+    "trend": "trend_analysis",
     "search": "engineering_search",
     "architecture": "architecture_review",
     "recommendation": "recommendation_explanation",
     "compliance": "compliance_query",
     "ownership": "ownership_query",
-    "general": "recommendation_explanation",
+    "general": "capability_discovery",
 }
 
 
 class CopilotPlanner:
-    """
-    Classify requests and produce PlannerResult.
-
-    Never owns intelligence — only declares requirements.
-    """
-
     def __init__(
         self,
         capability_registry: CapabilityRegistry | None = None,
         skill_registry: SkillRegistry | None = None,
+        tool_registry: ToolRegistry | None = None,
     ) -> None:
         self._capabilities = capability_registry or CapabilityRegistry.with_defaults()
         self._skills = skill_registry or SkillRegistry.with_defaults()
+        self._tools = tool_registry or ToolRegistry.with_mcp_defaults()
 
     def plan(self, query: str, *, token_limit: int = 4096) -> PlannerResult:
         intent = classify_intent(query)
-        capability_id = _INTENT_CAPABILITY_MAP.get(intent, "recommendation_explanation")
+        capability_id = _INTENT_CAPABILITY_MAP.get(intent, "capability_discovery")
         if not self._capabilities.has(capability_id):
             capability_id = "recommendation_explanation"
 
@@ -62,11 +61,22 @@ class CopilotPlanner:
             ContextRequirement("gen2.organization", 2),
         )
 
+        tool_calls: tuple[ToolCall, ...] = ()
+        q = query.lower()
+        if "health" in q or "fleet" in q:
+            tool_calls = (ToolCall("venruk_fleet_health", {}),)
+        elif "scan" in q or "latest" in q:
+            tool_calls = (ToolCall("venruk_latest_scan", {}),)
+        elif "policy" in q:
+            tool_calls = (ToolCall("venruk_policy_evaluate", {}),)
+
         reserve = max(256, token_limit // 8)
         allocatable = token_limit - reserve - 512
         repo = allocatable // 3
         org = allocatable // 3
         learn = allocatable - repo - org
+
+        registry_versions = tuple(f"{c.capability_id}@{c.version}" for c in self._capabilities.discover())
 
         return PlannerResult(
             plan_id=str(uuid.uuid4()),
@@ -74,7 +84,7 @@ class CopilotPlanner:
             capability_id=capability_id,
             skill_ids=skill_ids,
             context_requirements=context_requirements,
-            tool_calls=(),
+            tool_calls=tool_calls,
             token_allocation=TokenAllocation(
                 model_limit=token_limit,
                 repository_tokens=repo,
@@ -84,5 +94,12 @@ class CopilotPlanner:
             ),
             evidence_requirements=EvidenceRequirements(),
             provider_requirements=ProviderRequirements(min_context_window=token_limit),
-            diagnostics=PlannerDiagnostics(classification_method="deterministic"),
+            diagnostics=PlannerDiagnostics(
+                classification_method="deterministic",
+                notes=registry_versions,
+            ),
         )
+
+    @property
+    def tool_registry(self) -> ToolRegistry:
+        return self._tools
