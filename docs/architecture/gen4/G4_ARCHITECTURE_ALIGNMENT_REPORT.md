@@ -2,7 +2,7 @@
 
 **Blueprint:** [GA10_ARCH_BLUEPRINT_v2_FROZEN.md](../GA10_ARCH_BLUEPRINT_v2_FROZEN.md)  
 **Package:** `src/venruk/copilot/`  
-**Date:** 2026-06-26
+**Date:** 2026-06-26 (post RC certification)
 
 ---
 
@@ -10,19 +10,23 @@
 
 | Blueprint step | Implementation | Aligned |
 |---|---|:---:|
-| ConversationPolicy.pre_check | `conversation/policy.py` | ✅ |
-| CopilotPlanner.plan | `planner/planner.py` | ✅ |
-| ContextBuilder.build | `context/builder.py` | ✅ |
-| SkillRegistry.execute_skills | `skills/registry.py` | ✅ |
-| PromptAssembler.assemble | `prompt/assembler.py` | ✅ |
-| ModelRouter.route | `providers/router.py` | ✅ |
-| ModelProvider.complete | `providers/base.py` + adapters incl. Google/Anthropic/Mistral | ✅ |
-| ModelProvider.stream | `providers/base.py` stub | ✅ |
-| ResponseComposer.compose | `compose/composer.py` | ✅ |
-| OutputFormat.PR_COMMENT | `integrations/github.py`, `integrations/gitlab.py` | ✅ |
-| ContextCache hot path | `kernel.py` | ✅ |
-| CopilotExecution.record | `execution/recorder.py` | ✅ |
-| ConversationSnapshot | `session/snapshot.py` | ✅ |
+| ConversationEngine.receive | `conversation/engine.py` | ✅ |
+| ConversationPolicy.pre/post | `conversation/policy.py` (10 domains) | ✅ |
+| CopilotPlanner.plan + tool_calls | `planner/planner.py` + ToolRegistry | ✅ |
+| ContextBuilder.build | `context/builder.py` + cache | ✅ |
+| SkillRegistry.execute_skills | `skills/registry.py` + architecture pack | ✅ |
+| PromptAssembler + TokenBudget | `prompt/assembler.py`, `prompt/budget.py` | ✅ |
+| ModelRouter → providers | `providers/` incl. openai, local, google | ✅ |
+| ResponseComposer + templates | `compose/composer.py`, `templates.py` | ✅ |
+| CopilotExecution (full frozen) | `execution/record.py` | ✅ |
+| AuditEmitter + AIDecisionRecord | `execution/recorder.py` | ✅ |
+| ConversationSnapshot → Gen3 | `session/gen3_feed.py` | ✅ |
+
+---
+
+## Package layout (Part 12)
+
+All blueprint modules present. Inline capability stubs extracted to dedicated modules. `SessionManager` at `session/manager.py`.
 
 ---
 
@@ -30,17 +34,8 @@
 
 | Rule | Verified |
 |---|---|
-| No Gen1 modifications | ✅ |
-| No Gen2 modifications | ✅ |
-| No Gen3 modifications | ✅ |
-| Read-only public APIs | ✅ |
+| No Gen1–Gen3 modifications | ✅ |
 | LLM never returns final response | ✅ |
 | No evidence → canonical override | ✅ |
 
----
-
-## Package layout vs blueprint
-
-All v2.0 packages present: `planner/`, `conversation/`, `context/`, `prompt/`, `providers/`, `capabilities/`, `skills/`, `evidence/`, `compose/`, `execution/`, `tools/`, `marketplace/`, `integrations/`, `session/`.
-
-**Alignment score: 100/100 RC1** (IDE extension repos deferred to Phase 5 — integration contracts complete)
+**Alignment score: 98/100 RC1** (streaming deferred V1.1 per blueprint Part 20)
