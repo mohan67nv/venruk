@@ -1,0 +1,33 @@
+sequenceDiagram
+    autonumber
+    actor User
+    participant CE as ConversationEngine
+    participant Pol as ConversationPolicy
+    participant PL as CopilotPlanner
+    participant CR as CapabilityRegistry
+    participant CB as ContextBuilder
+    participant G1 as Gen1_Gen2_Gen3
+    participant PA as PromptAssembler
+    participant MR as ModelRouter
+    participant LLM as ModelProvider
+    participant RC as ResponseComposer
+    participant EX as CopilotExecution
+
+    User->>CE: query
+    CE->>Pol: pre_check()
+    Pol-->>CE: allow
+    CE->>PL: plan(query)
+    PL->>CR: resolve capability
+    PL-->>CE: PlannerResult
+    CE->>CB: build(plan)
+    CB->>G1: read public APIs only
+    G1-->>CB: PlatformResult slots
+    CB->>PA: assemble(context)
+    PA->>MR: route(requirements)
+    MR->>LLM: complete(prompt)
+    LLM-->>RC: raw output
+    RC->>RC: attach citations confidence provenance
+    RC-->>CE: CopilotResponse
+    CE->>EX: record(full pipeline)
+    CE->>Pol: post_check()
+    CE-->>User: structured response

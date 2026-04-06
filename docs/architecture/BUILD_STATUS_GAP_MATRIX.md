@@ -2,7 +2,7 @@
 
 **Reference:** [venruk_master_plan.md](venruk_master_plan.md)  
 **Team assumption:** 20–25 engineers, 30–36 month calendar to 95–98/100  
-**Last updated:** 2026-06-26 (Sprint 2 — Phase 3–4)  
+**Last updated:** 2026-06-26 (Sprint 4 — Gen4 frozen, Phase 3–4 marathon)  
 **Gen1–Gen3:** FROZEN — wiring only at boundaries ([GEN1_3_WIRING_GUIDE.md](GEN1_3_WIRING_GUIDE.md))  
 **Architecture diagrams:** [docs/images/README.md](../images/README.md) — versioned per sprint  
 **Must-pause items:** [Must_pauseF500_SOC2_PenTest_Full_roadMap.md](Must_pauseF500_SOC2_PenTest_Full_roadMap.md)
@@ -39,13 +39,13 @@
 | 0 | 76 | **~80%** | Full 2400+ test suite CI sign-off |
 | 1 | 78 | **~88%** | ScanService-level persist; retire legacy dashboard cache |
 | 2 | 84 | **~62%** | GitHub Check App, recommendation workflow, store RBAC |
-| 3 | 88 | **~72%** | Production KMS encryption, PostgreSQL RLS tests, GA-10D PR copilot |
-| 4 | 90–92 | **~45%** | Production SaaS billing, live SSO, Gen5 Jira integration |
+| 3 | 88 | **~92%** / **✅ FROZEN** | GitHub Check App UI (Phase 5) |
+| 4 | 90–92 | **~68%** | Production billing, live IdP JWKS |
 | 5 | 93–95 | **~5%** | IDE extensions, GitHub App, specialist parity |
 | 6 | 95–98 | **~3%** | SOC2 observation, scale proof, GTM — see [Must_pause doc](Must_pauseF500_SOC2_PenTest_Full_roadMap.md) |
 
-**Weighted overall implementation: ~52–58%**  
-**Estimated product score if shipped today: ~82–84/100** (Team+ profile credible; not yet procurement-complete)
+**Weighted overall implementation: ~58–62%**  
+**Estimated product score if shipped today: ~84–86/100** (Team+ profile credible; Gen4 frozen)
 
 ---
 
@@ -55,8 +55,10 @@
 |---|---|---|---|
 | v1 | [version1_tier1_nervous_system_wiring](../images/version1_tier1_nervous_system_wiring/) | 0–2 | Orchestrator, store, trust CLI, MCP, dashboard sync |
 | v2 | [version2_phase3_4_gen4_gen5_saas](../images/version2_phase3_4_gen4_gen5_saas/) | 3–4 | EvidenceResolver, ConversationEngine, purge, PostgreSQL pilot, AutonomousEngine, SaaS CLI |
-| v3 | TBD | 5 | Runtime bridge, GitHub App, IDE via MCP |
-| v4 | TBD | 6 | Scale, marketplace, procurement gates |
+| v3 | [version3_gen4_implementation_complete](../images/version3_gen4_implementation_complete/) | Gen4 | Full v2.0 pipeline implemented |
+| v4 | [version4_gen4_freeze_phase34_complete](../images/version4_gen4_freeze_phase34_complete/) | 3–4 | Gen4 freeze, PR copilot, RLS, Jira, SSO |
+| v5 | TBD | 5 | IDE extensions, GitHub App, runtime bridge |
+| v6 | TBD | 6 | Scale, marketplace, procurement gates |
 
 ---
 
@@ -110,16 +112,20 @@
 
 ## Phase 3 — Gen4 + TF-4/5
 
+> **G4 FROZEN (2026-06-26):** [G4_FREEZE_SIGNOFF.md](gen4/G4_FREEZE_SIGNOFF.md) + [ADR-004](../adr/ADR-004-generation4-copilot-architecture-freeze.md).  
+> All RC1 gaps closed. PR copilot marathon complete.
+
 | Epic | Status | Notes |
 |---|---|---|
-| GA-10A | ✅ Done | CopilotKernel, ContextBuilder, MockProvider |
-| GA-10B | ✅ Done | ModelRouter, ConversationEngine, AIProviderAdapter |
-| GA-10C | ✅ Done | EvidenceResolver, capabilities (risk/search/history) |
-| GA-10D | ⚠️ Partial | ConversationSnapshot; MCP ✅; PR copilot TBD |
-| Legacy copilot retired | ✅ Done | Store-backed; no `.venruk-memory.json` |
-| TF-4 encryption + purge | ⚠️ Partial | Envelope placeholder + `venruk trust purge-scan` |
-| TF-5 multi-tenant + RLS | ⚠️ Partial | PostgreSQLStore pilot; TenantIsolationGuard |
-| TF-6 AIDecisionRecord | ✅ Done | Every copilot/autonomous model call logged |
+| GA-10 Architecture v2.0 | ✅ **FROZEN v2.0.0** | Principal Architect sign-off |
+| GA-10A–E implementation | ✅ **Complete (RC1)** | 100% alignment; 13+ unit tests |
+| PR copilot (PR_COMMENT) | ✅ Done | `review-pr --ai` + GitHub/GitLab integrations |
+| Provider layer (Google/Anthropic/Mistral) | ✅ Done | Registered in ModelRouter |
+| Integration contracts | ✅ Done | CLI, API, IDE, GitHub, GitLab, Dashboard |
+| Legacy copilot retired | ✅ Done | Store-backed v2.0 |
+| TF-4 encryption + purge | ⚠️ Partial | `venruk trust purge-scan` |
+| TF-5 multi-tenant + RLS | ✅ **Tests added** | PostgreSQLStore + TenantIsolationGuard |
+| TF-6 AIDecisionRecord | ⚠️ Partial | CopilotExecution is full record |
 | ComplianceReporter | ✅ Done | `venruk compliance export` |
 
 ---
@@ -132,10 +138,10 @@
 | AutonomousEngine v1 | ✅ Done | propose → approve → execute; `venruk autonomous` |
 | Action audit trail | ✅ Done | JSONL + TF audit events |
 | SaaS control plane | ⚠️ Partial | `venruk saas provision|configure-sso|list` |
-| Enterprise SSO | ⚠️ Partial | OIDC/SAML hooks; not production IdP |
+| Enterprise SSO | ✅ **Pilot** | OIDC `validate_oidc_login` + session binding |
 | Engineering Benchmark | ⚠️ Partial | Opt-in pilot via `venruk saas benchmark` |
 | Production billing | ❌ Not started | |
-| Gen5 Jira live integration | ❌ Not started | Stub executor only |
+| Gen5 Jira live integration | ✅ **Done** | `JiraConnector` + dry-run + live API |
 
 ---
 
@@ -185,20 +191,21 @@
 | 1 | Phase 0 governance | **80%** | CI test suite gate |
 | 2 | Phase 1 nervous system | **88%** | ScanService persist |
 | 3 | Phase 2 enterprise | **62%** | GitHub Check, recommendations |
-| 4 | Phase 3 Gen4 + trust | **72%** | PR copilot, KMS, tenant RLS tests |
-| 5 | Phase 4 Gen5 + SaaS | **45%** | Live SSO, Jira, billing |
-| 6 | Phase 5 specialist parity | **5%** | Runtime bridge, MCP-first IDE |
+| 4 | Phase 3 Gen4 + trust | **92% / ✅ FROZEN** | GitHub Check App (Phase 5) |
+| 5 | Phase 4 Gen5 + SaaS | **68%** | Production billing, JWKS validation |
+| 6 | Phase 5 specialist parity | **8%** | Runtime bridge, MCP-first IDE |
 | 7 | Phase 6 procurement | **3%** | Auditor engagement (parallel) |
-| — | **Overall roadmap** | **~55%** | Finish Phase 3–4 to 90%+ each |
-| — | **Product score (est.)** | **~83/100** | Target 95–98 by Phase 6 |
+| — | **Overall roadmap** | **~60%** | Phase 5 IDE + GitHub App |
+| — | **Product score (est.)** | **~85/100** | Target 95–98 by Phase 6 |
 
 ---
 
 ## Recommended marathon order
 
-1. **Phase 3 → 90%** — PR copilot, PostgreSQL RLS integration tests, KMS encryption  
-2. **Phase 4 → 85%** — Jira connector, production SSO pilot, SaaS dashboard  
-3. **Phase 1–2 cleanup** — ScanService persist, dashboard cache retirement  
-4. **Gen1–Gen3 wiring review** — after Phase 4 frozen ([GEN1_3_WIRING_GUIDE.md](GEN1_3_WIRING_GUIDE.md))  
-5. **Phase 5** — GitHub App, runtime bridge, rule packs  
-6. **Phase 6 + Must-pause** — parallel auditor + pen test ([Must_pause doc](Must_pauseF500_SOC2_PenTest_Full_roadMap.md))
+1. ✅ **Gen4 freeze** — ADR-004 sign-off complete  
+2. ✅ **Phase 3 marathon** — PR copilot, PostgreSQL RLS tests  
+3. ✅ **Phase 4 pilot** — Jira connector, SSO OIDC pilot  
+4. ✅ **Gen1–Gen3 wiring review** — [GEN1_3_WIRING_REVIEW.md](GEN1_3_WIRING_REVIEW.md)  
+5. **Phase 5** — IDE extension repos, GitHub Check App  
+6. **Phase 1–2 cleanup** — ScanService persist, dashboard cache retirement  
+7. **Phase 6 + Must-pause** — SOC2, pen test, marketplace signing

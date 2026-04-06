@@ -54,10 +54,14 @@ def execute_action(
         console.print(f"[red]Action not found:[/red] {action_id}")
         raise typer.Exit(1)
 
-    def _stub_executor(a):
+    def _executor(a):
+        if a.action_type == "jira_ticket":
+            from venruk.integrations.jira import jira_ticket_executor
+
+            return jira_ticket_executor(a)
         return {"status": "simulated", "action_type": a.action_type, "ticket": f"SIM-{a.action_id[:8]}"}
 
-    outcome = engine.execute(action, _stub_executor)
+    outcome = engine.execute(action, _executor)
     console.print(f"[green]Executed[/green] → {outcome}")
 
 

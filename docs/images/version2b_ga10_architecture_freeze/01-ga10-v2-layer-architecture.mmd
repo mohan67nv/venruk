@@ -1,0 +1,62 @@
+flowchart TB
+    subgraph surfaces [Layer5_Surfaces]
+        CLI[CLI]
+        IDE[IDE_Plugin]
+        MCP[MCP_Server]
+        PR[PR_Integration]
+    end
+
+    subgraph conv [Layer4_Conversation]
+        CE[ConversationEngine]
+        CP[ConversationPolicy]
+        SM[SessionManager]
+    end
+
+    subgraph orch [Layer3_Orchestration]
+        PL[CopilotPlanner]
+        CB[ContextBuilder]
+        PA[PromptAssembler]
+        MR[ModelRouter]
+        MP[ModelProvider]
+        RC[ResponseComposer]
+    end
+
+    subgraph reg [Layer2_Registries]
+        CR[CapabilityRegistry]
+        SR[SkillRegistry]
+        TR[ToolRegistry]
+    end
+
+    subgraph frozen [Layer1_FROZEN_ReadOnly]
+        G1[Gen1_Platform]
+        G2[Gen2_Fabric]
+        G3[Gen3_Learning]
+    end
+
+    subgraph audit [Execution_and_Trust]
+        EX[CopilotExecution]
+        CS[ConversationSnapshot]
+        TF[Trust_AI_Governance]
+    end
+
+    surfaces --> CE
+    CE --> CP
+    CP --> PL
+    PL --> CR
+    PL --> SR
+    PL --> TR
+    PL --> CB
+    CB --> G1
+    CB --> G2
+    CB --> G3
+    CB --> PA
+    PA --> MR
+    MR --> MP
+    MP --> RC
+    RC --> EX
+    EX --> TF
+    CE --> CS
+    CS -.-> G3
+
+    classDef frozen fill:#e8f4fc,stroke:#0366d6
+    class G1,G2,G3 frozen

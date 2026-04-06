@@ -1,0 +1,16 @@
+flowchart LR
+    subgraph gen4 [Gen4_v2_Implemented]
+        K[CopilotKernel]
+        P[CopilotPlanner]
+        C[ResponseComposer]
+        E[CopilotExecution]
+    end
+    subgraph frozen [Gen1_Gen3_FROZEN]
+        G1[Platform]
+        G2[Fabric]
+        G3[Learning]
+    end
+    K --> P --> G1
+    P --> G2
+    P --> G3
+    K --> C --> E

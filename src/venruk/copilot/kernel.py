@@ -1,74 +1,166 @@
-"""Copilot kernel — orchestrates context, prompt, and provider (GA-10A)."""
+"""CopilotKernel — full v2.0 pipeline facade."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+import uuid
+from datetime import UTC, datetime
 from typing import Any
 
+from venruk.platform import PlatformConfidence, PlatformProvenance
 
-@dataclass(frozen=True)
-class CopilotConfig:
-    model_provider: str = "mock"
-    max_tokens: int = 4096
-
-
-@dataclass
-class CopilotResponse:
-    answer: str
-    citations: tuple[str, ...]
-    has_evidence: bool
+from venruk.copilot.capabilities.registry import CapabilityRegistry
+from venruk.copilot.compose.composer import ResponseComposer
+from venruk.copilot.config import CopilotConfig
+from venruk.copilot.context.builder import ContextBuilder
+from venruk.copilot.context.cache import ContextCache
+from venruk.copilot.conversation.manager import ConversationManager
+from venruk.copilot.conversation.models import Message
+from venruk.copilot.conversation.policy import ConversationPolicy, PolicyVerdict
+from venruk.copilot.execution.recorder import ExecutionRecorder
+from venruk.copilot.models import OutputFormat
+from venruk.copilot.planner.planner import CopilotPlanner
+from venruk.copilot.prompt.assembler import PromptAssembler
+from venruk.copilot.providers.router import ModelRouter
+from venruk.copilot.skills.registry import SkillRegistry
 
 
 class CopilotKernel:
     """
-    Read-only copilot over Gen1–3 intelligence.
+    Generation 4 entry point — orchestrates frozen v2.0 pipeline.
 
-    Every answer must cite PlatformResult evidence or state no evidence.
+    Intelligence consumer only. Never modifies Gen1–Gen3.
     """
 
     def __init__(
         self,
-        *,
-        context_builder: Any,
-        prompt_assembler: Any,
-        provider: Any,
         config: CopilotConfig | None = None,
+        *,
+        planner: CopilotPlanner | None = None,
+        context_builder: ContextBuilder | None = None,
+        prompt_assembler: PromptAssembler | None = None,
+        router: ModelRouter | None = None,
+        composer: ResponseComposer | None = None,
+        conversation_manager: ConversationManager | None = None,
+        capability_registry: CapabilityRegistry | None = None,
+        skill_registry: SkillRegistry | None = None,
+        policy: ConversationPolicy | None = None,
+        execution_recorder: ExecutionRecorder | None = None,
+        context_cache: ContextCache | None = None,
     ) -> None:
         self.config = config or CopilotConfig()
-        self._context_builder = context_builder
-        self._prompt_assembler = prompt_assembler
-        self._provider = provider
+        self._context_cache = context_cache or ContextCache()
+        self._capabilities = capability_registry or CapabilityRegistry.with_defaults()
+        self._skills = skill_registry or SkillRegistry.with_defaults()
+        self._planner = planner or CopilotPlanner(self._capabilities, self._skills)
+        self._context_builder = context_builder or ContextBuilder()
+        self._prompt_assembler = prompt_assembler or PromptAssembler()
+        self._router = router or ModelRouter.with_defaults()
+        self._composer = composer or ResponseComposer()
+        self._conversations = conversation_manager or ConversationManager()
+        self._policy = policy or ConversationPolicy()
+        self._executions = execution_recorder or ExecutionRecorder()
 
-    def ask(self, query: str, platform_result: Any | None = None) -> CopilotResponse:
-        from venruk.copilot.evidence.resolver import EvidenceResolver
-
-        ctx = self._context_builder.build(query, platform_result)
-        self._enrich_with_capabilities(ctx, platform_result)
-        prompt = self._prompt_assembler.assemble(ctx)
-        raw = self._provider.complete(prompt, ctx)
-        resolved = EvidenceResolver().resolve(query, ctx.intent, platform_result)
-        citations = tuple(c.label or c.ref_id for c in resolved) or tuple(
-            getattr(raw, "citations", ()) or ()
+    def start_session(
+        self,
+        organization_id: str | None = None,
+        tenant_id: str | None = None,
+        project_root: str = ".",
+    ) -> str:
+        session = self._conversations.start_session(
+            organization_id=organization_id or self.config.organization_id,
+            tenant_id=tenant_id or self.config.tenant_id,
+            project_root=project_root,
         )
-        has_evidence = bool(citations) or platform_result is not None
-        answer = getattr(raw, "text", str(raw))
-        if not has_evidence:
-            answer = "I don't have evidence for this in the accumulated intelligence."
-        return CopilotResponse(answer=answer, citations=citations, has_evidence=has_evidence)
+        return session.session_id
 
-    def _enrich_with_capabilities(self, ctx: Any, platform_result: Any | None) -> None:
-        from venruk.copilot.capabilities.history import HistoricalAnalysisCapability
-        from venruk.copilot.capabilities.recommendation import RecommendationCapability
-        from venruk.copilot.capabilities.risk import RiskExplanationCapability
-        from venruk.copilot.capabilities.search import EngineeringSearchCapability
+    def ask(
+        self,
+        query: str,
+        platform_result: Any | None = None,
+        *,
+        session_id: str | None = None,
+        fabric: Any | None = None,
+        output_format: OutputFormat | None = None,
+    ):
+        from venruk.copilot.compose.models import CopilotResponse
 
-        handlers = {
-            "risk": RiskExplanationCapability(),
-            "search": EngineeringSearchCapability(),
-            "dependency": EngineeringSearchCapability(),
-            "history": HistoricalAnalysisCapability(),
-            "general": RecommendationCapability(),
-        }
-        handler = handlers.get(ctx.intent, RecommendationCapability())
-        extra = handler.enrich_context(platform_result)
-        if extra:
-            ctx.platform_summary = {**ctx.platform_summary, **extra}
+        sid = session_id or self.start_session()
+        session = self._conversations.require(sid)
+        started = datetime.now(UTC)
+
+        if self._policy.pre_check(session, query) == PolicyVerdict.BLOCK:
+            return CopilotResponse(
+                response_id=str(uuid.uuid4()),
+                format=output_format or self.config.default_output_format,
+                content="Conversation policy blocked this request.",
+                citations=(),
+                has_evidence=False,
+                confidence=PlatformConfidence(),
+                provenance=PlatformProvenance(engine_name="gen4-copilot", engine_version="2.0.0"),
+            )
+
+        session.history.append(Message(message_id=str(uuid.uuid4()), role="user", content=query))
+
+        plan = self._planner.plan(query, token_limit=self.config.max_tokens)
+        cap = self._capabilities.get(plan.capability_id)
+        cap_extra = cap.enrich_context(platform_result)
+        skill_results = self._skills.execute_skills(plan.skill_ids, None, plan)
+        skill_hints = {"results": len(skill_results), **cap_extra}
+
+        cache_key = f"{session.organization_id}:{plan.capability_id}:{plan.intent}"
+        cached_ctx = self._context_cache.get(cache_key)
+        if cached_ctx is not None and platform_result is None:
+            context = cached_ctx
+        else:
+            context = self._context_builder.build(
+                query,
+                plan,
+                platform_result,
+                fabric=fabric,
+                organization_id=session.organization_id,
+                skill_hints=skill_hints,
+            )
+            if platform_result is not None:
+                self._context_cache.set(cache_key, context)
+        if cap_extra:
+            context.platform_summary = {**context.platform_summary, **cap_extra}
+
+        prompt = self._prompt_assembler.assemble(context, plan)
+        provider = self._router.route(plan.provider_requirements)
+        raw = provider.complete(prompt, context)
+        response = self._composer.compose(
+            query,
+            plan.intent,
+            raw,
+            platform_result,
+            output_format=output_format or self.config.default_output_format,
+        )
+
+        self._executions.record(
+            session_id=sid,
+            query=query,
+            plan=plan,
+            context=context,
+            response=response,
+            config=self.config,
+            started_at=started,
+            provider_id=provider.model_name(),
+            model_name=getattr(raw, "model_name", provider.model_name()),
+            token_usage=getattr(raw, "token_usage", 0),
+        )
+
+        session.history.append(
+            Message(
+                message_id=str(uuid.uuid4()),
+                role="assistant",
+                content=response.answer,
+                citations=response.citations,
+            )
+        )
+        self._policy.post_check(session)
+        return response
+
+    def end_session(self, session_id: str):
+        from venruk.copilot.session.snapshot import ConversationSnapshot
+
+        session = self._conversations.end_session(session_id)
+        return ConversationSnapshot.from_session(session)
