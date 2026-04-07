@@ -6,7 +6,8 @@ from rich.console import Console
 
 from venruk.cli.output.console import print_banner, print_error, print_scores, print_summary, print_findings
 from venruk.core.models import Grade, ScanMode, Severity
-from venruk.core.orchestrator import Orchestrator
+from venruk.app.scan_service import ScanService
+from venruk.core.config import load_config
 
 app = typer.Typer(help="CI/CD Integration Gates")
 console = Console(stderr=True)
@@ -65,22 +66,16 @@ def review_pr(
     print_banner()
     console.print("🚀 [bold cyan]Running PR Review Gate...[/bold cyan]")
     
-    orchestrator = Orchestrator(root_path=path.resolve())
-    
-    # We use CHANGED mode if possible, but fallback to QUICK if not in git diff
-    # For now, just run QUICK
-    result = orchestrator.run(scan_mode=ScanMode.QUICK)
+    service = ScanService(root_path=path.resolve())
 
-    # Persist to Intelligence Store for Team+ profiles (Phase 1.6)
-    try:
-        from venruk.cli.commands.scan import _persist_scan_to_store
-        from venruk.core.config import load_config
+    result = service.scan(scan_mode=ScanMode.QUICK)
 
-        cfg = load_config(path.resolve())
-        if cfg.deployment.profile in ("team", "organization", "enterprise"):
-            _persist_scan_to_store(path.resolve(), result)
-    except Exception:
-        pass
+    cfg = load_config(path.resolve())
+    if cfg.deployment.profile in ("team", "organization", "enterprise"):
+        try:
+            service.persist_scan(result)
+        except Exception:
+            pass
 
     print_scores(result)
     print_findings(result)

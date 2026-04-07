@@ -43,6 +43,15 @@ def require_permission(permission: Permission):
     return _dep
 
 
+def _store_for_project(project_root: Path, identity: IdentityContext):
+    from venruk.store import StoreFactory
+
+    store = StoreFactory.resolve(project_root)
+    if hasattr(store, "bind_identity"):
+        store.bind_identity(identity)
+    return store
+
+
 def create_api_app() -> FastAPI:
     app = FastAPI(title="Venruk Intelligence API", version="1.1.0")
 
@@ -61,21 +70,35 @@ def create_api_app() -> FastAPI:
         if not path.exists():
             raise HTTPException(404, "Fleet registry not found")
         fabric = load_fleet_registry(path)
+        summary = fabric.summary()
+        stale = fabric.stale_repositories()
         return {
+            "status": "ok",
             "repository_count": len(fabric.repositories()),
-            "organization_id": fabric.organization_memory.organization_id,
+            "organization_id": getattr(
+                fabric.organization_memory, "organization_id", "default"
+            ),
+            "summary": summary,
+            "stale_count": len(stale),
+            "stale_repositories": [
+                {
+                    "repo_id": d.repo_id,
+                    "display_name": d.display_name or d.repo_id,
+                    "last_scan": str(d.last_scan) if d.last_scan else None,
+                }
+                for d in stale
+            ],
         }
 
     @app.get("/scans/latest")
     def latest_scan(
         project_root: str = ".",
-        _: IdentityContext = Depends(require_permission(Permission.SCAN_READ)),
+        identity: IdentityContext = Depends(require_permission(Permission.SCAN_READ)),
     ) -> dict[str, Any]:
         from venruk.intelligence.context import IntelligenceContextProvider
-        from venruk.store import StoreFactory
 
         root = Path(project_root)
-        store = StoreFactory.resolve(root)
+        store = _store_for_project(root, identity)
         load = IntelligenceContextProvider(store).load_latest()
         if not load.ok or load.context is None:
             raise HTTPException(404, load.message)
@@ -91,13 +114,12 @@ def create_api_app() -> FastAPI:
     @app.post("/policy/evaluate")
     def policy_evaluate(
         req: PolicyEvaluateRequest,
-        _: IdentityContext = Depends(require_permission(Permission.SCAN_READ)),
+        identity: IdentityContext = Depends(require_permission(Permission.SCAN_READ)),
     ) -> dict[str, Any]:
         from venruk.intelligence.context import IntelligenceContextProvider
-        from venruk.store import StoreFactory
 
         root = Path(req.project_root)
-        store = StoreFactory.resolve(root)
+        store = _store_for_project(root, identity)
         load = IntelligenceContextProvider(store).load_latest()
         if not load.ok or load.context is None:
             raise HTTPException(404, load.message)
@@ -113,14 +135,13 @@ def create_api_app() -> FastAPI:
     @app.get("/compliance/report")
     def compliance_report(
         project_root: str = ".",
-        _: IdentityContext = Depends(require_permission(Permission.SCAN_READ)),
+        identity: IdentityContext = Depends(require_permission(Permission.SCAN_READ)),
     ) -> dict[str, Any]:
         from venruk.compliance.standards import StandardsComplianceEngine
         from venruk.intelligence.context import IntelligenceContextProvider
-        from venruk.store import StoreFactory
 
         root = Path(project_root)
-        store = StoreFactory.resolve(root)
+        store = _store_for_project(root, identity)
         load = IntelligenceContextProvider(store).load_latest()
         if not load.ok or load.context is None:
             raise HTTPException(404, load.message)

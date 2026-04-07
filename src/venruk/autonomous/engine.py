@@ -135,7 +135,35 @@ class AutonomousEngine:
                 metadata={"action_id": action.action_id, "action_type": action.action_type},
             )
         )
+        self._emit_outcome_webhooks(action, outcome)
         return outcome
+
+    def _emit_outcome_webhooks(
+        self, action: ProposedAction, outcome: dict[str, Any]
+    ) -> None:
+        try:
+            from venruk.core.config import load_config
+            from venruk.integrations.outcomes import (
+                OutcomeEvent,
+                OutcomeWebhookEmitter,
+                load_webhook_config_from_deployment,
+            )
+
+            cfg = load_config()
+            wh_cfg = load_webhook_config_from_deployment(cfg.deployment)
+            if not (wh_cfg.slack_url or wh_cfg.pagerduty_url or wh_cfg.generic_urls):
+                return
+            emitter = OutcomeWebhookEmitter(wh_cfg)
+            emitter.emit(
+                OutcomeEvent(
+                    event_type="action.executed",
+                    action_id=action.action_id,
+                    tenant_id=action.tenant_id,
+                    payload={"outcome": outcome, "action_type": action.action_type},
+                )
+            )
+        except Exception:
+            pass
 
     def list_actions(self, tenant_id: str | None = None) -> list[ProposedAction]:
         if tenant_id is None:

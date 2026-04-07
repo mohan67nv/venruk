@@ -136,6 +136,7 @@ class DeploymentConfig(BaseModel):
     fleet_registry_path: str | None = None
     organization_id: str = "default"
     enable_scheduled_snapshots: bool = False
+    outcomes_webhooks: dict[str, Any] = Field(default_factory=dict)
 
     @property
     def deployment_profile(self):
