@@ -1,0 +1,12 @@
+{
+  "flowchart": {
+    "htmlLabels": false,
+    "curve": "basis",
+    "padding": 10,
+    "nodeSpacing": 28,
+    "rankSpacing": 38
+  },
+  "themeVariables": {
+    "fontSize": "14px"
+  }
+}
