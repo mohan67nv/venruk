@@ -4,7 +4,7 @@
 
 **Allowed:** Call public APIs from orchestrator, CLI, API, dashboard, copilot, trust layers.
 
-**Sprint plan:** [GEN1_3_WIRING_SPRINT_PLAN.md](GEN1_3_WIRING_SPRINT_PLAN.md) — 4-sprint breakdown with file touch list.
+**Sprint plan:** [GEN1_3_WIRING_SPRINT_PLAN.md](GEN1_3_WIRING_SPRINT_PLAN.md) — ✅ RC1 complete ([platform_integration/](platform_integration/))
 
 ---
 
@@ -18,7 +18,7 @@
 | PR gate explain | After store load: `platform.explain(finding_id)` | `cli/commands/ci.py` ✅ |
 | Copilot | `ContextBuilder` + `EvidenceResolver` + Gen3 trends in history capability | `copilot/` ✅ |
 | API | `/scans/latest`, policy, compliance | `api/server.py` ✅ |
-| Dashboard | `/api/sync-store` | `dashboard/store_sync.py` ⚠️ legacy cache remains |
+| Dashboard | `/api/sync-store` | `dashboard/store_sync.py` ✅ |
 
 **Do NOT:** Add LLM to `reasoning/engine.py`, `correlation/engine.py`.
 
@@ -29,7 +29,7 @@
 | Orchestrator | `fabric.notify_scan_complete(repo_id, scan_id, memory=memory)` after Gen1 | `app/runtime_orchestrator.py` ✅ |
 | Fleet CLI | `fabric.register_repository(descriptor)` | `cli/commands/fleet.py` ✅ |
 | API | `/fleet/health` uses loaded fabric | `api/server.py` ✅ |
-| Dashboard fleet view | `fabric.summary()`, `fabric.stale_repositories()` | `dashboard/server.py` — **TODO** |
+| Dashboard fleet view | `fabric.summary()`, `fabric.stale_repositories()` | `dashboard/server.py` ✅ |
 
 **Do NOT:** Duplicate registry logic outside `fabric/registry.py`.
 
@@ -40,7 +40,7 @@
 | Orchestrator | `learning.snapshot_now(fabric, organization_id=...)` when profile+flag | `app/runtime_orchestrator.py` ✅ |
 | CLI cron | `venruk learning snapshot` | `cli/commands/learning.py` ✅ |
 | Copilot history | `learning.trends(org_id)` in HistoricalAnalysisCapability | `copilot/capabilities/history.py` ✅ |
-| Outcome webhooks | `OutcomeEngine` via public API only | `integrations/outcomes.py` — **TODO** |
+| Outcome webhooks | `OutcomeEngine` via public API only | `integrations/outcomes.py` ✅ |
 
 **Do NOT:** Modify snapshot engine internals in `learning/snapshot.py`.
 

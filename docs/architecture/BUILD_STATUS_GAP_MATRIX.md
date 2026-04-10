@@ -2,8 +2,9 @@
 
 **Reference:** [venruk_master_plan.md](venruk_master_plan.md)  
 **Team assumption:** 20–25 engineers, 30–36 month calendar to 95–98/100  
-**Last updated:** 2026-06-26 (Sprint 4 — Gen4 frozen, Phase 3–4 marathon)  
-**Gen1–Gen3:** FROZEN — wiring only at boundaries ([GEN1_3_WIRING_GUIDE.md](GEN1_3_WIRING_GUIDE.md))  
+**Last updated:** 2026-06-27 (Platform Integration Sprint — Gen1–Gen3 wiring RC1 PASS)  
+**Gen1–Gen3 wiring:** ✅ Complete — [GEN1_3_WIRING_REVIEW.md](GEN1_3_WIRING_REVIEW.md)  
+**Platform integration RC:** [platform_integration/PLATFORM_INTEGRATION_RC_CERTIFICATION.md](platform_integration/PLATFORM_INTEGRATION_RC_CERTIFICATION.md)  
 **Architecture diagrams:** [docs/images/README.md](../images/README.md) — versioned per sprint  
 **Must-pause items:** [Must_pauseF500_SOC2_PenTest_Full_roadMap.md](Must_pauseF500_SOC2_PenTest_Full_roadMap.md)  
 **Phase 5–6 + wiring sprint plans:** [PHASE5_6_WIRING_PLANS_INDEX.md](PHASE5_6_WIRING_PLANS_INDEX.md)
@@ -38,15 +39,15 @@
 | Phase | Plan target score | Phase deliverables done | Blockers to phase 100% |
 |---:|---:|---:|---|
 | 0 | 76 | **~80%** | Full 2400+ test suite CI sign-off |
-| 1 | 78 | **~88%** | ScanService-level persist; retire legacy dashboard cache |
-| 2 | 84 | **~62%** | GitHub Check App, recommendation workflow, store RBAC |
+| 1 | 78 | **~95%** | Progressive CLI disclosure |
+| 2 | 84 | **~78%** | Domain-scoped policy |
 | 3 | 88 | **~92%** / **✅ FROZEN** | GitHub Check App UI (Phase 5) |
 | 4 | 90–92 | **~68%** | Production billing, live IdP JWKS |
 | 5 | 93–95 | **~5%** | IDE extensions, GitHub App, specialist parity |
 | 6 | 95–98 | **~3%** | SOC2 observation, scale proof, GTM — see [Must_pause doc](Must_pauseF500_SOC2_PenTest_Full_roadMap.md) |
 
-**Weighted overall implementation: ~58–62%**  
-**Estimated product score if shipped today: ~84–86/100** (Team+ profile credible; Gen4 frozen)
+**Weighted overall implementation: ~65–68%**  
+**Estimated product score if shipped today: ~86–88/100** (Team+ profile; wiring complete)
 
 ---
 
@@ -79,14 +80,14 @@
 
 | ID | Deliverable | Status | Notes |
 |---|---|---|---|
-| 1.1 | Scan→Store | ⚠️ Partial | CLI persist; ScanService direct persist TBD |
+| 1.1 | Scan→Store | ✅ Done | ScanService.persist_scan + orchestrator |
 | 1.2 | `venruk intelligence run` | ✅ Done | `runtime_orchestrator.py` |
 | 1.3 | Orchestrator v1 | ✅ Done | Profile-aware gating |
 | 1.4 | DeploymentProfile config | ⚠️ Partial | Schema done; progressive CLI disclosure incomplete |
 | 1.5 | V1 P1 surface intelligence | ⚠️ Mostly | Metadata in scan |
 | 1.6 | Scanner registry alignment | ✅ Done | Aliases in `constants.py` |
 | 1.7 | PR Intelligence Gate v1 | ⚠️ Partial | Store persist + Gen1 explain + policy |
-| 1.8 | Dashboard→Store | ⚠️ Partial | `/api/sync-store`; legacy cache path remains |
+| 1.8 | Dashboard→Store | ✅ Done | sync-store; cache retired |
 | — | GitHub Action template | ✅ Done | `.github/workflows/venruk-intelligence.yml` |
 
 ---
@@ -96,16 +97,16 @@
 | ID | Deliverable | Status | Notes |
 |---|---|---|---|
 | 2A.1 | TF-2 foundation fields | ⚠️ Partial | Integrity hash + audit on store write |
-| 2A.2 | TF-3 RBAC at boundary | ⚠️ Partial | API header RBAC; store reads not gated |
+| 2A.2 | TF-3 RBAC at boundary | ✅ Done | API + store bind_identity |
 | 2A.3 | Signed intelligence bundle | ✅ Done | `venruk trust export-bundle` |
 | 2B.1 | Fleet register | ✅ Done | JSON registry |
 | 2B.2 | Policy Engine | ⚠️ Partial | Logic; not domain-scoped |
 | 2B.3 | Standards Compliance | ⚠️ Partial | Library + `compliance export` |
 | 2B.4 | Integration API + MCP | ⚠️ Partial | REST v1.1 + `venruk mcp serve` |
-| 2B.5 | Gen3 scheduled snapshots | ⚠️ Partial | `venruk learning snapshot`; cron TBD |
+| 2B.5 | Gen3 scheduled snapshots | ✅ Done | CLI + GitHub Action + SaaS hook |
 | 2B.6 | Fleet staleness | ✅ Done | CLI command |
-| 2B.7 | Recommendation workflow | ❌ Not started | |
-| 2C.1 | Dashboard v1 from store | ⚠️ Partial | sync-store endpoint |
+| 2B.7 | Recommendation workflow | ✅ Done | learning propose-recommendations |
+| 2C.1 | Dashboard v1 from store | ✅ Done | store-only + fleet view |
 | 2C.2 | GitHub Check integration | ❌ Not started | Phase 5 surface |
 | 2C.3 | config_audit scanner | ✅ Done | Pattern-based scanner |
 
@@ -207,6 +208,6 @@
 2. ✅ **Phase 3 marathon** — PR copilot, PostgreSQL RLS tests  
 3. ✅ **Phase 4 pilot** — Jira connector, SSO OIDC pilot  
 4. ✅ **Gen1–Gen3 wiring review** — [GEN1_3_WIRING_REVIEW.md](GEN1_3_WIRING_REVIEW.md)  
-5. **Gen1–Gen3 wiring sprint** — [GEN1_3_WIRING_SPRINT_PLAN.md](GEN1_3_WIRING_SPRINT_PLAN.md) (4 sprints, boundary only)  
+5. ✅ **Gen1–Gen3 wiring sprint** — RC1 PASS ([platform_integration/](platform_integration/))  
 6. **Phase 5** — [PHASE5_SPRINT_PLAN.md](PHASE5_SPRINT_PLAN.md) (13 sprints)  
 7. **Phase 6 + Must-pause** — [PHASE6_SPRINT_PLAN.md](PHASE6_SPRINT_PLAN.md) + SOC2, pen test, marketplace signing
