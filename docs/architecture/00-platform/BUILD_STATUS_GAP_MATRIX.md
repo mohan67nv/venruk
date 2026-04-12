@@ -2,7 +2,7 @@
 
 **Reference:** [PLATFORM_ROADMAP.md](PLATFORM_ROADMAP.md)  
 **Team assumption:** 20–25 engineers, 30–36 month calendar to 95–98/100  
-**Last updated:** 2026-06-27 (Sprint P5-2 — rule pack + SBOM foundation)  
+**Last updated:** 2026-06-27 (Sprint P5-3 — specialist analysis foundation)  
 **Gen1–Gen3 wiring:** ✅ Complete — [GEN1_3_WIRING_REVIEW.md](../03-integration/GEN1_3_WIRING_REVIEW.md)  
 **Platform integration RC:** [platform_integration/PLATFORM_INTEGRATION_RC_CERTIFICATION.md](../03-integration/platform_integration/PLATFORM_INTEGRATION_RC_CERTIFICATION.md)  
 **Architecture diagrams:** [docs/images/README.md](../../images/README.md) — versioned per sprint  
@@ -43,11 +43,26 @@
 | 2 | 84 | **~78%** | Domain-scoped policy |
 | 3 | 88 | **~92%** / **✅ FROZEN** | GitHub Check App UI (Phase 5) |
 | 4 | 90–92 | **~68%** | Production billing, live IdP JWKS |
-| 5 | 93–95 | **~22%** | P5-2 foundation done; license policy + App remain |
+| 5 | 93–95 | **~28%** | P5-3 specialist done; runtime bridge + App remain |
 | 6 | 95–98 | **~3%** | SOC2 observation, scale proof, GTM — see [Must_pause doc](Must_pauseF500_SOC2_PenTest_Full_roadMap.md) |
 
 **Weighted overall implementation: ~65–68%**  
 **Estimated product score if shipped today: ~86–88/100** (Team+ profile; wiring complete)
+
+---
+
+## Sprint P5-3 — Specialist Analysis Foundation
+
+| Field | Value |
+|---|---|
+| **Status** | ✅ **FROZEN** |
+| **Version** | phase5-p5-3-v1.0.0 |
+| **Date** | 2026-06-27 |
+| **RC** | 93/100 |
+| **RC1** | 0 |
+| **Certification** | **PASS** |
+
+**Reference:** [PHASE5_P5-3_COMPLETION_REPORT.md](../03-integration/phase5/PHASE5_P5-3_COMPLETION_REPORT.md)
 
 ---
 
@@ -204,7 +219,8 @@
 | SBOM foundation + `venruk sbom export` | ✅ **P5-2** |
 | Scanner metadata registry | ✅ **P5-2** |
 | Specialist depth (Semgrep parity) | ⚠️ P5-3+ |
-| Runtime bridge (Datadog/Sentry) | ⚠️ Stub — P5-E4 |
+| Specialist analysis framework | ✅ **P5-3** |
+| Runtime bridge (Datadog/Sentry) | ⚠️ Stub — P5-E4 / **P5-4** |
 | VS Code / JetBrains extensions | ❌ P5-E7 — see [Must_pause doc](Must_pauseF500_SOC2_PenTest_Full_roadMap.md) |
 | GitHub App (Checks) | ❌ P5-E5 |
 | Full web dashboard | ⚠️ Partial — P5-E6 |
@@ -247,7 +263,7 @@
 | 3 | Phase 2 enterprise | **62%** | GitHub Check, recommendations |
 | 4 | Phase 3 Gen4 + trust | **92% / ✅ FROZEN** | GitHub Check App (Phase 5) |
 | 5 | Phase 4 Gen5 + SaaS | **68%** | Production billing, JWKS validation |
-| 6 | Phase 5 specialist parity | **22%** | Runtime bridge, license policy |
+| 6 | Phase 5 specialist parity | **28%** | Runtime bridge, GitHub App |
 | 7 | Phase 6 procurement | **3%** | Auditor engagement (parallel) |
 | — | **Overall roadmap** | **~60%** | Phase 5 IDE + GitHub App |
 | — | **Product score (est.)** | **~85/100** | Target 95–98 by Phase 6 |
@@ -261,5 +277,5 @@
 3. ✅ **Phase 4 pilot** — Jira connector, SSO OIDC pilot  
 4. ✅ **Gen1–Gen3 wiring review** — [GEN1_3_WIRING_REVIEW.md](../03-integration/GEN1_3_WIRING_REVIEW.md)  
 5. ✅ **Gen1–Gen3 wiring sprint** — RC1 PASS ([platform_integration/](../03-integration/platform_integration/))  
-6. **Phase 5** — [PHASE5_SPRINT_PLAN.md](../03-integration/PHASE5_SPRINT_PLAN.md) — ✅ P5-2 frozen; P5-3 next  
+6. **Phase 5** — [PHASE5_SPRINT_PLAN.md](../03-integration/PHASE5_SPRINT_PLAN.md) — ✅ P5-3 frozen; P5-4 next  
 7. **Phase 6 + Must-pause** — [PHASE6_SPRINT_PLAN.md](../03-integration/PHASE6_SPRINT_PLAN.md) + SOC2, pen test, marketplace signing

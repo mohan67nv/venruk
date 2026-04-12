@@ -40,6 +40,7 @@ class IntelligenceRunResult:
     memory_merge_result: Any | None
     scan_id: str
     profile: DeploymentProfile
+    specialist_result: Any | None = None
     diagnostics: list[OrchestratorStepDiagnostic] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
@@ -106,6 +107,7 @@ class IntelligenceRuntimeOrchestrator:
         scan_result: ScanResult | None = None
         platform_result = None
         memory_merge_result = None
+        specialist_result = None
         effective_scan_id = scan_id or ""
 
         modules = normalize_scanner_modules(modules) if modules else None
@@ -161,6 +163,7 @@ class IntelligenceRuntimeOrchestrator:
                     scan_result=None,
                     platform_result=None,
                     memory_merge_result=None,
+                    specialist_result=None,
                     scan_id=effective_scan_id,
                     profile=self.profile,
                     diagnostics=diagnostics,
@@ -174,6 +177,16 @@ class IntelligenceRuntimeOrchestrator:
                     message="Using existing store data (scan=False)",
                 )
             )
+
+        # ── Step 1b: Specialist analysis (P5-3 — scan findings, no store required) ─
+        specialist_result, spec_diag = _run_specialist_step(
+            scan_result,
+            repo_id=(
+                scan_result.project_name if scan_result else self.project_root.name
+            ),
+            root_path=str(self.project_root),
+        )
+        diagnostics.extend(spec_diag)
 
         # ── Step 2: Load IntelligenceContext (persist handled by ScanService) ─
         t2 = datetime.now(UTC)
@@ -198,6 +211,7 @@ class IntelligenceRuntimeOrchestrator:
                     scan_result=scan_result,
                     platform_result=None,
                     memory_merge_result=None,
+                    specialist_result=specialist_result,
                     scan_id=effective_scan_id,
                     profile=self.profile,
                     diagnostics=diagnostics,
@@ -225,6 +239,7 @@ class IntelligenceRuntimeOrchestrator:
                 scan_result=scan_result,
                 platform_result=None,
                 memory_merge_result=None,
+                specialist_result=None,
                 scan_id=effective_scan_id,
                 profile=self.profile,
                 diagnostics=diagnostics,
@@ -279,6 +294,7 @@ class IntelligenceRuntimeOrchestrator:
                 scan_result=scan_result,
                 platform_result=platform_result,
                 memory_merge_result=memory_merge_result,
+                specialist_result=specialist_result,
                 scan_id=effective_scan_id,
                 profile=self.profile,
                 diagnostics=diagnostics,
@@ -341,6 +357,25 @@ class IntelligenceRuntimeOrchestrator:
                 if learning is not None and fabric is not None:
                     org_id = self.config.deployment.organization_id or "default"
                     learning.snapshot_now(fabric, organization_id=org_id)
+                    if specialist_result is not None:
+                        from venruk.specialists.bridge import (
+                            record_recommendations_to_learning,
+                        )
+
+                        recorded = record_recommendations_to_learning(
+                            specialist_result,
+                            learning,
+                            organization_id=org_id,
+                        )
+                        if recorded:
+                            diagnostics.append(
+                                OrchestratorStepDiagnostic(
+                                    step="gen3_outcomes",
+                                    status="ok",
+                                    message=f"Recorded {recorded} specialist outcomes",
+                                    duration_ms=0.0,
+                                )
+                            )
                     diagnostics.append(
                         OrchestratorStepDiagnostic(
                             step="gen3_snapshot",
@@ -385,6 +420,7 @@ class IntelligenceRuntimeOrchestrator:
             scan_result=scan_result,
             platform_result=platform_result,
             memory_merge_result=memory_merge_result,
+            specialist_result=specialist_result,
             scan_id=effective_scan_id,
             profile=self.profile,
             diagnostics=diagnostics,
@@ -430,6 +466,57 @@ class IntelligenceRuntimeOrchestrator:
 
 def _elapsed_ms(start: datetime) -> float:
     return (datetime.now(UTC) - start).total_seconds() * 1000
+
+
+def _run_specialist_step(
+    scan_result: ScanResult | None,
+    *,
+    repo_id: str,
+    root_path: str,
+) -> tuple[Any | None, list[OrchestratorStepDiagnostic]]:
+    """Run specialist pipeline on scan findings (composition layer)."""
+    diagnostics: list[OrchestratorStepDiagnostic] = []
+    t_spec = datetime.now(UTC)
+    try:
+        from venruk.specialists.pipeline import SpecialistAnalysisPipeline
+
+        if scan_result is not None and scan_result.findings:
+            result = SpecialistAnalysisPipeline().run(
+                scan_result,
+                repo_id=repo_id,
+                root_path=root_path,
+            )
+            rec_count = 0
+            if result.payload is not None:
+                rec_count = getattr(result.payload, "recommendation_count", 0)
+            diagnostics.append(
+                OrchestratorStepDiagnostic(
+                    step="specialist",
+                    status="ok",
+                    message=f"Specialist analysis: {rec_count} recommendations",
+                    duration_ms=_elapsed_ms(t_spec),
+                )
+            )
+            return result, diagnostics
+
+        diagnostics.append(
+            OrchestratorStepDiagnostic(
+                step="specialist",
+                status="skipped",
+                message="No findings for specialist analysis",
+            )
+        )
+        return None, diagnostics
+    except Exception as exc:
+        diagnostics.append(
+            OrchestratorStepDiagnostic(
+                step="specialist",
+                status="failed",
+                message=str(exc),
+                duration_ms=_elapsed_ms(t_spec),
+            )
+        )
+        return None, diagnostics
 
 
 def _git_info(root: Path) -> tuple[str | None, str | None]:
