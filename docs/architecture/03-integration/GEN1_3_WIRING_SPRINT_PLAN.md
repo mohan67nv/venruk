@@ -7,7 +7,7 @@
 **References:**
 - [GEN1_3_WIRING_GUIDE.md](GEN1_3_WIRING_GUIDE.md)
 - [GEN1_3_WIRING_REVIEW.md](GEN1_3_WIRING_REVIEW.md)
-- [BUILD_STATUS_GAP_MATRIX.md](BUILD_STATUS_GAP_MATRIX.md)
+- [BUILD_STATUS_GAP_MATRIX.md](../00-platform/BUILD_STATUS_GAP_MATRIX.md)
 - [PHASE5_SPRINT_PLAN.md](PHASE5_SPRINT_PLAN.md)
 
 **Scheduling:** Can run **before Phase 5 Sprint 7** or **in parallel with P5-1 through P5-4**.
@@ -167,7 +167,7 @@ Every new surface (IDE, GitHub App, MCP) must call **IntelligenceRuntimeOrchestr
 | RBAC on store read: `IdentityContext` check | `src/venruk/store/_filesystem.py`, `store/_postgres.py` | Store schema internals |
 | Wire identity from API → store | `src/venruk/api/server.py`, `src/venruk/trust/identity.py` | — |
 | Cross-tenant read denial tests | `tests/unit/store/test_rbac_read.py` (new) | — |
-| Update GEN1_3_WIRING_REVIEW.md | `docs/architecture/GEN1_3_WIRING_REVIEW.md` | — |
+| Update GEN1_3_WIRING_REVIEW.md | `docs/architecture/03-integration/GEN1_3_WIRING_REVIEW.md` | — |
 
 **Exit criteria:**
 - Nightly snapshot runs via documented cron

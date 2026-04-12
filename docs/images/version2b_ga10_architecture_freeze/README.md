@@ -1,7 +1,7 @@
 # GA-10 Architecture Freeze — Sprint 2b Diagrams
 
 **Status:** Architecture only (GDL Phase 1)  
-**Blueprint:** [GA10_ARCH_BLUEPRINT_v2_FROZEN.md](../../architecture/GA10_ARCH_BLUEPRINT_v2_FROZEN.md)
+**Blueprint:** [GA10_ARCH_BLUEPRINT_v2_FROZEN.md](../../architecture/02-generations/GA10_ARCH_BLUEPRINT_v2_FROZEN.md)
 
 | File | Description |
 |---|---|

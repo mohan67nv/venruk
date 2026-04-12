@@ -30,7 +30,7 @@ isProject: false
 
 **North star:** A Fortune 500 buyer can retire SonarQube + Sourcegraph + Backstage + LinearB + CodeRabbit + Vanta fragments and operate on Venruk alone.
 
-**Current state:** 74/100 — Gen1–3 engines built; [scan does not persist to store](src/venruk/app/scan_service.py); legacy copilot uses `[.venruk-memory.json` + cache](src/venruk/cli/commands/copilot.py), not GA-10; Trust Foundation is RFC-only ([TRUST_FOUNDATION.md](docs/architecture/TRUST_FOUNDATION.md)).
+**Current state:** 74/100 — Gen1–3 engines built; [scan does not persist to store](src/venruk/app/scan_service.py); legacy copilot uses `[.venruk-memory.json` + cache](src/venruk/cli/commands/copilot.py), not GA-10; Trust Foundation is RFC-only ([TRUST_FOUNDATION.md](docs/architecture/01-core/TRUST_FOUNDATION.md)).
 
 **Governing principle (non-negotiable):** Fix the nervous system before adding brain. No Gen5 before Gen4 frozen. No SaaS before RBAC + tenant isolation tested. No LLM inside core reasoning engines.
 
@@ -95,9 +95,9 @@ flowchart TB
 
 | #   | Work item                                | Source                                                                                             | Primary files / areas                                                                                                                               |
 | --- | ---------------------------------------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0.1 | **ADR: IntelligenceRuntimeOrchestrator** | [ENTERPRISE_ARCHITECTURE_ASSESSMENT §5.3](docs/architecture/ENTERPRISE_ARCHITECTURE_ASSESSMENT.md) | New ADR; composes scan→store→Gen1→Gen2→Gen3                                                                                                         |
-| 0.2 | **ADR: DeploymentProfile**               | [PRODUCT_TIER §6](docs/architecture/PRODUCT_TIER_AND_ACCESS_MODEL.md)                              | `venruk.yaml` schema: solo / team / org / enterprise                                                                                                |
-| 0.3 | **V1 P0 stabilization**                  | [V1_STABILIZATION_ROADMAP](docs/architecture/V1_STABILIZATION_ROADMAP.md)                          | P0.1–P0.4: remove legacy reachability in `scan_service.py`; fix ValidationPipeline naming; cap attack paths; retire `ReachabilityEngine` call sites |
+| 0.1 | **ADR: IntelligenceRuntimeOrchestrator** | [ENTERPRISE_ARCHITECTURE_ASSESSMENT §5.3](docs/architecture/04-product/ENTERPRISE_ARCHITECTURE_ASSESSMENT.md) | New ADR; composes scan→store→Gen1→Gen2→Gen3                                                                                                         |
+| 0.2 | **ADR: DeploymentProfile**               | [PRODUCT_TIER §6](docs/architecture/04-product/PRODUCT_TIER_AND_ACCESS_MODEL.md)                              | `venruk.yaml` schema: solo / team / org / enterprise                                                                                                |
+| 0.3 | **V1 P0 stabilization**                  | [V1_STABILIZATION_ROADMAP](docs/architecture/04-product/V1_STABILIZATION_ROADMAP.md)                          | P0.1–P0.4: remove legacy reachability in `scan_service.py`; fix ValidationPipeline naming; cap attack paths; retire `ReachabilityEngine` call sites |
 | 0.4 | **V1 P0 performance**                    | V1 roadmap                                                                                         | P0.6–P0.7: git memoization, scoped `PythonGraphBuilder`                                                                                             |
 | 0.5 | **Security review gate**                 | Internal                                                                                           | Threat model for store write path; document in ADR appendix                                                                                         |
 
@@ -130,7 +130,7 @@ flowchart TB
 | 1.1 | **Scan → Store wiring**                | After every `ScanService.scan()`, call `FilesystemStore.save_scan()` unless `--no-store`. Auto `store init` on first run. Files: [scan_service.py](src/venruk/app/scan_service.py), [cli/commands/scan.py](src/venruk/cli/commands/scan.py), [store/_filesystem.py](src/venruk/store/_filesystem.py) |
 | 1.2 | `**venruk intelligence run`**          | Single command: scan (or load latest) → build `IntelligenceContext` → `EngineeringIntelligencePlatform.analyze()` → `RepositoryMemory.merge_scan()`. Emit unified `PlatformResult` + diagnostics                                                                                                     |
 | 1.3 | **IntelligenceRuntimeOrchestrator v1** | Thin module (not Gen6): profile-aware step gating; Gen2/Gen3 no-op with clear message on Solo profile                                                                                                                                                                                                |
-| 1.4 | `**DeploymentProfile` in config**      | `venruk.yaml`: profile, enabled_generations, store_path. CLI respects progressive disclosure ([PRODUCT_TIER §7](docs/architecture/PRODUCT_TIER_AND_ACCESS_MODEL.md))                                                                                                                                 |
+| 1.4 | `**DeploymentProfile` in config**      | `venruk.yaml`: profile, enabled_generations, store_path. CLI respects progressive disclosure ([PRODUCT_TIER §7](docs/architecture/04-product/PRODUCT_TIER_AND_ACCESS_MODEL.md))                                                                                                                                 |
 | 1.5 | **V1 P1 surface intelligence**         | P1.1–P1.4: `ScanResult.metadata` reachability/attack_paths; schema versions on JSON/SARIF/cache; pipeline timings                                                                                                                                                                                    |
 | 1.6 | **Scanner registry alignment**         | Fix F7: `k8s` vs `kubernetes`, `iac` vs `terraform` in [pyproject.toml](pyproject.toml) entry points                                                                                                                                                                                                 |
 | 1.7 | **PR Intelligence Gate v1**            | Extend `venruk review-pr` / `--block-critical` to use store-backed reachability + Gen1 explain for Team profile                                                                                                                                                                                      |
@@ -174,7 +174,7 @@ flowchart TB
 | 2A.3 | **Signed Intelligence Bundle v1** | Export scan + Gen1 reasoning + evidence chain as signed JSON bundle                                                                                    | Auditor-ready artifact                     |
 
 
-Reference: [TRUST_FOUNDATION §12](docs/architecture/TRUST_FOUNDATION.md) TF-2, TF-3
+Reference: [TRUST_FOUNDATION §12](docs/architecture/01-core/TRUST_FOUNDATION.md) TF-2, TF-3
 
 ### Workstream B — Fleet + Policy + API
 
@@ -209,7 +209,7 @@ Reference: [TRUST_FOUNDATION §12](docs/architecture/TRUST_FOUNDATION.md) TF-2, 
 ### Exit criteria
 
 - 50-repo pilot: register → nightly intelligence run → fleet dashboard → policy block on stale CRITICAL
-- Procurement demo answers 8/10 questions in [ENTERPRISE_ARCHITECTURE_ASSESSMENT §6](docs/architecture/ENTERPRISE_ARCHITECTURE_ASSESSMENT.md)
+- Procurement demo answers 8/10 questions in [ENTERPRISE_ARCHITECTURE_ASSESSMENT §6](docs/architecture/04-product/ENTERPRISE_ARCHITECTURE_ASSESSMENT.md)
 
 ---
 
@@ -219,7 +219,7 @@ Reference: [TRUST_FOUNDATION §12](docs/architecture/TRUST_FOUNDATION.md) TF-2, 
 
 ### Workstream D — Gen4 (GA-10A through GA-10D)
 
-Follow [GA10_ARCH_BLUEPRINT §11](docs/architecture/GA10_ARCH_BLUEPRINT.md) exactly:
+Follow [GA10_ARCH_BLUEPRINT §11](docs/architecture/02-generations/GA10_ARCH_BLUEPRINT.md) exactly:
 
 
 | Epic       | Duration | Deliverable                                                                                                                                              |
@@ -258,7 +258,7 @@ Follow [GA10_ARCH_BLUEPRINT §11](docs/architecture/GA10_ARCH_BLUEPRINT.md) exac
 
 ### Workstream F — Gen5 Autonomous Engineering
 
-**Prerequisite:** Gen4 frozen + GA-10D shipped. Create **GA-11-ARCH blueprint** (Gen5 + SaaS) before coding — currently missing ([GENERATIONS_AND_COMPETITIVE_POSITION.md](docs/architecture/GENERATIONS_AND_COMPETITIVE_POSITION.md) notes no Gen5 blueprint).
+**Prerequisite:** Gen4 frozen + GA-10D shipped. Create **GA-11-ARCH blueprint** (Gen5 + SaaS) before coding — currently missing ([GENERATIONS_AND_COMPETITIVE_POSITION.md](docs/architecture/04-product/GENERATIONS_AND_COMPETITIVE_POSITION.md) notes no Gen5 blueprint).
 
 
 | #    | Work item               | Details                                                                                                                                       |
@@ -284,15 +284,17 @@ Follow [GA10_ARCH_BLUEPRINT §11](docs/architecture/GA10_ARCH_BLUEPRINT.md) exac
 
 - Gen5 demo: recommend consolidation → human approves → Jira ticket + tracked outcome in Gen3
 - SaaS pilot: 3 tenants isolated, SSO, EU region option
-- All twelve pillars at minimum viable depth ([PRODUCT_TIER §17](docs/architecture/PRODUCT_TIER_AND_ACCESS_MODEL.md))
+- All twelve pillars at minimum viable depth ([PRODUCT_TIER §17](docs/architecture/04-product/PRODUCT_TIER_AND_ACCESS_MODEL.md))
 
 ---
 
 ## Phase 5 — Month 22–27: Full-Stack Parity Layers 1–3
 
+**Architecture:** ✅ Frozen — [PHASE5_ARCH_BLUEPRINT.md](docs/architecture/03-integration/phase5/PHASE5_ARCH_BLUEPRINT.md) v1.0.0 (ADR-005, Sprint P5-1)
+
 **Score target:** 90–92 → **93–95/100** | **Goal:** Retire specialist tools in dev workflow
 
-Reference: [PRODUCT_TIER §15.2](docs/architecture/PRODUCT_TIER_AND_ACCESS_MODEL.md) Layers 1–3
+Reference: [PRODUCT_TIER §15.2](docs/architecture/04-product/PRODUCT_TIER_AND_ACCESS_MODEL.md) Layers 1–3
 
 ### Layer 1 — Specialist Depth Parity
 
@@ -474,13 +476,14 @@ gantt
 
 | Document                                                                                             | Role in this plan                           |
 | ---------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| [PRODUCT_TIER_AND_ACCESS_MODEL.md](docs/architecture/PRODUCT_TIER_AND_ACCESS_MODEL.md)               | Profiles, 12 pillars, parity layers, scores |
-| [ENTERPRISE_ARCHITECTURE_ASSESSMENT.md](docs/architecture/ENTERPRISE_ARCHITECTURE_ASSESSMENT.md)     | Flaws F1–F12, Tier 1–3 initiatives          |
-| [V1_STABILIZATION_ROADMAP.md](docs/architecture/V1_STABILIZATION_ROADMAP.md)                         | Phase 0 correctness                         |
-| [TRUST_FOUNDATION.md](docs/architecture/TRUST_FOUNDATION.md)                                         | TF-2 through TF-6 sequence                  |
-| [GA10_ARCH_BLUEPRINT.md](docs/architecture/GA10_ARCH_BLUEPRINT.md)                                   | Gen4 GA-10A–D                               |
-| [GENERATIONS_AND_COMPETITIVE_POSITION.md](docs/architecture/GENERATIONS_AND_COMPETITIVE_POSITION.md) | Write/read plane, generation freeze rules   |
-| [PHASE5_6_WIRING_PLANS_INDEX.md](docs/architecture/PHASE5_6_WIRING_PLANS_INDEX.md) | Phase 5–6 + Gen1–3 wiring sprint plans |
+| [PRODUCT_TIER_AND_ACCESS_MODEL.md](docs/architecture/04-product/PRODUCT_TIER_AND_ACCESS_MODEL.md)               | Profiles, 12 pillars, parity layers, scores |
+| [ENTERPRISE_ARCHITECTURE_ASSESSMENT.md](docs/architecture/04-product/ENTERPRISE_ARCHITECTURE_ASSESSMENT.md)     | Flaws F1–F12, Tier 1–3 initiatives          |
+| [V1_STABILIZATION_ROADMAP.md](docs/architecture/04-product/V1_STABILIZATION_ROADMAP.md)                         | Phase 0 correctness                         |
+| [TRUST_FOUNDATION.md](docs/architecture/01-core/TRUST_FOUNDATION.md)                                         | TF-2 through TF-6 sequence                  |
+| [GA10_ARCH_BLUEPRINT.md](docs/architecture/02-generations/GA10_ARCH_BLUEPRINT.md)                                   | Gen4 GA-10A–D                               |
+| [GENERATIONS_AND_COMPETITIVE_POSITION.md](docs/architecture/04-product/GENERATIONS_AND_COMPETITIVE_POSITION.md) | Write/read plane, generation freeze rules   |
+| [PHASE5_6_WIRING_PLANS_INDEX.md](docs/architecture/03-integration/PHASE5_6_WIRING_PLANS_INDEX.md) | Phase 5–6 + Gen1–3 wiring sprint plans |
+| [PHASE5_ARCH_BLUEPRINT.md](docs/architecture/03-integration/phase5/PHASE5_ARCH_BLUEPRINT.md) | Phase 5 frozen architecture (Layers 1–3) |
 
 
-**Recommended next artifact (planning only):** Create `docs/architecture/GA11_ARCH_BLUEPRINT.md` (Gen5 + SaaS) at start of Phase 3 — before Gen5 coding begins.
+**Recommended next artifact (planning only):** Create `docs/architecture/02-generations/GA11_ARCH_BLUEPRINT.md` (Gen5 + SaaS) at start of Phase 3 — before Gen5 coding begins.

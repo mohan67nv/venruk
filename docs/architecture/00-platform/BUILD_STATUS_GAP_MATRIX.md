@@ -1,13 +1,13 @@
 # Venruk Build Status & Gap Matrix
 
-**Reference:** [venruk_master_plan.md](venruk_master_plan.md)  
+**Reference:** [PLATFORM_ROADMAP.md](PLATFORM_ROADMAP.md)  
 **Team assumption:** 20–25 engineers, 30–36 month calendar to 95–98/100  
-**Last updated:** 2026-06-27 (Platform Integration Sprint — Gen1–Gen3 wiring RC1 PASS)  
-**Gen1–Gen3 wiring:** ✅ Complete — [GEN1_3_WIRING_REVIEW.md](GEN1_3_WIRING_REVIEW.md)  
-**Platform integration RC:** [platform_integration/PLATFORM_INTEGRATION_RC_CERTIFICATION.md](platform_integration/PLATFORM_INTEGRATION_RC_CERTIFICATION.md)  
-**Architecture diagrams:** [docs/images/README.md](../images/README.md) — versioned per sprint  
+**Last updated:** 2026-06-27 (Sprint P5-1 — Phase 5 architecture frozen, ADR-005)  
+**Gen1–Gen3 wiring:** ✅ Complete — [GEN1_3_WIRING_REVIEW.md](../03-integration/GEN1_3_WIRING_REVIEW.md)  
+**Platform integration RC:** [platform_integration/PLATFORM_INTEGRATION_RC_CERTIFICATION.md](../03-integration/platform_integration/PLATFORM_INTEGRATION_RC_CERTIFICATION.md)  
+**Architecture diagrams:** [docs/images/README.md](../../images/README.md) — versioned per sprint  
 **Must-pause items:** [Must_pauseF500_SOC2_PenTest_Full_roadMap.md](Must_pauseF500_SOC2_PenTest_Full_roadMap.md)  
-**Phase 5–6 + wiring sprint plans:** [PHASE5_6_WIRING_PLANS_INDEX.md](PHASE5_6_WIRING_PLANS_INDEX.md)
+**Phase 5–6 + wiring sprint plans:** [PHASE5_6_WIRING_PLANS_INDEX.md](../03-integration/PHASE5_6_WIRING_PLANS_INDEX.md)
 
 > **Living document:** Update this file after every implementation sprint. Add a row, bump percentages, and save new diagrams under `docs/images/versionN_*/`.
 
@@ -17,7 +17,7 @@
 
 | Column | Meaning | Can it reach 100? |
 |---|---|---|
-| **Plan score** (76, 78, 84…) | **Product maturity target** if that phase were fully complete — from [venruk_master_plan.md](venruk_master_plan.md). Cumulative: Phase 6 target = **95–98/100** procurement-complete. | Yes — that is the north star at end of each phase. |
+| **Plan score** (76, 78, 84…) | **Product maturity target** if that phase were fully complete — from [PLATFORM_ROADMAP.md](PLATFORM_ROADMAP.md). Cumulative: Phase 6 target = **95–98/100** procurement-complete. | Yes — that is the north star at end of each phase. |
 | **Actual completion** (~75%, ~55%…) | **Implementation done today** for that phase's deliverables. | Approaches 100% per phase before moving on. |
 
 **Why plan scores look "low" (76 vs 100):** They are **not** percentage complete. They are the **absolute product score** on a 0–100 enterprise readiness scale:
@@ -43,7 +43,7 @@
 | 2 | 84 | **~78%** | Domain-scoped policy |
 | 3 | 88 | **~92%** / **✅ FROZEN** | GitHub Check App UI (Phase 5) |
 | 4 | 90–92 | **~68%** | Production billing, live IdP JWKS |
-| 5 | 93–95 | **~5%** | IDE extensions, GitHub App, specialist parity |
+| 5 | 93–95 | **~15%** | Blueprint frozen P5-1; rule packs + App remain |
 | 6 | 95–98 | **~3%** | SOC2 observation, scale proof, GTM — see [Must_pause doc](Must_pauseF500_SOC2_PenTest_Full_roadMap.md) |
 
 **Weighted overall implementation: ~65–68%**  
@@ -51,15 +51,46 @@
 
 ---
 
+## Sprint P5-1 — Phase 5 Architecture Freeze
+
+| Field | Value |
+|---|---|
+| **Status** | ✅ **FROZEN** |
+| **Version** | phase5-arch-v1.0.0 |
+| **Date** | 2026-06-27 |
+| **RC (architecture)** | 96/100 |
+| **RC1** | 0 |
+| **Certification** | **PASS** |
+
+**Reference:** [phase5/PHASE5_ARCH_BLUEPRINT.md](../03-integration/phase5/PHASE5_ARCH_BLUEPRINT.md) · [PHASE5_P5-1_COMPLETION_REPORT.md](../03-integration/phase5/PHASE5_P5-1_COMPLETION_REPORT.md) · [ADR-005](../../adr/ADR-005-phase5-parity-architecture-freeze.md)
+
+---
+
+## Platform Integration Sprint
+
+| Field | Value |
+|---|---|
+| **Status** | ✅ **FROZEN** |
+| **Version** | v1.0 |
+| **Date** | 2026-06-27 |
+| **RC** | 97/100 |
+| **RC1** | 0 |
+| **Commit** | `0fab60a` |
+| **Certification** | **PASS** |
+
+**Reference:** [platform_integration/PLATFORM_INTEGRATION_RC_CERTIFICATION.md](../03-integration/platform_integration/PLATFORM_INTEGRATION_RC_CERTIFICATION.md) · [GEN1_3_WIRING_REVIEW.md](../03-integration/GEN1_3_WIRING_REVIEW.md)
+
+---
+
 ## Sprint version history
 
 | Sprint | Folder | Phases | Key additions |
 |---|---|---|---|
-| v1 | [version1_tier1_nervous_system_wiring](../images/version1_tier1_nervous_system_wiring/) | 0–2 | Orchestrator, store, trust CLI, MCP, dashboard sync |
-| v2 | [version2_phase3_4_gen4_gen5_saas](../images/version2_phase3_4_gen4_gen5_saas/) | 3–4 | EvidenceResolver, ConversationEngine, purge, PostgreSQL pilot, AutonomousEngine, SaaS CLI |
-| v3 | [version3_gen4_implementation_complete](../images/version3_gen4_implementation_complete/) | Gen4 | Full v2.0 pipeline implemented |
-| v4 | [version4_gen4_freeze_phase34_complete](../images/version4_gen4_freeze_phase34_complete/) | 3–4 | Gen4 freeze, PR copilot, RLS, Jira, SSO |
-| v5 | TBD | 5 | IDE extensions, GitHub App, runtime bridge |
+| v1 | [version1_tier1_nervous_system_wiring](../../images/version1_tier1_nervous_system_wiring/) | 0–2 | Orchestrator, store, trust CLI, MCP, dashboard sync |
+| v2 | [version2_phase3_4_gen4_gen5_saas](../../images/version2_phase3_4_gen4_gen5_saas/) | 3–4 | EvidenceResolver, ConversationEngine, purge, PostgreSQL pilot, AutonomousEngine, SaaS CLI |
+| v3 | [version3_gen4_implementation_complete](../../images/version3_gen4_implementation_complete/) | Gen4 | Full v2.0 pipeline implemented |
+| v4 | [version4_gen4_freeze_phase34_complete](../../images/version4_gen4_freeze_phase34_complete/) | 3–4 | Gen4 freeze, PR copilot, RLS, Jira, SSO |
+| v5 | [version5_phase5_parity](../../images/version5_phase5_parity/) (planned) | 5 | P5-1 arch frozen; implementation P5-2+ |
 | v6 | TBD | 6 | Scale, marketplace, procurement gates |
 
 ---
@@ -114,7 +145,7 @@
 
 ## Phase 3 — Gen4 + TF-4/5
 
-> **G4 FROZEN (2026-06-26):** [G4_FREEZE_SIGNOFF.md](gen4/G4_FREEZE_SIGNOFF.md) + [ADR-004](../adr/ADR-004-generation4-copilot-architecture-freeze.md).  
+> **G4 FROZEN (2026-06-26):** [G4_FREEZE_SIGNOFF.md](../02-generations/gen4/G4_FREEZE_SIGNOFF.md) + [ADR-004](../../adr/ADR-004-generation4-copilot-architecture-freeze.md).  
 > All RC1 gaps closed. PR copilot marathon complete.
 
 | Epic | Status | Notes |
@@ -136,7 +167,7 @@
 
 | Item | Status | Notes |
 |---|---|---|
-| GA-11-ARCH | ⚠️ Partial | `docs/architecture/GA11_ARCH_BLUEPRINT.md` |
+| GA-11-ARCH | ⚠️ Partial | `docs/architecture/02-generations/GA11_ARCH_BLUEPRINT.md` |
 | AutonomousEngine v1 | ✅ Done | propose → approve → execute; `venruk autonomous` |
 | Action audit trail | ✅ Done | JSONL + TF audit events |
 | SaaS control plane | ⚠️ Partial | `venruk saas provision|configure-sso|list` |
@@ -151,11 +182,14 @@
 
 | Item | Status |
 |---|---|
-| Specialist depth (SonarQube parity) | ❌ |
-| Runtime bridge (Datadog/Sentry) | ⚠️ Stub |
-| VS Code / JetBrains extensions | ❌ Pause — see [Must_pause doc](Must_pauseF500_SOC2_PenTest_Full_roadMap.md) |
-| GitHub App (Checks) | ❌ |
-| Full web dashboard | ⚠️ Partial |
+| **PHASE5_ARCH_BLUEPRINT v1.0** | ✅ **FROZEN** — [phase5/](../03-integration/phase5/) |
+| Rule pack expansion RFC + language matrix | ✅ P5-1 foundation |
+| CI scan SLA benchmark harness | ✅ P5-1 foundation |
+| Specialist depth (SonarQube parity) | ❌ P5-2+ |
+| Runtime bridge (Datadog/Sentry) | ⚠️ Stub — P5-E4 |
+| VS Code / JetBrains extensions | ❌ P5-E7 — see [Must_pause doc](Must_pauseF500_SOC2_PenTest_Full_roadMap.md) |
+| GitHub App (Checks) | ❌ P5-E5 |
+| Full web dashboard | ⚠️ Partial — P5-E6 |
 
 ---
 
@@ -207,7 +241,7 @@
 1. ✅ **Gen4 freeze** — ADR-004 sign-off complete  
 2. ✅ **Phase 3 marathon** — PR copilot, PostgreSQL RLS tests  
 3. ✅ **Phase 4 pilot** — Jira connector, SSO OIDC pilot  
-4. ✅ **Gen1–Gen3 wiring review** — [GEN1_3_WIRING_REVIEW.md](GEN1_3_WIRING_REVIEW.md)  
-5. ✅ **Gen1–Gen3 wiring sprint** — RC1 PASS ([platform_integration/](platform_integration/))  
-6. **Phase 5** — [PHASE5_SPRINT_PLAN.md](PHASE5_SPRINT_PLAN.md) (13 sprints)  
-7. **Phase 6 + Must-pause** — [PHASE6_SPRINT_PLAN.md](PHASE6_SPRINT_PLAN.md) + SOC2, pen test, marketplace signing
+4. ✅ **Gen1–Gen3 wiring review** — [GEN1_3_WIRING_REVIEW.md](../03-integration/GEN1_3_WIRING_REVIEW.md)  
+5. ✅ **Gen1–Gen3 wiring sprint** — RC1 PASS ([platform_integration/](../03-integration/platform_integration/))  
+6. **Phase 5** — [PHASE5_SPRINT_PLAN.md](../03-integration/PHASE5_SPRINT_PLAN.md) — ✅ P5-1 arch frozen; P5-2 next  
+7. **Phase 6 + Must-pause** — [PHASE6_SPRINT_PLAN.md](../03-integration/PHASE6_SPRINT_PLAN.md) + SOC2, pen test, marketplace signing

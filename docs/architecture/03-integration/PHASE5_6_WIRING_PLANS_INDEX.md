@@ -36,7 +36,7 @@ flowchart LR
 2. **Gen1–Gen3 wiring marathon** — before P5-7 (dashboard fleet) and before P6-2 (scale)
 3. **Phase 5** — blueprint first (P5-1), RC at P5-13
 4. **Phase 6** — blueprint first (P6-1), procurement sign-off at P6-18
-5. **Must-pause track** — SOC2, pen test, F500 pilots in parallel ([Must_pause doc](Must_pauseF500_SOC2_PenTest_Full_roadMap.md))
+5. **Must-pause track** — SOC2, pen test, F500 pilots in parallel ([Must_pause doc](../00-platform/Must_pauseF500_SOC2_PenTest_Full_roadMap.md))
 
 ---
 
@@ -78,7 +78,7 @@ Before any phase is marked complete or frozen:
 3. **Implement all RC1 omissions**
 4. **Re-audit until zero**
 5. **RC certification report**
-6. **Update** [BUILD_STATUS_GAP_MATRIX.md](BUILD_STATUS_GAP_MATRIX.md) + `docs/images/versionN_*`
+6. **Update** [BUILD_STATUS_GAP_MATRIX.md](../00-platform/BUILD_STATUS_GAP_MATRIX.md) + `docs/images/versionN_*`
 
 ---
 
@@ -86,7 +86,7 @@ Before any phase is marked complete or frozen:
 
 | Document | Role |
 |---|---|
-| [venruk_master_plan.md](venruk_master_plan.md) | Master roadmap |
-| [BUILD_STATUS_GAP_MATRIX.md](BUILD_STATUS_GAP_MATRIX.md) | Living completion tracker |
+| [PLATFORM_ROADMAP.md](../00-platform/PLATFORM_ROADMAP.md) | Master roadmap |
+| [BUILD_STATUS_GAP_MATRIX.md](../00-platform/BUILD_STATUS_GAP_MATRIX.md) | Living completion tracker |
 | [GEN1_3_WIRING_GUIDE.md](GEN1_3_WIRING_GUIDE.md) | Approved wiring points |
-| [Must_pauseF500_SOC2_PenTest_Full_roadMap.md](Must_pauseF500_SOC2_PenTest_Full_roadMap.md) | Non-code gates |
+| [Must_pauseF500_SOC2_PenTest_Full_roadMap.md](../00-platform/Must_pauseF500_SOC2_PenTest_Full_roadMap.md) | Non-code gates |

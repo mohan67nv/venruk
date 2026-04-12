@@ -4,8 +4,8 @@
 **Date:** 2026-06-26  
 **Deciders:** Principal Architect, AI Architect, Security Architect  
 **Supersedes:** GA-10 Blueprint v1.0 (refined, not replaced)  
-**Sign-off:** `docs/architecture/gen4/G4_FREEZE_SIGNOFF.md`  
-**RC Certification:** `docs/architecture/gen4/G4_RC_CERTIFICATION_REPORT.md`
+**Sign-off:** `docs/architecture/02-generations/gen4/G4_FREEZE_SIGNOFF.md`  
+**RC Certification:** `docs/architecture/02-generations/gen4/G4_RC_CERTIFICATION_REPORT.md`
 
 ---
 

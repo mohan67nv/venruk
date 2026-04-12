@@ -62,7 +62,7 @@ CLI progressive disclosure: Solo users see `scan`, `intelligence`, `attack-path`
 
 - Module: `src/venruk/app/deployment_profile.py`
 - Config: extend `VenrukConfig` in `src/venruk/core/config.py`
-- Reference: [PRODUCT_TIER_AND_ACCESS_MODEL.md](../architecture/PRODUCT_TIER_AND_ACCESS_MODEL.md)
+- Reference: [PRODUCT_TIER_AND_ACCESS_MODEL.md](../architecture/04-product/PRODUCT_TIER_AND_ACCESS_MODEL.md)
 
 ---
 

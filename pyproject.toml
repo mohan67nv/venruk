@@ -191,6 +191,7 @@ addopts = "-ra -q --strict-markers"
 markers = [
     "slow: marks tests as slow",
     "integration: marks integration tests",
+    "phase5_sla: Phase 5 scan SLA benchmark harness",
 ]
 
 [tool.mypy]

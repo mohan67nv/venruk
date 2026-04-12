@@ -4,7 +4,7 @@
 
 **Document Status:** Living Document
 **Owner:** Principal Architect
-**Location:** `docs/architecture/PLATFORM_STATUS.md`
+**Location:** `docs/architecture/00-platform/PLATFORM_STATUS.md`
 
 ---
 
@@ -38,6 +38,7 @@ It should always be updated whenever:
 | Generation 3 – Engineering Learning           | ✅ Frozen        | Complete     | Complete       | Complete  | Certified        | Yes    | gen3-v1.0.0 | ADR-005 | Principal Architect | YYYY-MM-DD   |
 | Generation 4 – AI Engineering Copilot         | ✅ Frozen        | Complete     | Complete       | Complete  | Certified        | Yes    | gen4-v2.0.0 | ADR-004 | Principal Architect | YYYY-MM-DD   |
 | Generation 5 – Engineering Execution Platform | 🚧 Architecture | In Progress  | Not Started    | N/A       | N/A              | No     | —           | TBD     | Principal Architect | —            |
+| **Phase 5 – Parity Layers 1–3** | ✅ **Arch Frozen** | Complete     | Not Started    | Complete  | Certified (arch) | Yes    | phase5-arch-v1.0.0 | ADR-005 | Principal Architect | 2026-06-27   |
 
 ---
 
@@ -51,6 +52,7 @@ It should always be updated whenever:
 | Generation 3  | ✅ Frozen                 |
 | Generation 4  | ✅ Frozen                 |
 | Generation 5  | 🚧 Architecture Planning |
+| **Phase 5 Parity (Layers 1–3)** | ✅ **Architecture Frozen** |
 
 ---
 
@@ -307,7 +309,7 @@ The platform is governed by the following permanent principles:
 | YYYY-MM-DD | Generation 2 frozen                 |
 | YYYY-MM-DD | Generation 3 frozen                 |
 | YYYY-MM-DD | Generation 4 frozen                 |
-| YYYY-MM-DD | Generation 5 architecture initiated |
+| 2026-06-27 | Phase 5 architecture frozen (P5-1, ADR-005) |
 
 ---
 
