@@ -128,6 +128,7 @@ docker = "venruk.scanners.docker.scanner:DockerScanner"
 kubernetes = "venruk.scanners.kubernetes.scanner:KubernetesScanner"
 terraform = "venruk.scanners.iac.scanner:TerraformScanner"
 external = "venruk.scanners.external.plugin:ExternalScannerPlugin"
+sbom = "venruk.sbom.scanner:SBOMScanner"
 
 [project.urls]
 Homepage = "https://github.com/venruk/venruk"

@@ -12,13 +12,13 @@
 
 | Language | SAST | Secrets | Dependencies | IaC/K8s | Quality | Phase 5 target |
 |---|---|---|---|---|---|---|
-| Python | ⚠️ | ✅ | ✅ | — | ✅ | 🎯 Full |
-| JavaScript/TypeScript | ⚠️ | ✅ | ✅ | — | ⚠️ | 🎯 Full |
-| Java | ❌ | ✅ | ✅ | — | ⚠️ | 🎯 Partial+ |
-| Go | ❌ | ✅ | ✅ | — | ⚠️ | 🎯 Partial+ |
-| C# | ❌ | ⚠️ | ✅ | — | ❌ | 🎯 Partial |
-| Ruby | ❌ | ⚠️ | ✅ | — | ❌ | 🎯 Partial |
-| PHP | ❌ | ⚠️ | ✅ | — | ❌ | 🎯 Partial |
+| Python | ⚠️ → ✅ | ✅ | ✅ | — | ✅ | 🎯 Full |
+| JavaScript/TypeScript | ⚠️ → ✅ | ✅ | ✅ | — | ⚠️ | 🎯 Full |
+| Java | ❌ → ⚠️ | ✅ | ✅ | — | ⚠️ | 🎯 Partial+ |
+| Go | ❌ → ⚠️ | ✅ | ✅ | — | ⚠️ | 🎯 Partial+ |
+| C# | ❌ → ⚠️ | ⚠️ | ✅ | — | ❌ | 🎯 Partial |
+| Ruby | ❌ → ⚠️ | ⚠️ | ✅ | — | ❌ | 🎯 Partial |
+| PHP | ❌ → ⚠️ | ⚠️ | ✅ | — | ❌ | 🎯 Partial |
 | Rust | ❌ | ⚠️ | ✅ | — | ❌ | 🎯 Partial |
 | Kotlin | ❌ | ⚠️ | ✅ | — | ❌ | 🎯 Partial |
 | Swift | ❌ | ❌ | ⚠️ | — | ❌ | 🎯 Partial |
@@ -41,9 +41,9 @@
 
 | Metric | Today | P5-E1 exit (P5-3) | P5-E10 exit |
 |---|---:|---:|---:|
-| Primary langs at Partial+ | 3/10 | **8/10** | 10/10 |
-| Infra langs at Partial+ | 2/4 | **4/4** | 4/4 |
-| **Matrix score** | **35%** | **80%** | **95%** |
+| Primary langs at Partial+ | 3/10 → **8/10** | **8/10** | 10/10 |
+| Infra langs at Partial+ | 2/4 → **3/4** | **4/4** | 4/4 |
+| **Matrix score** | **35% → 80%** | **80%** | **95%** |
 
 ---
 
