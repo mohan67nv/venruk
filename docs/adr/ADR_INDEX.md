@@ -1,7 +1,7 @@
 # ADR Index
 
 **Status:** Living document  
-**Last updated:** 2026-06-27 (Sprint P5-3)
+**Last updated:** 2026-06-27 (Sprint P5-4)
 
 ---
 
@@ -41,6 +41,7 @@
 |---|---|
 | [G4_RC_CERTIFICATION_REPORT.md](../architecture/02-generations/gen4/G4_RC_CERTIFICATION_REPORT.md) | PASS 98/100 |
 | [PLATFORM_INTEGRATION_RC_CERTIFICATION.md](../architecture/03-integration/platform_integration/PLATFORM_INTEGRATION_RC_CERTIFICATION.md) | PASS 97/100 |
+| [PHASE5_P5-4_RC_CERTIFICATION.md](../architecture/03-integration/phase5/PHASE5_P5-4_RC_CERTIFICATION.md) | PASS 92/100 (P5-4) |
 | [PHASE5_P5-3_RC_CERTIFICATION.md](../architecture/03-integration/phase5/PHASE5_P5-3_RC_CERTIFICATION.md) | PASS 93/100 (P5-3) |
 | [PHASE5_P5-2_RC_CERTIFICATION.md](../architecture/03-integration/phase5/PHASE5_P5-2_RC_CERTIFICATION.md) | PASS 94/100 (P5-2) |
 
@@ -50,6 +51,7 @@
 
 | Date | Change |
 |---|---|
+| 2026-06-27 | Sprint P5-4 — enterprise governance foundation certified |
 | 2026-06-27 | Sprint P5-3 — specialist analysis foundation certified |
 | 2026-06-27 | Sprint P5-2 — rule pack + SBOM foundation certified |
 | 2026-06-27 | Added ADR-005; Phase 5 architecture freeze |
