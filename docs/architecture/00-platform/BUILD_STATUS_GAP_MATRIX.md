@@ -2,7 +2,7 @@
 
 **Reference:** [PLATFORM_ROADMAP.md](PLATFORM_ROADMAP.md)  
 **Team assumption:** 20–25 engineers, 30–36 month calendar to 95–98/100  
-**Last updated:** 2026-06-27 (Sprint P5-4 — enterprise governance foundation)  
+**Last updated:** 2026-06-27 (Sprint P5-5 — developer workflow integration platform)  
 **Gen1–Gen3 wiring:** ✅ Complete — [GEN1_3_WIRING_REVIEW.md](../03-integration/GEN1_3_WIRING_REVIEW.md)  
 **Platform integration RC:** [platform_integration/PLATFORM_INTEGRATION_RC_CERTIFICATION.md](../03-integration/platform_integration/PLATFORM_INTEGRATION_RC_CERTIFICATION.md)  
 **Architecture diagrams:** [docs/images/README.md](../../images/README.md) — versioned per sprint  
@@ -43,11 +43,26 @@
 | 2 | 84 | **~78%** | Domain-scoped policy |
 | 3 | 88 | **~92%** / **✅ FROZEN** | GitHub Check App UI (Phase 5) |
 | 4 | 90–92 | **~68%** | Production billing, live IdP JWKS |
-| 5 | 93–95 | **~35%** | P5-4 governance done; runtime bridge + App remain |
+| 5 | 93–95 | **~42%** | P5-5 workflow done; App + runtime bridge remain |
 | 6 | 95–98 | **~3%** | SOC2 observation, scale proof, GTM — see [Must_pause doc](Must_pauseF500_SOC2_PenTest_Full_roadMap.md) |
 
 **Weighted overall implementation: ~65–68%**  
 **Estimated product score if shipped today: ~86–88/100** (Team+ profile; wiring complete)
+
+---
+
+## Sprint P5-5 — Developer Workflow Integration Platform
+
+| Field | Value |
+|---|---|
+| **Status** | ✅ **FROZEN** |
+| **Version** | phase5-p5-5-v1.0.0 |
+| **Date** | 2026-06-27 |
+| **RC** | 91/100 |
+| **RC1** | 0 |
+| **Certification** | **PASS** |
+
+**Reference:** [PHASE5_P5-5_COMPLETION_REPORT.md](../03-integration/phase5/PHASE5_P5-5_COMPLETION_REPORT.md) · [PHASE5_P5-5_PRODUCT_REVIEW.md](../03-integration/phase5/PHASE5_P5-5_PRODUCT_REVIEW.md)
 
 ---
 

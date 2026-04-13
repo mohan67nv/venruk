@@ -42,6 +42,7 @@ class IntelligenceRunResult:
     profile: DeploymentProfile
     specialist_result: Any | None = None
     governance_result: Any | None = None
+    review_result: Any | None = None
     diagnostics: list[OrchestratorStepDiagnostic] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
@@ -110,6 +111,7 @@ class IntelligenceRuntimeOrchestrator:
         memory_merge_result = None
         specialist_result = None
         governance_result = None
+        review_result = None
         effective_scan_id = scan_id or ""
 
         modules = normalize_scanner_modules(modules) if modules else None
@@ -194,6 +196,16 @@ class IntelligenceRuntimeOrchestrator:
         governance_result, gov_diag = _run_governance_step(specialist_result)
         diagnostics.extend(gov_diag)
 
+        # ── Step 1d: Review engine (P5-5) ────────────────────────────────────
+        review_result, rev_diag = _run_review_step(
+            scan_result,
+            governance_result,
+            repo_id=(
+                scan_result.project_name if scan_result else self.project_root.name
+            ),
+        )
+        diagnostics.extend(rev_diag)
+
         # ── Step 2: Load IntelligenceContext (persist handled by ScanService) ─
         t2 = datetime.now(UTC)
         try:
@@ -219,6 +231,7 @@ class IntelligenceRuntimeOrchestrator:
                     memory_merge_result=None,
                     specialist_result=specialist_result,
                     governance_result=governance_result,
+                    review_result=review_result,
                     scan_id=effective_scan_id,
                     profile=self.profile,
                     diagnostics=diagnostics,
@@ -248,6 +261,7 @@ class IntelligenceRuntimeOrchestrator:
                 memory_merge_result=None,
                 specialist_result=specialist_result,
                 governance_result=governance_result,
+                review_result=review_result,
                 scan_id=effective_scan_id,
                 profile=self.profile,
                 diagnostics=diagnostics,
@@ -304,6 +318,7 @@ class IntelligenceRuntimeOrchestrator:
                 memory_merge_result=memory_merge_result,
                 specialist_result=specialist_result,
                 governance_result=governance_result,
+                review_result=review_result,
                 scan_id=effective_scan_id,
                 profile=self.profile,
                 diagnostics=diagnostics,
@@ -441,6 +456,7 @@ class IntelligenceRuntimeOrchestrator:
             memory_merge_result=memory_merge_result,
             specialist_result=specialist_result,
             governance_result=governance_result,
+            review_result=review_result,
             scan_id=effective_scan_id,
             profile=self.profile,
             diagnostics=diagnostics,
@@ -577,6 +593,58 @@ def _run_governance_step(
                 status="failed",
                 message=str(exc),
                 duration_ms=_elapsed_ms(t_gov),
+            )
+        )
+        return None, diagnostics
+
+
+def _run_review_step(
+    scan_result: ScanResult | None,
+    governance_result: Any | None,
+    *,
+    repo_id: str,
+) -> tuple[Any | None, list[OrchestratorStepDiagnostic]]:
+    """Run review engine on governed intelligence (composition layer)."""
+    diagnostics: list[OrchestratorStepDiagnostic] = []
+    t_rev = datetime.now(UTC)
+    try:
+        from venruk.workflow.engine import ReviewEngine
+
+        if scan_result is None or governance_result is None:
+            diagnostics.append(
+                OrchestratorStepDiagnostic(
+                    step="review",
+                    status="skipped",
+                    message="No scan or governance results for review",
+                )
+            )
+            return None, diagnostics
+
+        review = ReviewEngine().create_review(
+            scan_result,
+            governance_result,
+            repo_id=repo_id,
+        )
+        diagnostics.append(
+            OrchestratorStepDiagnostic(
+                step="review",
+                status="ok",
+                message=(
+                    f"Review {review.review_id}: "
+                    f"{len(review.recommendations)} recommendations, "
+                    f"status={review.status.value}"
+                ),
+                duration_ms=_elapsed_ms(t_rev),
+            )
+        )
+        return review, diagnostics
+    except Exception as exc:
+        diagnostics.append(
+            OrchestratorStepDiagnostic(
+                step="review",
+                status="failed",
+                message=str(exc),
+                duration_ms=_elapsed_ms(t_rev),
             )
         )
         return None, diagnostics

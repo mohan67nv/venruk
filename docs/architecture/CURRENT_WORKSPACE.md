@@ -26,7 +26,7 @@ P5-5
 
 Current Status
 
-Not Started (P5-4 frozen 2026-06-27)
+Complete (P5-5 frozen 2026-06-27)
 
 ---
 
@@ -44,6 +44,7 @@ The following architecture is permanently frozen.
 * Sprint P5-2 (Rule Pack + SBOM Foundation)
 * Sprint P5-3 (Specialist Analysis Foundation)
 * Sprint P5-4 (Enterprise Governance Foundation)
+* Sprint P5-5 (Developer Workflow Integration Platform)
 
 These components may be composed.
 
@@ -70,7 +71,7 @@ They must never be redesigned.
 
 * PHASE5_ARCH_BLUEPRINT.md
 * PHASE5_SPRINT_PLAN.md
-* PHASE5_P5-4_COMPLETION_REPORT.md
+* PHASE5_P5-5_COMPLETION_REPORT.md
 
 ## Current ADR
 
@@ -80,9 +81,9 @@ They must never be redesigned.
 
 # Current Objective
 
-Implement Sprint P5-5 only.
+Sprint P5-5 is frozen. P5-6 may begin.
 
-P5-4 is frozen — do not modify P5-4 deliverables without ADR amendment.
+P5-5 deliverables must not be modified without ADR amendment.
 
 Follow the frozen architecture.
 
@@ -107,7 +108,7 @@ dev
 
 # Next Planned Sprint
 
-P5-5
+P5-6
 
 Status
 
@@ -117,20 +118,13 @@ Not Started
 
 # Notes
 
-After Sprint P5-4 completes:
-
-* ✅ Reject-first gap audit — RC1 = 0
-* ✅ RC certification — PASS 92/100
-* ✅ Product review — mandatory complete
-* ✅ Sprint P5-4 frozen
-* ✅ Governance docs updated
-
 After Sprint P5-5 completes:
 
-* Perform reject-first gap audit
-* Resolve RC1 findings
-* Execute RC certification
-* Freeze Sprint P5-5
+* ✅ Reject-first gap audit — RC1 = 0
+* ✅ RC certification — PASS 91/100
+* ✅ Product review — mandatory complete
+* ✅ Sprint P5-5 frozen
+* ✅ Workflow docs updated
 
 ## Phase 6 backlog (placeholders only — do not implement)
 
