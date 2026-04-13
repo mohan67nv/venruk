@@ -81,7 +81,7 @@ class IntelligenceRuntimeOrchestrator:
     ) -> None:
         self.project_root = project_root.resolve()
         self.config = config or load_config(self.project_root)
-        self.profile = profile or self.config.deployment.profile
+        self.profile = profile or self.config.profile
         self._fabric = fabric
         self._learning = learning
 
