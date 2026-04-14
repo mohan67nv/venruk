@@ -1,0 +1,55 @@
+# Venruk repository scan configuration (dogfooding / CI PR gate)
+version: "1"
+
+scan:
+  default_profile: developer
+  exclude:
+    - "node_modules/"
+    - ".venv/"
+    - "venv/"
+    - "env/"
+    - "__pycache__/"
+    - ".tox/"
+    - ".nox/"
+    - "dist/"
+    - "build/"
+    - "*.egg-info/"
+    - "target/"
+    - ".idea/"
+    - ".vscode/"
+    - ".git/"
+    - ".svn/"
+    - ".DS_Store"
+    - "Thumbs.db"
+    - "*.min.js"
+    - "*.min.css"
+    - "vendor/"
+    # Repo-specific: not production code paths
+    - "tests/"
+    - "examples/vulnerable"
+    - "_next/"
+    - ".next/"
+    - "sbom.json"
+    - ".codecto-reports/"
+    - "codecto-graph.json"
+    - ".codecto/"
+
+dependencies:
+  enabled: true
+  check_licenses: true
+  allowed_licenses:
+    - MIT
+    - Apache-2.0
+    - BSD-2-Clause
+    - BSD-3-Clause
+    - ISC
+    - 0BSD
+    - Unlicense
+    - CC0-1.0
+
+gate:
+  block_on_critical: true
+  block_on_high: false
+
+deployment:
+  profile: solo

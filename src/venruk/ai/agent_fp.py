@@ -21,8 +21,8 @@ class FalsePositiveAgent:
             "and the reported vulnerability. Your goal is to determine if the finding is a "
             "True Positive or a False Positive.\n\n"
             "Rules for False Positives:\n"
-            "1. Mock or dummy credentials in tests or examples (e.g. 'AKIAIOSFODNN7EXAMPLE')\n"
-            "2. Safe usage of dangerous functions (e.g. `eval()` on a hardcoded string)\n"
+            "1. Mock or dummy credentials in tests or examples (e.g. placeholder AKIA-style keys)\n"
+            "2. Safe usage of dangerous functions (e.g. dynamic evaluation on hardcoded strings)\n"
             "3. Internal test endpoints that are not publicly exposed.\n\n"
             "Reply ONLY with a JSON object in this format:\n"
             '{"status": "TRUE_POSITIVE" or "FALSE_POSITIVE", "reason": "Short explanation"}'

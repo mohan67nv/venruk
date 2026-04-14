@@ -13,6 +13,25 @@ app = typer.Typer(help="CI/CD Integration Gates")
 console = Console(stderr=True)
 
 
+def _gate_blocking_findings(result, *, severity: Severity) -> list:
+    """
+    Findings that should block a PR gate.
+
+    Excludes derived architecture/tech-debt signals (root causes, chokepoints)
+    so gates reflect actionable scanner results only.
+    """
+    from venruk.core.models import Finding
+
+    findings: list[Finding] = list(result.findings or [])
+    return [
+        f
+        for f in findings
+        if f.severity == severity
+        and not f.is_root_cause
+        and f.scanner != "tech-debt"
+    ]
+
+
 def _check_analysis_complete(result, con: Console, strict: bool) -> bool:
     """
     F-RC1-3: check whether reachability analysis was complete.
@@ -82,15 +101,21 @@ def review_pr(
     print_summary(result)
 
     # Findings-based gates fire first (exit 1) so the most severe issue wins.
-    has_critical = result.critical_count > 0
-    has_high = result.high_count > 0
+    blocking_critical = _gate_blocking_findings(result, severity=Severity.CRITICAL)
+    blocking_high = _gate_blocking_findings(result, severity=Severity.HIGH)
 
-    if has_critical:
-        console.print(f"\n[bold red]❌ PR BLOCKED:[/bold red] Found {result.critical_count} CRITICAL findings.")
+    if blocking_critical:
+        console.print(
+            f"\n[bold red]❌ PR BLOCKED:[/bold red] "
+            f"Found {len(blocking_critical)} CRITICAL findings."
+        )
         raise typer.Exit(code=1)
-    
-    if fail_on_high and has_high:
-        console.print(f"\n[bold red]❌ PR BLOCKED:[/bold red] Found {result.high_count} HIGH findings.")
+
+    if fail_on_high and blocking_high:
+        console.print(
+            f"\n[bold red]❌ PR BLOCKED:[/bold red] "
+            f"Found {len(blocking_high)} HIGH findings."
+        )
         raise typer.Exit(code=1)
 
     # F-RC1-3: warn (or block in strict mode) when reachability analysis incomplete.
