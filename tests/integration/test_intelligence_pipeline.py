@@ -47,16 +47,15 @@ def test_policy_engine_blocks_critical(mini_project):
 
 
 def test_copilot_mock_provider_no_hallucination_without_evidence():
-    from venruk.copilot.context.builder import ContextBuilder
+    from venruk.copilot.config import CopilotConfig
     from venruk.copilot.kernel import CopilotKernel
-    from venruk.copilot.prompt.assembler import PromptAssembler
     from venruk.copilot.providers.mock import MockProvider
+    from venruk.copilot.providers.registry import ProviderRegistry
+    from venruk.copilot.providers.router import ModelRouter
 
-    kernel = CopilotKernel(
-        context_builder=ContextBuilder(),
-        prompt_assembler=PromptAssembler(),
-        provider=MockProvider(),
-    )
+    reg = ProviderRegistry()
+    reg.register(MockProvider())
+    kernel = CopilotKernel(CopilotConfig(model_provider="mock"), router=ModelRouter(reg))
     resp = kernel.ask("What is our auth architecture?")
     assert resp.has_evidence is False
     assert "don't have evidence" in resp.answer.lower()

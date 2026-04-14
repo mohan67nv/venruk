@@ -39,6 +39,7 @@ pipeline executor.
 
 from __future__ import annotations
 
+import subprocess
 import time
 from datetime import UTC, datetime
 from pathlib import Path
@@ -68,6 +69,32 @@ from venruk.stages.scanning import ScannerStage
 from venruk.utils.logger import get_logger
 
 logger = get_logger(__name__)
+
+
+def _git_info(root: Path) -> tuple[str | None, str | None]:
+    """Best-effort git commit/branch for store manifest (composition layer)."""
+    try:
+        commit = subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+        branch = subprocess.run(
+            ["git", "rev-parse", "--abbrev-ref", "HEAD"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+        c = commit.stdout.strip() if commit.returncode == 0 else None
+        b = branch.stdout.strip() if branch.returncode == 0 else None
+        return c, b
+    except Exception:
+        return None, None
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -432,6 +459,16 @@ class ScanService:
         # that need richer data than ScanResult alone provides.
         # None until the first scan() call completes.
         self.last_context: PipelineContext | None = None
+        self.last_persisted: bool = False
+
+    def persist_scan(self, result: ScanResult) -> None:
+        """Persist scan result to Intelligence Store (single write path — W-E1)."""
+        from venruk.store import StoreFactory
+
+        store = StoreFactory.create(self.root_path)
+        commit, branch = _git_info(self.root_path)
+        store.save_scan(result, git_commit=commit, git_branch=branch)
+        self.last_persisted = True
 
     def scan(
         self,
@@ -440,6 +477,8 @@ class ScanService:
         scan_mode: ScanMode = ScanMode.QUICK,
         changed_only: bool = False,
         ai_filter: bool = False,
+        *,
+        persist: bool = False,
     ) -> ScanResult:
         """
         Run a full scan and return the aggregated ScanResult.
@@ -453,10 +492,12 @@ class ScanService:
             scan_mode:    Quick, full, changed, PR, or watch mode.
             changed_only: Restrict to git-changed files only.
             ai_filter:    Accepted for backward compatibility; no-op in P0.2+.
+            persist:      When True, save scan to Intelligence Store via persist_scan().
 
         Returns:
             ScanResult with findings, scores, and metadata.
         """
+        self.last_persisted = False
         # Capture scan start epoch before anything executes.
         scan_started_at = datetime.now(UTC)
         start_time = time.time()  # monotonic reference for duration
@@ -683,5 +724,8 @@ class ScanService:
             grade=scores.grade.value,
             pipeline_timings=context.timings,
         )
+
+        if persist:
+            self.persist_scan(result)
 
         return result

@@ -1,11 +1,22 @@
-"""Historical analysis capability — Gen3 trends hook (GA-10C)."""
+"""Historical analysis capability."""
 from __future__ import annotations
 
 from typing import Any
 
+from venruk.copilot.capabilities.base import CapabilityDescriptor, CopilotCapability
+from venruk.copilot.context.learning import load_learning_context
 
-class HistoricalAnalysisCapability:
-    intent = "history"
+
+class HistoricalAnalysisCapability(CopilotCapability):
+    @property
+    def descriptor(self) -> CapabilityDescriptor:
+        return CapabilityDescriptor(
+            capability_id="historical_analysis",
+            name="Historical Analysis",
+            supported_intents=("history",),
+            required_context=("gen1.repository", "gen3.learning"),
+            skill_bindings=("historical_analysis",),
+        )
 
     def enrich_context(
         self,
@@ -13,15 +24,8 @@ class HistoricalAnalysisCapability:
         *,
         organization_id: str = "default",
     ) -> dict[str, Any]:
-        summary: dict[str, Any] = {}
+        summary: dict[str, Any] = load_learning_context(organization_id)
         if platform_result is not None:
             summary["scan_id"] = getattr(platform_result, "scan_id", "")
             summary["repository_health"] = getattr(platform_result, "repository_health", "")
-        try:
-            from venruk.learning.fabric import LearningFabric
-
-            trends = LearningFabric().trends(organization_id)
-            summary["trends_available"] = bool(trends)
-        except Exception:
-            summary["trends_available"] = False
         return summary

@@ -6,10 +6,30 @@ from rich.console import Console
 
 from venruk.cli.output.console import print_banner, print_error, print_scores, print_summary, print_findings
 from venruk.core.models import Grade, ScanMode, Severity
-from venruk.core.orchestrator import Orchestrator
+from venruk.app.scan_service import ScanService
+from venruk.core.config import load_config
 
 app = typer.Typer(help="CI/CD Integration Gates")
 console = Console(stderr=True)
+
+
+def _gate_blocking_findings(result, *, severity: Severity) -> list:
+    """
+    Findings that should block a PR gate.
+
+    Excludes derived architecture/tech-debt signals (root causes, chokepoints)
+    so gates reflect actionable scanner results only.
+    """
+    from venruk.core.models import Finding
+
+    findings: list[Finding] = list(result.findings or [])
+    return [
+        f
+        for f in findings
+        if f.severity == severity
+        and not f.is_root_cause
+        and f.scanner != "tech-debt"
+    ]
 
 
 def _check_analysis_complete(result, con: Console, strict: bool) -> bool:
@@ -65,37 +85,37 @@ def review_pr(
     print_banner()
     console.print("🚀 [bold cyan]Running PR Review Gate...[/bold cyan]")
     
-    orchestrator = Orchestrator(root_path=path.resolve())
-    
-    # We use CHANGED mode if possible, but fallback to QUICK if not in git diff
-    # For now, just run QUICK
-    result = orchestrator.run(scan_mode=ScanMode.QUICK)
+    service = ScanService(root_path=path.resolve())
 
-    # Persist to Intelligence Store for Team+ profiles (Phase 1.6)
-    try:
-        from venruk.cli.commands.scan import _persist_scan_to_store
-        from venruk.core.config import load_config
+    result = service.scan(scan_mode=ScanMode.QUICK)
 
-        cfg = load_config(path.resolve())
-        if cfg.deployment.profile in ("team", "organization", "enterprise"):
-            _persist_scan_to_store(path.resolve(), result)
-    except Exception:
-        pass
+    cfg = load_config(path.resolve())
+    if cfg.deployment.profile in ("team", "organization", "enterprise"):
+        try:
+            service.persist_scan(result)
+        except Exception:
+            pass
 
     print_scores(result)
     print_findings(result)
     print_summary(result)
 
     # Findings-based gates fire first (exit 1) so the most severe issue wins.
-    has_critical = result.critical_count > 0
-    has_high = result.high_count > 0
+    blocking_critical = _gate_blocking_findings(result, severity=Severity.CRITICAL)
+    blocking_high = _gate_blocking_findings(result, severity=Severity.HIGH)
 
-    if has_critical:
-        console.print(f"\n[bold red]❌ PR BLOCKED:[/bold red] Found {result.critical_count} CRITICAL findings.")
+    if blocking_critical:
+        console.print(
+            f"\n[bold red]❌ PR BLOCKED:[/bold red] "
+            f"Found {len(blocking_critical)} CRITICAL findings."
+        )
         raise typer.Exit(code=1)
-    
-    if fail_on_high and has_high:
-        console.print(f"\n[bold red]❌ PR BLOCKED:[/bold red] Found {result.high_count} HIGH findings.")
+
+    if fail_on_high and blocking_high:
+        console.print(
+            f"\n[bold red]❌ PR BLOCKED:[/bold red] "
+            f"Found {len(blocking_high)} HIGH findings."
+        )
         raise typer.Exit(code=1)
 
     # F-RC1-3: warn (or block in strict mode) when reachability analysis incomplete.
@@ -104,31 +124,31 @@ def review_pr(
         raise typer.Exit(code=2)
 
     if ai:
-        console.print("\n[bold magenta]🤖 Generating AI PR Review...[/bold magenta]")
-        import os
-        from venruk.ai.providers import DeepSeekProvider, GLMProvider, LocalProvider
-        from venruk.ai.reviewer import AIReviewer
+        console.print("\n[bold magenta]🤖 Generating Gen4 PR Copilot review...[/bold magenta]")
+        from venruk.copilot.integrations.github import GitHubPRIntegration
         from rich.markdown import Markdown
-        
-        if os.getenv("DEEPSEEK_API_KEY"):
-            provider = DeepSeekProvider()
-        elif os.getenv("GLM_API_KEY"):
-            provider = GLMProvider()
-        else:
-            provider = LocalProvider()
-            
-        reviewer = AIReviewer(provider)
-        try:
-            review_md = reviewer.review_pr(result.findings)
-            console.print(Markdown(review_md))
-        except Exception as e:
-            console.print(f"[red]Failed to generate AI review: {e}[/red]")
+
+        findings_lines = [
+            f"- [{f.severity.value}] {f.title} ({f.location.file_path if f.location else 'unknown'})"
+            for f in result.findings[:20]
+        ]
+        summary = "\n".join(findings_lines) or "No findings."
+        pr_result = GitHubPRIntegration(path.resolve()).review_pr(
+            f"Grade: {result.scores.grade.value}, Critical: {result.critical_count}, High: {result.high_count}\n{summary}",
+            owner=os.getenv("GITHUB_REPOSITORY_OWNER", ""),
+            repo=os.getenv("GITHUB_REPOSITORY", "").split("/")[-1] if os.getenv("GITHUB_REPOSITORY") else "",
+            pr_number=int(os.getenv("GITHUB_PR_NUMBER", "0") or "0"),
+            post=bool(os.getenv("GITHUB_TOKEN") and os.getenv("GITHUB_PR_NUMBER")),
+        )
+        console.print(Markdown(pr_result.body))
+        if pr_result.posted:
+            console.print("[green]Posted PR comment via GitHub API.[/green]")
+        elif pr_result.post_error:
+            console.print(f"[dim]PR comment not posted: {pr_result.post_error}[/dim]")
 
     try:
-        from venruk.core.config import load_config
         from venruk.policy.engine import PolicyEngine, PolicyVerdict
 
-        cfg = load_config(path.resolve())
         if cfg.deployment.profile in ("team", "organization", "enterprise"):
             for ev in PolicyEngine().evaluate_scan(result):
                 if ev.verdict == PolicyVerdict.BLOCK:

@@ -1,0 +1,26 @@
+flowchart TB
+    P5[Phase 5 RC PASS]
+    SOC2[SOC2 observation ongoing]
+    P6BP[Phase 6 blueprint doc]
+
+    E1[P6-E1 Scale scan]
+    E2[P6-E2 SaaS workers]
+    E3[P6-E3 Data residency]
+    E4[P6-E4 GTM trust]
+    E5[P6-E5 Marketplace]
+    E6[P6-E6 Rule SDK]
+    E7[P6-E7 Bug bounty]
+    E8[P6-E8 Procurement sign-off]
+
+    P5 --> P6BP
+    P6BP --> E1
+    P6BP --> E5
+    E1 --> E2
+    E2 --> E3
+    SOC2 --> E4
+    E1 --> E8
+    E4 --> E8
+    E5 --> E8
+    E7 --> E8
+    E3 --> E8
+    E6 --> E8

@@ -28,6 +28,15 @@ class BenchmarkMetric:
     sample_size: int
 
 
+@dataclass
+class SSOSession:
+    tenant_id: str
+    subject: str
+    provider: str
+    id_token_hash: str
+    authenticated_at: datetime = field(default_factory=lambda: datetime.now(UTC))
+
+
 class SaaSControlPlane:
     """Multi-tenant provisioning, SSO hooks, opt-in benchmark."""
 
@@ -37,6 +46,38 @@ class SaaSControlPlane:
     def __init__(self) -> None:
         self._tenants: dict[str, Tenant] = {}
         self._guard = TenantIsolationGuard()
+        self._sso_sessions: dict[str, SSOSession] = {}
+
+    def validate_oidc_login(
+        self,
+        tenant_id: str,
+        *,
+        id_token: str,
+        subject: str,
+        issuer: str | None = None,
+    ) -> SSOSession:
+        """SSO pilot — validate OIDC token shape and bind session to tenant."""
+        tenant = self._require(tenant_id)
+        if not tenant.sso_configured or tenant.sso_provider != "oidc":
+            raise PermissionError(f"OIDC SSO not configured for tenant '{tenant_id}'")
+        if not id_token or len(id_token) < 10:
+            raise ValueError("Invalid id_token")
+        expected_issuer = tenant.metadata.get("sso", {}).get("issuer")
+        if expected_issuer and issuer and issuer != expected_issuer:
+            raise PermissionError("OIDC issuer mismatch")
+        import hashlib
+
+        session = SSOSession(
+            tenant_id=tenant_id,
+            subject=subject,
+            provider="oidc",
+            id_token_hash=hashlib.sha256(id_token.encode()).hexdigest()[:16],
+        )
+        self._sso_sessions[subject] = session
+        return session
+
+    def get_sso_session(self, subject: str) -> SSOSession | None:
+        return self._sso_sessions.get(subject)
 
     def provision(
         self,
@@ -94,3 +135,20 @@ class SaaSControlPlane:
         if tenant is None:
             raise KeyError(f"Tenant '{tenant_id}' not found")
         return tenant
+
+    def schedule_learning_snapshot(
+        self,
+        tenant_id: str,
+        *,
+        organization_id: str = "default",
+        fleet_registry_path: str = "",
+    ) -> dict[str, Any]:
+        """SaaS scheduler hook for Gen3 nightly snapshots (W-E5 stub)."""
+        self._require(tenant_id)
+        return {
+            "tenant_id": tenant_id,
+            "organization_id": organization_id,
+            "fleet_registry_path": fleet_registry_path,
+            "scheduled": True,
+            "job_type": "learning.snapshot",
+        }

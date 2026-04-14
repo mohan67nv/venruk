@@ -1,51 +1,56 @@
-"""ModelRouter — cost-aware provider dispatch (GA-10B)."""
+"""ModelRouter — cost-aware provider dispatch (GA-10 v2.0)."""
 from __future__ import annotations
 
-import os
-from typing import Any
+from venruk.copilot.planner.models import ProviderRequirements
+from venruk.copilot.providers.base import ModelProvider
+from venruk.copilot.providers.policies import ProviderSelectionPolicy
+from venruk.copilot.providers.registry import ProviderRegistry
 
 
 class ModelRouter:
-    """Select AI provider by preference and availability."""
+    FALLBACK_CHAIN: tuple[str, ...] = ("deepseek", "anthropic", "openai", "local", "mock")
 
-    def __init__(self, preference: str = "auto") -> None:
-        self.preference = preference
+    def __init__(
+        self,
+        registry: ProviderRegistry | None = None,
+        policy: ProviderSelectionPolicy | None = None,
+    ) -> None:
+        self._registry = registry or ProviderRegistry()
+        self._policy = policy or ProviderSelectionPolicy()
 
-    def resolve(self) -> Any:
-        pref = self.preference
-        if pref == "auto":
-            if os.getenv("DEEPSEEK_API_KEY"):
-                pref = "deepseek"
-            elif os.getenv("OPENAI_API_KEY"):
-                pref = "openai"
-            elif os.getenv("ANTHROPIC_API_KEY"):
-                pref = "anthropic"
-            elif os.getenv("GLM_API_KEY"):
-                pref = "glm"
-            else:
-                pref = "mock"
-
-        if pref == "mock":
-            from venruk.copilot.providers.mock import MockProvider
-            return MockProvider()
-
+    @classmethod
+    def with_defaults(cls) -> "ModelRouter":
         from venruk.copilot.providers.ai_adapter import AIProviderAdapter
-
-        if pref == "deepseek":
-            from venruk.ai.providers import DeepSeekProvider
-            return AIProviderAdapter(DeepSeekProvider())
-        if pref == "glm":
-            from venruk.ai.providers import GLMProvider
-            return AIProviderAdapter(GLMProvider())
-        if pref == "local":
-            from venruk.ai.providers import LocalProvider
-            return AIProviderAdapter(LocalProvider())
-        if pref == "openai":
-            from venruk.ai.providers import LocalProvider
-            return AIProviderAdapter(LocalProvider(model="gpt-4o-mini"))
-        if pref == "anthropic":
-            from venruk.ai.providers import LocalProvider
-            return AIProviderAdapter(LocalProvider(model="claude-3-haiku"))
-
         from venruk.copilot.providers.mock import MockProvider
-        return MockProvider()
+
+        router = cls()
+        router._registry.register(MockProvider())
+        try:
+            from venruk.ai.providers import DeepSeekProvider, GLMProvider, LocalProvider
+            from venruk.copilot.providers.anthropic import AnthropicProvider
+            from venruk.copilot.providers.google import GoogleProvider
+            from venruk.copilot.providers.mistral import MistralProvider
+
+            router._registry.register(AIProviderAdapter(DeepSeekProvider(), "deepseek"))
+            router._registry.register(AIProviderAdapter(GLMProvider(), "glm"))
+            router._registry.register(AIProviderAdapter(LocalProvider(), "local", offline=True))
+            router._registry.register(GoogleProvider())
+            router._registry.register(AnthropicProvider())
+            router._registry.register(MistralProvider())
+            from venruk.copilot.providers.openai import OpenAIProvider
+            from venruk.copilot.providers.local import LocalProvider as CopilotLocalProvider
+
+            router._registry.register(OpenAIProvider())
+            router._registry.register(CopilotLocalProvider())
+        except Exception:
+            pass
+        return router
+
+    def route(self, requirements: ProviderRequirements) -> ModelProvider:
+        primary = self._policy.select(self._registry, requirements)
+        if self._registry.has(primary):
+            return self._registry.get(primary)
+        for pid in self.FALLBACK_CHAIN:
+            if self._registry.has(pid):
+                return self._registry.get(pid)
+        return self._registry.get("mock")

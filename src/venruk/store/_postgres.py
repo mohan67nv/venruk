@@ -9,7 +9,8 @@ from typing import TYPE_CHECKING, Any
 from venruk.store._base import IntelligenceStore
 from venruk.store._filesystem import FilesystemStore
 from venruk.store._models import ScanManifest, StoreIndex, StoreManifest
-from venruk.store.exceptions import ScanNotFoundError, StoreNotInitializedError
+from venruk.store.exceptions import ScanNotFoundError, StoreAccessDeniedError, StoreNotInitializedError
+from venruk.trust.identity import IdentityContext, Permission, RBACContext
 from venruk.trust.tenant import TenantContext, TenantIsolationGuard
 
 if TYPE_CHECKING:
@@ -35,6 +36,23 @@ class PostgreSQLStore(IntelligenceStore):
         self._database_url = database_url or os.environ.get("DATABASE_URL", "")
         self._guard = TenantIsolationGuard()
         self._fs_fallback = FilesystemStore.from_project(project_root)
+        self._read_identity: IdentityContext | None = None
+
+    def bind_identity(self, identity: IdentityContext | None) -> None:
+        """Bind TF-3 identity for read operations (W-E6)."""
+        self._read_identity = identity
+        if hasattr(self._fs_fallback, "bind_identity"):
+            self._fs_fallback.bind_identity(identity)
+
+    def _enforce_read_access(self) -> None:
+        if self._read_identity is None:
+            return
+        rbac = RBACContext()
+        if not rbac.check(self._read_identity, Permission.SCAN_READ):
+            raise StoreAccessDeniedError(
+                f"Missing permission {Permission.SCAN_READ.value} for store read"
+            )
+        self._guard.check(self._read_identity.tenant_id, self._tenant.tenant_id)
 
     @classmethod
     def init(cls, project_root: Path, **kwargs: Any) -> "PostgreSQLStore":
@@ -94,6 +112,7 @@ class PostgreSQLStore(IntelligenceStore):
         return SM.from_scan_result(result)
 
     def load_scan(self, scan_id: str) -> "ScanResult":
+        self._enforce_read_access()
         if not self._database_url:
             return self._fs_fallback.load_scan(scan_id)
 
@@ -135,6 +154,7 @@ class PostgreSQLStore(IntelligenceStore):
             return result.rowcount > 0
 
     def latest_scan(self) -> "ScanResult | None":
+        self._enforce_read_access()
         if not self._database_url:
             return self._fs_fallback.latest_scan()
         scans = self.list_scans()
@@ -143,6 +163,7 @@ class PostgreSQLStore(IntelligenceStore):
         return self.load_scan(scans[0].scan_id)
 
     def list_scans(self) -> list[ScanManifest]:
+        self._enforce_read_access()
         if not self._database_url:
             return self._fs_fallback.list_scans()
         return []

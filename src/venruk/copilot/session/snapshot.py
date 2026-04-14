@@ -1,17 +1,15 @@
-"""ConversationSnapshot — feed Gen3 learning from copilot sessions (GA-10D)."""
+"""ConversationSnapshot for Gen3 (append-only feed)."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 
-from venruk.copilot.conversation.models import Conversation
+from venruk.copilot.conversation.models import ConversationSession
 
 
 @dataclass(frozen=True)
 class ConversationSnapshot:
-    """Immutable snapshot of a copilot session for Gen3 outcome tracking."""
-
     snapshot_id: str
     organization_id: str
     session_id: str
@@ -21,15 +19,17 @@ class ConversationSnapshot:
     metadata: dict[str, Any] = field(default_factory=dict)
 
     @classmethod
-    def from_conversation(cls, conv: Conversation, organization_id: str = "default") -> "ConversationSnapshot":
+    def from_session(cls, session: ConversationSession) -> "ConversationSnapshot":
         import uuid
 
-        grounded = sum(1 for m in conv.messages if m.role == "assistant" and m.citations)
+        grounded = sum(
+            1 for m in session.history.messages if m.role == "assistant" and m.citations
+        )
         return cls(
             snapshot_id=str(uuid.uuid4()),
-            organization_id=organization_id,
-            session_id=conv.session_id,
-            message_count=len(conv.messages),
+            organization_id=session.organization_id,
+            session_id=session.session_id,
+            message_count=len(session.history.messages),
             evidence_grounded_turns=grounded,
         )
 

@@ -1,0 +1,25 @@
+sequenceDiagram
+    participant CI as GitHub_Actions
+    participant Gate as review_pr
+    participant Orch as Orchestrator
+    participant Store as IntelligenceStore
+    participant GH as GitHubPRIntegration
+    participant Kernel as CopilotKernel
+    participant Composer as ResponseComposer
+    participant API as GitHub_REST
+
+    CI->>Gate: venruk ci review-pr --ai
+    Gate->>Orch: QUICK scan
+    Orch-->>Gate: ScanResult
+    Gate->>Store: persist (Team+ profile)
+    Gate->>GH: review_pr(findings_summary)
+    GH->>Store: load_latest context
+    GH->>Kernel: ask(query, PR_COMMENT)
+    Kernel->>Composer: compose + render
+    Composer-->>GH: PR comment body
+    alt GITHUB_TOKEN set
+        GH->>API: POST /issues/comments
+        API-->>GH: 201 Created
+    end
+    GH-->>Gate: PRCommentResult
+    Gate-->>CI: pass/fail + comment

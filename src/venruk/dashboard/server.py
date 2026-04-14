@@ -1,19 +1,18 @@
+"""Dashboard server — Intelligence Store + fleet (W-E2)."""
 import os
-import json
 from pathlib import Path
-from fastapi import FastAPI, Depends, BackgroundTasks
-from fastapi.responses import HTMLResponse
-from fastapi.staticfiles import StaticFiles
+
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
-from sqlalchemy import func
 
-from venruk.dashboard.models.db import init_db, get_db, DBFinding, DBScan, DBScore
-
+from venruk.core.config import load_config
+from venruk.dashboard.models.db import init_db, get_db, DBFinding, DBScan
 from venruk.dashboard.store_sync import sync_store_to_db
 
-app = FastAPI(title="Venruk Enterprise Dashboard", version="1.1.0")
+app = FastAPI(title="Venruk Enterprise Dashboard", version="1.2.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -28,78 +27,99 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Define the paths
 BASE_DIR = Path(__file__).parent
 FRONTEND_DIR = BASE_DIR / "frontend"
-CACHE_PATH = Path(os.getcwd()) / ".venruk" / "cache.json"
+DEFAULT_PROJECT_ROOT = Path(os.environ.get("VENRUK_PROJECT_ROOT", os.getcwd())).resolve()
 
-# Make sure frontend dir exists
 FRONTEND_DIR.mkdir(parents=True, exist_ok=True)
 
+
+def _project_root(project_root: str | None = None) -> Path:
+    return Path(project_root or DEFAULT_PROJECT_ROOT).resolve()
+
+
+def _profile_allows_fleet(project_root: Path) -> bool:
+    try:
+        cfg = load_config(project_root)
+        return cfg.deployment.profile != "solo"
+    except Exception:
+        return False
+
+
 @app.on_event("startup")
-def startup_event():
+def startup_event() -> None:
     init_db()
+    try:
+        from venruk.dashboard.models.db import SessionLocal
+
+        db = SessionLocal()
+        try:
+            sync_store_to_db(DEFAULT_PROJECT_ROOT, db)
+        finally:
+            db.close()
+    except Exception:
+        pass
+
 
 class DashboardData(BaseModel):
     findings: list[dict]
     metrics: dict
 
+
 @app.get("/api/sync-store")
 def sync_store_to_dashboard(
-    project_root: str = ".",
+    project_root: str | None = None,
     db: Session = Depends(get_db),
 ) -> dict:
     """Sync latest Intelligence Store scan into dashboard DB (preferred)."""
-    return sync_store_to_db(Path(project_root).resolve(), db)
+    return sync_store_to_db(_project_root(project_root), db)
 
 
 @app.get("/api/sync")
-def sync_cache_to_db(db: Session = Depends(get_db)) -> dict:
-    """Legacy: sync cache.json. Prefer /api/sync-store."""
-    if not CACHE_PATH.exists():
-        return {"status": "error", "message": "No cache found."}
-        
-    try:
-        with open(CACHE_PATH, "r", encoding="utf-8") as f:
-            cache_data = json.load(f)
-            
-        # We just insert findings. For a real app, we'd manage scan_id and deduplicate.
-        db.query(DBFinding).delete()
-        
-        findings = []
-        for file_data in cache_data.get("files", {}).values():
-            findings.extend(file_data.get("findings", []))
-            
-        for f in findings:
-            loc = f.get("location", {})
-            db_finding = DBFinding(
-                id=f.get("id"),
-                scan_id="latest",
-                finding_id=f.get("id"),
-                title=f.get("title"),
-                description=f.get("description"),
-                severity=f.get("severity"),
-                category=f.get("category"),
-                confidence=f.get("confidence"),
-                file_path=loc.get("file_path"),
-                start_line=loc.get("start_line"),
-                rule_id=f.get("rule_id"),
-                scanner=f.get("scanner")
-            )
-            db.merge(db_finding)
-            
-        db.commit()
-        return {"status": "ok", "synced": len(findings)}
-    except Exception as e:
-        db.rollback()
-        return {"status": "error", "message": str(e)}
+def sync_legacy_redirect(
+    project_root: str | None = None,
+    db: Session = Depends(get_db),
+) -> dict:
+    """Legacy path — redirects to store sync (cache.json retired)."""
+    return sync_store_to_dashboard(project_root=project_root, db=db)
+
+
+@app.get("/api/fleet")
+def fleet_health(project_root: str | None = None) -> dict:
+    """Fleet health from Gen2 public API (composition only)."""
+    root = _project_root(project_root)
+    if not _profile_allows_fleet(root):
+        return {"status": "skipped", "message": "Fleet view requires Team+ profile"}
+
+    from venruk.fleet.persistence import default_registry_path, load_fleet_registry
+
+    path = default_registry_path(root)
+    if not path.exists():
+        return {"status": "error", "message": "Fleet registry not found"}
+
+    fabric = load_fleet_registry(path)
+    summary = fabric.summary()
+    stale = [
+        {
+            "repo_id": d.repo_id,
+            "name": d.display_name or d.repo_id,
+            "last_scan_at": str(d.last_scan) if d.last_scan else None,
+        }
+        for d in fabric.stale_repositories()
+    ]
+    return {
+        "status": "ok",
+        "summary": summary,
+        "stale_repositories": stale,
+        "repository_count": len(fabric.repositories()),
+    }
+
 
 @app.get("/api/findings")
 def get_findings(db: Session = Depends(get_db)) -> dict:
     """Serve the latest scan findings from DB."""
     try:
         findings = db.query(DBFinding).all()
-        # Format for frontend
         formatted = []
         for f in findings:
             formatted.append({
@@ -110,12 +130,13 @@ def get_findings(db: Session = Depends(get_db)) -> dict:
                 "category": f.category,
                 "location": {
                     "file_path": f.file_path,
-                    "start_line": f.start_line
-                }
+                    "start_line": f.start_line,
+                },
             })
         return {"findings": formatted, "status": "ok"}
     except Exception as e:
         return {"findings": [], "error": str(e)}
+
 
 @app.get("/api/metrics")
 def get_metrics(db: Session = Depends(get_db)) -> dict:
@@ -128,7 +149,7 @@ def get_metrics(db: Session = Depends(get_db)) -> dict:
         low = db.query(DBFinding).filter(DBFinding.severity == "LOW").count()
         quality = db.query(DBFinding).filter(DBFinding.category == "QUALITY").count()
         security = db.query(DBFinding).filter(DBFinding.category == "SECURITY").count()
-        
+
         return {
             "total": total,
             "critical": critical,
@@ -141,5 +162,5 @@ def get_metrics(db: Session = Depends(get_db)) -> dict:
     except Exception:
         return {"total": 0, "critical": 0, "high": 0, "medium": 0, "low": 0}
 
-# Mount the static frontend
+
 app.mount("/", StaticFiles(directory=str(FRONTEND_DIR), html=True), name="frontend")

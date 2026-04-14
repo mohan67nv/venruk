@@ -40,6 +40,9 @@ class IntelligenceRunResult:
     memory_merge_result: Any | None
     scan_id: str
     profile: DeploymentProfile
+    specialist_result: Any | None = None
+    governance_result: Any | None = None
+    review_result: Any | None = None
     diagnostics: list[OrchestratorStepDiagnostic] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
@@ -78,7 +81,7 @@ class IntelligenceRuntimeOrchestrator:
     ) -> None:
         self.project_root = project_root.resolve()
         self.config = config or load_config(self.project_root)
-        self.profile = profile or self.config.deployment.profile
+        self.profile = profile or self.config.profile
         self._fabric = fabric
         self._learning = learning
 
@@ -106,6 +109,9 @@ class IntelligenceRuntimeOrchestrator:
         scan_result: ScanResult | None = None
         platform_result = None
         memory_merge_result = None
+        specialist_result = None
+        governance_result = None
+        review_result = None
         effective_scan_id = scan_id or ""
 
         modules = normalize_scanner_modules(modules) if modules else None
@@ -121,6 +127,7 @@ class IntelligenceRuntimeOrchestrator:
                     modules=modules,
                     profile=profile_name,
                     scan_mode=scan_mode,
+                    persist=persist,
                 )
                 effective_scan_id = scan_result.scan_id
                 diagnostics.append(
@@ -131,6 +138,24 @@ class IntelligenceRuntimeOrchestrator:
                         duration_ms=_elapsed_ms(t0),
                     )
                 )
+                if persist and service.last_persisted:
+                    diagnostics.append(
+                        OrchestratorStepDiagnostic(
+                            step="store",
+                            status="ok",
+                            message=f"Persisted scan {effective_scan_id} via ScanService",
+                            duration_ms=0.0,
+                        )
+                    )
+                elif persist:
+                    diagnostics.append(
+                        OrchestratorStepDiagnostic(
+                            step="store",
+                            status="failed",
+                            message="ScanService persist did not complete",
+                        )
+                    )
+                    errors.append("Store persist failed in ScanService")
             except Exception as exc:
                 errors.append(f"Scan failed: {exc}")
                 diagnostics.append(
@@ -142,6 +167,7 @@ class IntelligenceRuntimeOrchestrator:
                     scan_result=None,
                     platform_result=None,
                     memory_merge_result=None,
+                    specialist_result=None,
                     scan_id=effective_scan_id,
                     profile=self.profile,
                     diagnostics=diagnostics,
@@ -156,33 +182,31 @@ class IntelligenceRuntimeOrchestrator:
                 )
             )
 
-        # ── Step 2: Persist to store ─────────────────────────────────────────
-        if persist and scan_result is not None:
-            t1 = datetime.now(UTC)
-            try:
-                commit, branch = _git_info(self.project_root)
-                store.save_scan(
-                    scan_result,
-                    git_commit=commit,
-                    git_branch=branch,
-                )
-                diagnostics.append(
-                    OrchestratorStepDiagnostic(
-                        step="store",
-                        status="ok",
-                        message=f"Persisted scan {effective_scan_id}",
-                        duration_ms=_elapsed_ms(t1),
-                    )
-                )
-            except Exception as exc:
-                errors.append(f"Store persist failed: {exc}")
-                diagnostics.append(
-                    OrchestratorStepDiagnostic(
-                        step="store", status="failed", message=str(exc)
-                    )
-                )
+        # ── Step 1b: Specialist analysis (P5-3 — scan findings, no store required) ─
+        specialist_result, spec_diag = _run_specialist_step(
+            scan_result,
+            repo_id=(
+                scan_result.project_name if scan_result else self.project_root.name
+            ),
+            root_path=str(self.project_root),
+        )
+        diagnostics.extend(spec_diag)
 
-        # ── Step 3: Load IntelligenceContext ─────────────────────────────────
+        # ── Step 1c: Governance / policy evaluation (P5-4) ───────────────────
+        governance_result, gov_diag = _run_governance_step(specialist_result)
+        diagnostics.extend(gov_diag)
+
+        # ── Step 1d: Review engine (P5-5) ────────────────────────────────────
+        review_result, rev_diag = _run_review_step(
+            scan_result,
+            governance_result,
+            repo_id=(
+                scan_result.project_name if scan_result else self.project_root.name
+            ),
+        )
+        diagnostics.extend(rev_diag)
+
+        # ── Step 2: Load IntelligenceContext (persist handled by ScanService) ─
         t2 = datetime.now(UTC)
         try:
             from venruk.intelligence.context import IntelligenceContextProvider
@@ -205,6 +229,9 @@ class IntelligenceRuntimeOrchestrator:
                     scan_result=scan_result,
                     platform_result=None,
                     memory_merge_result=None,
+                    specialist_result=specialist_result,
+                    governance_result=governance_result,
+                    review_result=review_result,
                     scan_id=effective_scan_id,
                     profile=self.profile,
                     diagnostics=diagnostics,
@@ -232,6 +259,9 @@ class IntelligenceRuntimeOrchestrator:
                 scan_result=scan_result,
                 platform_result=None,
                 memory_merge_result=None,
+                specialist_result=specialist_result,
+                governance_result=governance_result,
+                review_result=review_result,
                 scan_id=effective_scan_id,
                 profile=self.profile,
                 diagnostics=diagnostics,
@@ -286,6 +316,9 @@ class IntelligenceRuntimeOrchestrator:
                 scan_result=scan_result,
                 platform_result=platform_result,
                 memory_merge_result=memory_merge_result,
+                specialist_result=specialist_result,
+                governance_result=governance_result,
+                review_result=review_result,
                 scan_id=effective_scan_id,
                 profile=self.profile,
                 diagnostics=diagnostics,
@@ -348,6 +381,35 @@ class IntelligenceRuntimeOrchestrator:
                 if learning is not None and fabric is not None:
                     org_id = self.config.deployment.organization_id or "default"
                     learning.snapshot_now(fabric, organization_id=org_id)
+                    if governance_result is not None:
+                        from venruk.governance.bridge import record_governed_to_learning
+
+                        recorded = record_governed_to_learning(
+                            governance_result,
+                            learning,
+                            organization_id=org_id,
+                        )
+                    elif specialist_result is not None:
+                        from venruk.specialists.bridge import (
+                            record_recommendations_to_learning,
+                        )
+
+                        recorded = record_recommendations_to_learning(
+                            specialist_result,
+                            learning,
+                            organization_id=org_id,
+                        )
+                    else:
+                        recorded = 0
+                    if recorded:
+                        diagnostics.append(
+                            OrchestratorStepDiagnostic(
+                                step="gen3_outcomes",
+                                status="ok",
+                                message=f"Recorded {recorded} governed outcomes",
+                                duration_ms=0.0,
+                            )
+                        )
                     diagnostics.append(
                         OrchestratorStepDiagnostic(
                             step="gen3_snapshot",
@@ -392,12 +454,21 @@ class IntelligenceRuntimeOrchestrator:
             scan_result=scan_result,
             platform_result=platform_result,
             memory_merge_result=memory_merge_result,
+            specialist_result=specialist_result,
+            governance_result=governance_result,
+            review_result=review_result,
             scan_id=effective_scan_id,
             profile=self.profile,
             diagnostics=diagnostics,
             errors=errors,
             warnings=warnings,
         )
+
+    def resolve_fabric(self) -> Any | None:
+        """Public API: load Gen2 fabric when profile enables org context (W-E3)."""
+        if not self.profile.enables_gen2:
+            return None
+        return self._get_fabric()
 
     def _get_fabric(self) -> Any | None:
         if self._fabric is not None:
@@ -431,6 +502,152 @@ class IntelligenceRuntimeOrchestrator:
 
 def _elapsed_ms(start: datetime) -> float:
     return (datetime.now(UTC) - start).total_seconds() * 1000
+
+
+def _run_specialist_step(
+    scan_result: ScanResult | None,
+    *,
+    repo_id: str,
+    root_path: str,
+) -> tuple[Any | None, list[OrchestratorStepDiagnostic]]:
+    """Run specialist pipeline on scan findings (composition layer)."""
+    diagnostics: list[OrchestratorStepDiagnostic] = []
+    t_spec = datetime.now(UTC)
+    try:
+        from venruk.specialists.pipeline import SpecialistAnalysisPipeline
+
+        if scan_result is not None and scan_result.findings:
+            result = SpecialistAnalysisPipeline().run(
+                scan_result,
+                repo_id=repo_id,
+                root_path=root_path,
+            )
+            rec_count = 0
+            if result.payload is not None:
+                rec_count = getattr(result.payload, "recommendation_count", 0)
+            diagnostics.append(
+                OrchestratorStepDiagnostic(
+                    step="specialist",
+                    status="ok",
+                    message=f"Specialist analysis: {rec_count} recommendations",
+                    duration_ms=_elapsed_ms(t_spec),
+                )
+            )
+            return result, diagnostics
+
+        diagnostics.append(
+            OrchestratorStepDiagnostic(
+                step="specialist",
+                status="skipped",
+                message="No findings for specialist analysis",
+            )
+        )
+        return None, diagnostics
+    except Exception as exc:
+        diagnostics.append(
+            OrchestratorStepDiagnostic(
+                step="specialist",
+                status="failed",
+                message=str(exc),
+                duration_ms=_elapsed_ms(t_spec),
+            )
+        )
+        return None, diagnostics
+
+
+def _run_governance_step(
+    specialist_result: Any | None,
+) -> tuple[Any | None, list[OrchestratorStepDiagnostic]]:
+    """Run governance pipeline on specialist recommendations."""
+    diagnostics: list[OrchestratorStepDiagnostic] = []
+    t_gov = datetime.now(UTC)
+    try:
+        from venruk.governance.pipeline import GovernancePipeline
+
+        if specialist_result is None or specialist_result.payload is None:
+            diagnostics.append(
+                OrchestratorStepDiagnostic(
+                    step="governance",
+                    status="skipped",
+                    message="No specialist results for governance",
+                )
+            )
+            return None, diagnostics
+
+        result = GovernancePipeline().run(specialist_result)
+        rec_count = getattr(result.payload, "recommendation_count", 0)
+        blocked = getattr(result.payload, "blocked_count", 0)
+        diagnostics.append(
+            OrchestratorStepDiagnostic(
+                step="governance",
+                status="ok",
+                message=f"Governance: {rec_count} recommendations ({blocked} blocked)",
+                duration_ms=_elapsed_ms(t_gov),
+            )
+        )
+        return result, diagnostics
+    except Exception as exc:
+        diagnostics.append(
+            OrchestratorStepDiagnostic(
+                step="governance",
+                status="failed",
+                message=str(exc),
+                duration_ms=_elapsed_ms(t_gov),
+            )
+        )
+        return None, diagnostics
+
+
+def _run_review_step(
+    scan_result: ScanResult | None,
+    governance_result: Any | None,
+    *,
+    repo_id: str,
+) -> tuple[Any | None, list[OrchestratorStepDiagnostic]]:
+    """Run review engine on governed intelligence (composition layer)."""
+    diagnostics: list[OrchestratorStepDiagnostic] = []
+    t_rev = datetime.now(UTC)
+    try:
+        from venruk.workflow.engine import ReviewEngine
+
+        if scan_result is None or governance_result is None:
+            diagnostics.append(
+                OrchestratorStepDiagnostic(
+                    step="review",
+                    status="skipped",
+                    message="No scan or governance results for review",
+                )
+            )
+            return None, diagnostics
+
+        review = ReviewEngine().create_review(
+            scan_result,
+            governance_result,
+            repo_id=repo_id,
+        )
+        diagnostics.append(
+            OrchestratorStepDiagnostic(
+                step="review",
+                status="ok",
+                message=(
+                    f"Review {review.review_id}: "
+                    f"{len(review.recommendations)} recommendations, "
+                    f"status={review.status.value}"
+                ),
+                duration_ms=_elapsed_ms(t_rev),
+            )
+        )
+        return review, diagnostics
+    except Exception as exc:
+        diagnostics.append(
+            OrchestratorStepDiagnostic(
+                step="review",
+                status="failed",
+                message=str(exc),
+                duration_ms=_elapsed_ms(t_rev),
+            )
+        )
+        return None, diagnostics
 
 
 def _git_info(root: Path) -> tuple[str | None, str | None]:

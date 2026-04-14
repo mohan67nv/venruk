@@ -1,0 +1,25 @@
+flowchart LR
+    subgraph capabilities [Capabilities_What]
+        AC[Architecture]
+        RK[Risk]
+        SR[Search]
+        HI[History]
+        TR[Trend]
+    end
+
+    subgraph skills [Skills_How]
+        AR[ArchitectureReviewSkill]
+        ACmp[ArchitectureComparisonSkill]
+        AExp[ArchitectureExplanationSkill]
+        AMig[ArchitectureMigrationSkill]
+    end
+
+    CR[CapabilityRegistry] --> capabilities
+    SK[SkillRegistry] --> skills
+    AC --> AR
+    AC --> ACmp
+    AC --> AExp
+    AC --> AMig
+
+    MP[Marketplace_future] -.-> CR
+    MP -.-> SK
