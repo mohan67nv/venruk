@@ -122,10 +122,8 @@ def review_pr(
             console.print(f"[dim]PR comment not posted: {pr_result.post_error}[/dim]")
 
     try:
-        from venruk.core.config import load_config
         from venruk.policy.engine import PolicyEngine, PolicyVerdict
 
-        cfg = load_config(path.resolve())
         if cfg.deployment.profile in ("team", "organization", "enterprise"):
             for ev in PolicyEngine().evaluate_scan(result):
                 if ev.verdict == PolicyVerdict.BLOCK:
