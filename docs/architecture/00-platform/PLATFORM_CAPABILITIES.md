@@ -1,8 +1,36 @@
 # Platform Capabilities — Phase 5 Layers
 
 **Status:** Living document  
-**Last updated:** Sprint P5-5  
-**Modules:** `venruk.specialists`, `venruk.governance`, `venruk.workflow`
+**Last updated:** Sprint Wave B (P5-6 + P5-7 + P5-8)  
+**Modules:** `venruk.specialists`, `venruk.governance`, `venruk.workflow`, `venruk.workspace`
+
+---
+
+## Engineering Workspace (Wave B)
+
+| Capability | Module | Status |
+|---|---|---|
+| EngineeringWorkspace aggregation | `workspace/models.py` | ✅ Wave B |
+| Workspace builder | `workspace/builder.py` | ✅ Wave B |
+| Dashboard platform (6 views) | `workspace/dashboard.py` | ✅ Wave B |
+| Fleet / portfolio snapshots | `workspace/fleet.py` | ✅ Wave B |
+| IDE adapters | `workspace/ide.py` | ✅ Wave B |
+| Runtime sync framework | `workspace/runtime.py` | ✅ Wave B |
+| Dashboard API | `dashboard/server.py` `/api/workspace/*` | ✅ Wave B |
+
+### Public API
+
+```python
+from venruk.workspace import (
+    create_workspace,
+    render_dashboard_view,
+    render_ide_view,
+    DashboardKind,
+    IDEClient,
+)
+```
+
+**Documentation:** [ENGINEERING_WORKSPACE.md](../03-integration/phase5/ENGINEERING_WORKSPACE.md)
 
 ---
 
@@ -139,7 +167,7 @@ Frozen generations are **not modified**.
 
 ---
 
-*Updated Sprint P5-5*
+*Updated Sprint Wave B*
 
 ### Phase 6 backlog (not implemented)
 
