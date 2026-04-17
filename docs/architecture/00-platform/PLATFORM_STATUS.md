@@ -38,7 +38,7 @@ It should always be updated whenever:
 | Generation 3 – Engineering Learning           | ✅ Frozen        | Complete     | Complete       | Complete  | Certified        | Yes    | gen3-v1.0.0 | ADR-005 | Principal Architect | YYYY-MM-DD   |
 | Generation 4 – AI Engineering Copilot         | ✅ Frozen        | Complete     | Complete       | Complete  | Certified        | Yes    | gen4-v2.0.0 | ADR-004 | Principal Architect | YYYY-MM-DD   |
 | Generation 5 – Engineering Execution Platform | 🚧 Architecture | In Progress  | Not Started    | N/A       | N/A              | No     | —           | TBD     | Principal Architect | —            |
-| **Phase 5 – Parity Layers 1–3** | 🚧 **Implementation** | Complete     | **Wave B workspace** | Complete  | Certified (Wave B) | Wave B Yes | phase5-waveb-v1.0.0 | ADR-005 | Principal Architect | 2026-06-27   |
+| **Phase 5 – Parity Layers 1–3** | ✅ **Frozen** | Complete     | **Complete (Wave D)** | Complete  | Certified (91/100) | Yes | phase5-v1.0.0 | ADR-005 | Principal Architect | 2026-06-27   |
 
 ---
 

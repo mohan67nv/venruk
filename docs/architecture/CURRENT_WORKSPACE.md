@@ -22,11 +22,11 @@ Phase 5
 
 Current Sprint
 
-Wave B (P5-6 + P5-7 + P5-8)
+Wave D (Enterprise Completion)
 
 Current Status
 
-Complete (Wave B frozen 2026-06-27)
+Complete (Phase 5 permanently frozen — Platform Qualification next)
 
 ---
 
@@ -46,6 +46,8 @@ The following architecture is permanently frozen.
 * Sprint P5-4 (Enterprise Governance Foundation)
 * Sprint P5-5 (Developer Workflow Integration Platform)
 * Wave B (Dashboard + IDE + Enterprise Validation)
+* Wave C (Enterprise Product Layer — final Phase 5 wave)
+* Wave D (Enterprise Completion — Phase 5 closure)
 
 These components may be composed.
 
@@ -73,6 +75,7 @@ They must never be redesigned.
 * PHASE5_ARCH_BLUEPRINT.md
 * PHASE5_SPRINT_PLAN.md
 * PHASE5_WAVEB_COMPLETION_REPORT.md
+* PHASE5_FINAL_COMPLETION_REPORT.md
 
 ## Current ADR
 
@@ -82,11 +85,9 @@ They must never be redesigned.
 
 # Current Objective
 
-Sprint P5-5 is frozen. Wave B is frozen. P5-9 may begin.
+Phase 5 is permanently frozen. Platform Qualification may begin.
 
-P5-5 deliverables must not be modified without ADR amendment.
-
-Follow the frozen architecture.
+Follow the frozen architecture. Composition only.
 
 ---
 
@@ -109,7 +110,7 @@ dev
 
 # Next Planned Sprint
 
-P5-9
+Platform Qualification
 
 Status
 
@@ -119,15 +120,17 @@ Not Started
 
 # Notes
 
-After Wave B completes:
+After Wave D completes:
 
-* ✅ Reject-first gap audit — RC1 = 0
-* ✅ RC certification — PASS 90/100
-* ✅ Product review — mandatory complete
-* ✅ Wave B frozen
-* ✅ Workspace + dashboard + IDE docs updated
+* ✅ Enterprise integration completion (GitHub App, runtime correlation, live publishers)
+* ✅ DORA, trends/compliance/policy dashboards, SBOM license engine
+* ✅ MCP + REST explain/impact/reachability
+* ✅ VS Code v0.2 + JetBrains scaffold
+* ✅ Capability inventory + decision candidates (not Phase 6 IDs/records)
+* ✅ RC1 = 0 — Enterprise certification PASS 91/100
+* ✅ Phase 5 permanently frozen
 
-## Phase 6 backlog (placeholders only — do not implement)
+## Phase 6 backlog (do not implement until after Platform Qualification)
 
 * Capability IDs (`capability.security.sbom`, etc.)
 * Versioned Capability Packs

@@ -98,12 +98,12 @@ def jira_ticket_executor(action) -> dict[str, Any]:
             f"Evidence: {', '.join(action.evidence_refs) or 'none'}"
         ),
     )
-        return {
-            "jira_key": ticket.key,
-            "jira_url": ticket.url,
-            "status": ticket.status,
-            "dry_run": not connector.configured,
-        }
+    return {
+        "jira_key": ticket.key,
+        "jira_url": ticket.url,
+        "status": ticket.status,
+        "dry_run": not connector.configured,
+    }
 
 
 def sync_outcome_status(issue_key: str, outcome_status: str) -> dict[str, Any]:

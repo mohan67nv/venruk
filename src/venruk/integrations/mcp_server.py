@@ -54,10 +54,68 @@ def mcp_tool_catalog() -> list[dict[str, Any]]:
                             "platform",
                             "fleet",
                             "repository",
+                            "trends",
+                            "compliance",
+                            "policy",
                         ],
                         "default": "engineering",
                     },
                 },
+            },
+        },
+        {
+            "name": "venruk_search",
+            "description": "Search EngineeringWorkspace (reviews, findings, policies)",
+            "input_schema": {
+                "type": "object",
+                "properties": {
+                    "project_root": {"type": "string", "default": "."},
+                    "query": {"type": "string"},
+                    "category": {
+                        "type": "string",
+                        "enum": [
+                            "review",
+                            "recommendations",
+                            "findings",
+                            "policies",
+                            "workspace",
+                        ],
+                    },
+                    "limit": {"type": "integer", "default": 25},
+                },
+                "required": ["query"],
+            },
+        },
+        {
+            "name": "venruk_explain",
+            "description": "Explain a finding from EngineeringWorkspace",
+            "input_schema": {
+                "type": "object",
+                "properties": {
+                    "project_root": {"type": "string", "default": "."},
+                    "finding_id": {"type": "string"},
+                },
+                "required": ["finding_id"],
+            },
+        },
+        {
+            "name": "venruk_impact",
+            "description": "Analyze impact of a finding",
+            "input_schema": {
+                "type": "object",
+                "properties": {
+                    "project_root": {"type": "string", "default": "."},
+                    "finding_id": {"type": "string"},
+                },
+                "required": ["finding_id"],
+            },
+        },
+        {
+            "name": "venruk_reachability",
+            "description": "Reachability summary from workspace",
+            "input_schema": {
+                "type": "object",
+                "properties": {"project_root": {"type": "string", "default": "."}},
             },
         },
     ]
@@ -129,6 +187,34 @@ def invoke_tool(name: str, arguments: dict[str, Any] | None = None) -> dict[str,
         ws = create_workspace(root, persist=False, notify_runtime=False)
         kind = args.get("kind", "engineering")
         return render_dashboard_view(ws, kind)
+
+    if name == "venruk_search":
+        from venruk.search import search_workspace
+
+        query = args.get("query", "")
+        categories = [args["category"]] if args.get("category") else None
+        return search_workspace(
+            query,
+            project_root=root,
+            categories=categories,
+            limit=int(args.get("limit", 25)),
+            use_sourcegraph=bool(args.get("use_sourcegraph", False)),
+        )
+
+    if name == "venruk_explain":
+        from venruk.devtools import explain_finding
+
+        return explain_finding(finding_id=args.get("finding_id", ""), project_root=root)
+
+    if name == "venruk_impact":
+        from venruk.devtools import analyze_impact
+
+        return analyze_impact(finding_id=args.get("finding_id", ""), project_root=root)
+
+    if name == "venruk_reachability":
+        from venruk.devtools import reachability_summary
+
+        return reachability_summary(project_root=root)
 
     return {"error": f"Unknown tool: {name}"}
 

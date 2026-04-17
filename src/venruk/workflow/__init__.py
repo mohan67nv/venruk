@@ -15,7 +15,9 @@ from venruk.workflow.models import (
     ReviewStatus,
     SuggestedFix,
 )
-from venruk.workflow.publish.github import GitHubReviewPublisher, PublishResult
+from venruk.workflow.publish.base import PublishResult
+from venruk.workflow.publish.github import GitHubReviewPublisher
+from venruk.workflow.publish.registry import get_publish_registry
 from venruk.workflow.renderers.base import (
     RendererRegistry,
     get_renderer_registry,
@@ -36,6 +38,7 @@ __all__ = [
     "export_json",
     "export_markdown",
     "export_sarif",
+    "get_publish_registry",
     "get_renderer_registry",
     "publish_review",
     "render_review",

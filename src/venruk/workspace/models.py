@@ -26,6 +26,9 @@ class DashboardKind(str, Enum):
     PLATFORM = "platform"
     FLEET = "fleet"
     REPOSITORY = "repository"
+    TRENDS = "trends"
+    COMPLIANCE = "compliance"
+    POLICY = "policy"
 
 
 @dataclass(frozen=True)
