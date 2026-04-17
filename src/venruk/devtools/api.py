@@ -123,12 +123,17 @@ def _workspace(
 
 
 def _find_finding(ws: EngineeringWorkspace, finding_id: str) -> Any | None:
+    # Pass 1: exact ID match only
     for finding in ws.findings:
         fd = _as_dict(finding)
         fid = str(fd.get("id") or fd.get("finding_id") or "")
-        if fid == finding_id or finding_id in fid:
+        if fid == finding_id:
             return finding
-        if finding_id.lower() in str(fd.get("title", "")).lower():
+    # Pass 2: fuzzy fallback — title keyword match (for MCP/CLI convenience)
+    query = finding_id.lower()
+    for finding in ws.findings:
+        fd = _as_dict(finding)
+        if query in str(fd.get("title", "")).lower():
             return finding
     return None
 

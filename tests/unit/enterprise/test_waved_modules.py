@@ -43,8 +43,12 @@ def test_github_manifest_structure() -> None:
 def test_capability_inventory_no_ids() -> None:
     entries = build_capability_inventory()
     for e in entries:
-        assert "." not in e.name or e.name.count(".") >= 1
+        # Names use dot-notation categories (e.g. "security.sast") — no stable numeric IDs
         assert "capability." not in e.name
+        assert not e.name.startswith("cap-")
+        assert e.name  # non-empty
+        # status must be a known value
+        assert e.status in ("active", "scaffold", "deprecated")
 
 
 def test_decision_candidate_schema() -> None:

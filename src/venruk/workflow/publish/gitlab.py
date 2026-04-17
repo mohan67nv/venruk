@@ -23,6 +23,7 @@ class GitLabReviewPublisher:
         mr_iid: int,
         token: str | None = None,
         gitlab_url: str = "https://gitlab.com",
+        head_sha: str = "",
         publish_status: bool = True,
     ) -> PublishResult:
         body = GitLabMRRenderer().render(review)
@@ -42,9 +43,13 @@ class GitLabReviewPublisher:
             headers={"PRIVATE-TOKEN": api_token, "Content-Type": "application/json"},
             json_body={"body": body},
         )
-        if publish_status and resp.ok:
+        if publish_status and resp.ok and head_sha:
             self.publish_pipeline_status(
-                review, project_id=project_id, mr_iid=mr_iid, token=api_token, gitlab_url=base
+                review,
+                project_id=project_id,
+                head_sha=head_sha,
+                token=api_token,
+                gitlab_url=base,
             )
         return PublishResult(
             target="gitlab_mr",
@@ -72,15 +77,21 @@ class GitLabReviewPublisher:
         review: Review,
         *,
         project_id: str,
-        mr_iid: int,
+        head_sha: str,
         token: str,
         gitlab_url: str = "https://gitlab.com",
     ) -> PublishResult:
+        """Post commit status to GitLab using the correct /statuses/:sha endpoint."""
         status = self.build_pipeline_status(review)
-        url = (
-            f"{gitlab_url.rstrip('/')}/api/v4/projects/{project_id}/"
-            f"merge_requests/{mr_iid}/approvals"
-        )
+        if not head_sha:
+            return PublishResult(
+                target="gitlab_status",
+                posted=False,
+                error="head_sha required for GitLab commit status",
+                payload_preview=str(status)[:200],
+            )
+        # Correct GitLab API: POST /projects/:id/statuses/:sha
+        url = f"{gitlab_url.rstrip('/')}/api/v4/projects/{project_id}/statuses/{head_sha}"
         resp = self._http.request(
             "POST",
             url,

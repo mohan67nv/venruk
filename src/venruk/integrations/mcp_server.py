@@ -118,6 +118,14 @@ def mcp_tool_catalog() -> list[dict[str, Any]]:
                 "properties": {"project_root": {"type": "string", "default": "."}},
             },
         },
+        {
+            "name": "venruk_policy_evaluate",
+            "description": "Evaluate governance policies against the latest scan",
+            "input_schema": {
+                "type": "object",
+                "properties": {"project_root": {"type": "string", "default": "."}},
+            },
+        },
     ]
 
 
