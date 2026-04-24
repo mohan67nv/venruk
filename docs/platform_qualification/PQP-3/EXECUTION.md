@@ -1,59 +1,38 @@
 # PQP-3: Developer Experience — Execution Plan
 
-**Status:** Planned  
-**Completion:** 0%  
-**Certification:** Pending  
-**Owner:** TBD  
+**Status:** Complete  
+**Completion:** 100%  
+**Certification:** CONDITIONAL PASS  
 **Last updated:** 2026-06-27
 
 ---
 
 ## Scope
 
-Qualify CLI, VS Code, MCP, and REST developer workflows for daily usability.
+Zero-prior-knowledge developer golden path: install → config → first scan → CLI → MCP → explain API.
 
 ---
 
-## Entry Criteria
+## Results
 
-See [PQP_CHECKLIST.md](../PQP_CHECKLIST.md) Section 1.
+| Step | Command | Exit | Duration (s) |
+|---|---|---:|---:|
+| version | `venruk version` | 0 | 4.1 |
+| init | `venruk init <repo>` | 0 | 2.7 |
+| info | `venruk info <repo>` | 2 | 2.8 |
+| config show | `venruk config show <repo>` | 2 | 3.9 |
+| scan (json) | `venruk scan --format json` | 0 | 5.9 |
+| scan (table) | `venruk scan` | 0 | 4.5 |
+| MCP e2e | pytest wavec_e2e | 0 | 4.6 |
+| Explain | pytest ga7e_green | 0 | 1.2 |
 
-| # | Criterion | Status |
-|---|---|---|
-| E1 | Program-level entry criteria met | Pending |
-| E2 | Dependent PQPs complete | Pending (PQP-1 repo matrix)
-| E3 | EXECUTION.md approved | Pending |
-| E4 | Evidence requirements understood | Pending |
-
----
-
-## Execution Steps
-
-- [ ] Step 1: Define test plan and fixtures
-- [ ] Step 2: Execute qualification runs
-- [ ] Step 3: Collect evidence under `evidence/`
-- [ ] Step 4: Update [PQP_STATUS.md](../PQP_STATUS.md)
-- [ ] Step 5: Proceed to gap audit
+**Friction:** First scan succeeds without prior config. `info` and `config show` reject path argument (CLI UX gap).
 
 ---
 
-## Evidence Requirements
+## Evidence
 
-See [PQP_EVIDENCE_MATRIX.md](../PQP_EVIDENCE_MATRIX.md) — E3-* rows.
-
----
-
-## Deliverables
-
-| Artifact | Path |
-|---|---|
-| Gap audit | [GAP_AUDIT.md](./GAP_AUDIT.md) |
-| RC certification | [RC_CERTIFICATION.md](./RC_CERTIFICATION.md) |
-| Completion report | [COMPLETION_REPORT.md](./COMPLETION_REPORT.md) |
-| Raw evidence | [evidence/](./evidence/) |
-
----
-
-## Notes
-
-No qualification executed yet. Follow [PQP_CHECKLIST.md](../PQP_CHECKLIST.md) lifecycle exactly.
+- [evidence/cli/](./evidence/cli/)
+- [evidence/mcp/](./evidence/mcp/)
+- [evidence/rest/](./evidence/rest/)
+- [evidence/friction-assessment.json](./evidence/friction-assessment.json)

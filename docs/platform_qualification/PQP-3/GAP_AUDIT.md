@@ -1,43 +1,18 @@
 # PQP-3: Developer Experience — Gap Audit
 
-**Status:** Not started  
-**Last updated:** 2026-06-27  
-**Method:** Reject-first
-
----
-
-## Scope Audited
-
-*Pending execution.*
+**Status:** Complete  
+**Last updated:** 2026-06-27
 
 ---
 
 ## Reject-First Findings
 
-| ID | Finding | Classification | Status |
+| ID | Finding | Class | Status |
 |---|---|---|---|
-| — | *No audit performed* | — | — |
+| G3-01 | `venruk info` and `config show` fail with path argument | V1 | Open |
+| G3-02 | VS Code extension workflow not tested | V1 | Deferred |
+| G3-03 | Developer survey (≥5 participants) not conducted | V1 | Deferred |
+| G3-04 | Dashboard not validated in golden path | V1 | Deferred |
+| G3-05 | IDE workflow not tested | V1 | Deferred |
 
----
-
-## Summary
-
-| Class | Count |
-|---|---:|
-| RC1 | — |
-| V1 | — |
-| V1.1 | — |
-| Low | — |
-
----
-
-## Recommendation
-
-**Block** — execution not started.
-
----
-
-## References
-
-- [EXECUTION.md](./EXECUTION.md)
-- [PQP_EVIDENCE_MATRIX.md](../PQP_EVIDENCE_MATRIX.md)
+**RC1:** 0 | **Recommendation:** Proceed (Conditional)

@@ -1,0 +1,3 @@
+✓ Created 
+/home/mnvgowda/MNVProjects/codeCTO/docs/platform_qualification/fixtures/small-py
+thon-app/.venruk.yml

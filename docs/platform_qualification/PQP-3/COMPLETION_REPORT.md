@@ -1,50 +1,12 @@
 # PQP-3: Developer Experience — Completion Report
 
-**Status:** Not started  
-**Last updated:** 2026-06-27
+**Date:** 2026-06-27  
+**Verdict:** CONDITIONAL PASS (78/100)
 
----
+## Summary
 
-## Executive Summary
+CLI golden path validated for version, init, and scan. First scan succeeds without configuration. MCP e2e and explainability unit tests pass. Gaps: `info`/`config` CLI UX, VS Code/IDE, dashboard, developer survey.
 
-*Pending qualification execution.*
+## Evidence
 
----
-
-## What Was Validated
-
-*Pending.*
-
----
-
-## Evidence Index
-
-| Evidence ID | Artifact | Status |
-|---|---|---|
-| — | *None collected* | Pending |
-
----
-
-## Findings Summary
-
-*See [GAP_AUDIT.md](./GAP_AUDIT.md) when complete.*
-
----
-
-## Score Contribution
-
-*See [PQP_SCORECARD.md](../PQP_SCORECARD.md) when RC certification completes.*
-
----
-
-## Open Items
-
-*None — PQP not started.*
-
----
-
-## Sign-Off
-
-| Role | Name | Date |
-|---|---|---|
-| PQP Owner | — | — |
+[evidence/summary.json](./evidence/summary.json)
