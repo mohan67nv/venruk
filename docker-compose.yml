@@ -1,0 +1,37 @@
+# Venruk enterprise stack — local qualification / Team+ profile
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: venruk
+      POSTGRES_PASSWORD: venruk
+      POSTGRES_DB: venruk
+    volumes:
+      - venruk_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U venruk"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    ports:
+      - "5432:5432"
+
+  api:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SUPABASE_DB_URL: postgresql://venruk:venruk@postgres:5432/venruk
+      VENRUK_AUTH_MODE: production
+      VENRUK_JWT_SECRET: ${VENRUK_JWT_SECRET:-dev-qualification-secret-change-me}
+      VENRUK_DEPLOYMENT_PROFILE: team
+    ports:
+      - "8080:8080"
+    volumes:
+      - venruk_data:/data
+    working_dir: /data
+
+volumes:
+  venruk_pgdata:
+  venruk_data:
