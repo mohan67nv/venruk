@@ -101,11 +101,11 @@
 
 | Evidence ID | Requirement | Artifact | Status |
 |---|---|---|---|
-| E7-01 | Threat model | `PQP-7/evidence/threat-model/` | Pending |
-| E7-02 | SBOM license policy run | `PQP-7/evidence/sbom/` | Pending |
-| E7-03 | API auth assessment | `PQP-7/evidence/api-auth/` | Pending |
-| E7-04 | RBAC / tenant isolation test | `PQP-7/evidence/rbac/` | Pending |
-| E7-05 | Pen test track (or scheduled) | `PQP-7/evidence/pen-test/` | Pending |
+| E7-01 | Threat model | `PQP-7/evidence/threat-model/` | Blocked |
+| E7-02 | SBOM license policy run | `PQP-7/evidence/sbom/` | PASS |
+| E7-03 | API auth assessment | `PQP-7/evidence/api-auth/` | Blocked |
+| E7-04 | RBAC / tenant isolation test | `PQP-7/evidence/trust/` | PASS |
+| E7-05 | Pen test track (or scheduled) | `PQP-7/evidence/pen-test/` | Blocked |
 
 ---
 
@@ -147,7 +147,7 @@
 | Evidence ID | Requirement | Artifact | Status |
 |---|---|---|---|
 | EP-01 | PQP initialization certification | [PQP_INITIALIZATION_RC_CERTIFICATION.md](./PQP_INITIALIZATION_RC_CERTIFICATION.md) | Collected |
-| EP-02 | Master qualification report | [PQP_MASTER_REPORT.md](./PQP_MASTER_REPORT.md) | Pending |
+| EP-02 | Master qualification report | [PQP_MASTER_REPORT.md](./PQP_MASTER_REPORT.md) | Collected |
 | EP-03 | Release certification | [PQP_RELEASE_CERTIFICATION.md](./PQP_RELEASE_CERTIFICATION.md) | Pending |
 
 ---

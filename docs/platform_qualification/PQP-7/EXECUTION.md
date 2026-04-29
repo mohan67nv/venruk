@@ -1,59 +1,24 @@
-# PQP-7: Security — Execution Plan
+# PQP-7: Security Qualification — Execution Plan
 
-**Status:** Planned  
-**Completion:** 0%  
-**Certification:** Pending  
-**Owner:** TBD  
+**Status:** Complete  
+**Certification:** CONDITIONAL PASS  
 **Last updated:** 2026-06-27
 
 ---
 
-## Scope
+## Test Results
 
-Threat model, RBAC, tenant isolation, SBOM policy, API auth, and pen test track.
-
----
-
-## Entry Criteria
-
-See [PQP_CHECKLIST.md](../PQP_CHECKLIST.md) Section 1.
-
-| # | Criterion | Status |
-|---|---|---|
-| E1 | Program-level entry criteria met | Pending |
-| E2 | Dependent PQPs complete | N/A or Pending
-| E3 | EXECUTION.md approved | Pending |
-| E4 | Evidence requirements understood | Pending |
+| Suite | Exit | Duration (s) |
+|---|---:|---:|
+| Plugin loading | 0 | 0.72 |
+| Secrets rules | 0 | 0.74 |
+| SBOM foundation | 0 | 0.94 |
+| Trust/identity (fabric) | 0 | 0.86 |
+| Workflow publishers | 0 | 2.16 |
+| Bandit SAST | 1 | — (not installed) |
 
 ---
 
-## Execution Steps
+## Evidence
 
-- [ ] Step 1: Define test plan and fixtures
-- [ ] Step 2: Execute qualification runs
-- [ ] Step 3: Collect evidence under `evidence/`
-- [ ] Step 4: Update [PQP_STATUS.md](../PQP_STATUS.md)
-- [ ] Step 5: Proceed to gap audit
-
----
-
-## Evidence Requirements
-
-See [PQP_EVIDENCE_MATRIX.md](../PQP_EVIDENCE_MATRIX.md) — E7-* rows.
-
----
-
-## Deliverables
-
-| Artifact | Path |
-|---|---|
-| Gap audit | [GAP_AUDIT.md](./GAP_AUDIT.md) |
-| RC certification | [RC_CERTIFICATION.md](./RC_CERTIFICATION.md) |
-| Completion report | [COMPLETION_REPORT.md](./COMPLETION_REPORT.md) |
-| Raw evidence | [evidence/](./evidence/) |
-
----
-
-## Notes
-
-No qualification executed yet. Follow [PQP_CHECKLIST.md](../PQP_CHECKLIST.md) lifecycle exactly.
+[evidence/summary.json](./evidence/summary.json)

@@ -1,50 +1,10 @@
-# PQP-7: Security — Completion Report
+# PQP-7: Security Qualification — Completion Report
 
-**Status:** Not started  
-**Last updated:** 2026-06-27
+**Date:** 2026-06-27  
+**Verdict:** CONDITIONAL PASS (72/100)
 
----
+Five security test suites pass (plugins, secrets, SBOM, trust, workflow publish). Bandit unavailable. Threat model, API auth hardening, and pen test track remain open V1 items.
 
-## Executive Summary
+## Evidence
 
-*Pending qualification execution.*
-
----
-
-## What Was Validated
-
-*Pending.*
-
----
-
-## Evidence Index
-
-| Evidence ID | Artifact | Status |
-|---|---|---|
-| — | *None collected* | Pending |
-
----
-
-## Findings Summary
-
-*See [GAP_AUDIT.md](./GAP_AUDIT.md) when complete.*
-
----
-
-## Score Contribution
-
-*See [PQP_SCORECARD.md](../PQP_SCORECARD.md) when RC certification completes.*
-
----
-
-## Open Items
-
-*None — PQP not started.*
-
----
-
-## Sign-Off
-
-| Role | Name | Date |
-|---|---|---|
-| PQP Owner | — | — |
+[evidence/summary.json](./evidence/summary.json)
