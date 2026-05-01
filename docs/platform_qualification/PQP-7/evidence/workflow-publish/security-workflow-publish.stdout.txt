@@ -9,4 +9,4 @@ tests/unit/workflow/test_workflow_publishers.py: 35 warnings
     raw_regex, include = self.pattern_to_regex(pattern)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-7 passed, 70 warnings in 1.31s
+7 passed, 70 warnings in 1.34s

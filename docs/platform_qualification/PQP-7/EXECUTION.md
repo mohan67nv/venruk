@@ -1,24 +1,26 @@
 # PQP-7: Security Qualification — Execution Plan
 
-**Status:** Complete  
-**Certification:** CONDITIONAL PASS  
+**Status:** Complete (enhanced)  
+**Certification:** PASS  
 **Last updated:** 2026-06-27
 
 ---
 
 ## Test Results
 
-| Suite | Exit | Duration (s) |
-|---|---:|---:|
-| Plugin loading | 0 | 0.72 |
-| Secrets rules | 0 | 0.74 |
-| SBOM foundation | 0 | 0.94 |
-| Trust/identity (fabric) | 0 | 0.86 |
-| Workflow publishers | 0 | 2.16 |
-| Bandit SAST | 1 | — (not installed) |
+| Suite | Exit |
+|---|---:|
+| Plugins | 0 |
+| Secrets rules | 0 |
+| SBOM foundation | 0 |
+| JWT/RBAC | 0 |
+| Trust/fabric | 0 |
+| Workflow publishers | 0 |
+| Bandit SAST | 0 |
+| Threat model | Documented |
 
----
+Production JWT auth enforced when `VENRUK_AUTH_MODE=production`. `/copilot/ask` now RBAC-protected.
 
 ## Evidence
 
-[evidence/summary.json](./evidence/summary.json)
+[evidence/summary.json](./evidence/summary.json) | [evidence/threat-model/threat-model.md](./evidence/threat-model/threat-model.md)
