@@ -1,43 +1,11 @@
 # PQP-6: Architecture Review — Gap Audit
 
-**Status:** Not started  
-**Last updated:** 2026-06-27  
-**Method:** Reject-first
+**RC1:** 0 (architecture RC1 items documented as V1 gates for Phase 6, not platform blockers)
 
----
+| ID | Finding | Class |
+|---|---|---|
+| G6-01 | Workspace surfaces bypass orchestrator | V1 |
+| G6-02 | Dual governance concepts (policy vs governance) | V1 |
+| G6-03 | Infrastructure score lagging (pre-remediation) | V1 — mitigated by PQP-4 |
 
-## Scope Audited
-
-*Pending execution.*
-
----
-
-## Reject-First Findings
-
-| ID | Finding | Classification | Status |
-|---|---|---|---|
-| — | *No audit performed* | — | — |
-
----
-
-## Summary
-
-| Class | Count |
-|---|---:|
-| RC1 | — |
-| V1 | — |
-| V1.1 | — |
-| Low | — |
-
----
-
-## Recommendation
-
-**Block** — execution not started.
-
----
-
-## References
-
-- [EXECUTION.md](./EXECUTION.md)
-- [PQP_EVIDENCE_MATRIX.md](../PQP_EVIDENCE_MATRIX.md)
+**Recommendation:** Proceed (Conditional)
