@@ -1,0 +1,341 @@
+[
+  {
+    "file": "docs/platform_qualification/PQP_MASTER_REPORT.md",
+    "lines": 94,
+    "sample_links": [
+      "Platform Qualification Program execution completed for PQP-1, PQP-2, PQP-3, PQP-4, PQP-5, and PQP-7 per [PQP_CHECKLIST.md](./PQP_CHECKLIST.md). PQP-6, PQP-8, PQP-9, and PQP-10 are waived from this track and under independent review boards.",
+      "**Executed PQP weighted score: 72/100** ([PQP_SCORECARD.md](./PQP_SCORECARD.md))"
+    ]
+  },
+  {
+    "file": "docs/platform_qualification/PQP_REPOSITORY_MATRIX.md",
+    "lines": 115,
+    "sample_links": [
+      "- [PQP-1/COMPLETION_REPORT.md](./PQP-1/COMPLETION_REPORT.md)",
+      "- [PQP_EVIDENCE_MATRIX.md](./PQP_EVIDENCE_MATRIX.md) \u2014 E1-* rows"
+    ]
+  },
+  {
+    "file": "docs/platform_qualification/PQP_STATUS.md",
+    "lines": 49,
+    "sample_links": [
+      "- [PQP_MASTER_REPORT.md](./PQP_MASTER_REPORT.md)",
+      "- [PQP_CHECKLIST.md](./PQP_CHECKLIST.md)"
+    ]
+  },
+  {
+    "file": "docs/platform_qualification/PQP_RELEASE_CERTIFICATION.md",
+    "lines": 58,
+    "sample_links": [
+      "| 3 | Were all PQPs completed? | No \u2014 0/10 | [PQP_STATUS.md](./PQP_STATUS.md) |",
+      "| 5 | Were all evidence requirements met? | No | [PQP_EVIDENCE_MATRIX.md](./PQP_EVIDENCE_MATRIX.md) |"
+    ]
+  },
+  {
+    "file": "docs/platform_qualification/PQP_SCORECARD.md",
+    "lines": 46,
+    "sample_links": [
+      "- [PQP_MASTER_REPORT.md](./PQP_MASTER_REPORT.md)"
+    ]
+  },
+  {
+    "file": "docs/platform_qualification/PQP_CHECKLIST.md",
+    "lines": 188,
+    "sample_links": [
+      "| E1 | Program-level entry criteria met | Principal Architect | [PLATFORM_QUALIFICATION_PLAN.md](./PLATFORM_QUALIFICATION_PLAN.md) |",
+      "| E2 | Prior dependent PQPs complete (if any) | PQP owner | [PQP_STATUS.md](./PQP_STATUS.md) |"
+    ]
+  },
+  {
+    "file": "docs/platform_qualification/README.md",
+    "lines": 132,
+    "sample_links": [
+      "3. **Same lifecycle for every PQP** \u2014 see [PQP_CHECKLIST.md](./PQP_CHECKLIST.md).",
+      "| PQP-1 | Repository Validation | [PQP-1/](./PQP-1/) |"
+    ]
+  },
+  {
+    "file": "docs/platform_qualification/PQP_RISK_REGISTER.md",
+    "lines": 60,
+    "sample_links": [
+      "- [PQP_DECISION_LOG.md](./PQP_DECISION_LOG.md)",
+      "- [PQP_RISK_REGISTER.md](./PQP_RISK_REGISTER.md)"
+    ]
+  },
+  {
+    "file": "docs/platform_qualification/PQP_DECISION_LOG.md",
+    "lines": 33,
+    "sample_links": [
+      "| Initialize PQP program with PQP-1\u2026PQP-10 structure | Phase 5 frozen; qualification required before Phase 6 | [PQP_INITIALIZATION_RC_CERTIFICATION.md](./PQP_INITIALIZATION_RC_CERTIFICATION.md) | Principal Architect | 2026-06-27 | Enables PQP-1 entry after repo matrix populated |",
+      "| Executed PQPs complete; no release certification | PQP-6/8/9/10 pending | [PQP_MASTER_REPORT.md](./PQP_MASTER_REPORT.md) | Qualification Agent | 2026-06-27 | RC1=0 across executed PQPs; overall 72/100 |"
+    ]
+  },
+  {
+    "file": "docs/platform_qualification/PQP_INITIALIZATION_GAP_AUDIT.md",
+    "lines": 101,
+    "sample_links": [
+      "- [PQP_INITIALIZATION_RC_CERTIFICATION.md](./PQP_INITIALIZATION_RC_CERTIFICATION.md)",
+      "- [PQP_INITIALIZATION_REPORT.md](./PQP_INITIALIZATION_REPORT.md)"
+    ]
+  },
+  {
+    "file": "docs/platform_qualification/PQP_INITIALIZATION_REPORT.md",
+    "lines": 106,
+    "sample_links": [
+      "| 3 | [PQP_STATUS.md](./PQP_STATUS.md) initialized | \u2705 |",
+      "| 4 | [PQP_CHECKLIST.md](./PQP_CHECKLIST.md) created | \u2705 |"
+    ]
+  },
+  {
+    "file": "docs/platform_qualification/PQP_EVIDENCE_MATRIX.md",
+    "lines": 155,
+    "sample_links": [
+      "| E2-08 | Summary matrix | [PQP_COMPETITIVE_MATRIX.md](./PQP_COMPETITIVE_MATRIX.md) | PASS |",
+      "| E10-01 | Phase 6 candidate inventory (from qualification) | [PQP_PHASE6_RECOMMENDATIONS.md](./PQP_PHASE6_RECOMMENDATIONS.md) | Pending |"
+    ]
+  },
+  {
+    "file": "docs/platform_qualification/PQP_COMPETITIVE_MATRIX.md",
+    "lines": 53,
+    "sample_links": [
+      "*Measured on identical fixture commit. Environment: [PQP-2/evidence/environment.md](./PQP-2/evidence/environment.md)*",
+      "- [PQP-2/COMPLETION_REPORT.md](./PQP-2/COMPLETION_REPORT.md)"
+    ]
+  },
+  {
+    "file": "docs/platform_qualification/PQP_PHASE6_RECOMMENDATIONS.md",
+    "lines": 54,
+    "sample_links": [
+      "- [PLATFORM_QUALIFICATION_PLAN.md](./PLATFORM_QUALIFICATION_PLAN.md) \u2014 Phase 6 entry criteria",
+      "- [PQP-10/COMPLETION_REPORT.md](./PQP-10/COMPLETION_REPORT.md) \u2014 primary source"
+    ]
+  },
+  {
+    "file": "docs/platform_qualification/PQP_INITIALIZATION_RC_CERTIFICATION.md",
+    "lines": 71,
+    "sample_links": [
+      "| 2 | Are all PQP documents internally consistent? | **Yes** | [PQP_INITIALIZATION_GAP_AUDIT.md](./PQP_INITIALIZATION_GAP_AUDIT.md) |",
+      "| 3 | Can PQP-1 begin immediately? | **Conditional Yes** | After [PQP_REPOSITORY_MATRIX.md](./PQP_REPOSITORY_MATRIX.md) populated |"
+    ]
+  },
+  {
+    "file": "docs/platform_qualification/PLATFORM_QUALIFICATION_PLAN.md",
+    "lines": 213,
+    "sample_links": [
+      "| E4 | PQP program initialized | [PQP_INITIALIZATION_RC_CERTIFICATION.md](./PQP_INITIALIZATION_RC_CERTIFICATION.md) |",
+      "| E5 | Repository matrix populated (PQP-1) | [PQP_REPOSITORY_MATRIX.md](./PQP_REPOSITORY_MATRIX.md) |"
+    ]
+  },
+  {
+    "file": "docs/platform_qualification/PQP-2/COMPLETION_REPORT.md",
+    "lines": 40,
+    "sample_links": [
+      "| Summary | [evidence/summary.json](./evidence/summary.json) |",
+      "| Venruk | [evidence/venruk/](./evidence/venruk/) |"
+    ]
+  },
+  {
+    "file": "docs/platform_qualification/PQP-2/GAP_AUDIT.md",
+    "lines": 33,
+    "sample_links": []
+  },
+  {
+    "file": "docs/platform_qualification/PQP-2/RC_CERTIFICATION.md",
+    "lines": 41,
+    "sample_links": []
+  },
+  {
+    "file": "docs/platform_qualification/PQP-2/EXECUTION.md",
+    "lines": 59,
+    "sample_links": []
+  },
+  {
+    "file": "docs/platform_qualification/PQP-5/COMPLETION_REPORT.md",
+    "lines": 10,
+    "sample_links": [
+      "[evidence/summary.json](./evidence/summary.json)"
+    ]
+  },
+  {
+    "file": "docs/platform_qualification/PQP-5/GAP_AUDIT.md",
+    "lines": 11,
+    "sample_links": []
+  },
+  {
+    "file": "docs/platform_qualification/PQP-5/RC_CERTIFICATION.md",
+    "lines": 9,
+    "sample_links": []
+  },
+  {
+    "file": "docs/platform_qualification/PQP-5/EXECUTION.md",
+    "lines": 27,
+    "sample_links": [
+      "- [evidence/sla-small.json](./evidence/sla-small.json) through sla-monorepo",
+      "- [evidence/fleet-simulation.json](./evidence/fleet-simulation.json)"
+    ]
+  },
+  {
+    "file": "docs/platform_qualification/evidence/README.md",
+    "lines": 9,
+    "sample_links": []
+  },
+  {
+    "file": "docs/platform_qualification/PQP-9/COMPLETION_REPORT.md",
+    "lines": 50,
+    "sample_links": [
+      "*See [GAP_AUDIT.md](./GAP_AUDIT.md) when complete.*"
+    ]
+  },
+  {
+    "file": "docs/platform_qualification/PQP-9/GAP_AUDIT.md",
+    "lines": 43,
+    "sample_links": [
+      "- [EXECUTION.md](./EXECUTION.md)"
+    ]
+  },
+  {
+    "file": "docs/platform_qualification/PQP-9/RC_CERTIFICATION.md",
+    "lines": 38,
+    "sample_links": []
+  },
+  {
+    "file": "docs/platform_qualification/PQP-9/EXECUTION.md",
+    "lines": 59,
+    "sample_links": [
+      "| Gap audit | [GAP_AUDIT.md](./GAP_AUDIT.md) |",
+      "| RC certification | [RC_CERTIFICATION.md](./RC_CERTIFICATION.md) |"
+    ]
+  },
+  {
+    "file": "docs/platform_qualification/PQP-10/COMPLETION_REPORT.md",
+    "lines": 50,
+    "sample_links": [
+      "*See [GAP_AUDIT.md](./GAP_AUDIT.md) when complete.*"
+    ]
+  },
+  {
+    "file": "docs/platform_qualification/PQP-10/GAP_AUDIT.md",
+    "lines": 43,
+    "sample_links": [
+      "- [EXECUTION.md](./EXECUTION.md)"
+    ]
+  },
+  {
+    "file": "docs/platform_qualification/PQP-10/RC_CERTIFICATION.md",
+    "lines": 38,
+    "sample_links": []
+  },
+  {
+    "file": "docs/platform_qualification/PQP-10/EXECUTION.md",
+    "lines": 59,
+    "sample_links": [
+      "| Gap audit | [GAP_AUDIT.md](./GAP_AUDIT.md) |",
+      "| RC certification | [RC_CERTIFICATION.md](./RC_CERTIFICATION.md) |"
+    ]
+  },
+  {
+    "file": "docs/platform_qualification/PQP-7/COMPLETION_REPORT.md",
+    "lines": 10,
+    "sample_links": [
+      "[evidence/summary.json](./evidence/summary.json)"
+    ]
+  },
+  {
+    "file": "docs/platform_qualification/PQP-7/GAP_AUDIT.md",
+    "lines": 13,
+    "sample_links": []
+  },
+  {
+    "file": "docs/platform_qualification/PQP-7/RC_CERTIFICATION.md",
+    "lines": 9,
+    "sample_links": []
+  },
+  {
+    "file": "docs/platform_qualification/PQP-7/EXECUTION.md",
+    "lines": 24,
+    "sample_links": [
+      "[evidence/summary.json](./evidence/summary.json)"
+    ]
+  },
+  {
+    "file": "docs/platform_qualification/PQP-3/COMPLETION_REPORT.md",
+    "lines": 12,
+    "sample_links": [
+      "[evidence/summary.json](./evidence/summary.json)"
+    ]
+  },
+  {
+    "file": "docs/platform_qualification/PQP-3/GAP_AUDIT.md",
+    "lines": 18,
+    "sample_links": []
+  },
+  {
+    "file": "docs/platform_qualification/PQP-3/RC_CERTIFICATION.md",
+    "lines": 14,
+    "sample_links": []
+  },
+  {
+    "file": "docs/platform_qualification/PQP-3/EXECUTION.md",
+    "lines": 38,
+    "sample_links": [
+      "- [evidence/cli/](./evidence/cli/)",
+      "- [evidence/mcp/](./evidence/mcp/)"
+    ]
+  },
+  {
+    "file": "docs/platform_qualification/PQP-8/COMPLETION_REPORT.md",
+    "lines": 50,
+    "sample_links": [
+      "*See [GAP_AUDIT.md](./GAP_AUDIT.md) when complete.*"
+    ]
+  },
+  {
+    "file": "docs/platform_qualification/PQP-8/GAP_AUDIT.md",
+    "lines": 43,
+    "sample_links": [
+      "- [EXECUTION.md](./EXECUTION.md)"
+    ]
+  },
+  {
+    "file": "docs/platform_qualification/PQP-8/RC_CERTIFICATION.md",
+    "lines": 38,
+    "sample_links": []
+  },
+  {
+    "file": "docs/platform_qualification/PQP-8/EXECUTION.md",
+    "lines": 59,
+    "sample_links": [
+      "| Gap audit | [GAP_AUDIT.md](./GAP_AUDIT.md) |",
+      "| RC certification | [RC_CERTIFICATION.md](./RC_CERTIFICATION.md) |"
+    ]
+  },
+  {
+    "file": "docs/platform_qualification/PQP-4/COMPLETION_REPORT.md",
+    "lines": 10,
+    "sample_links": [
+      "[evidence/summary.json](./evidence/summary.json)"
+    ]
+  },
+  {
+    "file": "docs/platform_qualification/PQP-4/GAP_AUDIT.md",
+    "lines": 14,
+    "sample_links": []
+  },
+  {
+    "file": "docs/platform_qualification/PQP-4/RC_CERTIFICATION.md",
+    "lines": 9,
+    "sample_links": []
+  },
+  {
+    "file": "docs/platform_qualification/PQP-4/EXECUTION.md",
+    "lines": 27,
+    "sample_links": [
+      "[evidence/enterprise-readiness.json](./evidence/enterprise-readiness.json)"
+    ]
+  },
+  {
+    "file": "docs/platform_qualification/PQP-6/IMPLEMENTATION_REVIEW.md",
+    "lines": 467,
+    "sample_links": []
+  }
+]

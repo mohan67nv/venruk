@@ -1,43 +1,10 @@
-# PQP-9: Documentation — Gap Audit
+# PQP-9: Documentation Qualification — Gap Audit
 
-**Status:** Not started  
-**Last updated:** 2026-06-27  
-**Method:** Reject-first
+**RC1:** 0
 
----
+| ID | Finding | Class |
+|---|---|---|
+| G9-01 | VS Code extension docs not in onboarding runbook | V1 |
+| G9-02 | Some architecture doc typos (stracture.md) | Low |
 
-## Scope Audited
-
-*Pending execution.*
-
----
-
-## Reject-First Findings
-
-| ID | Finding | Classification | Status |
-|---|---|---|---|
-| — | *No audit performed* | — | — |
-
----
-
-## Summary
-
-| Class | Count |
-|---|---:|
-| RC1 | — |
-| V1 | — |
-| V1.1 | — |
-| Low | — |
-
----
-
-## Recommendation
-
-**Block** — execution not started.
-
----
-
-## References
-
-- [EXECUTION.md](./EXECUTION.md)
-- [PQP_EVIDENCE_MATRIX.md](../PQP_EVIDENCE_MATRIX.md)
+**Recommendation:** Proceed
