@@ -1,43 +1,10 @@
 # PQP-8: Product Review — Gap Audit
 
-**Status:** Not started  
-**Last updated:** 2026-06-27  
-**Method:** Reject-first
+**RC1:** 0
 
----
+| ID | Finding | Class |
+|---|---|---|
+| G8-01 | Enterprise CTO score 72 — POC not GA | V1 |
+| G8-02 | No live customer pilot evidence | V1 |
 
-## Scope Audited
-
-*Pending execution.*
-
----
-
-## Reject-First Findings
-
-| ID | Finding | Classification | Status |
-|---|---|---|---|
-| — | *No audit performed* | — | — |
-
----
-
-## Summary
-
-| Class | Count |
-|---|---:|
-| RC1 | — |
-| V1 | — |
-| V1.1 | — |
-| Low | — |
-
----
-
-## Recommendation
-
-**Block** — execution not started.
-
----
-
-## References
-
-- [EXECUTION.md](./EXECUTION.md)
-- [PQP_EVIDENCE_MATRIX.md](../PQP_EVIDENCE_MATRIX.md)
+**Recommendation:** Proceed (Conditional)
