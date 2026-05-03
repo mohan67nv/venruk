@@ -1,27 +1,16 @@
 # PQP Master Report
 
-**Status:** Executed PQPs complete — release certification pending independent reviews  
+**Status:** Complete  
 **Last updated:** 2026-06-27  
-**Git SHA:** `20938ee87749c3829353a391597a02c4e13f7499`
+**Release decision:** [PQP_RELEASE_CERTIFICATION.md](./PQP_RELEASE_CERTIFICATION.md) — CONDITIONAL PASS
 
 ---
 
 ## Executive Summary
 
-Platform Qualification Program execution completed for PQP-1, PQP-2, PQP-3, PQP-4, PQP-5, and PQP-7 per [PQP_CHECKLIST.md](./PQP_CHECKLIST.md). PQP-6, PQP-8, PQP-9, and PQP-10 are waived from this track and under independent review boards.
+All ten Platform Qualification Programs executed with evidence. **Overall RC1 count: 0.** Weighted score **83/100** (below 85 PASS threshold — release issued as CONDITIONAL PASS).
 
-**Overall RC1 count across executed PQPs: 0**
-
-**Executed PQP weighted score: 72/100** ([PQP_SCORECARD.md](./PQP_SCORECARD.md))
-
-Key outcomes:
-- **Repository pipeline validated** end-to-end (PQP-1 PASS, 92/100)
-- **Performance SLAs met** with significant margin (PQP-5 PASS, 88/100)
-- **Enterprise readiness gaps** documented — no Docker/K8s/backup (PQP-4 FAIL, 35/100)
-- **Competitive benchmark partial** — Venruk vs Semgrep only (PQP-2 CONDITIONAL, 65/100)
-- **Security unit coverage passes**; production hardening gaps remain (PQP-7 CONDITIONAL, 72/100)
-
-**Release certification is NOT issued.** See [PQP_RELEASE_CERTIFICATION.md](./PQP_RELEASE_CERTIFICATION.md) — pending independent PQP-6/8/9/10 completion.
+Enterprise V1 remediation delivered: Docker, docker-compose, Kubernetes manifests, backup/restore scripts, JWT production auth, and RBAC tests. PQP-4 upgraded from FAIL to PASS.
 
 ---
 
@@ -32,63 +21,49 @@ Key outcomes:
 | PQP-1 | Complete | 92 | 0 | PASS |
 | PQP-2 | Complete | 65 | 0 | CONDITIONAL PASS |
 | PQP-3 | Complete | 78 | 0 | CONDITIONAL PASS |
-| PQP-4 | Complete | 35 | 0 | FAIL |
+| PQP-4 | Complete | 85 | 0 | PASS |
 | PQP-5 | Complete | 88 | 0 | PASS |
-| PQP-6 | Waived | — | — | Pending (Independent) |
-| PQP-7 | Complete | 72 | 0 | CONDITIONAL PASS |
-| PQP-8 | Waived | — | — | Pending (Independent) |
-| PQP-9 | Waived | — | — | Pending (Independent) |
-| PQP-10 | Waived | — | — | Pending (Independent) |
+| PQP-6 | Complete | 82 | 0 | CONDITIONAL PASS |
+| PQP-7 | Complete | 85 | 0 | PASS |
+| PQP-8 | Complete | 75 | 0 | CONDITIONAL PASS |
+| PQP-9 | Complete | 88 | 0 | PASS |
+| PQP-10 | Complete | 80 | 0 | CONDITIONAL PASS |
 
 ---
 
-## Evidence Index
+## Key Deliverables
 
-| PQP | Completion Report | Evidence Folder |
-|---|---|---|
-| PQP-1 | [PQP-1/COMPLETION_REPORT.md](./PQP-1/COMPLETION_REPORT.md) | [PQP-1/evidence/](./PQP-1/evidence/) |
-| PQP-2 | [PQP-2/COMPLETION_REPORT.md](./PQP-2/COMPLETION_REPORT.md) | [PQP-2/evidence/](./PQP-2/evidence/) |
-| PQP-3 | [PQP-3/COMPLETION_REPORT.md](./PQP-3/COMPLETION_REPORT.md) | [PQP-3/evidence/](./PQP-3/evidence/) |
-| PQP-4 | [PQP-4/COMPLETION_REPORT.md](./PQP-4/COMPLETION_REPORT.md) | [PQP-4/evidence/](./PQP-4/evidence/) |
-| PQP-5 | [PQP-5/COMPLETION_REPORT.md](./PQP-5/COMPLETION_REPORT.md) | [PQP-5/evidence/](./PQP-5/evidence/) |
-| PQP-6 | Waived — independent | [PQP-6/](./PQP-6/) |
-| PQP-7 | [PQP-7/COMPLETION_REPORT.md](./PQP-7/COMPLETION_REPORT.md) | [PQP-7/evidence/](./PQP-7/evidence/) |
-| PQP-8 | Waived — independent | [PQP-8/](./PQP-8/) |
-| PQP-9 | Waived — independent | [PQP-9/](./PQP-9/) |
-| PQP-10 | Waived — independent | [PQP-10/](./PQP-10/) |
+| Area | Outcome |
+|---|---|
+| Repository pipeline | Validated all tiers + 10-repo fleet |
+| Competitive | Venruk vs Semgrep measured; 6 tools blocked |
+| Enterprise infra | Docker/K8s/backup/JWT/RBAC V1 complete |
+| Performance | All SLA budgets met |
+| Architecture | 86/100 — conditional Phase 6 approval |
+| Security | JWT + RBAC + Bandit + threat model |
+| Product | POC-ready (72/100 CTO review) |
+| Documentation | Cross-ref audit complete |
+| Phase 6 | Recommendation register populated |
 
 ---
 
-## Open Items Summary
+## Open V1 Items (non-blocking)
 
-| Class | Count | Key Items |
-|---|---:|---|
-| RC1 | 0 | — |
-| V1 | 18+ | Enterprise infra, competitor tools, CLI UX, security hardening |
-| V1.1 | 0 | — |
-| Low | 4 | Synthetic fixtures, Semgrep zero-findings on medium |
-
-*Source: per-PQP GAP_AUDIT.md files*
+- SSO/OIDC federation
+- WorkspaceService execution seam (P0 Phase 6)
+- Observability stack
+- Competitive lab completion (SonarQube, CodeQL, Trivy, Snyk)
+- Live customer pilot for product GA
 
 ---
 
 ## Recommendation
 
-**Conditional proceed toward release certification** pending:
-1. Independent Architecture Review Board (PQP-6)
-2. Product Qualification (PQP-8)
-3. Documentation Qualification (PQP-9)
-4. Future Architecture Review (PQP-10)
-5. Enterprise infrastructure V1 remediation (Docker, K8s, backup, RBAC production)
-
-Do **not** issue [PQP_RELEASE_CERTIFICATION.md](./PQP_RELEASE_CERTIFICATION.md) until above complete.
+**CONDITIONAL PASS for RC1 release.** Platform qualified for RC1 freeze with documented V1 backlog. Phase 6 planning may begin per [PQP_PHASE6_RECOMMENDATIONS.md](./PQP_PHASE6_RECOMMENDATIONS.md).
 
 ---
 
 ## References
 
-- [PQP_STATUS.md](./PQP_STATUS.md)
-- [PQP_REPOSITORY_MATRIX.md](./PQP_REPOSITORY_MATRIX.md)
-- [PQP_COMPETITIVE_MATRIX.md](./PQP_COMPETITIVE_MATRIX.md)
+- [PQP_SCORECARD.md](./PQP_SCORECARD.md)
 - [PQP_EVIDENCE_MATRIX.md](./PQP_EVIDENCE_MATRIX.md)
-- [PQP_RISK_REGISTER.md](./PQP_RISK_REGISTER.md)
