@@ -1,7 +1,7 @@
 import networkx as nx
 
-from codecto.core.models import ConfidenceLevel, Finding, FindingCategory, Location, ScanResult, Severity
-from codecto.intelligence.graph import EdgeType, KnowledgeGraph, NodeType
+from venruk.core.models import ConfidenceLevel, Finding, FindingCategory, Location, ScanResult, Severity
+from venruk.intelligence.graph import EdgeType, KnowledgeGraph, NodeType
 
 def test_graph_construction():
     kg = KnowledgeGraph()

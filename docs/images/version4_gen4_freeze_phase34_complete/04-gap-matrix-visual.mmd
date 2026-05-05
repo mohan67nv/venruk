@@ -1,0 +1,38 @@
+flowchart TB
+    subgraph matrix [Gap_Matrix_v4_Snapshot]
+        direction TB
+        M1["Phase 0: 80% — CI test gate pending"]
+        M2["Phase 1: 88% — ScanService persist"]
+        M3["Phase 2: 62% — GitHub Check, recommendations"]
+        M4["Phase 3: 92% FROZEN — Gen4 v2.0.0"]
+        M5["Phase 4: 68% — billing, JWKS SSO"]
+        M6["Phase 5: 8% — IDE repos, runtime bridge"]
+        M7["Phase 6: 3% — SOC2, pen test"]
+        M8["Overall: ~60% roadmap | Product score ~85/100"]
+    end
+
+    subgraph closed [Closed_This_Sprint]
+        C1[Google_Anthropic_Mistral_Providers]
+        C2[GitHub_GitLab_Integrations]
+        C3[PR_Copilot_PR_COMMENT]
+        C4[PostgreSQL_RLS_Tests]
+        C5[Jira_Connector]
+        C6[SSO_OIDC_Pilot]
+        C7[Gen4_Principal_Architect_SignOff]
+    end
+
+    subgraph open [Next_Priority]
+        O1[IDE_Extension_Repos]
+        O2[GitHub_Check_App]
+        O3[ScanService_Persist]
+        O4[Production_Billing]
+        O5[SOC2_Type_II]
+    end
+
+    closed --> M4
+    closed --> M5
+    open --> M3
+    open --> M6
+
+    style M4 fill:#d4edda,stroke:#28a745
+    style closed fill:#cce5ff,stroke:#004085

@@ -1,0 +1,13 @@
+{
+  "version": "v2",
+  "git_sha": "5439ed4f25d72be837b0571660ff56c222459314",
+  "timestamp": "2026-06-27T14:36:15.105909+00:00",
+  "categories": [
+    "architecture",
+    "infrastructure",
+    "implementation",
+    "enterprise"
+  ],
+  "models": {},
+  "status": "prepared"
+}

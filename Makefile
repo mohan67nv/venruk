@@ -2,7 +2,7 @@
 
 PYTHON := python3
 UV := uv
-VENV := codeCTO-env
+VENV := venruk-env
 
 help: ## Show this help message
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | \
@@ -25,7 +25,7 @@ test: ## Run tests
 	pytest tests/ -v --tb=short
 
 test-cov: ## Run tests with coverage
-	pytest tests/ -v --cov=src/codecto --cov-report=html --cov-report=term-missing
+	pytest tests/ -v --cov=src/venruk --cov-report=html --cov-report=term-missing
 
 test-unit: ## Run only unit tests
 	pytest tests/unit/ -v
@@ -46,7 +46,7 @@ format-check: ## Check code formatting
 	ruff format src/ tests/ --check
 
 typecheck: ## Run type checker
-	mypy src/codecto
+	mypy src/venruk
 
 check: lint format-check typecheck test ## Run all checks
 
@@ -57,8 +57,8 @@ clean: ## Clean build artifacts
 build: clean ## Build distribution packages
 	$(PYTHON) -m build
 
-scan: ## Run codecto on itself (dogfooding)
-	codecto scan
+scan: ## Run venruk on itself (dogfooding)
+	venruk scan
 
-scan-full: ## Run full codecto scan on itself
-	codecto scan --profile enterprise
+scan-full: ## Run full venruk scan on itself
+	venruk scan --profile enterprise

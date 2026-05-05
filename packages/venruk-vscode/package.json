@@ -1,0 +1,51 @@
+{
+  "name": "venruk-vscode",
+  "displayName": "Venruk Engineering Intelligence",
+  "description": "VS Code extension — MCP + EngineeringWorkspace + Review (Wave D)",
+  "version": "0.2.0",
+  "publisher": "venruk",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Other"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "venruk.openDashboard",
+        "title": "Venruk: Open Engineering Dashboard"
+      },
+      {
+        "command": "venruk.searchWorkspace",
+        "title": "Venruk: Search Workspace"
+      },
+      {
+        "command": "venruk.showReview",
+        "title": "Venruk: Show Review Summary"
+      },
+      {
+        "command": "venruk.explainFinding",
+        "title": "Venruk: Explain Finding"
+      },
+      {
+        "command": "venruk.analyzeImpact",
+        "title": "Venruk: Analyze Impact"
+      },
+      {
+        "command": "venruk.reachabilitySummary",
+        "title": "Venruk: Reachability Summary"
+      }
+    ]
+  },
+  "scripts": {
+    "compile": "tsc -p .",
+    "watch": "tsc -watch -p .",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.3.0"
+  }
+}

@@ -1,0 +1,26 @@
+flowchart LR
+    subgraph phase3 [Phase3_Complete]
+        P3A[GA10C_EvidenceResolver]
+        P3B[GA10D_ConversationSnapshot]
+        P3C[TF4_purge_scan]
+        P3D[TF5_PostgreSQL_pilot]
+        P3E[ComplianceReporter]
+    end
+
+    subgraph phase4 [Phase4_InProgress]
+        P4A[AutonomousEngine_v1]
+        P4B[Action_audit_trail]
+        P4C[SaaS_provision_SSO]
+        P4D[Benchmark_pilot]
+        P4E[Production_SaaS_billing]
+    end
+
+    subgraph pause [Must_Pause]
+        SOC2[SOC2_Type_II]
+        F500[F500_references]
+        Pen[Pen_test]
+        IDE[IDE_extensions]
+    end
+
+    phase3 --> phase4
+    phase4 -.-> pause

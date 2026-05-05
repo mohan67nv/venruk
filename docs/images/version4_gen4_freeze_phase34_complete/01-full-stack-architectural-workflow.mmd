@@ -1,0 +1,256 @@
+%%{init: {'flowchart': {'curve': 'basis', 'padding': 12, 'nodeSpacing': 30, 'rankSpacing': 40, 'htmlLabels': false}}}%%
+flowchart TB
+    subgraph users ["Users and CI"]
+        direction TB
+        Dev["Developer CLI"]
+        CI["GitHub Actions"]
+        GLCI["GitLab CI"]
+        IDE["IDE Extensions Phase 5"]
+        Buyer["Enterprise Buyer"]
+    end
+
+    subgraph surface ["Product Surface Layer"]
+        direction TB
+        CLI["venruk CLI"]
+        API["REST API v1"]
+        MCP["MCP Server"]
+        Dash["SaaS Dashboard"]
+        GHInt["GitHub PR Integration"]
+        GLInt["GitLab MR Integration"]
+    end
+
+    subgraph orchestration ["Orchestration Layer"]
+        direction TB
+        IRO["Intelligence Runtime Orchestrator"]
+        DP["Deployment Profile"]
+        PRGate["review-pr / release-check"]
+        PRCopilot["PR Copilot PR_COMMENT"]
+    end
+
+    subgraph write ["Write Plane"]
+        direction TB
+        ScanCmd["venruk scan"]
+        ScanSvc["Scan Service"]
+        Store["Intelligence Store"]
+        PGStore["PostgreSQL Store RLS"]
+        Audit["Audit Emitter"]
+    end
+
+    subgraph trust ["Trust Foundation TF-2 to TF-6"]
+        direction TB
+        RBAC["Identity RBAC TF-3"]
+        Sign["Signed Bundles TF-2"]
+        Enc["Encryption TF-4"]
+        Tenant["Tenant Isolation TF-5"]
+        Purge["GDPR Purge"]
+        AIDec["AI Decision Record TF-6"]
+    end
+
+    subgraph gen1 ["Gen1 Engineering Intelligence FROZEN"]
+        direction TB
+        Ctx["Intelligence Context Provider"]
+        G1Platform["Engineering Intelligence Platform"]
+        G1Orch["Orchestrator GA-7A"]
+        G1Memory["Repository Memory GA-7B"]
+        G1Cap["Capability Engine GA-7C"]
+        G1Explain["Explainability GA-7E"]
+        G1Impact["Impact Platform GA-7F"]
+    end
+
+    subgraph gen2 ["Gen2 Organization Fabric FROZEN"]
+        direction TB
+        G2Fabric["Engineering Intelligence Fabric"]
+        G2Registry["Repository Registry"]
+        G2OrgMem["Organization Memory"]
+        G2Search["Org Search and Query"]
+        G2Health["Organization Health"]
+    end
+
+    subgraph gen3 ["Gen3 Learning Fabric FROZEN"]
+        direction TB
+        G3Fabric["Learning Fabric"]
+        G3Snap["Snapshot Store"]
+        G3Timeline["Timeline Index"]
+        G3Pattern["Pattern Engine"]
+        G3Trend["Trend Engine"]
+        G3Evolution["Evolution Engine"]
+        G3Outcome["Outcome Engine"]
+    end
+
+    subgraph enterprise ["Enterprise Intelligence Layer"]
+        direction TB
+        PolicyEng["Policy Engine"]
+        ComplianceEng["Standards Compliance"]
+        FleetReg["Fleet Registry"]
+        FleetStale["Fleet Staleness CLI"]
+    end
+
+    subgraph gen4 ["Gen4 Copilot FROZEN v2"]
+        direction TB
+        G4Policy["Conversation Policy"]
+        G4Planner["Copilot Planner"]
+        G4CtxB["Context Builder and Cache"]
+        G4Skills["Skill Registry"]
+        G4Prompt["Prompt Assembler"]
+        G4Router["Model Router"]
+        G4Prov["Model Providers"]
+        G4Composer["Response Composer"]
+        G4Exec["Copilot Execution"]
+    end
+
+    subgraph gen5 ["Gen5 Autonomous Phase 4"]
+        direction TB
+        G5Auto["Autonomous Engine"]
+        G5Propose["Propose Approve Execute"]
+        G5Audit["Action Audit Trail"]
+        G5Jira["Jira Connector"]
+    end
+
+    subgraph saas ["SaaS Control Plane Phase 4"]
+        direction TB
+        SaaSProv["Tenant Provisioning"]
+        SaaSSSO["SSO OIDC Pilot"]
+        SaaSBench["Engineering Benchmark"]
+    end
+
+    subgraph parity ["Phase 5 and 6 Parity"]
+        direction TB
+        Runtime["Runtime Bridge"]
+        Market["Marketplace"]
+        SOC2["SOC2 Observation"]
+    end
+
+    Dev --> CLI
+    CI --> PRGate
+    GLCI --> PRGate
+    CI --> GHInt
+    GLCI --> GLInt
+    Buyer --> Dash
+    IDE --> MCP
+
+    CLI --> IRO
+    CLI --> ScanCmd
+    CLI --> PRGate
+    CLI --> G4Policy
+    API --> RBAC
+    MCP --> Store
+    Dash --> Store
+
+    DP --> IRO
+    IRO --> ScanCmd
+    ScanCmd --> ScanSvc
+    ScanSvc --> Store
+    Store --> PGStore
+    Store --> Audit
+    Store --> Ctx
+
+    PRGate --> ScanSvc
+    PRGate --> Store
+    PRGate --> PRCopilot
+    PRGate --> PolicyEng
+    PRCopilot --> GHInt
+    PRCopilot --> GLInt
+
+    Ctx --> G1Platform
+    G1Platform --> G1Orch
+    G1Orch --> G1Memory
+    G1Memory --> G1Cap
+    G1Cap --> G1Explain
+    G1Explain --> G1Impact
+
+    G1Impact --> G2Fabric
+    G2Fabric --> G2Registry
+    G2Registry --> G2OrgMem
+    G2OrgMem --> G2Search
+    G2Search --> G2Health
+    G2Registry --> FleetReg
+
+    G2Health --> G3Fabric
+    G3Fabric --> G3Snap
+    G3Snap --> G3Timeline
+    G3Timeline --> G3Pattern
+    G3Pattern --> G3Trend
+    G3Trend --> G3Evolution
+    G3Evolution --> G3Outcome
+
+    G1Platform --> G4CtxB
+    G2Health --> G4CtxB
+    G3Outcome --> G4CtxB
+
+    G4Policy --> G4Planner
+    G4Planner --> G4CtxB
+    G4CtxB --> G4Skills
+    G4Skills --> G4Prompt
+    G4Prompt --> G4Router
+    G4Router --> G4Prov
+    G4Prov --> G4Composer
+    G4Composer --> G4Exec
+    G4Exec --> G3Snap
+
+    G1Platform --> PolicyEng
+    G1Platform --> ComplianceEng
+    API --> PolicyEng
+    API --> ComplianceEng
+    API --> FleetReg
+    FleetReg --> FleetStale
+
+    G4Exec --> G5Auto
+    G5Auto --> G5Propose
+    G5Propose --> G5Audit
+    G5Auto --> G5Jira
+    G5Auto --> SaaSProv
+    SaaSProv --> Dash
+    SaaSSSO --> RBAC
+
+    RBAC -.-> Store
+    RBAC -.-> API
+    Sign -.-> Store
+    Enc -.-> Store
+    Tenant -.-> PGStore
+    Purge -.-> Store
+    AIDec -.-> G4Exec
+    Runtime -.-> G2Fabric
+    Market -.-> CLI
+    SOC2 -.-> RBAC
+
+    classDef users fill:#ede9fe,stroke:#7c3aed,color:#4c1d95
+    classDef surface fill:#e0e7ff,stroke:#4338ca,color:#312e81
+    classDef orch fill:#ccfbf1,stroke:#0d9488,color:#134e4a
+    classDef write fill:#fef3c7,stroke:#b45309,color:#78350f
+    classDef trust fill:#fef08a,stroke:#eab308,color:#713f12
+    classDef gen1 fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef gen2 fill:#bfdbfe,stroke:#1d4ed8,color:#1e3a8a
+    classDef gen3 fill:#93c5fd,stroke:#1e40af,color:#1e3a8a
+    classDef enterprise fill:#cffafe,stroke:#0891b2,color:#164e63
+    classDef gen4 fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef gen5 fill:#ffedd5,stroke:#ea580c,color:#7c2d12
+    classDef saas fill:#fef9c3,stroke:#ca8a04,color:#713f12
+    classDef parity fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+
+    class Dev,CI,GLCI,IDE,Buyer users
+    class CLI,API,MCP,Dash,GHInt,GLInt surface
+    class IRO,DP,PRGate,PRCopilot orch
+    class ScanCmd,ScanSvc,Store,PGStore,Audit write
+    class RBAC,Sign,Enc,Tenant,Purge,AIDec trust
+    class Ctx,G1Platform,G1Orch,G1Memory,G1Cap,G1Explain,G1Impact gen1
+    class G2Fabric,G2Registry,G2OrgMem,G2Search,G2Health gen2
+    class G3Fabric,G3Snap,G3Timeline,G3Pattern,G3Trend,G3Evolution,G3Outcome gen3
+    class PolicyEng,ComplianceEng,FleetReg,FleetStale enterprise
+    class G4Policy,G4Planner,G4CtxB,G4Skills,G4Prompt,G4Router,G4Prov,G4Composer,G4Exec gen4
+    class G5Auto,G5Propose,G5Audit,G5Jira gen5
+    class SaaSProv,SaaSSSO,SaaSBench saas
+    class Runtime,Market,SOC2 parity
+
+    style users fill:#f5f3ff,stroke:#7c3aed
+    style surface fill:#eef2ff,stroke:#4338ca
+    style orchestration fill:#f0fdfa,stroke:#0d9488
+    style write fill:#fffbeb,stroke:#b45309
+    style trust fill:#fefce8,stroke:#eab308
+    style gen1 fill:#eff6ff,stroke:#2563eb
+    style gen2 fill:#eff6ff,stroke:#1d4ed8
+    style gen3 fill:#eff6ff,stroke:#1e40af
+    style enterprise fill:#ecfeff,stroke:#0891b2
+    style gen4 fill:#f0fdf4,stroke:#16a34a
+    style gen5 fill:#fff7ed,stroke:#ea580c
+    style saas fill:#fefce8,stroke:#ca8a04
+    style parity fill:#fef2f2,stroke:#dc2626

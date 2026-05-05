@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from codecto.core.discovery import discover_project
+from venruk.core.discovery import discover_project
 
 
 class TestDiscovery:

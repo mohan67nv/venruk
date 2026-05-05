@@ -1,0 +1,14 @@
+flowchart LR
+    W1[W-E1 ScanService persist]
+    W2[W-E2 Dashboard]
+    W3[W-E3 Fabric inject]
+    W4[W-E4 Outcomes webhooks]
+    W5[W-E5 Gen3 cron]
+    W6[W-E6 Store RBAC]
+
+    W1 --> W2
+    W1 --> W6
+    W3 --> W2
+    W4 --> W5
+    W2 --> P5[P5-E6 Dashboard]
+    W1 --> P6[P6-E1 Scale]

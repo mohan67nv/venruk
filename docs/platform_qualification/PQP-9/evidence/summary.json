@@ -1,0 +1,18 @@
+{
+  "timestamp": "2026-06-27T13:46:05.757873+00:00",
+  "xref_sample_count": 98,
+  "consistency": {
+    "pqp_docs_count": 85,
+    "architecture_docs": 92,
+    "onboarding_smoke_ok": true
+  },
+  "api_routes": {
+    "label": "api-route-count",
+    "command": "/home/mnvgowda/MNVProjects/codeCTO/.venv/bin/python -c from venruk.api.server import create_api_app; app=create_api_app(); print(len(app.routes))",
+    "exit_code": 0,
+    "duration_s": 1.068,
+    "timestamp": "2026-06-27T13:46:02.074215+00:00",
+    "stdout_path": "PQP-9/evidence/api-docs/api-route-count.stdout.txt",
+    "stderr_path": "PQP-9/evidence/api-docs/api-route-count.stderr.txt"
+  }
+}

@@ -1,5 +1,5 @@
-# Example CodeCTO configuration
-# Place this file as .codecto.yml in your project root
+# Example Venruk configuration
+# Place this file as .venruk.yml in your project root
 
 version: "1"
 

@@ -4,8 +4,8 @@ Unit tests for Phase 2 Secrets Scanner:
 - Shannon Entropy analysis
 """
 
-from codecto.scanners.secrets.entropy import calculate_shannon_entropy, is_high_entropy
-from codecto.scanners.secrets.patterns import PATTERNS
+from venruk.scanners.secrets.entropy import calculate_shannon_entropy, is_high_entropy
+from venruk.scanners.secrets.patterns import PATTERNS
 
 
 class TestShannonEntropy:

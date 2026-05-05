@@ -1,0 +1,36 @@
+{
+  "category": "architecture",
+  "checks": {
+    "platform_boundary_tests": {
+      "command": "/home/mnvgowda/MNVProjects/codeCTO/.venv/bin/python -m pytest tests/unit/platform/core/ -q --tb=short",
+      "exit_code": 0,
+      "stdout": "........................................................................ [ 31%]\n........................................................................ [ 62%]\n........................................................................ [ 93%]\n................                                                         [100%]\n",
+      "stderr": "",
+      "duration_s": 3.12119
+    },
+    "pipeline_integration": {
+      "command": "/home/mnvgowda/MNVProjects/codeCTO/.venv/bin/python -m pytest tests/integration/test_intelligence_pipeline.py -q --tb=short",
+      "exit_code": 0,
+      "stdout": ".....                                                                    [100%]\n",
+      "stderr": "",
+      "duration_s": 2.022454
+    }
+  },
+  "frozen_doc_refs": [
+    {
+      "path": "docs/architecture/00-platform/PLATFORM_STATUS.md",
+      "exists": true,
+      "lines": 320
+    },
+    {
+      "path": "docs/architecture/00-platform/PHASE_STATUS.md",
+      "exists": true,
+      "lines": 48
+    },
+    {
+      "path": "docs/architecture/00-platform/BUILD_STATUS_GAP_MATRIX.md",
+      "exists": true,
+      "lines": 361
+    }
+  ]
+}

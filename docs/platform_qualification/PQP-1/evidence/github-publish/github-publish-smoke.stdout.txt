@@ -1,0 +1,28 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/mnvgowda/MNVProjects/codeCTO
+configfile: pyproject.toml
+plugins: anyio-4.14.0
+collected 1 item
+
+tests/unit/workflow/test_workflow_publishers.py .                        [100%]
+
+=============================== warnings summary ===============================
+tests/unit/workflow/test_workflow_publishers.py::test_publish_registry_covers_providers
+tests/unit/workflow/test_workflow_publishers.py::test_publish_registry_covers_providers
+tests/unit/workflow/test_workflow_publishers.py::test_publish_registry_covers_providers
+tests/unit/workflow/test_workflow_publishers.py::test_publish_registry_covers_providers
+tests/unit/workflow/test_workflow_publishers.py::test_publish_registry_covers_providers
+  /home/mnvgowda/MNVProjects/codeCTO/.venv/lib/python3.12/site-packages/pathspec/pathspec.py:326: DeprecationWarning: GitWildMatchPattern ('gitwildmatch') is deprecated. Use 'gitignore' for GitIgnoreBasicPattern or GitIgnoreSpecPattern instead.
+    patterns = [use_factory(__line) for __line in lines if __line]  # type: ignore[arg-type]
+
+tests/unit/workflow/test_workflow_publishers.py::test_publish_registry_covers_providers
+tests/unit/workflow/test_workflow_publishers.py::test_publish_registry_covers_providers
+tests/unit/workflow/test_workflow_publishers.py::test_publish_registry_covers_providers
+tests/unit/workflow/test_workflow_publishers.py::test_publish_registry_covers_providers
+tests/unit/workflow/test_workflow_publishers.py::test_publish_registry_covers_providers
+  /home/mnvgowda/MNVProjects/codeCTO/.venv/lib/python3.12/site-packages/pathspec/pattern.py:125: DeprecationWarning: GitWildMatchPattern ('gitwildmatch') is deprecated. Use 'gitignore' for GitIgnoreBasicPattern or GitIgnoreSpecPattern instead.
+    raw_regex, include = self.pattern_to_regex(pattern)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 1 passed, 10 warnings in 1.59s ========================

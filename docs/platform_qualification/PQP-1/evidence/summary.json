@@ -1,0 +1,462 @@
+{
+  "timestamp": "2026-06-27T12:51:53.627942+00:00",
+  "git_sha": "20938ee87749c3829353a391597a02c4e13f7499",
+  "fixtures": {
+    "small-python-app": {
+      "tier": "small",
+      "run": {
+        "label": "small-python-app-pipeline",
+        "command": "/home/mnvgowda/MNVProjects/codeCTO/.venv/bin/python -c \nimport json, sys, os, logging\nfrom pathlib import Path\nos.environ[\"VENRUK_LOG_LEVEL\"] = \"ERROR\"\nlogging.disable(logging.CRITICAL)\nsys.path.insert(0, \"/home/mnvgowda/MNVProjects/codeCTO/src\")\nroot = Path(\"/home/mnvgowda/MNVProjects/codeCTO/docs/platform_qualification/fixtures/small-python-app\")\nfrom venruk.app.scan_service import ScanService\nfrom venruk.specialists import SpecialistAnalysisPipeline\nfrom venruk.governance import GovernancePipeline\nfrom venruk.workflow import create_review\nfrom venruk.workspace import create_workspace\nfrom venruk.core.models import ScanMode\nfrom venruk.store import StoreFactory\nimport time\n\nt0 = time.perf_counter()\nscan_svc = ScanService(root_path=root)\nscan = scan_svc.scan(scan_mode=ScanMode.QUICK, persist=True)\nt_scan = time.perf_counter() - t0\nstore = StoreFactory.create(root)\nstored = store.load_scan(scan.scan_id)\nt_store = time.perf_counter() - t0\nspec = SpecialistAnalysisPipeline().run(scan, repo_id=root.name, root_path=str(root))\nt_spec = time.perf_counter() - t0\ngov = GovernancePipeline().run(spec)\nt_gov = time.perf_counter() - t0\nreview = create_review(scan, gov)\nt_rev = time.perf_counter() - t0\nws = create_workspace(root, persist=False, notify_runtime=False)\nt_ws = time.perf_counter() - t0\nout = {\n    \"scan_id\": scan.scan_id,\n    \"finding_count\": len(scan.findings),\n    \"critical\": scan.critical_count,\n    \"high\": scan.high_count,\n    \"stored_scan_id\": stored.scan_id if stored else None,\n    \"store_ok\": stored is not None,\n    \"review_id\": review.review_id if review else None,\n    \"review_status\": review.status.value if review else None,\n    \"workspace_id\": ws.workspace_id,\n    \"dashboard_count\": len(ws.dashboards),\n    \"timings_s\": {\n        \"scan\": round(t_scan, 3),\n        \"store\": round(t_store - t_scan, 3),\n        \"specialist\": round(t_spec - t_store, 3),\n        \"governance\": round(t_gov - t_spec, 3),\n        \"review\": round(t_rev - t_gov, 3),\n        \"workspace\": round(t_ws - t_rev, 3),\n        \"total\": round(t_ws, 3),\n    },\n}\nprint(json.dumps(out))\n",
+        "exit_code": 0,
+        "duration_s": 1.281,
+        "timestamp": "2026-06-27T12:51:54.912403+00:00",
+        "stdout_path": "PQP-1/evidence/small-repo/small-python-app-pipeline.stdout.txt",
+        "stderr_path": "PQP-1/evidence/small-repo/small-python-app-pipeline.stderr.txt"
+      },
+      "pipeline": {
+        "scan_id": "23251b57",
+        "finding_count": 6,
+        "critical": 3,
+        "high": 2,
+        "stored_scan_id": "23251b57",
+        "store_ok": true,
+        "review_id": "review.15e52b36672ffd1a",
+        "review_status": "block",
+        "workspace_id": "workspace.4c13423905b1bb94",
+        "dashboard_count": 9,
+        "timings_s": {
+          "scan": 0.464,
+          "store": 0.001,
+          "specialist": 0.001,
+          "governance": 0.002,
+          "review": 0.0,
+          "workspace": 0.074,
+          "total": 0.543
+        }
+      }
+    },
+    "medium-python-app": {
+      "tier": "medium",
+      "run": {
+        "label": "medium-python-app-pipeline",
+        "command": "/home/mnvgowda/MNVProjects/codeCTO/.venv/bin/python -c \nimport json, sys, os, logging\nfrom pathlib import Path\nos.environ[\"VENRUK_LOG_LEVEL\"] = \"ERROR\"\nlogging.disable(logging.CRITICAL)\nsys.path.insert(0, \"/home/mnvgowda/MNVProjects/codeCTO/src\")\nroot = Path(\"/home/mnvgowda/MNVProjects/codeCTO/docs/platform_qualification/fixtures/medium-python-app\")\nfrom venruk.app.scan_service import ScanService\nfrom venruk.specialists import SpecialistAnalysisPipeline\nfrom venruk.governance import GovernancePipeline\nfrom venruk.workflow import create_review\nfrom venruk.workspace import create_workspace\nfrom venruk.core.models import ScanMode\nfrom venruk.store import StoreFactory\nimport time\n\nt0 = time.perf_counter()\nscan_svc = ScanService(root_path=root)\nscan = scan_svc.scan(scan_mode=ScanMode.QUICK, persist=True)\nt_scan = time.perf_counter() - t0\nstore = StoreFactory.create(root)\nstored = store.load_scan(scan.scan_id)\nt_store = time.perf_counter() - t0\nspec = SpecialistAnalysisPipeline().run(scan, repo_id=root.name, root_path=str(root))\nt_spec = time.perf_counter() - t0\ngov = GovernancePipeline().run(spec)\nt_gov = time.perf_counter() - t0\nreview = create_review(scan, gov)\nt_rev = time.perf_counter() - t0\nws = create_workspace(root, persist=False, notify_runtime=False)\nt_ws = time.perf_counter() - t0\nout = {\n    \"scan_id\": scan.scan_id,\n    \"finding_count\": len(scan.findings),\n    \"critical\": scan.critical_count,\n    \"high\": scan.high_count,\n    \"stored_scan_id\": stored.scan_id if stored else None,\n    \"store_ok\": stored is not None,\n    \"review_id\": review.review_id if review else None,\n    \"review_status\": review.status.value if review else None,\n    \"workspace_id\": ws.workspace_id,\n    \"dashboard_count\": len(ws.dashboards),\n    \"timings_s\": {\n        \"scan\": round(t_scan, 3),\n        \"store\": round(t_store - t_scan, 3),\n        \"specialist\": round(t_spec - t_store, 3),\n        \"governance\": round(t_gov - t_spec, 3),\n        \"review\": round(t_rev - t_gov, 3),\n        \"workspace\": round(t_ws - t_rev, 3),\n        \"total\": round(t_ws, 3),\n    },\n}\nprint(json.dumps(out))\n",
+        "exit_code": 0,
+        "duration_s": 2.417,
+        "timestamp": "2026-06-27T12:52:00.036885+00:00",
+        "stdout_path": "PQP-1/evidence/medium-repo/medium-python-app-pipeline.stdout.txt",
+        "stderr_path": "PQP-1/evidence/medium-repo/medium-python-app-pipeline.stderr.txt"
+      },
+      "pipeline": {
+        "scan_id": "5bdc9808",
+        "finding_count": 2,
+        "critical": 1,
+        "high": 1,
+        "stored_scan_id": "5bdc9808",
+        "store_ok": true,
+        "review_id": "review.1ee0cdc1bed301bb",
+        "review_status": "approval_required",
+        "workspace_id": "workspace.40897d3dfe13e04f",
+        "dashboard_count": 9,
+        "timings_s": {
+          "scan": 0.713,
+          "store": 0.002,
+          "specialist": 0.002,
+          "governance": 0.002,
+          "review": 0.0,
+          "workspace": 0.217,
+          "total": 0.936
+        }
+      }
+    },
+    "large-python-app": {
+      "tier": "large",
+      "run": {
+        "label": "large-python-app-pipeline",
+        "command": "/home/mnvgowda/MNVProjects/codeCTO/.venv/bin/python -c \nimport json, sys, os, logging\nfrom pathlib import Path\nos.environ[\"VENRUK_LOG_LEVEL\"] = \"ERROR\"\nlogging.disable(logging.CRITICAL)\nsys.path.insert(0, \"/home/mnvgowda/MNVProjects/codeCTO/src\")\nroot = Path(\"/home/mnvgowda/MNVProjects/codeCTO/docs/platform_qualification/fixtures/large-python-app\")\nfrom venruk.app.scan_service import ScanService\nfrom venruk.specialists import SpecialistAnalysisPipeline\nfrom venruk.governance import GovernancePipeline\nfrom venruk.workflow import create_review\nfrom venruk.workspace import create_workspace\nfrom venruk.core.models import ScanMode\nfrom venruk.store import StoreFactory\nimport time\n\nt0 = time.perf_counter()\nscan_svc = ScanService(root_path=root)\nscan = scan_svc.scan(scan_mode=ScanMode.QUICK, persist=True)\nt_scan = time.perf_counter() - t0\nstore = StoreFactory.create(root)\nstored = store.load_scan(scan.scan_id)\nt_store = time.perf_counter() - t0\nspec = SpecialistAnalysisPipeline().run(scan, repo_id=root.name, root_path=str(root))\nt_spec = time.perf_counter() - t0\ngov = GovernancePipeline().run(spec)\nt_gov = time.perf_counter() - t0\nreview = create_review(scan, gov)\nt_rev = time.perf_counter() - t0\nws = create_workspace(root, persist=False, notify_runtime=False)\nt_ws = time.perf_counter() - t0\nout = {\n    \"scan_id\": scan.scan_id,\n    \"finding_count\": len(scan.findings),\n    \"critical\": scan.critical_count,\n    \"high\": scan.high_count,\n    \"stored_scan_id\": stored.scan_id if stored else None,\n    \"store_ok\": stored is not None,\n    \"review_id\": review.review_id if review else None,\n    \"review_status\": review.status.value if review else None,\n    \"workspace_id\": ws.workspace_id,\n    \"dashboard_count\": len(ws.dashboards),\n    \"timings_s\": {\n        \"scan\": round(t_scan, 3),\n        \"store\": round(t_store - t_scan, 3),\n        \"specialist\": round(t_spec - t_store, 3),\n        \"governance\": round(t_gov - t_spec, 3),\n        \"review\": round(t_rev - t_gov, 3),\n        \"workspace\": round(t_ws - t_rev, 3),\n        \"total\": round(t_ws, 3),\n    },\n}\nprint(json.dumps(out))\n",
+        "exit_code": 0,
+        "duration_s": 3.108,
+        "timestamp": "2026-06-27T12:52:07.217237+00:00",
+        "stdout_path": "PQP-1/evidence/large-repo/large-python-app-pipeline.stdout.txt",
+        "stderr_path": "PQP-1/evidence/large-repo/large-python-app-pipeline.stderr.txt"
+      },
+      "pipeline": {
+        "scan_id": "5214e17b",
+        "finding_count": 0,
+        "critical": 0,
+        "high": 0,
+        "stored_scan_id": "5214e17b",
+        "store_ok": true,
+        "review_id": "review.76d2e24f89dda585",
+        "review_status": "pass",
+        "workspace_id": "workspace.64ff335fa5ec475d",
+        "dashboard_count": 9,
+        "timings_s": {
+          "scan": 1.525,
+          "store": 0.001,
+          "specialist": 0.001,
+          "governance": 0.001,
+          "review": 0.0,
+          "workspace": 0.421,
+          "total": 1.95
+        }
+      }
+    },
+    "monorepo-mixed": {
+      "tier": "monorepo",
+      "run": {
+        "label": "monorepo-mixed-pipeline",
+        "command": "/home/mnvgowda/MNVProjects/codeCTO/.venv/bin/python -c \nimport json, sys, os, logging\nfrom pathlib import Path\nos.environ[\"VENRUK_LOG_LEVEL\"] = \"ERROR\"\nlogging.disable(logging.CRITICAL)\nsys.path.insert(0, \"/home/mnvgowda/MNVProjects/codeCTO/src\")\nroot = Path(\"/home/mnvgowda/MNVProjects/codeCTO/docs/platform_qualification/fixtures/monorepo-mixed\")\nfrom venruk.app.scan_service import ScanService\nfrom venruk.specialists import SpecialistAnalysisPipeline\nfrom venruk.governance import GovernancePipeline\nfrom venruk.workflow import create_review\nfrom venruk.workspace import create_workspace\nfrom venruk.core.models import ScanMode\nfrom venruk.store import StoreFactory\nimport time\n\nt0 = time.perf_counter()\nscan_svc = ScanService(root_path=root)\nscan = scan_svc.scan(scan_mode=ScanMode.QUICK, persist=True)\nt_scan = time.perf_counter() - t0\nstore = StoreFactory.create(root)\nstored = store.load_scan(scan.scan_id)\nt_store = time.perf_counter() - t0\nspec = SpecialistAnalysisPipeline().run(scan, repo_id=root.name, root_path=str(root))\nt_spec = time.perf_counter() - t0\ngov = GovernancePipeline().run(spec)\nt_gov = time.perf_counter() - t0\nreview = create_review(scan, gov)\nt_rev = time.perf_counter() - t0\nws = create_workspace(root, persist=False, notify_runtime=False)\nt_ws = time.perf_counter() - t0\nout = {\n    \"scan_id\": scan.scan_id,\n    \"finding_count\": len(scan.findings),\n    \"critical\": scan.critical_count,\n    \"high\": scan.high_count,\n    \"stored_scan_id\": stored.scan_id if stored else None,\n    \"store_ok\": stored is not None,\n    \"review_id\": review.review_id if review else None,\n    \"review_status\": review.status.value if review else None,\n    \"workspace_id\": ws.workspace_id,\n    \"dashboard_count\": len(ws.dashboards),\n    \"timings_s\": {\n        \"scan\": round(t_scan, 3),\n        \"store\": round(t_store - t_scan, 3),\n        \"specialist\": round(t_spec - t_store, 3),\n        \"governance\": round(t_gov - t_spec, 3),\n        \"review\": round(t_rev - t_gov, 3),\n        \"workspace\": round(t_ws - t_rev, 3),\n        \"total\": round(t_ws, 3),\n    },\n}\nprint(json.dumps(out))\n",
+        "exit_code": 0,
+        "duration_s": 1.464,
+        "timestamp": "2026-06-27T12:52:11.553632+00:00",
+        "stdout_path": "PQP-1/evidence/monorepo/monorepo-mixed-pipeline.stdout.txt",
+        "stderr_path": "PQP-1/evidence/monorepo/monorepo-mixed-pipeline.stderr.txt"
+      },
+      "pipeline": {
+        "scan_id": "dc1cedc5",
+        "finding_count": 6,
+        "critical": 3,
+        "high": 3,
+        "stored_scan_id": "dc1cedc5",
+        "store_ok": true,
+        "review_id": "review.b89e98364c5b52e8",
+        "review_status": "block",
+        "workspace_id": "workspace.8b399fd08dbf69c3",
+        "dashboard_count": 9,
+        "timings_s": {
+          "scan": 0.56,
+          "store": 0.001,
+          "specialist": 0.002,
+          "governance": 0.003,
+          "review": 0.0,
+          "workspace": 0.187,
+          "total": 0.753
+        }
+      }
+    }
+  },
+  "fleet": {
+    "repo_count": 10,
+    "total_duration_s": 17.488,
+    "repos": {
+      "53f8d821": {
+        "scan_id": "53f8d821",
+        "finding_count": 2,
+        "critical": 1,
+        "high": 1,
+        "stored_scan_id": "53f8d821",
+        "store_ok": true,
+        "review_id": "review.7d21180fc1545b5e",
+        "review_status": "approval_required",
+        "workspace_id": "workspace.f5b570717c1104ef",
+        "dashboard_count": 9,
+        "timings_s": {
+          "scan": 0.999,
+          "store": 0.002,
+          "specialist": 0.004,
+          "governance": 0.004,
+          "review": 0.001,
+          "workspace": 0.167,
+          "total": 1.177
+        }
+      },
+      "e96921cc": {
+        "scan_id": "e96921cc",
+        "finding_count": 2,
+        "critical": 1,
+        "high": 1,
+        "stored_scan_id": "e96921cc",
+        "store_ok": true,
+        "review_id": "review.70f3cf4305f527cd",
+        "review_status": "approval_required",
+        "workspace_id": "workspace.8167cffad7869016",
+        "dashboard_count": 9,
+        "timings_s": {
+          "scan": 0.505,
+          "store": 0.001,
+          "specialist": 0.001,
+          "governance": 0.002,
+          "review": 0.0,
+          "workspace": 0.082,
+          "total": 0.591
+        }
+      },
+      "d82e30f3": {
+        "scan_id": "d82e30f3",
+        "finding_count": 2,
+        "critical": 1,
+        "high": 1,
+        "stored_scan_id": "d82e30f3",
+        "store_ok": true,
+        "review_id": "review.e88c8f4ef5403094",
+        "review_status": "approval_required",
+        "workspace_id": "workspace.086ffdc53d1d0f3f",
+        "dashboard_count": 9,
+        "timings_s": {
+          "scan": 0.463,
+          "store": 0.001,
+          "specialist": 0.001,
+          "governance": 0.002,
+          "review": 0.0,
+          "workspace": 0.079,
+          "total": 0.545
+        }
+      },
+      "86b97504": {
+        "scan_id": "86b97504",
+        "finding_count": 2,
+        "critical": 1,
+        "high": 1,
+        "stored_scan_id": "86b97504",
+        "store_ok": true,
+        "review_id": "review.cabb4b35fbd650bb",
+        "review_status": "approval_required",
+        "workspace_id": "workspace.5c30690625e8a657",
+        "dashboard_count": 9,
+        "timings_s": {
+          "scan": 0.926,
+          "store": 0.001,
+          "specialist": 0.002,
+          "governance": 0.002,
+          "review": 0.0,
+          "workspace": 0.11,
+          "total": 1.041
+        }
+      },
+      "7a4542fd": {
+        "scan_id": "7a4542fd",
+        "finding_count": 2,
+        "critical": 1,
+        "high": 1,
+        "stored_scan_id": "7a4542fd",
+        "store_ok": true,
+        "review_id": "review.23a592a168ad4766",
+        "review_status": "approval_required",
+        "workspace_id": "workspace.6888380cc3d16410",
+        "dashboard_count": 9,
+        "timings_s": {
+          "scan": 0.414,
+          "store": 0.001,
+          "specialist": 0.001,
+          "governance": 0.001,
+          "review": 0.0,
+          "workspace": 0.078,
+          "total": 0.495
+        }
+      },
+      "c41cc595": {
+        "scan_id": "c41cc595",
+        "finding_count": 2,
+        "critical": 1,
+        "high": 1,
+        "stored_scan_id": "c41cc595",
+        "store_ok": true,
+        "review_id": "review.dcaa575dfd1a870d",
+        "review_status": "approval_required",
+        "workspace_id": "workspace.5829f5e18195980f",
+        "dashboard_count": 9,
+        "timings_s": {
+          "scan": 0.684,
+          "store": 0.001,
+          "specialist": 0.008,
+          "governance": 0.006,
+          "review": 0.0,
+          "workspace": 0.173,
+          "total": 0.873
+        }
+      },
+      "8ea58772": {
+        "scan_id": "8ea58772",
+        "finding_count": 2,
+        "critical": 1,
+        "high": 1,
+        "stored_scan_id": "8ea58772",
+        "store_ok": true,
+        "review_id": "review.5b566cb904c17c39",
+        "review_status": "approval_required",
+        "workspace_id": "workspace.82ad9954841180e1",
+        "dashboard_count": 9,
+        "timings_s": {
+          "scan": 0.392,
+          "store": 0.001,
+          "specialist": 0.001,
+          "governance": 0.002,
+          "review": 0.0,
+          "workspace": 0.072,
+          "total": 0.469
+        }
+      },
+      "d7bda69a": {
+        "scan_id": "d7bda69a",
+        "finding_count": 2,
+        "critical": 1,
+        "high": 1,
+        "stored_scan_id": "d7bda69a",
+        "store_ok": true,
+        "review_id": "review.7f4446fa6fa70411",
+        "review_status": "approval_required",
+        "workspace_id": "workspace.1be991ca5ccf3e4b",
+        "dashboard_count": 9,
+        "timings_s": {
+          "scan": 0.701,
+          "store": 0.001,
+          "specialist": 0.002,
+          "governance": 0.002,
+          "review": 0.0,
+          "workspace": 0.109,
+          "total": 0.815
+        }
+      },
+      "ddb8ab6f": {
+        "scan_id": "ddb8ab6f",
+        "finding_count": 2,
+        "critical": 1,
+        "high": 1,
+        "stored_scan_id": "ddb8ab6f",
+        "store_ok": true,
+        "review_id": "review.cd9590ed55c7040b",
+        "review_status": "approval_required",
+        "workspace_id": "workspace.f2d22975c83fe034",
+        "dashboard_count": 9,
+        "timings_s": {
+          "scan": 0.651,
+          "store": 0.001,
+          "specialist": 0.002,
+          "governance": 0.003,
+          "review": 0.0,
+          "workspace": 0.101,
+          "total": 0.758
+        }
+      },
+      "3614e67a": {
+        "scan_id": "3614e67a",
+        "finding_count": 2,
+        "critical": 1,
+        "high": 1,
+        "stored_scan_id": "3614e67a",
+        "store_ok": true,
+        "review_id": "review.70545b548aa65768",
+        "review_status": "approval_required",
+        "workspace_id": "workspace.518d39c0285d672c",
+        "dashboard_count": 9,
+        "timings_s": {
+          "scan": 0.777,
+          "store": 0.001,
+          "specialist": 0.003,
+          "governance": 0.004,
+          "review": 0.0,
+          "workspace": 0.183,
+          "total": 0.969
+        }
+      }
+    }
+  },
+  "github_publish": {
+    "run": {
+      "label": "github-publish-smoke",
+      "command": "/home/mnvgowda/MNVProjects/codeCTO/.venv/bin/python -m pytest tests/unit/workflow/test_workflow_publishers.py::test_publish_registry_covers_providers -v",
+      "exit_code": 0,
+      "duration_s": 2.697,
+      "timestamp": "2026-06-27T12:52:34.608520+00:00",
+      "stdout_path": "PQP-1/evidence/github-publish/github-publish-smoke.stdout.txt",
+      "stderr_path": "PQP-1/evidence/github-publish/github-publish-smoke.stderr.txt"
+    },
+    "note": "Smoke via publisher registry without live token (posted=False expected)"
+  },
+  "pipeline_trace": {
+    "pipeline_stages": [
+      "scan",
+      "store",
+      "specialist",
+      "governance",
+      "review",
+      "workspace"
+    ],
+    "fixtures": {
+      "small-python-app": {
+        "scan_id": "23251b57",
+        "finding_count": 6,
+        "critical": 3,
+        "high": 2,
+        "stored_scan_id": "23251b57",
+        "store_ok": true,
+        "review_id": "review.15e52b36672ffd1a",
+        "review_status": "block",
+        "workspace_id": "workspace.4c13423905b1bb94",
+        "dashboard_count": 9,
+        "timings_s": {
+          "scan": 0.464,
+          "store": 0.001,
+          "specialist": 0.001,
+          "governance": 0.002,
+          "review": 0.0,
+          "workspace": 0.074,
+          "total": 0.543
+        }
+      },
+      "medium-python-app": {
+        "scan_id": "5bdc9808",
+        "finding_count": 2,
+        "critical": 1,
+        "high": 1,
+        "stored_scan_id": "5bdc9808",
+        "store_ok": true,
+        "review_id": "review.1ee0cdc1bed301bb",
+        "review_status": "approval_required",
+        "workspace_id": "workspace.40897d3dfe13e04f",
+        "dashboard_count": 9,
+        "timings_s": {
+          "scan": 0.713,
+          "store": 0.002,
+          "specialist": 0.002,
+          "governance": 0.002,
+          "review": 0.0,
+          "workspace": 0.217,
+          "total": 0.936
+        }
+      },
+      "large-python-app": {
+        "scan_id": "5214e17b",
+        "finding_count": 0,
+        "critical": 0,
+        "high": 0,
+        "stored_scan_id": "5214e17b",
+        "store_ok": true,
+        "review_id": "review.76d2e24f89dda585",
+        "review_status": "pass",
+        "workspace_id": "workspace.64ff335fa5ec475d",
+        "dashboard_count": 9,
+        "timings_s": {
+          "scan": 1.525,
+          "store": 0.001,
+          "specialist": 0.001,
+          "governance": 0.001,
+          "review": 0.0,
+          "workspace": 0.421,
+          "total": 1.95
+        }
+      },
+      "monorepo-mixed": {
+        "scan_id": "dc1cedc5",
+        "finding_count": 6,
+        "critical": 3,
+        "high": 3,
+        "stored_scan_id": "dc1cedc5",
+        "store_ok": true,
+        "review_id": "review.b89e98364c5b52e8",
+        "review_status": "block",
+        "workspace_id": "workspace.8b399fd08dbf69c3",
+        "dashboard_count": 9,
+        "timings_s": {
+          "scan": 0.56,
+          "store": 0.001,
+          "specialist": 0.002,
+          "governance": 0.003,
+          "review": 0.0,
+          "workspace": 0.187,
+          "total": 0.753
+        }
+      }
+    }
+  }
+}

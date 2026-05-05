@@ -51,7 +51,7 @@ from pathlib import Path
 
 import pytest
 
-from codecto.core.models import (
+from venruk.core.models import (
     ConfidenceLevel,
     Finding,
     FindingCategory,
@@ -59,9 +59,9 @@ from codecto.core.models import (
     ScanResult,
     Severity,
 )
-from codecto.intelligence.graph import EdgeType, KnowledgeGraph, NodeType
-from codecto.intelligence.graph_schema import GRAPH_SCHEMA_VERSION
-from codecto.intelligence.graph_validation import (
+from venruk.intelligence.graph import EdgeType, KnowledgeGraph, NodeType
+from venruk.intelligence.graph_schema import GRAPH_SCHEMA_VERSION
+from venruk.intelligence.graph_validation import (
     GraphValidationReport,
     GraphValidator,
     ValidationIssue,
@@ -489,7 +489,7 @@ class TestGraphValidatorRegression:
         (tmp_path / "mod.py").write_text("def run():\n    pass\n")
         kg = KnowledgeGraph()
 
-        from codecto.intelligence.ast_builder import PythonGraphBuilder
+        from venruk.intelligence.ast_builder import PythonGraphBuilder
         PythonGraphBuilder(kg, tmp_path).build()
 
         report = GraphValidator().validate(kg)
@@ -501,7 +501,7 @@ class TestGraphValidatorRegression:
         (tmp_path / "app.py").write_text("def run():\n    pass\n")
         kg = KnowledgeGraph()
 
-        from codecto.intelligence.ast_builder import PythonGraphBuilder
+        from venruk.intelligence.ast_builder import PythonGraphBuilder
         PythonGraphBuilder(kg, tmp_path).build()
 
         f = _make_finding()
@@ -516,14 +516,14 @@ class TestGraphValidatorRegression:
         self, tmp_path: Path
     ) -> None:
         """Graph produced by GraphStage must carry schema_version."""
-        from codecto.core.config import CodeCTOConfig
-        from codecto.pipeline.context import PipelineContext
-        from codecto.plugins.registry import PluginRegistry
-        from codecto.stages.graph import GraphStage
+        from venruk.core.config import VenrukConfig
+        from venruk.pipeline.context import PipelineContext
+        from venruk.plugins.registry import PluginRegistry
+        from venruk.stages.graph import GraphStage
 
         ctx = PipelineContext(
             root_path=tmp_path,
-            config=CodeCTOConfig(),
+            config=VenrukConfig(),
             registry=PluginRegistry(),
         )
         ctx.findings = []
@@ -537,15 +537,15 @@ class TestGraphValidatorRegression:
         self, tmp_path: Path
     ) -> None:
         """GraphValidator must not raise on a real GraphStage output."""
-        from codecto.core.config import CodeCTOConfig
-        from codecto.pipeline.context import PipelineContext
-        from codecto.plugins.registry import PluginRegistry
-        from codecto.stages.graph import GraphStage
+        from venruk.core.config import VenrukConfig
+        from venruk.pipeline.context import PipelineContext
+        from venruk.plugins.registry import PluginRegistry
+        from venruk.stages.graph import GraphStage
 
         (tmp_path / "app.py").write_text("def main():\n    pass\n")
         ctx = PipelineContext(
             root_path=tmp_path,
-            config=CodeCTOConfig(),
+            config=VenrukConfig(),
             registry=PluginRegistry(),
         )
         ctx.findings = [_make_finding()]

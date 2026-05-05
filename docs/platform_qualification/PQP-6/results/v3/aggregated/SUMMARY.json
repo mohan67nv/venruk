@@ -1,0 +1,1 @@
+{"version":"v3","categories":{"architecture":{"scores":[{"model":"gpt-5-5","score":85}],"average":85},"infrastructure":{"scores":[{"model":"deepseek-v4-pro","score":78}],"average":78},"implementation":{"scores":[{"model":"claude-sonnet-4-6","score":82}],"average":82},"enterprise":{"scores":[{"model":"gemini-3-1-pro","score":72}],"average":72}}}

@@ -1,0 +1,100 @@
+version: '1'
+scan:
+  default_profile: developer
+  exclude:
+  - node_modules/
+  - .venv/
+  - venv/
+  - env/
+  - __pycache__/
+  - .tox/
+  - .nox/
+  - dist/
+  - build/
+  - '*.egg-info/'
+  - target/
+  - .idea/
+  - .vscode/
+  - .git/
+  - .svn/
+  - .DS_Store
+  - Thumbs.db
+  - '*.min.js'
+  - '*.min.css'
+  - vendor/
+  include: []
+  max_file_size_kb: 1024
+  parallel_workers: 4
+  cache_enabled: true
+  cache_ttl_seconds: 3600
+secrets:
+  enabled: true
+  scan_git_history: false
+  max_history_depth: 50
+  allow_patterns: []
+  entropy_threshold: 4.5
+  verify_live: false
+quality:
+  enabled: true
+  complexity_threshold: 15
+  cognitive_complexity_threshold: 20
+  max_function_length: 50
+  max_file_length: 500
+  max_class_length: 300
+  check_dead_code: true
+  check_duplication: true
+  min_duplication_tokens: 50
+sast:
+  enabled: true
+  severity_threshold: medium
+  enable_taint_tracking: true
+  owasp_top_10: true
+dependencies:
+  enabled: true
+  check_licenses: true
+  allowed_licenses:
+  - MIT
+  - Apache-2.0
+  - BSD-2-Clause
+  - BSD-3-Clause
+  - ISC
+  - 0BSD
+  - Unlicense
+  - CC0-1.0
+  check_abandoned: true
+  abandoned_threshold_days: 730
+  generate_sbom: false
+architecture:
+  enabled: true
+  max_coupling: 0.8
+  detect_circular_deps: true
+  detect_god_objects: true
+  god_object_threshold: 20
+report:
+  format: console
+  output_dir: .venruk-results
+  include_snippets: true
+  max_snippet_lines: 5
+ai:
+  enabled: false
+  provider: ollama
+  model: deepseek-r1
+  ollama_host: http://localhost:11434
+  openai_api_key: null
+  anthropic_api_key: null
+  max_tokens: 2048
+  temperature: 0.1
+gate:
+  block_on_critical: true
+  block_on_high: false
+  min_overall_score: null
+  min_security_score: null
+  max_findings: null
+  block_reachable_critical: true
+deployment:
+  profile: solo
+  store_path: null
+  fleet_registry_path: null
+  organization_id: default
+  enable_scheduled_snapshots: false
+  outcomes_webhooks: {}

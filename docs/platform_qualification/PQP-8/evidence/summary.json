@@ -1,0 +1,27 @@
+{
+  "timestamp": "2026-06-27T13:45:57.891919+00:00",
+  "adoption": {
+    "enterprise_cto_score": 72,
+    "developer_workflow_e2e": true,
+    "capability_count": "PQP-8/evidence/capabilities/capability-inventory.stdout.txt",
+    "product_fit_notes": "POC-ready with enterprise workflow integrations; infra gaps remain"
+  },
+  "capability_run": {
+    "label": "capability-inventory",
+    "command": "/home/mnvgowda/MNVProjects/codeCTO/.venv/bin/python -c from venruk.platform.capability_inventory import build_capability_inventory; import json; print(json.dumps(build_capability_inventory(), indent=2))",
+    "exit_code": 1,
+    "duration_s": 0.128,
+    "timestamp": "2026-06-27T13:45:53.344730+00:00",
+    "stdout_path": "PQP-8/evidence/capabilities/capability-inventory.stdout.txt",
+    "stderr_path": "PQP-8/evidence/capabilities/capability-inventory.stderr.txt"
+  },
+  "workflow_run": {
+    "label": "workflow-e2e",
+    "command": "/home/mnvgowda/MNVProjects/codeCTO/.venv/bin/python -m pytest tests/integration/phase5/test_p55_e2e_workflow.py -q --tb=short",
+    "exit_code": 0,
+    "duration_s": 4.54,
+    "timestamp": "2026-06-27T13:45:57.885878+00:00",
+    "stdout_path": "PQP-8/evidence/devex/workflow-e2e.stdout.txt",
+    "stderr_path": "PQP-8/evidence/devex/workflow-e2e.stderr.txt"
+  }
+}

@@ -33,7 +33,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from codecto.core.models import (
+from venruk.core.models import (
     ConfidenceLevel,
     Finding,
     FindingCategory,
@@ -41,8 +41,8 @@ from codecto.core.models import (
     ScanResult,
     Severity,
 )
-from codecto.intelligence.graph import EdgeType, KnowledgeGraph, NodeType
-from codecto.intelligence.graph_ids import GraphIdResolver
+from venruk.intelligence.graph import EdgeType, KnowledgeGraph, NodeType
+from venruk.intelligence.graph_ids import GraphIdResolver
 
 
 # ── Shared helpers ─────────────────────────────────────────────────────────────
@@ -105,8 +105,8 @@ class TestBuilderOutputIdentity:
 
     def test_entry_point_literal_matches_builder(self) -> None:
         """The hardcoded literal in scan_service.py must equal the builder output."""
-        old_literal = "file:src/codecto/cli/app.py"
-        new_builder = GraphIdResolver.format_file_id("src/codecto/cli/app.py")
+        old_literal = "file:src/venruk/cli/app.py"
+        new_builder = GraphIdResolver.format_file_id("src/venruk/cli/app.py")
         assert new_builder == old_literal
 
 
@@ -121,21 +121,21 @@ class TestAstBuilderGraphIdentity:
     def test_file_node_id_unchanged(self, tmp_path: Path) -> None:
         (tmp_path / "mod.py").write_text("x = 1\n")
         kg = KnowledgeGraph()
-        from codecto.intelligence.ast_builder import PythonGraphBuilder
+        from venruk.intelligence.ast_builder import PythonGraphBuilder
         PythonGraphBuilder(kg, tmp_path).build()
         assert "file:mod.py" in kg.graph
 
     def test_func_node_id_unchanged(self, tmp_path: Path) -> None:
         (tmp_path / "mod.py").write_text("def my_func():\n    pass\n")
         kg = KnowledgeGraph()
-        from codecto.intelligence.ast_builder import PythonGraphBuilder
+        from venruk.intelligence.ast_builder import PythonGraphBuilder
         PythonGraphBuilder(kg, tmp_path).build()
         assert "func:mod.py:my_func" in kg.graph
 
     def test_class_node_id_unchanged(self, tmp_path: Path) -> None:
         (tmp_path / "mod.py").write_text("class MyClass:\n    pass\n")
         kg = KnowledgeGraph()
-        from codecto.intelligence.ast_builder import PythonGraphBuilder
+        from venruk.intelligence.ast_builder import PythonGraphBuilder
         PythonGraphBuilder(kg, tmp_path).build()
         assert "class:mod.py:MyClass" in kg.graph
 
@@ -144,7 +144,7 @@ class TestAstBuilderGraphIdentity:
             "class Service:\n    def handle(self):\n        pass\n"
         )
         kg = KnowledgeGraph()
-        from codecto.intelligence.ast_builder import PythonGraphBuilder
+        from venruk.intelligence.ast_builder import PythonGraphBuilder
         PythonGraphBuilder(kg, tmp_path).build()
         assert "func:mod.py:handle" in kg.graph
 
@@ -153,7 +153,7 @@ class TestAstBuilderGraphIdentity:
             "@app.get('/items')\ndef get_items():\n    pass\n"
         )
         kg = KnowledgeGraph()
-        from codecto.intelligence.ast_builder import PythonGraphBuilder
+        from venruk.intelligence.ast_builder import PythonGraphBuilder
         PythonGraphBuilder(kg, tmp_path).build()
         assert "func:api.py:get_items" in kg.graph
         assert kg.graph.nodes["func:api.py:get_items"]["type"] == NodeType.API
@@ -161,7 +161,7 @@ class TestAstBuilderGraphIdentity:
     def test_contains_edge_source_is_file_node_id(self, tmp_path: Path) -> None:
         (tmp_path / "mod.py").write_text("def run():\n    pass\n")
         kg = KnowledgeGraph()
-        from codecto.intelligence.ast_builder import PythonGraphBuilder
+        from venruk.intelligence.ast_builder import PythonGraphBuilder
         PythonGraphBuilder(kg, tmp_path).build()
         assert kg.graph.has_edge("file:mod.py", "func:mod.py:run")
 
@@ -170,7 +170,7 @@ class TestAstBuilderGraphIdentity:
             "class Foo:\n    def bar(self):\n        pass\n"
         )
         kg = KnowledgeGraph()
-        from codecto.intelligence.ast_builder import PythonGraphBuilder
+        from venruk.intelligence.ast_builder import PythonGraphBuilder
         PythonGraphBuilder(kg, tmp_path).build()
         assert kg.graph.has_edge("class:mod.py:Foo", "func:mod.py:bar")
 
@@ -178,7 +178,7 @@ class TestAstBuilderGraphIdentity:
         src = "def helper():\n    pass\n\ndef main():\n    helper()\n"
         (tmp_path / "mod.py").write_text(src)
         kg = KnowledgeGraph()
-        from codecto.intelligence.ast_builder import PythonGraphBuilder
+        from venruk.intelligence.ast_builder import PythonGraphBuilder
         PythonGraphBuilder(kg, tmp_path).build()
         assert kg.graph.has_edge("func:mod.py:main", "func:mod.py:helper")
         assert kg.graph.edges["func:mod.py:main", "func:mod.py:helper"]["type"] == EdgeType.CALLS
@@ -188,7 +188,7 @@ class TestAstBuilderGraphIdentity:
         pkg.mkdir(parents=True)
         (pkg / "service.py").write_text("def process():\n    pass\n")
         kg = KnowledgeGraph()
-        from codecto.intelligence.ast_builder import PythonGraphBuilder
+        from venruk.intelligence.ast_builder import PythonGraphBuilder
         PythonGraphBuilder(kg, tmp_path).build()
         assert "func:sub/pkg/service.py:process" in kg.graph
 
@@ -196,7 +196,7 @@ class TestAstBuilderGraphIdentity:
         """GraphIdResolver.resolve_file() must find the file node AST builder creates."""
         (tmp_path / "app.py").write_text("def start():\n    pass\n")
         kg = KnowledgeGraph()
-        from codecto.intelligence.ast_builder import PythonGraphBuilder
+        from venruk.intelligence.ast_builder import PythonGraphBuilder
         PythonGraphBuilder(kg, tmp_path).build()
         resolver = GraphIdResolver(kg)
         assert resolver.resolve_file("app.py") == "file:app.py"
@@ -211,7 +211,7 @@ class TestOwnershipGraphIdentity:
     """
 
     def test_team_node_id_unchanged(self) -> None:
-        from codecto.intelligence.ownership import OwnershipEngine
+        from venruk.intelligence.ownership import OwnershipEngine
 
         kg = KnowledgeGraph()
         finding = _make_finding("F-001", file_path="src/app.py")
@@ -257,15 +257,15 @@ class TestGraphStageFileIdIdentity:
     """
 
     def test_file_node_id_from_finding_unchanged(self, tmp_path: Path) -> None:
-        from codecto.core.config import CodeCTOConfig
-        from codecto.pipeline.context import PipelineContext
-        from codecto.plugins.registry import PluginRegistry
-        from codecto.stages.graph import GraphStage
+        from venruk.core.config import VenrukConfig
+        from venruk.pipeline.context import PipelineContext
+        from venruk.plugins.registry import PluginRegistry
+        from venruk.stages.graph import GraphStage
 
         f = _make_finding("F-001", file_path="src/api/routes.py")
         ctx = PipelineContext(
             root_path=tmp_path,
-            config=CodeCTOConfig(),
+            config=VenrukConfig(),
             registry=PluginRegistry(),
         )
         ctx.findings = [f]
@@ -274,15 +274,15 @@ class TestGraphStageFileIdIdentity:
         assert "file:src/api/routes.py" in ctx.graph.graph
 
     def test_contains_edge_direction_unchanged(self, tmp_path: Path) -> None:
-        from codecto.core.config import CodeCTOConfig
-        from codecto.pipeline.context import PipelineContext
-        from codecto.plugins.registry import PluginRegistry
-        from codecto.stages.graph import GraphStage
+        from venruk.core.config import VenrukConfig
+        from venruk.pipeline.context import PipelineContext
+        from venruk.plugins.registry import PluginRegistry
+        from venruk.stages.graph import GraphStage
 
         f = _make_finding("F-002", file_path="lib/utils.py")
         ctx = PipelineContext(
             root_path=tmp_path,
-            config=CodeCTOConfig(),
+            config=VenrukConfig(),
             registry=PluginRegistry(),
         )
         ctx.findings = [f]
@@ -291,15 +291,15 @@ class TestGraphStageFileIdIdentity:
         assert ctx.graph.graph.has_edge("file:lib/utils.py", "F-002")
 
     def test_graph_resolver_finds_file_from_finding(self, tmp_path: Path) -> None:
-        from codecto.core.config import CodeCTOConfig
-        from codecto.pipeline.context import PipelineContext
-        from codecto.plugins.registry import PluginRegistry
-        from codecto.stages.graph import GraphStage
+        from venruk.core.config import VenrukConfig
+        from venruk.pipeline.context import PipelineContext
+        from venruk.plugins.registry import PluginRegistry
+        from venruk.stages.graph import GraphStage
 
         f = _make_finding("F-003", file_path="src/core/scanner.py")
         ctx = PipelineContext(
             root_path=tmp_path,
-            config=CodeCTOConfig(),
+            config=VenrukConfig(),
             registry=PluginRegistry(),
         )
         ctx.findings = [f]
@@ -311,10 +311,10 @@ class TestGraphStageFileIdIdentity:
     def test_multiple_findings_different_files_produce_distinct_file_nodes(
         self, tmp_path: Path
     ) -> None:
-        from codecto.core.config import CodeCTOConfig
-        from codecto.pipeline.context import PipelineContext
-        from codecto.plugins.registry import PluginRegistry
-        from codecto.stages.graph import GraphStage
+        from venruk.core.config import VenrukConfig
+        from venruk.pipeline.context import PipelineContext
+        from venruk.plugins.registry import PluginRegistry
+        from venruk.stages.graph import GraphStage
 
         findings = [
             _make_finding("F-A", file_path="src/a.py"),
@@ -323,7 +323,7 @@ class TestGraphStageFileIdIdentity:
         ]
         ctx = PipelineContext(
             root_path=tmp_path,
-            config=CodeCTOConfig(),
+            config=VenrukConfig(),
             registry=PluginRegistry(),
         )
         ctx.findings = findings
@@ -430,15 +430,15 @@ class TestScanServiceEntryPointIdentity:
     """
 
     def test_entry_point_value_unchanged(self) -> None:
-        built = GraphIdResolver.format_file_id("src/codecto/cli/app.py")
-        assert built == "file:src/codecto/cli/app.py"
+        built = GraphIdResolver.format_file_id("src/venruk/cli/app.py")
+        assert built == "file:src/venruk/cli/app.py"
 
     def test_entry_point_resolves_in_graph_with_that_file_node(self) -> None:
         kg = KnowledgeGraph()
-        entry_id = GraphIdResolver.format_file_id("src/codecto/cli/app.py")
-        kg.add_node(entry_id, NodeType.FILE, {"path": "src/codecto/cli/app.py"})
+        entry_id = GraphIdResolver.format_file_id("src/venruk/cli/app.py")
+        kg.add_node(entry_id, NodeType.FILE, {"path": "src/venruk/cli/app.py"})
         resolver = GraphIdResolver(kg)
-        assert resolver.resolve_file("src/codecto/cli/app.py") == entry_id
+        assert resolver.resolve_file("src/venruk/cli/app.py") == entry_id
 
 
 # ── END-TO-END REGRESSION: IDs unchanged across the full pipeline ─────────────
@@ -451,15 +451,15 @@ class TestEndToEndIdRegression:
     """
 
     def test_finding_node_id_in_pipeline_output(self, tmp_path: Path) -> None:
-        from codecto.core.config import CodeCTOConfig
-        from codecto.pipeline.context import PipelineContext
-        from codecto.plugins.registry import PluginRegistry
-        from codecto.stages.graph import GraphStage
+        from venruk.core.config import VenrukConfig
+        from venruk.pipeline.context import PipelineContext
+        from venruk.plugins.registry import PluginRegistry
+        from venruk.stages.graph import GraphStage
 
         f = _make_finding("PIPELINE-001", file_path="src/pipeline/target.py")
         ctx = PipelineContext(
             root_path=tmp_path,
-            config=CodeCTOConfig(),
+            config=VenrukConfig(),
             registry=PluginRegistry(),
         )
         ctx.findings = [f]
@@ -470,15 +470,15 @@ class TestEndToEndIdRegression:
         assert "finding:PIPELINE-001" not in ctx.graph.graph
 
     def test_file_node_id_in_pipeline_output(self, tmp_path: Path) -> None:
-        from codecto.core.config import CodeCTOConfig
-        from codecto.pipeline.context import PipelineContext
-        from codecto.plugins.registry import PluginRegistry
-        from codecto.stages.graph import GraphStage
+        from venruk.core.config import VenrukConfig
+        from venruk.pipeline.context import PipelineContext
+        from venruk.plugins.registry import PluginRegistry
+        from venruk.stages.graph import GraphStage
 
         f = _make_finding("PIPELINE-002", file_path="src/pipeline/target.py")
         ctx = PipelineContext(
             root_path=tmp_path,
-            config=CodeCTOConfig(),
+            config=VenrukConfig(),
             registry=PluginRegistry(),
         )
         ctx.findings = [f]
@@ -488,14 +488,14 @@ class TestEndToEndIdRegression:
 
     def test_ast_func_node_id_in_pipeline_output(self, tmp_path: Path) -> None:
         (tmp_path / "app.py").write_text("def main():\n    pass\n")
-        from codecto.core.config import CodeCTOConfig
-        from codecto.pipeline.context import PipelineContext
-        from codecto.plugins.registry import PluginRegistry
-        from codecto.stages.graph import GraphStage
+        from venruk.core.config import VenrukConfig
+        from venruk.pipeline.context import PipelineContext
+        from venruk.plugins.registry import PluginRegistry
+        from venruk.stages.graph import GraphStage
 
         ctx = PipelineContext(
             root_path=tmp_path,
-            config=CodeCTOConfig(),
+            config=VenrukConfig(),
             registry=PluginRegistry(),
         )
         ctx.findings = []
@@ -510,17 +510,17 @@ class TestEndToEndIdRegression:
         After migration, a graph built by GraphStage must still pass Phase A
         validation (no ERRORs).
         """
-        from codecto.core.config import CodeCTOConfig
-        from codecto.intelligence.graph_validation import GraphValidator
-        from codecto.pipeline.context import PipelineContext
-        from codecto.plugins.registry import PluginRegistry
-        from codecto.stages.graph import GraphStage
+        from venruk.core.config import VenrukConfig
+        from venruk.intelligence.graph_validation import GraphValidator
+        from venruk.pipeline.context import PipelineContext
+        from venruk.plugins.registry import PluginRegistry
+        from venruk.stages.graph import GraphStage
 
         (tmp_path / "app.py").write_text("def run():\n    pass\n")
         f = _make_finding("V-001", file_path="src/app.py")
         ctx = PipelineContext(
             root_path=tmp_path,
-            config=CodeCTOConfig(),
+            config=VenrukConfig(),
             registry=PluginRegistry(),
         )
         ctx.findings = [f]
