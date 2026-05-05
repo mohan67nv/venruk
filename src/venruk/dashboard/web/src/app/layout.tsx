@@ -5,7 +5,7 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "CodeCTO Dashboard",
+  title: "Venruk Dashboard",
   description: "AI-powered Enterprise Code Review and CTO Scoring",
 };
 

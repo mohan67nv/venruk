@@ -1,5 +1,5 @@
 # GA-3B — Enterprise Scale Architecture Review
-## Venruk/CodeCTO · Principal Architect + Enterprise Platform Architect
+## Venruk · Principal Architect + Enterprise Platform Architect
 
 **Date:** 2026-06-24
 **Assumptions validated:** 20M LOC · 500 repos · 2,000 engineers · 100K findings · 10-year retention · 500 scans/hour
@@ -8,7 +8,7 @@
 
 ## Executive Summary
 
-Venruk/CodeCTO is a well-hardened **single-repository, single-process analysis pipeline**. GA-3A guardrails, atomic I/O, schema versioning, and observability persistence are all production-quality for their design envelope. Against Fortune 500 assumptions, the architecture is **not deployable without fundamental redesign**. The dominant failure modes are: (1) full in-RAM NetworkX graphs with per-entrypoint BFS path-list copy amplification driving **14–32 GB** per scan; (2) no job queue or horizontal scale; (3) a dashboard schema that retains only one snapshot and deletes all findings on every sync; (4) monolithic JSON materialization for reports, SARIF, and cache. A critical architectural note: GA-3A hard-caps attack paths at **10,000 total / 20 per finding**, which prevents the 4 GB worst-case path explosion — but the truncation itself can produce silent false UNREACHABLE verdicts, as documented in the GA-3A Observability Persistence work.
+Venruk is a well-hardened **single-repository, single-process analysis pipeline**. GA-3A guardrails, atomic I/O, schema versioning, and observability persistence are all production-quality for their design envelope. Against Fortune 500 assumptions, the architecture is **not deployable without fundamental redesign**. The dominant failure modes are: (1) full in-RAM NetworkX graphs with per-entrypoint BFS path-list copy amplification driving **14–32 GB** per scan; (2) no job queue or horizontal scale; (3) a dashboard schema that retains only one snapshot and deletes all findings on every sync; (4) monolithic JSON materialization for reports, SARIF, and cache. A critical architectural note: GA-3A hard-caps attack paths at **10,000 total / 20 per finding**, which prevents the 4 GB worst-case path explosion — but the truncation itself can produce silent false UNREACHABLE verdicts, as documented in the GA-3A Observability Persistence work.
 
 ---
 
