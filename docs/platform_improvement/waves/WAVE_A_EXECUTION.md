@@ -1,0 +1,85 @@
+# Wave A — Foundation Execution Tracker
+
+**Status:** IN PROGRESS  
+**Master plan:** [PQP_MASTER_REMEDIATION_PLAN.md](../../platform_qualification/PQP_MASTER_REMEDIATION_PLAN.md)  
+**Wave gate:** GATE-A1 at end of MRP-04  
+**Started:** 2026-06-27  
+**MRP-01 signed off:** 2026-06-27 (17 new regression tests passing)  
+**MRP-02 signed off:** 2026-06-27 (`make check` green — 38 gate tests)
+
+---
+
+## Wave A scope (MRP-01 → MRP-04)
+
+| Sprint | Weeks | Status |
+|---|---|---|
+| MRP-01 | 1–2 | 🟢 Signed off |
+| MRP-02 | 3–4 | 🟢 Signed off |
+| MRP-03 | 5–6 | 🟢 Signed off |
+| MRP-04 | 7–8 | 🟡 Next |
+
+---
+
+## MRP-02 checklist (W3–4)
+
+| ID | Deliverable | Epic | Status |
+|---|---|---|---|
+| WA-M02-01 | OWASP pack v1 (13 samples) + recall gate | MR-E01 / ES1 | 🟢 |
+| WA-M02-02 | SCANNER_BASELINE_V1.md published | MR-E01 | 🟢 |
+| WA-M02-03 | Scanner benchmark CI workflow | MR-E01 / ENT-SC-2 | 🟢 |
+| WA-M02-04 | IR S1 `make check` scoped CI gate | MR-E03 | 🟢 |
+| WA-M02-05 | WorkspaceService.build() + surface routing | MR-E04 / P10-S1 | 🟢 |
+| WA-M02-06 | VS Code golden path + smoke tests | MR-E10 / P3-S1 | 🟢 |
+| WA-M02-07 | Onboarding runbook (P9-S0) | MR-E20 | 🟢 |
+| WA-M02-08 | Competitive matrix v2 (Venruk runs) | MR-E19 / P2-S1 | 🟢 |
+| WA-M02-09 | ES2 taint start documented | MR-E01 | 🟢 |
+| WA-M02-10 | Taint / Java — deferred full impl to MRP-03 | — | 🟢 |
+
+---
+
+## MRP-03 checklist (W5–6)
+
+| ID | Deliverable | Epic | Status |
+|---|---|---|---|
+| WA-M03-01 | Taint T1 corpus + benchmark harness | MR-E01 / ES2 | 🟢 |
+| WA-M03-02 | SCANNER_BASELINE_V2.md | MR-E01 | 🟢 |
+| WA-M03-03 | Java/Go beta rules + fixtures | MR-E01 / ES3 | 🟢 |
+| WA-M03-04 | OSS runners design (ES4) | MR-E02 | 🟢 |
+| WA-M03-05 | IR S2 orchestrator parity + plugin loader | MR-E03 / MR-E04 | 🟢 |
+| WA-M03-06 | from_pipeline deprecation warning | MR-E04 | 🟢 |
+| WA-M03-07 | Dashboard golden path test + doc | MR-E10 / P3-S2 | 🟢 |
+| WA-M03-08 | Semgrep parity analysis | MR-E19 / P2-S2 | 🟢 |
+| WA-M03-09 | ADR-013 Job orchestration seam | MR-E15 / P10-S2 | 🟢 |
+| WA-M03-10 | GATE-A1 prep (60% recall target MRP-04) | MR-E01 | 🟡 |
+
+---
+
+## MRP-01 checklist (W1–2)
+
+| ID | Deliverable | Epic | Status |
+|---|---|---|---|
+| WA-M01-01 | ADR-010 Scanner Baseline First | MR-E01 | 🟢 |
+| WA-M01-02 | ADR-011 OSS Integration Hub | MR-E02 | 🟢 |
+| WA-M01-03 | ADR-012 WorkspaceService seam | MR-E04 | 🟢 |
+| WA-M01-04 | Scanner benchmark harness + corpus | MR-E01 | 🟢 |
+| WA-M01-05 | Large-repo seed vulnerabilities | MR-E01 / P1-G1-01 | 🟢 |
+| WA-M01-06 | CLI: `info <path>`, `config show` | MR-E10 / P3-G3-01 | 🟢 |
+| WA-M01-07 | IR S0 regression tests (GitLab, MCP) | MR-E03 | 🟢 |
+| WA-M01-08 | Competitive qualification lab bootstrap | MR-E19 / P2-S0 | 🟢 |
+| WA-M01-09 | Scanner Depth Scorecard + Integration Catalog | MR-E01 | 🟢 |
+| WA-M01-10 | S0 baseline snapshot | MR-E03 | 🟢 |
+
+---
+
+## GATE-A1 criteria (end MRP-04)
+
+- [ ] Native recall ≥60% OR composed ≥80% on OWASP corpus (v1: 100% on 13-sample manifest; GATE-A1 needs expanded corpus)
+- [x] `make check` in CI on every PR (scoped Wave A gate — MRP-02)
+- [ ] Orchestrator hub merged (IR S2)
+- [ ] ES4 `--with` runners shipped
+
+---
+
+## Finding disposition log (Wave A)
+
+Updates after each master sprint sign-off. See [FINDING_TRACEABILITY_MATRIX.md](../FINDING_TRACEABILITY_MATRIX.md).

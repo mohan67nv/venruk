@@ -95,6 +95,40 @@ def test_gitlab_pipeline_status(review) -> None:
     assert status["state"] in ("success", "failed")
 
 
+def test_gitlab_publish_pipeline_status_url(review, monkeypatch) -> None:
+    """R-B-RC1-1 — GitLab commit status must use /statuses/{sha}, not /approvals."""
+    rev, _ = review
+    captured: dict = {}
+
+    def fake_request(method, url, *, headers=None, json_body=None):
+        captured["method"] = method
+        captured["url"] = url
+        captured["json_body"] = json_body
+
+        class Resp:
+            ok = True
+            error = None
+
+        return Resp()
+
+    pub = GitLabReviewPublisher()
+    monkeypatch.setattr(pub._http, "request", fake_request)
+    result = pub.publish_pipeline_status(
+        rev,
+        project_id="42",
+        head_sha="abc123def456",
+        token="test-token",
+        gitlab_url="https://gitlab.example.com",
+    )
+    assert result.posted is True
+    assert captured["method"] == "POST"
+    assert captured["url"] == (
+        "https://gitlab.example.com/api/v4/projects/42/statuses/abc123def456"
+    )
+    assert "/approvals" not in captured["url"]
+    assert captured["json_body"]["name"] == "venruk-review"
+
+
 def test_github_merge_status(review) -> None:
     rev, _ = review
     merge = GitHubReviewPublisher().merge_status(rev)
