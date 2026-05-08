@@ -38,7 +38,7 @@ Instead:
 | `make lint` | Full-repo Ruff (informational / burn-down) |
 | `make lint-gate` | Essential rules F,E,W,I on gate paths only |
 | `make benchmark-scanner` | OWASP recall + taint coverage tests |
-| `make tech-debt-dashboard` | Regenerate [TECH_DEBT_DASHBOARD.md](./TECH_DEBT_DASHBOARD.md) |
+| `make tech-debt-dashboard` | Internal Face dogfood — Rich terminal + `docs/engineering/dashboard.{md,html,json}` |
 
 Gate paths are **not hidden in Makefile** — they live in:
 
@@ -103,7 +103,7 @@ Scanner quality must not regress while features ship.
 ```bash
 make scan          # venruk scan on repo root
 make scan-full     # enterprise profile
-uv run python scripts/tech_debt_dashboard.py   # Venruk analyzing Venruk
+uv run python scripts/venruk_dashboard.py   # Venruk analyzing Venruk (shim: tech_debt_dashboard.py)
 ```
 
 ---

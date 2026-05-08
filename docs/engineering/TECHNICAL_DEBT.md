@@ -2,7 +2,7 @@
 
 **Owner:** Platform Engineering  
 **Last updated:** 2026-06-27  
-**Dashboard:** [TECH_DEBT_DASHBOARD.md](./TECH_DEBT_DASHBOARD.md) (regenerate via `uv run python scripts/tech_debt_dashboard.py`)
+**Dashboard:** [dashboard.md](./dashboard.md) (regenerate via `make tech-debt-dashboard`)
 
 Single source of truth for repository-wide lint and quality debt. Scoped CI (`make check`) enforces cleanliness on **new/changed gate paths only** until burn-down completes.
 
