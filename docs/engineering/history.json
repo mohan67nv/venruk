@@ -188,6 +188,48 @@
       "taint_coverage_pct": 100.0,
       "risk_score": 80,
       "ci_pass": true
+    },
+    {
+      "generated_at": "2026-06-28T01:29:12.663872+00:00",
+      "lint_total": 3663,
+      "taint_coverage_pct": 100.0,
+      "risk_score": 65,
+      "ci_pass": false
+    },
+    {
+      "generated_at": "2026-06-28T01:30:24.812257+00:00",
+      "lint_total": 3663,
+      "taint_coverage_pct": 100.0,
+      "risk_score": 65,
+      "ci_pass": false
+    },
+    {
+      "generated_at": "2026-06-28T01:30:26.501824+00:00",
+      "lint_total": 3663,
+      "taint_coverage_pct": 100.0,
+      "risk_score": 65,
+      "ci_pass": false
+    },
+    {
+      "generated_at": "2026-06-28T01:31:09.098981+00:00",
+      "lint_total": 3663,
+      "taint_coverage_pct": 100.0,
+      "risk_score": 65,
+      "ci_pass": false
+    },
+    {
+      "generated_at": "2026-06-28T01:32:35.210937+00:00",
+      "lint_total": 3663,
+      "taint_coverage_pct": 100.0,
+      "risk_score": 80,
+      "ci_pass": true
+    },
+    {
+      "generated_at": "2026-06-28T01:36:33.549063+00:00",
+      "lint_total": 3663,
+      "taint_coverage_pct": 100.0,
+      "risk_score": 65,
+      "ci_pass": false
     }
   ]
 }

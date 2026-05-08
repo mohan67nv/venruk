@@ -1,14 +1,13 @@
 # Venruk Engineering Dashboard
 
-![risk](https://img.shields.io/badge/risk-80_100-brightgreen.svg) ![ci](https://img.shields.io/badge/ci-passing-brightgreen.svg) ![lint](https://img.shields.io/badge/lint-3663-informational.svg) ![recall](https://img.shields.io/badge/recall-100_25-informational.svg) ![taint](https://img.shields.io/badge/taint-100_25-informational.svg)
+![risk](https://img.shields.io/badge/risk-65_100-yellow.svg) ![ci](https://img.shields.io/badge/ci-skipped-red.svg) ![lint](https://img.shields.io/badge/lint-3663-informational.svg) ![recall](https://img.shields.io/badge/recall-100_25-informational.svg) ![taint](https://img.shields.io/badge/taint-100_25-informational.svg)
 
-**Repo** `codeCTO` · **Branch** `dev` · **Commit** `85263d2` · **Generated** 2026-06-28 01:21 UTC
+**Repo** `codeCTO` · **Branch** `dev` · **Commit** `f689ea3` · **Generated** 2026-06-28 01:36 UTC
 
 ## 🧠 Engineering Brief
 
-> **Engineering posture is healthy. Wave B preparation in progress.**
+> **Gate execution skipped — running lint-only refresh.**
 >
-> - All five CI gates are passing; benchmark suite holds at target recall.
 > - Technical debt unchanged since the last snapshot.
 > - Lint debt: 3663 (2397 auto-fixable).
 > - Taint coverage at 100.0% on T1 corpus.
@@ -30,7 +29,7 @@
 | Lint debt | **3663** | ► | 🟢 |
 | Scanner recall | **100%** | ► | 🟢 |
 | Taint coverage | **100.0%** | ► | 🟢 |
-| CI gates | **5/5** | ► | 🟢 |
+| CI gates | **skipped** | ► | 🟡 |
 
 <details><summary>Indicator explanations</summary>
 

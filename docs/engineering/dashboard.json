@@ -1,19 +1,18 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-06-28T01:21:42.471285+00:00",
+  "generated_at": "2026-06-28T01:36:33.549063+00:00",
   "wave": "A complete / B prep",
   "repo": {
     "name": "codeCTO",
     "branch": "dev",
-    "commit": "85263d2",
-    "last_scan": "2026-06-28 01:21 UTC"
+    "commit": "f689ea3",
+    "last_scan": "2026-06-28 01:36 UTC"
   },
   "profile": "developer",
   "density": "standard",
   "brief": {
-    "headline": "Engineering posture is healthy. Wave B preparation in progress.",
+    "headline": "Gate execution skipped \u2014 running lint-only refresh.",
     "body": [
-      "All five CI gates are passing; benchmark suite holds at target recall.",
       "Technical debt unchanged since the last snapshot.",
       "Lint debt: 3663 (2397 auto-fixable).",
       "Taint coverage at 100.0% on T1 corpus."
@@ -75,9 +74,9 @@
     },
     {
       "name": "CI gates",
-      "value": "5/5",
+      "value": "skipped",
       "trend": "\u25ba",
-      "severity": "good",
+      "severity": "warn",
       "explanation": "Number of CI gates currently passing: lint, format, typecheck, regression, benchmark."
     }
   ],
@@ -149,16 +148,16 @@
     "delta_pct": 0.0
   },
   "gates": {
-    "executed": true,
-    "lint_gate": true,
-    "format_gate": true,
-    "typecheck_gate": true,
-    "regression_tests": true,
-    "benchmark": true,
-    "test_pass": 47,
-    "test_total": 47,
-    "benchmark_pass": 23,
-    "benchmark_total": 23
+    "executed": false,
+    "lint_gate": false,
+    "format_gate": false,
+    "typecheck_gate": false,
+    "regression_tests": false,
+    "benchmark": false,
+    "test_pass": 0,
+    "test_total": 0,
+    "benchmark_pass": 0,
+    "benchmark_total": 0
   },
   "runners": [
     {
@@ -177,7 +176,7 @@
       "enabled": false
     }
   ],
-  "risk_score": 80,
+  "risk_score": 65,
   "risk_score_breakdown": [
     [
       "Base",
@@ -192,10 +191,10 @@
       8
     ],
     [
-      "CI gates passing (5/5)",
-      15
+      "CI gates passing (0/5)",
+      0
     ]
   ],
-  "ci_pass": true,
+  "ci_pass": false,
   "check_full_status": "Pending (Wave B)"
 }
