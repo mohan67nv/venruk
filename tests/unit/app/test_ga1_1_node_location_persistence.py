@@ -73,8 +73,6 @@ import json
 from typing import Any
 from unittest.mock import MagicMock
 
-import pytest
-
 from venruk.intelligence.reachability_models import (
     AttackPath,
     ReachabilityConfidence,
@@ -82,7 +80,6 @@ from venruk.intelligence.reachability_models import (
     ReachabilityReport,
     ReachabilityStatus,
 )
-
 
 # ---------------------------------------------------------------------------
 # Helpers

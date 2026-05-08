@@ -88,16 +88,11 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any
 from unittest.mock import patch
 
 import pytest
 
 from venruk.core.models import (
-    ConfidenceLevel,
-    Finding,
-    FindingCategory,
-    Location,
     ScanResult,
     Severity,
 )
@@ -112,7 +107,6 @@ from venruk.intelligence.reachability_models import (
     ReachabilityReport,
     ReachabilityStatus,
 )
-
 
 # ──────────────────────────────────────────────────────────────────────────────
 # Shared builders
@@ -797,8 +791,8 @@ class TestAttackPathLoader:
         loader = self._loader()
         # An empty report with no finding_meta and no paths represents a scan
         # where no analysis was run at all — that is the "empty" case.
-        from venruk.intelligence.reachability_models import ReachabilityReport
         from venruk.app.scan_service import _build_attack_path_block
+        from venruk.intelligence.reachability_models import ReachabilityReport
         empty_report = ReachabilityReport()
         raw = _build_attack_path_block(empty_report, [])
         block = loader({"attack_paths": raw})

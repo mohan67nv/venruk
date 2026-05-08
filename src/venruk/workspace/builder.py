@@ -72,7 +72,18 @@ class WorkspaceBuilder:
         *,
         persist: bool = False,
     ) -> EngineeringWorkspace:
-        """Build workspace via scan → specialist → governance → review (composition)."""
+        """Build workspace via scan → specialist → governance → review (composition).
+
+        Deprecated for production — prefer ``WorkspaceService.build()`` (ADR-012).
+        """
+        import warnings
+
+        warnings.warn(
+            "WorkspaceBuilder.from_pipeline() is for tests/benchmarks only; "
+            "use WorkspaceService.build() in production surfaces.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
         from venruk.app.scan_service import ScanService
         from venruk.governance.pipeline import GovernancePipeline
         from venruk.specialists.pipeline import SpecialistAnalysisPipeline
