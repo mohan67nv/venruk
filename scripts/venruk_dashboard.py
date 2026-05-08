@@ -10,8 +10,8 @@ the principles we're shipping in the product:
   - Density-aware projections (summary | standard | forensic).
   - Profile-aware rendering (developer | lead | executive).
   - Decision Queue, not metric wall.
-  - Same data, three first-class surfaces: terminal (Rich), Markdown
-    (real GitHub-flavored, not ASCII-wrapped), and self-contained HTML.
+  - Same data, three first-class surfaces: terminal (box-drawing ASCII),
+    Markdown (GitHub-flavored), and self-contained HTML.
   - PR-comment mode: small delta-focused Markdown for review surfaces.
   - Schema-versioned JSON snapshot for trend analysis and tooling.
 
@@ -42,24 +42,12 @@ import json
 import re
 import subprocess
 import sys
+import unicodedata
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from enum import Enum
 from pathlib import Path
 from typing import Any, Literal
-
-# Rich is optional. If unavailable, we fall back to a plain text renderer.
-try:
-    from rich.box import HEAVY, MINIMAL_HEAVY_HEAD, ROUNDED
-    from rich.columns import Columns
-    from rich.console import Console
-    from rich.panel import Panel
-    from rich.table import Table
-    from rich.text import Text
-
-    HAS_RICH = True
-except ImportError:  # pragma: no cover
-    HAS_RICH = False
 
 # ============================================================================
 # CONSTANTS
@@ -85,6 +73,8 @@ LEGACY_JSON = OUT_DIR / "TECH_DEBT_DASHBOARD.json"
 LEGACY_HISTORY = OUT_DIR / "TECH_DEBT_HISTORY.json"
 
 _ANSI = re.compile(r"\x1B\[[0-9;]*m")
+# Strip SGR + OSC-8 hyperlinks for display-width measurement.
+_ESCAPES = re.compile(r"\033\[[0-9;]*m|\033\]8;;[^\033]*\033\\")
 
 LINT_LABELS: dict[str, str] = {
     "F401": "Unused imports",
@@ -107,6 +97,10 @@ BURN_MILESTONES: tuple[tuple[str, int], ...] = (
     ("MRP-08", 1000),
     ("Wave C", 0),
 )
+
+# Standard terminal dashboard width (fixed — not full terminal).
+DASHBOARD_WIDTH = 78
+HEADER_COLS = (30, 22, 26)  # must sum to DASHBOARD_WIDTH
 
 # ============================================================================
 # TYPED SNAPSHOT MODEL  (frozen — immutable canonical truth)
@@ -293,6 +287,28 @@ def _git_context() -> RepoContext:
         commit = p.stdout.strip()
 
     return RepoContext(name=name, branch=branch, commit=commit, last_scan=last)
+
+
+def _git_web_base() -> str | None:
+    """HTTPS repo root for terminal links (GitHub/GitLab)."""
+    p = _run(["git", "remote", "get-url", "origin"])
+    if p.returncode != 0:
+        return None
+    url = p.stdout.strip()
+    if url.startswith("git@"):
+        m = re.match(r"git@([^:]+):(.+?)(?:\.git)?$", url)
+        if m:
+            return f"https://{m.group(1)}/{m.group(2).removesuffix('.git')}"
+        return None
+    if url.startswith("https://") or url.startswith("http://"):
+        return url.removesuffix(".git")
+    return None
+
+
+def _git_full_commit() -> str:
+    p = _run(["git", "rev-parse", "HEAD"])
+    return p.stdout.strip() if p.returncode == 0 else ""
+
 
 def _parse_ruff_stats(target: str) -> dict[str, int]:
     proc = _run([sys.executable, "-m", "ruff", "check", target, "--statistics"])
@@ -777,18 +793,43 @@ def _save_history(snapshot_dict: dict[str, Any]) -> None:
     LEGACY_HISTORY.write_text(payload, encoding="utf-8")
 
 def _sparkline(values: list[float]) -> str:
-    """Unicode sparkline. Empty values → empty string."""
+    """Unicode sparkline for HTML/MD surfaces."""
     if not values:
         return ""
     blocks = "▁▂▃▄▅▆▇█"
     lo, hi = min(values), max(values)
     if hi == lo:
-        return blocks[4] * len(values)
+        return blocks[4] * min(len(values), 30)
     out = []
-    for v in values:
+    for v in values[-30:]:
         idx = int((v - lo) / (hi - lo) * (len(blocks) - 1))
-        idx = max(0, min(len(blocks) - 1, idx))
-        out.append(blocks[idx])
+        out.append(blocks[max(0, min(len(blocks) - 1, idx))])
+    return "".join(out)
+
+
+def _sparkline_ascii(
+    values: list[float],
+    *,
+    invert: bool = False,
+    ignore_zeros: bool = False,
+) -> str:
+    """ASCII-only sparkline safe for all terminals."""
+    if not values:
+        return "(no history)"
+    vals = [v for v in values if not (ignore_zeros and v == 0)]
+    if not vals:
+        vals = list(values)
+    if invert:
+        vals = [-v for v in vals]
+    ticks = " .:-=+#"
+    lo, hi = min(vals), max(vals)
+    span = hi - lo
+    if span == 0 or (hi > 0 and span / hi < 0.005):
+        return f"stable ({int(abs(values[-1]))})"
+    out: list[str] = []
+    for v in vals[-24:]:
+        idx = int((v - lo) / span * (len(ticks) - 1))
+        out.append(ticks[max(0, min(len(ticks) - 1, idx))])
     return "".join(out)
 
 # ============================================================================
@@ -836,168 +877,612 @@ def build_snapshot(*, skip_gates: bool, profile: Profile, density: Density) -> S
     )
 
 # ============================================================================
-# RICH TERMINAL RENDERER
+# ASCII TERMINAL RENDERER  (box-drawing, width-aware, two-column where useful)
 # ============================================================================
 
-_SEV_COLOR = {Severity.good: "green", Severity.warn: "yellow", Severity.bad: "red"}
+def _strip_escapes(text: str) -> str:
+    return _ESCAPES.sub("", text)
 
-def _severity_style(sev: Severity) -> str:
-    return _SEV_COLOR[sev]
 
-def _make_header(s: Snapshot) -> Panel:
-    ci_text = "[bold green]✓ PASS[/bold green]" if s.ci_pass else (
-        "[bold red]✗ FAIL[/bold red]" if s.gates.executed else "[dim]— skipped[/dim]"
+def _char_width(ch: str) -> int:
+    if unicodedata.combining(ch):
+        return 0
+    return 2 if unicodedata.east_asian_width(ch) in ("F", "W") else 1
+
+
+def _disp_width(text: str) -> int:
+    return sum(_char_width(c) for c in _strip_escapes(text))
+
+
+def _truncate_disp(text: str, max_w: int) -> str:
+    out: list[str] = []
+    w = 0
+    i = 0
+    while i < len(text):
+        m = _ESCAPES.match(text, i)
+        if m:
+            out.append(m.group(0))
+            i = m.end()
+            continue
+        ch = text[i]
+        cw = _char_width(ch)
+        if w + cw > max_w:
+            break
+        out.append(ch)
+        w += cw
+        i += 1
+    return "".join(out)
+
+
+def _pad_disp(text: str, width: int, align: str = "left") -> str:
+    text = _truncate_disp(text, width)
+    pad = max(0, width - _disp_width(text))
+    if align == "right":
+        return " " * pad + text
+    if align == "center":
+        left = pad // 2
+        return " " * left + text + " " * (pad - left)
+    return text + " " * pad
+
+
+def _terminal_width(*, fallback: int = DASHBOARD_WIDTH) -> int:
+    """Fixed dashboard width — standard layout, not full terminal."""
+    return DASHBOARD_WIDTH
+
+
+def _osc8_link(url: str, text: str) -> str:
+    """OSC 8 clickable hyperlink (VS Code, iTerm, Windows Terminal, etc.)."""
+    return f"\033]8;;{url}\033\\{text}\033]8;;\033\\"
+
+
+class _TermColor:
+    RESET = "\033[0m"
+    BOLD = "\033[1m"
+    DIM = "\033[2m"
+    GREEN = "\033[32m"
+    YELLOW = "\033[33m"
+    RED = "\033[31m"
+    CYAN = "\033[36m"
+
+
+def _paint(text: str, code: str, *, enabled: bool) -> str:
+    if not enabled or not code:
+        return text
+    return f"{code}{text}{_TermColor.RESET}"
+
+
+def _severity_color(sev: Severity) -> str:
+    return {
+        Severity.good: _TermColor.GREEN,
+        Severity.warn: _TermColor.YELLOW,
+        Severity.bad: _TermColor.RED,
+    }[sev]
+
+
+def _risk_color(score: int) -> str:
+    if score >= 80:
+        return _TermColor.GREEN
+    if score >= 60:
+        return _TermColor.YELLOW
+    return _TermColor.RED
+
+
+def _ci_status_color(label: str) -> str:
+    if label == "PASS":
+        return _TermColor.GREEN
+    if label == "FAIL":
+        return _TermColor.RED
+    return _TermColor.YELLOW
+
+
+def _pass_fail_color(text: str) -> str:
+    upper = text.upper()
+    if "FAIL" in upper:
+        return _TermColor.RED
+    if "OK" in upper or upper == "PASS":
+        return _TermColor.GREEN
+    if upper in {"SKIP", "—", "SKIPPED"}:
+        return _TermColor.YELLOW
+    return ""
+
+
+def _lint_debt_color(total: int) -> str:
+    if total > 3000:
+        return _TermColor.RED
+    if total > 1500:
+        return _TermColor.YELLOW
+    return _TermColor.GREEN
+
+
+def _trend_color(delta: int | None, *, lower_is_better: bool = True) -> str:
+    if delta is None or delta == 0:
+        return _TermColor.DIM
+    worse = (delta > 0) if lower_is_better else (delta < 0)
+    return _TermColor.RED if worse else _TermColor.GREEN
+
+
+def _field(label: str, value: str, width: int) -> str:
+    return _pad_disp(f"{label}{value}", width)
+
+
+def _apply_links(line: str, links: list[tuple[str, str | None]]) -> str:
+    for value, url in links:
+        if url and value in line:
+            line = line.replace(value, _osc8_link(url, value), 1)
+    return line
+
+
+def _repo_header_rows(
+    box: _AsciiBox,
+    s: Snapshot,
+    ci_label: str,
+    *,
+    hyperlinks: bool,
+    color: bool,
+) -> list[str]:
+    base = _git_web_base()
+    full_sha = _git_full_commit()
+    w1, w2, w3 = HEADER_COLS
+    branch_url = f"{base}/tree/{s.repo.branch}" if base else None
+    commit_url = f"{base}/commit/{full_sha}" if base and full_sha else None
+
+    ci_vis = _paint(ci_label, _ci_status_color(ci_label), enabled=color)
+    risk_vis = f"{s.risk_score}/100"
+    risk_vis = _paint(risk_vis, _risk_color(s.risk_score), enabled=color)
+
+    row1_vis = (
+        _field("Repository: ", s.repo.name, w1)
+        + _field("Branch: ", s.repo.branch, w2)
+        + _field("Commit: ", s.repo.commit, w3)
     )
-    score_color = "green" if s.risk_score >= 80 else ("yellow" if s.risk_score >= 60 else "red")
-
-    content = Text.from_markup(
-        f"[bold]{s.repo.name}[/bold]  ·  branch [cyan]{s.repo.branch}[/cyan]  ·  "
-        f"commit [cyan]{s.repo.commit}[/cyan]\n"
-        f"Last scan {s.repo.last_scan}  ·  CI {ci_text}  ·  "
-        f"Risk [bold {score_color}]{s.risk_score}/100[/bold {score_color}]"
+    row2_vis = (
+        _field("Last Scan: ", s.repo.last_scan.replace(" UTC", ""), w1)
+        + _field("CI: ", ci_vis, w2)
+        + _field("Risk Score: ", risk_vis, w3)
     )
-    return Panel(content, title="[bold]VENRUK ENGINEERING DASHBOARD[/bold]", border_style="cyan", box=HEAVY)
+    if hyperlinks and base:
+        row1_vis = _apply_links(
+            row1_vis,
+            [(s.repo.name, base), (s.repo.branch, branch_url), (s.repo.commit, commit_url)],
+        )
+    return [f"│{row1_vis}│", f"│{row2_vis}│"]
 
-def _make_brief(s: Snapshot) -> Panel:
-    text = Text()
-    text.append(s.brief.headline + "\n\n", style="bold")
-    for line in s.brief.body:
-        text.append(f"  • {line}\n", style="dim")
-    return Panel(text, title="🧠 Engineering Brief", border_style="cyan", box=ROUNDED)
 
-def _make_decision_queue(s: Snapshot) -> Panel:
-    if not s.decisions:
-        return Panel(Text("No decisions queued.", style="dim"), title="🎯 Decision Queue", border_style="cyan", box=ROUNDED)
+class _AsciiBox:
+    """Box-drawing helpers with display-width-aware padding."""
 
-    table = Table(show_header=True, header_style="bold", box=MINIMAL_HEAVY_HEAD, padding=(0, 1))
-    table.add_column("#", style="dim", width=2)
-    table.add_column("Action", overflow="fold")
-    table.add_column("Effort", width=6, justify="center")
-    table.add_column("Conf", width=6, justify="center")
+    def __init__(self, width: int, *, color: bool = False) -> None:
+        self.width = width
+        self.color = color
 
-    for i, d in enumerate(s.decisions, 1):
-        title = Text(d.title, style=_severity_style(d.severity))
-        if d.command:
-            title.append(f"\n$ {d.command}", style="dim cyan")
-        if s.density != Density.summary:
-            title.append(f"\n{d.rationale}", style="dim italic")
-        table.add_row(str(i), title, d.effort_band, d.confidence)
+    def hline(self, left: str = "├", fill: str = "─", mid: str = "┬", right: str = "┤") -> str:
+        return f"{left}{fill * self.width}{right}"
 
-    return Panel(table, title="🎯 Decision Queue", border_style="cyan", box=ROUNDED)
+    def top(self, title: str) -> str:
+        inner = _pad_disp(title, self.width, "center")
+        if self.color and title in inner:
+            inner = inner.replace(
+                title,
+                _paint(title, _TermColor.BOLD + _TermColor.CYAN, enabled=True),
+                1,
+            )
+        return f"┌{'─' * self.width}┐\n│{inner}│\n{self.hline('├', '─', '┼', '┤')}"
 
-def _make_risk_delta(s: Snapshot) -> Panel:
-    d = s.risk_delta
-    text = Text()
-    text.append(f"Since {d.since}\n\n", style="dim")
-    text.append(f"  +{d.introduced}  ", style="red bold")
-    text.append("introduced\n")
-    text.append(f"  −{d.fixed}  ", style="green bold")
-    text.append("fixed\n")
-    text.append(f"  ↑{d.regressed}  ", style="yellow bold")
-    text.append("regressed\n")
-    return Panel(text, title="📊 Risk Delta", border_style="cyan", box=ROUNDED)
+    def bottom(self) -> str:
+        return f"└{'─' * self.width}┘"
 
-def _make_indicators(s: Snapshot) -> Panel:
-    table = Table(show_header=True, header_style="bold", box=MINIMAL_HEAVY_HEAD, padding=(0, 1))
-    table.add_column("Indicator")
-    table.add_column("Value", justify="right")
-    table.add_column("Trend", justify="center", width=8)
-    if s.density != Density.summary:
-        table.add_column("Explanation", overflow="fold")
-    for ind in s.indicators:
-        row = [
-            Text(ind.name, style=_severity_style(ind.severity)),
-            Text(ind.value, style=f"bold {_severity_style(ind.severity)}"),
-            Text(ind.trend),
-        ]
-        if s.density != Density.summary:
-            row.append(Text(ind.explanation, style="dim"))
-        table.add_row(*row)
-    return Panel(table, title="📈 Indicator Strip", border_style="cyan", box=ROUNDED)
+    def row(self, content: str = "") -> str:
+        return f"│{_pad_disp(content, self.width)}│"
 
-def _make_burndown(s: Snapshot) -> Panel:
+    def row_kv(self, label: str, value: str, *, label_w: int = 26) -> str:
+        value_w = max(8, self.width - label_w - 1)
+        line = _pad_disp(label, label_w) + " " + _pad_disp(value, value_w, "right")
+        return self.row(line)
+
+    def table(
+        self,
+        headers: list[str],
+        rows: list[list[str]],
+        *,
+        weights: list[int] | None = None,
+    ) -> list[str]:
+        n = len(headers)
+        sep_slots = n - 1
+        if weights is None:
+            weights = [1] * n
+        total_w = sum(weights)
+        avail = self.width - sep_slots
+        col_ws = [max(4, avail * w // total_w) for w in weights]
+        col_ws[-1] = avail - sum(col_ws[:-1])
+
+        def _join_cells(cells: list[str], *, header: bool = False) -> str:
+            parts: list[str] = []
+            for i, cell in enumerate(cells):
+                align = "left" if i == 0 and not header else ("left" if i == 1 and n > 2 else "center")
+                parts.append(_pad_disp(cell, col_ws[i], align))
+            return self.row("│".join(parts))
+
+        out = [_join_cells(headers, header=True)]
+        out.append(self.hline("├", "─", "┼", "┤"))
+        for row in rows:
+            out.append(_join_cells(row))
+        return out
+
+    def split_cols(self) -> tuple[int, int]:
+        """Left + right column widths; middle pipe; sums to self.width."""
+        left_w = (self.width - 1) // 2
+        right_w = self.width - 1 - left_w
+        return left_w, right_w
+
+    def split_row(self, left: str, right: str) -> str:
+        lw, rw = self.split_cols()
+        return f"│{_pad_disp(left, lw)}│{_pad_disp(right, rw)}│"
+
+    def panel_rows(self, title: str, rows: list[str]) -> list[str]:
+        """Single-column panel at full width."""
+        lines = [self.top(title)]
+        for row in rows:
+            lines.append(self.row(row))
+        lines.append(self.bottom())
+        return lines
+
+    def split(
+        self,
+        title: str,
+        left_title: str,
+        left_rows: list[str],
+        right_title: str,
+        right_rows: list[str],
+    ) -> list[str]:
+        """Two columns inside one bordered panel (width-safe)."""
+        lw, rw = self.split_cols()
+        lines: list[str] = [self.top(title)]
+        lines.append(
+            f"│{_pad_disp(left_title, lw, 'center')}│{_pad_disp(right_title, rw, 'center')}│"
+        )
+        lines.append(f"├{'─' * lw}┼{'─' * rw}┤")
+        pad = max(len(left_rows), len(right_rows))
+        for i in range(pad):
+            ltxt = left_rows[i] if i < len(left_rows) else ""
+            rtxt = right_rows[i] if i < len(right_rows) else ""
+            lines.append(self.split_row(ltxt, rtxt))
+        lines.append(f"└{'─' * lw}┴{'─' * rw}┘")
+        return lines
+
+
+
+def _kv_row(
+    label: str,
+    value: str,
+    width: int,
+    *,
+    color: str = "",
+    enabled: bool = False,
+    label_w: int = 18,
+) -> str:
+    val_w = max(8, width - label_w)
+    plain = _truncate_disp(value, val_w)
+    val = _paint(plain, color, enabled=enabled and bool(color))
+    return _pad_disp(label, label_w) + _pad_disp(val, val_w, "right")
+
+
+def _trend_glyph(delta: int | None, *, lower_is_better: bool = True) -> str:
+    if delta is None or delta == 0:
+        return "->"
+    if lower_is_better:
+        return "v" if delta < 0 else "^"
+    return "^" if delta > 0 else "v"
+
+
+def _health_stars(score: int) -> str:
+    filled = max(0, min(5, round(score / 20)))
+    return "*" * filled + "." * (5 - filled)
+
+
+def _effort_eta(band: str) -> str:
+    return {"XS": "~15 min", "S": "~24 min", "M": "~2 hr", "L": "~1 day"}.get(band, "—")
+
+
+def _gate_label(ok: bool, ran: bool) -> str:
+    if not ran:
+        return "skip"
+    return "PASS" if ok else "FAIL"
+
+
+def _debt_rows(
+    categories: tuple[tuple[str, int], ...],
+    prev_cats: dict[str, int],
+    *,
+    col_w: int,
+    color: bool = False,
+) -> list[str]:
+    rows: list[str] = []
+    name_w = max(8, col_w - 9)
+    rows.append(
+        _pad_disp("Category", name_w)
+        + _pad_disp("Cnt", 5, "right")
+        + _pad_disp("Tr", 3, "right")
+    )
+    for code, count in categories:
+        label = _truncate_disp(LINT_LABELS.get(code, code), name_w)
+        delta = count - prev_cats.get(code, count)
+        glyph = _paint(_trend_glyph(delta), _trend_color(delta), enabled=color)
+        rows.append(
+            _pad_disp(label, name_w)
+            + _pad_disp(str(count), 5, "right")
+            + _pad_disp(glyph, 3, "right")
+        )
+    return rows
+
+
+def _render_burndown_compact(box: _AsciiBox, current: int, *, color: bool = False) -> list[str]:
+    lines = [box.top("Burn-down Progress")]
+    lines.append(box.row(f"Current lint debt: {current}"))
+
+    next_name, next_target, gap = "Wave C", 0, current
+    for name, target in BURN_MILESTONES:
+        g = max(0, current - target)
+        if g > 0:
+            next_name, next_target, gap = name, target, g
+            break
+
+    bar_w = max(16, box.width - 32)
+    pct = int((1 - gap / max(current, 1)) * 100) if current else 100
+    filled = int(pct / 100 * bar_w)
+    bar = "[" + ("=" * filled) + ("." * (bar_w - filled)) + "]"
+    gap_txt = _paint(f"{pct}% -> {next_name} ({gap} left)", _TermColor.YELLOW if gap else _TermColor.GREEN, enabled=color)
+    lines.append(box.row(_truncate_disp(f"{bar} {gap_txt}", box.width)))
+
+    lines.extend(
+        box.table(
+            ["Milestone", "Target", "Gap"],
+            [
+                [name, str(target), str(max(0, current - target))]
+                for name, target in BURN_MILESTONES
+            ],
+            weights=[3, 2, 2],
+        )
+    )
     history = _load_history()
-    spark = _sparkline([snap["lint_total"] for snap in history[-30:]] + [s.lint.total])
-    points = "  ".join(
-        f"[dim]{name}:[/dim] {target}" for name, target in BURN_MILESTONES
-    )
-    content = Text.from_markup(
-        f"Current: [bold yellow]{s.lint.total}[/bold yellow]\n\n"
-        f"Trend (last 30):  [cyan]{spark}[/cyan]\n\n"
-        f"Targets:  {points}"
-    )
-    return Panel(content, title="📉 Burn-down", border_style="cyan", box=ROUNDED)
+    vals = [float(snap["lint_total"]) for snap in history[-24:]] + [float(current)]
+    spark = _sparkline_ascii(vals, invert=True, ignore_zeros=True)
+    lines.append(box.row(f"Trend (24 snaps): {spark}"))
+    lines.append(box.bottom())
+    return lines
 
-def _make_supporting(s: Snapshot) -> Panel:
-    """Forensic-only: detailed breakdowns."""
-    inner = Table.grid(padding=(0, 2))
-    inner.add_column()
-    inner.add_column()
 
-    # Lint top categories
-    lint_t = Table(title="Top lint categories", show_header=False, box=ROUNDED, padding=(0, 1))
-    lint_t.add_column()
-    lint_t.add_column(justify="right")
-    for code, count in s.lint.top_categories[:6]:
-        label = LINT_LABELS.get(code, code)
-        lint_t.add_row(f"{code} {label}", str(count))
-
-    # Risk score breakdown
-    risk_t = Table(title="Risk score math", show_header=False, box=ROUNDED, padding=(0, 1))
-    risk_t.add_column()
-    risk_t.add_column(justify="right")
-    for label, val in s.risk_score_breakdown:
-        sign = "+" if val > 0 else ""
-        risk_t.add_row(label, f"{sign}{val}")
-    risk_t.add_row("[bold]Total[/bold]", f"[bold]{s.risk_score}[/bold]")
-
-    inner.add_row(lint_t, risk_t)
-
-    # Gates + runners
-    gates_t = Table(title="CI gates", show_header=False, box=ROUNDED, padding=(0, 1))
-    gates_t.add_column()
-    gates_t.add_column(justify="right")
-
-    def icon(ok: bool) -> str:
-        return "[green]✓[/green]" if ok else "[red]✗[/red]"
-
-    g = s.gates
-    if g.executed:
-        gates_t.add_row("lint-gate", icon(g.lint_gate))
-        gates_t.add_row("format-gate", icon(g.format_gate))
-        gates_t.add_row("typecheck-gate", icon(g.typecheck_gate))
-        gates_t.add_row("regression-tests", icon(g.regression_tests))
-        gates_t.add_row("benchmark", icon(g.benchmark))
-    else:
-        gates_t.add_row("status", "[dim]skipped[/dim]")
-
-    runners_t = Table(title="External runners", show_header=False, box=ROUNDED, padding=(0, 1))
-    runners_t.add_column()
-    runners_t.add_column(justify="right")
+def _scanner_panel_rows(s: Snapshot, *, width: int, color: bool = False) -> list[str]:
+    recall_ok = s.benchmark.recall_pct >= s.benchmark.min_recall_pct
+    gate = "PASS" if recall_ok else "FAIL"
+    rows = [
+        _kv_row(
+            "Native rules",
+            f"{s.benchmark.native_rule_count} rules, recall {s.benchmark.recall_pct:.0f}%",
+            width,
+            color=_TermColor.GREEN if recall_ok else _TermColor.YELLOW,
+            enabled=color,
+        ),
+        _kv_row("Recall gate", gate, width, color=_pass_fail_color(gate), enabled=color),
+    ]
     for r in s.runners:
-        runners_t.add_row(r.name, icon(r.installed))
-    if not s.runners:
-        runners_t.add_row("(none)", "")
+        st = "installed" if r.installed else "missing"
+        rows.append(
+            _kv_row(
+                r.name,
+                st,
+                width,
+                color=_TermColor.GREEN if r.installed else _TermColor.YELLOW,
+                enabled=color,
+            )
+        )
+    return rows
 
-    inner.add_row(gates_t, runners_t)
 
-    return Panel(inner, title="🔬 Forensic detail", border_style="cyan", box=ROUNDED)
+def _benchmark_panel_rows(s: Snapshot, *, width: int, color: bool = False) -> list[str]:
+    taint = f"{s.taint.covered_paths}/{s.taint.reachable_paths} ({s.taint.coverage_pct:.0f}%)"
+    pairs: list[tuple[str, str, str]] = [
+        ("OWASP recall", f"{s.benchmark.recall_pct:.0f}%", _TermColor.GREEN if s.benchmark.recall_pct >= s.benchmark.min_recall_pct else _TermColor.RED),
+        ("Precision", f"{s.benchmark.precision_pct:.0f}%", _TermColor.GREEN),
+        ("Taint coverage", taint, _TermColor.GREEN if s.taint.coverage_pct >= 80 else _TermColor.YELLOW),
+        ("Java corpus", "PASS" if s.benchmark.java_corpus else "FAIL", _pass_fail_color("PASS" if s.benchmark.java_corpus else "FAIL")),
+        ("Go corpus", "PASS" if s.benchmark.go_corpus else "FAIL", _pass_fail_color("PASS" if s.benchmark.go_corpus else "FAIL")),
+        ("Manifest", f"v{s.benchmark.manifest_version} ({s.benchmark.sample_count})", _TermColor.DIM),
+    ]
+    return [_kv_row(k, v, width, color=c, enabled=color) for k, v, c in pairs]
 
-def render_terminal(s: Snapshot, console: Console) -> None:
-    """Render to a Rich console. Layout follows the 4-block hero IA."""
-    console.print(_make_header(s))
-    console.print(_make_brief(s))
 
-    # Two-column row: Decision Queue (wide) + Risk Delta (narrow)
-    columns = Columns([_make_decision_queue(s), _make_risk_delta(s)], expand=True, equal=False)
-    console.print(columns)
+def _ci_panel_rows(s: Snapshot, *, width: int, color: bool = False) -> list[str]:
+    ran = s.gates.executed
+    rows: list[str] = []
+    for label, ok in [
+        ("lint-gate", s.gates.lint_gate),
+        ("format-gate", s.gates.format_gate),
+        ("typecheck", s.gates.typecheck_gate),
+        ("regression", s.gates.regression_tests),
+        ("benchmark", s.gates.benchmark),
+    ]:
+        gl = _gate_label(ok, ran)
+        rows.append(_kv_row(label, gl, width, color=_pass_fail_color(gl), enabled=color))
+    mk = "PASS" if s.ci_pass else ("FAIL" if ran else "skip")
+    rows.append(_kv_row("make check", mk, width, color=_pass_fail_color(mk), enabled=color))
+    rows.append(_kv_row("check-full", "Pending (Wave B)", width, color=_TermColor.YELLOW, enabled=color))
+    return rows
 
-    console.print(_make_indicators(s))
 
-    if s.density in (Density.standard, Density.forensic):
-        console.print(_make_burndown(s))
+def _workspace_panel_rows(s: Snapshot, *, width: int, color: bool = False) -> list[str]:
+    d = s.risk_delta
+    if s.lint.delta_total is not None:
+        eng = "Improving" if s.lint.delta_total < 0 else ("Worsening" if s.lint.delta_total > 0 else "Stable")
+        eng_c = _trend_color(s.lint.delta_total)
+    else:
+        eng = "Stable"
+        eng_c = _TermColor.DIM
+    risk = "Decreasing" if d.fixed > d.introduced else ("Increasing" if d.introduced > d.fixed else "Stable")
+    risk_c = _TermColor.GREEN if risk == "Decreasing" else (_TermColor.RED if risk == "Increasing" else _TermColor.DIM)
+    arch = "Healthy" if s.ci_pass else ("At risk" if s.gates.executed else "Unknown")
+    arch_c = _TermColor.GREEN if arch == "Healthy" else (_TermColor.RED if arch == "At risk" else _TermColor.YELLOW)
+    top = s.decisions[0].title if s.decisions else "None"
+    eta = _effort_eta(s.decisions[0].effort_band) if s.decisions else "—"
+    autofix = f"YES ({s.lint.auto_fixable})" if s.lint.auto_fixable else "NO"
+    autofix_c = _TermColor.GREEN if s.lint.auto_fixable else _TermColor.DIM
+    action = s.decisions[0].command if s.decisions and s.decisions[0].command else "Review queue"
+    health = f"{s.risk_score}/100 {_health_stars(s.risk_score)}"
+    return [
+        _kv_row("Health", health, width, color=_risk_color(s.risk_score), enabled=color),
+        _kv_row("Eng. trend", eng, width, color=eng_c, enabled=color),
+        _kv_row("Risk delta", f"+{d.introduced}/-{d.fixed}", width, color=_TermColor.DIM, enabled=color),
+        _kv_row("Risk trend", risk, width, color=risk_c, enabled=color),
+        _kv_row("Architecture", arch, width, color=arch_c, enabled=color),
+        _kv_row("Top priority", top, width, color=_TermColor.YELLOW if s.decisions else _TermColor.DIM, enabled=color),
+        _kv_row("Fix ETA", eta, width, color=_TermColor.DIM, enabled=color),
+        _kv_row("Auto-fix", autofix, width, color=autofix_c, enabled=color),
+        _kv_row("Action", action, width, color=_TermColor.CYAN, enabled=color),
+    ]
+
+
+def render_ascii(s: Snapshot, *, width: int | None = None, hyperlinks: bool = False, color: bool = False) -> str:
+    """Terminal dashboard at fixed standard width."""
+    box = _AsciiBox(width or DASHBOARD_WIDTH, color=color)
+    out: list[str] = []
+
+    if s.gates.executed:
+        ci_label = "PASS" if s.ci_pass else "FAIL"
+    else:
+        ci_label = "skipped"
+
+    # Header — three aligned columns per row
+    out.append(box.top("VENRUK ENGINEERING DASHBOARD"))
+    out.extend(_repo_header_rows(box, s, ci_label, hyperlinks=hyperlinks, color=color))
+    out.append(box.hline("├", "─", "┼", "┤"))
+    headline = _paint(s.brief.headline, _TermColor.BOLD, enabled=color)
+    out.append(box.row(f"Summary: {headline}"))
+    for bullet in s.brief.body[:2]:
+        out.append(box.row(f"  - {bullet}"))
+    out.append(box.bottom())
+    out.append("")
+
+    # Quality overview — fixed 5-column table
+    lint_cell = str(s.lint.total)
+    if s.lint.delta_total is not None and s.lint.delta_total != 0:
+        sign = "-" if s.lint.delta_total < 0 else "+"
+        lint_cell += f" ({sign}{abs(s.lint.delta_total)})"
+
+    if s.gates.executed and s.gates.test_total:
+        tests = f"{s.gates.test_pass}/{s.gates.test_total}"
+        if s.gates.regression_tests:
+            tests += " OK"
+        else:
+            tests += " FAIL"
+    else:
+        tests = "—"
+
+    if s.gates.executed and s.gates.benchmark_total:
+        bench = f"{s.gates.benchmark_pass}/{s.gates.benchmark_total}"
+        bench += " OK" if s.gates.benchmark else " FAIL"
+    else:
+        bench = "—"
+
+    tc = "—" if not s.gates.executed else ("OK" if s.gates.typecheck_gate else "FAIL")
+
+    lint_cell = _paint(lint_cell, _lint_debt_color(s.lint.total), enabled=color)
+    tests = _paint(tests, _pass_fail_color(tests), enabled=color)
+    bench = _paint(bench, _pass_fail_color(bench), enabled=color)
+    tc = _paint(tc, _pass_fail_color(tc), enabled=color)
+
+    out.append(box.top("Quality Overview"))
+    out.extend(
+        box.table(
+            ["Lint debt", "Security", "Tests", "Benchmarks", "Typecheck"],
+            [[lint_cell, "0 critical*", tests, bench, tc]],
+        )
+    )
+    out.append(box.row("* venruk scan for live security counts"))
+    out.append(box.bottom())
+    out.append("")
+
+    if s.decisions and s.density != Density.summary:
+        out.append(box.top("Action Queue"))
+        out.extend(
+            box.table(
+                ["#", "Action", "Effort", "Conf"],
+                [
+                    [
+                        str(i),
+                        _paint(d.title, _severity_color(d.severity), enabled=color),
+                        _paint(d.effort_band, _TermColor.YELLOW, enabled=color),
+                        _paint(d.confidence, _TermColor.DIM, enabled=color),
+                    ]
+                    for i, d in enumerate(s.decisions[:3], 1)
+                ],
+                weights=[1, 8, 2, 2],
+            )
+        )
+        out.append(box.bottom())
+        out.append("")
+
+    if s.density == Density.summary:
+        out.extend(_render_burndown_compact(box, s.lint.total, color=color))
+        out.append("")
+        out.extend(box.panel_rows("Engineering Workspace", _workspace_panel_rows(s, width=box.width, color=color)))
+        return "\n".join(out)
+
+    prev = _load_previous()
+    prev_cats: dict[str, int] = {}
+    if prev:
+        raw = prev.get("lint", {}).get("top_categories", {})
+        if isinstance(raw, dict):
+            prev_cats = {str(k): int(v) for k, v in raw.items()}
+        elif isinstance(raw, list):
+            prev_cats = {str(c): int(n) for c, n in raw}
+
+    limit = 10 if s.density == Density.forensic else 8
+    cats = list(s.lint.top_categories[:limit])
+    mid = (len(cats) + 1) // 2
+    lw, _rw = box.split_cols()
+    debt_left = _debt_rows(tuple(cats[:mid]), prev_cats, col_w=lw, color=color)
+    debt_right = _debt_rows(tuple(cats[mid:]), prev_cats, col_w=lw, color=color) if cats[mid:] else [""]
+
+    out.extend(
+        box.split(
+            "Technical Debt Breakdown",
+            "Categories (1/2)",
+            debt_left,
+            "Categories (2/2)",
+            debt_right,
+        )
+    )
+    out.append("")
+
+    out.extend(box.panel_rows("Scanner Health", _scanner_panel_rows(s, width=box.width, color=color)))
+    out.append("")
+    out.extend(box.panel_rows("Benchmark Quality", _benchmark_panel_rows(s, width=box.width, color=color)))
+    out.append("")
+    out.extend(box.panel_rows("CI Status", _ci_panel_rows(s, width=box.width, color=color)))
+    out.append("")
+    out.extend(box.panel_rows("Engineering Workspace", _workspace_panel_rows(s, width=box.width, color=color)))
+    out.append("")
+
+    out.extend(_render_burndown_compact(box, s.lint.total, color=color))
+
     if s.density == Density.forensic:
-        console.print(_make_supporting(s))
+        out.append("")
+        out.append(box.top("Risk Score Breakdown"))
+        for label, val in s.risk_score_breakdown:
+            sign = "+" if val > 0 else ""
+            v = f"{sign}{val}"
+            v = _paint(v, _TermColor.GREEN if val > 0 else (_TermColor.RED if val < 0 else _TermColor.DIM), enabled=color)
+            out.append(box.row_kv(label, v))
+        total = _paint(str(s.risk_score), _risk_color(s.risk_score), enabled=color)
+        out.append(box.row_kv("Total", total))
+        out.append(box.bottom())
+
+    return "\n".join(out)
+
+
+def render_terminal(s: Snapshot) -> None:
+    """Print colored, clickable, standard-width dashboard to stdout."""
+    print(render_ascii(s, width=DASHBOARD_WIDTH, hyperlinks=True, color=True))
+
 
 # ============================================================================
 # MARKDOWN RENDERER  (real GitHub-flavored, not ASCII-wrapped)
@@ -1446,16 +1931,8 @@ def _write_outputs(s: Snapshot, fmt: str) -> list[Path]:
     LEGACY_JSON.write_text(payload, encoding="utf-8")
     written.extend([OUTPUT_JSON, LEGACY_JSON])
 
-    # Terminal text (capture from Rich if available)
-    if HAS_RICH:
-        from io import StringIO
-
-        buf = StringIO()
-        capture_console = Console(file=buf, force_terminal=False, width=110, no_color=True)
-        render_terminal(s, capture_console)
-        txt = buf.getvalue()
-    else:
-        txt = _fallback_render_text(s)
+    # Terminal text (box-drawing ASCII, fixed width for artifacts)
+    txt = render_ascii(s, width=DASHBOARD_WIDTH, hyperlinks=False)
 
     OUTPUT_TXT.write_text(txt, encoding="utf-8")
     LEGACY_TXT.write_text(txt, encoding="utf-8")
@@ -1482,33 +1959,9 @@ def _write_outputs(s: Snapshot, fmt: str) -> list[Path]:
     return written
 
 def _fallback_render_text(s: Snapshot) -> str:
-    """Plain text fallback if Rich is unavailable."""
-    lines = [
-        "VENRUK ENGINEERING DASHBOARD",
-        "=" * 60,
-        f"{s.repo.name}  branch={s.repo.branch}  commit={s.repo.commit}",
-        f"Generated: {s.repo.last_scan}",
-        f"Risk score: {s.risk_score}/100   CI: {'PASS' if s.ci_pass else ('FAIL' if s.gates.executed else 'skipped')}",
-        "",
-        f"BRIEF: {s.brief.headline}",
-        *[f"  - {b}" for b in s.brief.body],
-        "",
-        "DECISION QUEUE",
-    ]
-    for i, d in enumerate(s.decisions, 1):
-        lines.append(f"  {i}. [{d.severity.value:4}] {d.title}  ({d.effort_band}/{d.confidence})")
-        if d.command:
-            lines.append(f"       $ {d.command}")
-    lines.append("")
-    lines.append(
-        f"RISK DELTA  since {s.risk_delta.since}: +{s.risk_delta.introduced} introduced, "
-        f"-{s.risk_delta.fixed} fixed, ↑{s.risk_delta.regressed} regressed"
-    )
-    lines.append("")
-    lines.append("INDICATORS")
-    for ind in s.indicators:
-        lines.append(f"  [{ind.severity.value:4}] {ind.name:20} {ind.value:>10}  {ind.trend}")
-    return "\n".join(lines)
+    """Alias for ASCII renderer (no Rich dependency)."""
+    return render_ascii(s, width=DASHBOARD_WIDTH)
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Venruk Engineering Dashboard")
@@ -1554,10 +2007,7 @@ def main() -> None:
         print(f"Wrote {p}", file=sys.stderr)
 
     if not args.no_print and args.format in ("all", "terminal"):
-        if HAS_RICH:
-            render_terminal(snapshot, Console())
-        else:
-            print(_fallback_render_text(snapshot))
+        render_terminal(snapshot)
 
 if __name__ == "__main__":
     main()

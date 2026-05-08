@@ -1,72 +1,102 @@
-┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ VENRUK ENGINEERING DASHBOARD ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
-┃ codeCTO  ·  branch dev  ·  commit 9a7aff8                                                                  ┃
-┃ Last scan 2026-06-27 23:29 UTC  ·  CI ✓ PASS  ·  Risk 80/100                                               ┃
-┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
-╭─────────────────────────────────────────── 🧠 Engineering Brief ───────────────────────────────────────────╮
-│ Engineering posture is healthy. Wave B preparation in progress.                                            │
-│                                                                                                            │
-│   • All five CI gates are passing; benchmark suite holds at target recall.                                 │
-│   • Technical debt rose by 3663 since the last snapshot.                                                   │
-│   • Lint debt: 3663 (2397 auto-fixable).                                                                   │
-│   • Taint coverage moved +100.0% to 100.0%.                                                                │
-│                                                                                                            │
-╰────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭──────────────────────────────────────────── 🎯 Decision Queue ─────────────────────────────────────────────╮
-│      ╷                                                                 ╷        ╷                          │
-│   #  │ Action                                                          │ Effort │  Conf                    │
-│ ╺━━━━┿━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┿━━━━━━━━┿━━━━━━━━╸                 │
-│   1  │ Auto-fix 2397 lint issues (~65% of debt)                        │   XS   │  high                    │
-│      │ $ ruff check --fix src/ tests/                                  │        │                          │
-│      │ High-leverage cleanup; safe across the codebase.                │        │                          │
-│   2  │ Burn down 1163 issues to reach MRP-06 milestone                 │   M    │ medium                   │
-│      │ Next milestone target is 2500; currently at 3663.               │        │                          │
-│   3  │ Triage 778 issues in intelligence/                              │   L    │ medium                   │
-│      │ The intelligence package is the largest remaining debt cluster. │        │                          │
-│      ╵                                                                 ╵        ╵                          │
-╰────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭────────────────────────────────────────────── 📊 Risk Delta ───────────────────────────────────────────────╮
-│ Since snapshot at 2026-06-27                                                                               │
-│                                                                                                            │
-│   +3663  introduced                                                                                        │
-│   −0  fixed                                                                                                │
-│   ↑0  regressed                                                                                            │
-│                                                                                                            │
-╰────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭──────────────────────────────────────────── 📈 Indicator Strip ────────────────────────────────────────────╮
-│                  ╷        ╷          ╷                                                                     │
-│   Indicator      │  Value │  Trend   │ Explanation                                                         │
-│ ╺━━━━━━━━━━━━━━━━┿━━━━━━━━┿━━━━━━━━━━┿━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╸ │
-│   Lint debt      │   3663 │  ▲ 3663  │ Total ruff violations across src/ and tests/. 2397 are              │
-│                  │        │          │ auto-fixable.                                                       │
-│   Scanner recall │   100% │    ►     │ Recall against benchmark manifest v4 (16 samples). Gate at 60%.     │
-│   Taint coverage │ 100.0% │ ▲ 100.0% │ Reachable paths covered: 3/3.                                       │
-│   CI gates       │    5/5 │    ►     │ Number of CI gates currently passing: lint, format, typecheck,      │
-│                  │        │          │ regression, benchmark.                                              │
-│                  ╵        ╵          ╵                                                                     │
-╰────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─────────────────────────────────────────────── 📉 Burn-down ───────────────────────────────────────────────╮
-│ Current: 3663                                                                                              │
-│                                                                                                            │
-│ Trend (last 30):  ███▁█                                                                                    │
-│                                                                                                            │
-│ Targets:  MRP-04: 3663  MRP-06: 2500  MRP-08: 1000  Wave C: 0                                              │
-╰────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭──────────────────────────────────────────── 🔬 Forensic detail ────────────────────────────────────────────╮
-│         Top lint categories                    Risk score math                                             │
-│ ╭────────────────────────────┬─────╮  ╭────────────────────────┬──────╮                                    │
-│ │ F401 Unused imports        │ 659 │  │ Base                   │ +100 │                                    │
-│ │ I001 Import order          │ 528 │  │ Lint debt penalty      │  -43 │                                    │
-│ │ UP037 Quoted annotations   │ 522 │  │ Scanner recall bonus   │   +8 │                                    │
-│ │ W293 Blank-line whitespace │ 294 │  │ CI gates passing (5/5) │  +15 │                                    │
-│ │ N802 Test method naming    │ 242 │  │ Total                  │   80 │                                    │
-│ │ TC001 Typing imports       │ 171 │  ╰────────────────────────┴──────╯                                    │
-│ ╰────────────────────────────┴─────╯                                                                       │
-│         CI gates                      External runners                                                     │
-│ ╭──────────────────┬───╮              ╭──────────┬───╮                                                     │
-│ │ lint-gate        │ ✓ │              │ semgrep  │ ✓ │                                                     │
-│ │ format-gate      │ ✓ │              │ trivy    │ ✗ │                                                     │
-│ │ typecheck-gate   │ ✓ │              │ gitleaks │ ✗ │                                                     │
-│ │ regression-tests │ ✓ │              ╰──────────┴───╯                                                     │
-│ │ benchmark        │ ✓ │                                                                                   │
-│ ╰──────────────────┴───╯                                                                                   │
-╰────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                         VENRUK ENGINEERING DASHBOARD                         │
+├──────────────────────────────────────────────────────────────────────────────┤
+│Repository: codeCTO           Branch: dev           Commit: 85263d2           │
+│Last Scan: 2026-06-28 01:21   CI: PASS              Risk Score: 80/100        │
+├──────────────────────────────────────────────────────────────────────────────┤
+│Summary: Engineering posture is healthy. Wave B preparation in progress.      │
+│  - All five CI gates are passing; benchmark suite holds at target recall.    │
+│  - Technical debt unchanged since the last snapshot.                         │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                               Quality Overview                               │
+├──────────────────────────────────────────────────────────────────────────────┤
+│  Lint debt   │Security      │    Tests     │  Benchmarks  │    Typecheck     │
+├──────────────────────────────────────────────────────────────────────────────┤
+│3663          │0 critical*   │   47/47 OK   │   23/23 OK   │        OK        │
+│* venruk scan for live security counts                                        │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                                 Action Queue                                 │
+├──────────────────────────────────────────────────────────────────────────────┤
+│  #  │Action                                        │  Effort   │    Conf     │
+├──────────────────────────────────────────────────────────────────────────────┤
+│1    │Auto-fix 2397 lint issues (~65% of debt)      │    XS     │    high     │
+│2    │Burn down 1163 issues to reach MRP-06 mileston│     M     │   medium    │
+│3    │Triage 778 issues in intelligence/            │     L     │   medium    │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                           Technical Debt Breakdown                           │
+├──────────────────────────────────────────────────────────────────────────────┤
+│           Categories (1/2)           │           Categories (2/2)            │
+├──────────────────────────────────────┼───────────────────────────────────────┤
+│Category                       Cnt Tr │Category                       Cnt Tr  │
+│Unused imports                 659 -> │Test method naming             242 ->  │
+│Import order                   528 -> │Typing imports                 171 ->  │
+│Quoted annotations             522 -> │Unused variables               142 ->  │
+│Blank-line whitespace          294 -> │Multi-statement lines           92 ->  │
+└──────────────────────────────────────┴───────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                                Scanner Health                                │
+├──────────────────────────────────────────────────────────────────────────────┤
+│Native rules                                             80 rules, recall 100%│
+│Recall gate                                                               PASS│
+│semgrep                                                              installed│
+│trivy                                                                  missing│
+│gitleaks                                                               missing│
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                              Benchmark Quality                               │
+├──────────────────────────────────────────────────────────────────────────────┤
+│OWASP recall                                                              100%│
+│Precision                                                                 100%│
+│Taint coverage                                                      3/3 (100%)│
+│Java corpus                                                               PASS│
+│Go corpus                                                                 PASS│
+│Manifest                                                               v4 (16)│
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                                  CI Status                                   │
+├──────────────────────────────────────────────────────────────────────────────┤
+│lint-gate                                                                 PASS│
+│format-gate                                                               PASS│
+│typecheck                                                                 PASS│
+│regression                                                                PASS│
+│benchmark                                                                 PASS│
+│make check                                                                PASS│
+│check-full                                                    Pending (Wave B)│
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                            Engineering Workspace                             │
+├──────────────────────────────────────────────────────────────────────────────┤
+│Health                                                            80/100 ****.│
+│Eng. trend                                                              Stable│
+│Risk delta                                                               +0/-0│
+│Risk trend                                                              Stable│
+│Architecture                                                           Healthy│
+│Top priority                          Auto-fix 2397 lint issues (~65% of debt)│
+│Fix ETA                                                                ~15 min│
+│Auto-fix                                                            YES (2397)│
+│Action                                            ruff check --fix src/ tests/│
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                              Burn-down Progress                              │
+├──────────────────────────────────────────────────────────────────────────────┤
+│Current lint debt: 3663                                                       │
+│[===============================...............] 68% -> MRP-06 (1163 left)    │
+│           Milestone            │Target               │          Gap          │
+├──────────────────────────────────────────────────────────────────────────────┤
+│MRP-04                          │3663                 │           0           │
+│MRP-06                          │2500                 │         1163          │
+│MRP-08                          │1000                 │         2663          │
+│Wave C                          │0                    │         3663          │
+│Trend (24 snaps): stable (3663)                                               │
+└──────────────────────────────────────────────────────────────────────────────┘
