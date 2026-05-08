@@ -16,10 +16,12 @@ from venruk.app.runtime_orchestrator import (
     IntelligenceRunResult,
 )
 from venruk.app.scan_service import ScanService
+from venruk.app.workspace_service import WorkspaceService
 
 __all__ = [
     "ScanService",
     "DeploymentProfile",
     "IntelligenceRuntimeOrchestrator",
     "IntelligenceRunResult",
+    "WorkspaceService",
 ]

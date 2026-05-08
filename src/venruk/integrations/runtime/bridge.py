@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from venruk.app.workspace_service import WorkspaceService
 from venruk.governance.runtime_hooks import (
     GovernanceContextUpdate,
     RuntimeEvent,
@@ -19,7 +20,6 @@ from venruk.integrations.runtime.kubernetes import KubernetesInventoryEnricher
 from venruk.integrations.runtime.sentry import SentryRuntimeHook
 from venruk.integrations.runtime.snapshot_map import resolve_scan_for_commit
 from venruk.integrations.runtime.webhooks import WebhookRuntimeHook
-from venruk.workspace import create_workspace
 from venruk.workspace.runtime import RuntimeEvent as WorkspaceRuntimeEvent
 from venruk.workspace.runtime import RuntimeEventType as WorkspaceEventType
 from venruk.workspace.runtime import get_runtime_registry
@@ -56,7 +56,7 @@ class RuntimeIntegrationBridge:
     def _workspace(self):
         if self._project_root is None:
             return None
-        return create_workspace(self._project_root, persist=False, notify_runtime=False)
+        return WorkspaceService().build(self._project_root, persist=False, notify_runtime=False)
 
     def ingest_datadog(self, payload: dict[str, Any]) -> dict[str, Any]:
         self.register_defaults()

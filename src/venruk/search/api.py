@@ -4,8 +4,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from venruk.search.index import SearchCategory, SearchIndex, SearchResult
-from venruk.workspace import create_workspace
+from venruk.app.workspace_service import WorkspaceService
+from venruk.search.index import SearchCategory, SearchIndex
 from venruk.workspace.models import EngineeringWorkspace
 
 
@@ -27,7 +27,7 @@ def search_workspace(
     if ws is None:
         if project_root is None:
             raise ValueError("workspace or project_root required")
-        ws = create_workspace(project_root, persist=False, notify_runtime=False)
+        ws = WorkspaceService().build(project_root, persist=False, notify_runtime=False)
 
     cats: tuple[SearchCategory, ...] | None = None
     if categories:

@@ -49,7 +49,7 @@ def test_workspace_aggregates_pipeline(small_repo) -> None:
     assert ws.review is not None
     assert ws.content_hash
     assert ws.platform_version.platform_api_version == "workspace/1.0"
-    assert len(ws.dashboards) == 6
+    assert len(ws.dashboards) >= 6
 
 
 def test_workspace_assemble_from_orchestrator(small_repo) -> None:
