@@ -1,11 +1,13 @@
 # Wave A — Foundation Execution Tracker
 
-**Status:** IN PROGRESS  
+**Status:** GATE-A1 PASS  
 **Master plan:** [PQP_MASTER_REMEDIATION_PLAN.md](../../platform_qualification/PQP_MASTER_REMEDIATION_PLAN.md)  
 **Wave gate:** GATE-A1 at end of MRP-04  
 **Started:** 2026-06-27  
 **MRP-01 signed off:** 2026-06-27 (17 new regression tests passing)  
-**MRP-02 signed off:** 2026-06-27 (`make check` green — 38 gate tests)
+**MRP-02 signed off:** 2026-06-27 (`make check` green — 38 gate tests)  
+**MRP-03 signed off:** 2026-06-27  
+**MRP-04 signed off:** 2026-06-27 — [GATE-A1 report](../../enterprise/GATE_A1_SCANNER_REPORT.md)
 
 ---
 
@@ -16,7 +18,23 @@
 | MRP-01 | 1–2 | 🟢 Signed off |
 | MRP-02 | 3–4 | 🟢 Signed off |
 | MRP-03 | 5–6 | 🟢 Signed off |
-| MRP-04 | 7–8 | 🟡 Next |
+| MRP-04 | 7–8 | 🟢 Signed off (GATE-A1) |
+
+---
+
+## MRP-04 checklist (W7–8)
+
+| ID | Deliverable | Epic | Status |
+|---|---|---|---|
+| WA-M04-01 | ES4 `--with` runners (semgrep, trivy, gitleaks) | MR-E02 | 🟢 |
+| WA-M04-02 | External ingest + gitleaks parser | MR-E02 | 🟢 |
+| WA-M04-03 | GATE-A1 recall ≥60% (manifest v4) | MR-E01 | 🟢 |
+| WA-M04-04 | Java/Go beta corpus tests | MR-E01 / ES3 | 🟢 |
+| WA-M04-05 | MCP golden path (explain, impact, policy) | MR-E10 / P3-S3 | 🟢 |
+| WA-M04-06 | FP review protocol (P2-S3) | MR-E19 | 🟢 |
+| WA-M04-07 | Capability taxonomy RFC + resolver (AS3) | MR-E15 | 🟢 |
+| WA-M04-08 | Integration Catalog v1 (3 certified runners) | MR-E02 | 🟢 |
+| WA-M04-09 | GATE-A1 sign-off report | MR-E01 | 🟢 |
 
 ---
 
@@ -50,7 +68,7 @@
 | WA-M03-07 | Dashboard golden path test + doc | MR-E10 / P3-S2 | 🟢 |
 | WA-M03-08 | Semgrep parity analysis | MR-E19 / P2-S2 | 🟢 |
 | WA-M03-09 | ADR-013 Job orchestration seam | MR-E15 / P10-S2 | 🟢 |
-| WA-M03-10 | GATE-A1 prep (60% recall target MRP-04) | MR-E01 | 🟡 |
+| WA-M03-10 | GATE-A1 prep (60% recall target MRP-04) | MR-E01 | 🟢 |
 
 ---
 
@@ -73,10 +91,10 @@
 
 ## GATE-A1 criteria (end MRP-04)
 
-- [ ] Native recall ≥60% OR composed ≥80% on OWASP corpus (v1: 100% on 13-sample manifest; GATE-A1 needs expanded corpus)
+- [x] Native recall ≥60% OR composed ≥80% on OWASP corpus (100% native on 16-sample manifest)
 - [x] `make check` in CI on every PR (scoped Wave A gate — MRP-02)
-- [ ] Orchestrator hub merged (IR S2)
-- [ ] ES4 `--with` runners shipped
+- [x] Orchestrator hub merged (IR S2 — WorkspaceService on production surfaces)
+- [x] ES4 `--with` runners shipped
 
 ---
 

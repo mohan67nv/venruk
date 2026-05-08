@@ -11,8 +11,9 @@ Venruk composes best-in-class OSS scanners; native baseline must stand alone (AD
 
 | Integration | Type | CLI / API | Wave A status | Owner |
 |---|---|---|---|---|
-| Semgrep | SAST | `--with semgrep` | Design MRP-03, ship MRP-04 | MR-E02 |
-| Trivy | SCA / container | `--with trivy` | Lab bootstrap MRP-01 | MR-E02 |
+| Semgrep | SAST | `--with semgrep` | ✅ Shipped MRP-04 | MR-E02 |
+| Trivy | SCA / container | `--with trivy` | ✅ Shipped MRP-04 | MR-E02 |
+| Gitleaks | Secrets | `--with gitleaks` | ✅ Shipped MRP-04 | MR-E02 |
 | CodeQL | SAST | SARIF import | Wave B MRP-07 | MR-E02 |
 | SonarQube | SAST | Scanner + SARIF | Lab bootstrap MRP-01 | MR-E19 |
 

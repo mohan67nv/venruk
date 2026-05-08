@@ -93,6 +93,7 @@ class ScanConfig(BaseModel):
     parallel_workers: int = Field(default=4)
     cache_enabled: bool = True
     cache_ttl_seconds: int = 3600
+    with_runners: list[str] = Field(default_factory=list)
 
 
 class ReportConfig(BaseModel):

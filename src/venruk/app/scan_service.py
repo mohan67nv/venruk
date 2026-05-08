@@ -479,6 +479,7 @@ class ScanService:
         ai_filter: bool = False,
         *,
         persist: bool = False,
+        with_runners: list[str] | None = None,
     ) -> ScanResult:
         """
         Run a full scan and return the aggregated ScanResult.
@@ -493,6 +494,7 @@ class ScanService:
             changed_only: Restrict to git-changed files only.
             ai_filter:    Accepted for backward compatibility; no-op in P0.2+.
             persist:      When True, save scan to Intelligence Store via persist_scan().
+            with_runners: OSS tools to run before native scan (semgrep, trivy, gitleaks).
 
         Returns:
             ScanResult with findings, scores, and metadata.
@@ -501,6 +503,10 @@ class ScanService:
         # Capture scan start epoch before anything executes.
         scan_started_at = datetime.now(UTC)
         start_time = time.time()  # monotonic reference for duration
+
+        runners = with_runners
+        if runners is None and self.config.scan.with_runners:
+            runners = list(self.config.scan.with_runners)
 
         # ── 1. Staged pipeline: Discovery → Scanner → Correlation → Graph ─────
         context = PipelineContext(
@@ -512,6 +518,7 @@ class ScanService:
             scan_mode=scan_mode,
             changed_only=changed_only,
             ai_filter=ai_filter,
+            oss_runners=runners,
         )
 
         pipeline = ScanPipeline([
