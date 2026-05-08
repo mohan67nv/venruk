@@ -1,0 +1,56 @@
+# Venruk Ruff configuration — single source of truth for lint/format rules.
+# Scoped CI gate paths live in scripts/ci/*.txt (see docs/engineering/ONBOARDING.md).
+# Technical debt tracked in docs/engineering/TECHNICAL_DEBT.md.
+
+target-version = "py312"
+line-length = 100
+src = ["src", "tests"]
+
+[lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes
+    "I",    # isort
+    "N",    # pep8-naming
+    "UP",   # pyupgrade
+    "B",    # flake8-bugbear
+    "SIM",  # flake8-simplify
+    "TCH",  # type-checking imports
+    "RUF",  # ruff-specific
+]
+ignore = ["E501"]  # line length handled by formatter
+
+[lint.isort]
+known-first-party = ["venruk"]
+
+[format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "auto"
+
+# ── Documented per-file ignores (technical debt — do not add without RFC entry) ──
+
+[lint.per-file-ignores]
+# Frozen intelligence test suite — GA naming conventions locked (MR-E03 / MRP-07).
+"tests/unit/intelligence/**/*.py" = [
+    "N801",  # invalid-class-name — frozen test class names
+    "N802",  # invalid-function-name — frozen test method names
+    "N803",  # invalid-argument-name
+    "N806",  # non-lowercase-variable-in-function
+]
+
+# Legacy intelligence package — incremental cleanup Wave B (MRP-06 → MRP-08).
+"src/venruk/intelligence/**/*.py" = [
+    "N801",
+    "N802",
+    "N803",
+    "TC001",  # typing-only-first-party-import — deferred batch fix MRP-07
+    "TC003",
+]
+
+# Phase 5 SLA benchmarks — naming mirrors upstream pytest conventions (MRP-08).
+"tests/benchmark/test_ga71_benchmarks.py" = ["N802"]
+
+# Generated / vendor-adjacent fixtures — low ROI to lint (MRP-08).
+"docs/platform_qualification/fixtures/**/*.py" = ["F401", "F841"]

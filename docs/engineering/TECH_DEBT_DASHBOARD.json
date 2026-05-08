@@ -1,0 +1,28 @@
+{
+  "generated_at": "2026-06-27T20:33:57.337158+00:00",
+  "wave": "A complete / B prep",
+  "lint": {
+    "total": 0,
+    "auto_fixable": 0,
+    "manual_review": 0,
+    "top_categories": {}
+  },
+  "benchmark": {
+    "recall_pct": 100.0,
+    "min_recall_pct": 60.0,
+    "sample_count": 16,
+    "manifest_version": 4
+  },
+  "taint": {
+    "sources_discovered": 3,
+    "sinks_discovered": 3,
+    "reachable_paths": 3,
+    "covered_paths": 3,
+    "coverage_pct": 100.0
+  },
+  "gate": {
+    "check": "lint-gate + format-gate + test-gate + benchmark-scanner + typecheck-gate",
+    "check_full": "lint + format-check + typecheck + test (full repo target MRP-08)",
+    "ci_workflow": ".github/workflows/venruk-check.yml"
+  }
+}

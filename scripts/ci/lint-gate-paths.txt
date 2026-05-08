@@ -1,0 +1,13 @@
+# Progressive lint gate paths — one path per line (# comments allowed).
+# Milestone: MRP-04 deliverables. Expand in MRP-06, MRP-08 (see WAVE_A_EXECUTION.md).
+src/venruk/app/workspace_service.py
+src/venruk/app/scan_service.py
+src/venruk/stages/scanning.py
+src/venruk/scanners/external/
+src/venruk/platform/capability_taxonomy.py
+src/venruk/workspace/api.py
+tests/benchmark/scanner/
+tests/unit/scanners/test_oss_runners.py
+tests/unit/app/test_workspace_service.py
+tests/unit/app/conftest.py
+tests/integration/devex/
