@@ -1,0 +1,74 @@
+%% Venruk Product Journey — standalone 9-step flow + feedback loop
+%% Use when you only need the E2E story without full architecture
+%%{init: {'flowchart': {'curve': 'linear', 'padding': 20, 'nodeSpacing': 35, 'rankSpacing': 40}}}%%
+flowchart LR
+
+    subgraph actors ["WHO triggers"]
+        direction TB
+        A1["Developer CLI"]
+        A2["CI GitHub GitLab"]
+        A3["Scheduled fleet scan"]
+        A4["venruk watch 2031"]
+    end
+
+    subgraph steps ["WHAT happens — 9 steps"]
+        direction LR
+        S1["1 Scan Triggered"]
+        S2["2 Compute Engines Run"]
+        S3["3 IntelligenceSnapshot Created"]
+        S4["4 Events Emitted to Bus"]
+        S5["5 EngineeringWorkspace Built"]
+        S6["6 Intelligence Services Run"]
+        S7["7 Projections and ScanReport Updated"]
+        S8["8 Surfaces Notified"]
+        S9["9 Actions Taken by User or Agent"]
+
+        S1 --> S2 --> S3 --> S4 --> S5 --> S6 --> S7 --> S8 --> S9
+    end
+
+    subgraph outputs ["WHERE intelligence appears"]
+        direction TB
+        O1["PR comment delta"]
+        O2["Web workspace modes"]
+        O3["MCP agent tools"]
+        O4["CLI terminal report"]
+        O5["IDE inline findings"]
+        O6["Export SARIF PDF"]
+    end
+
+    subgraph feedback ["FEEDBACK LOOP"]
+        direction TB
+        F1["Suppress with audit"]
+        F2["Accept recommendation"]
+        F3["Auto-fix approved"]
+        F4["Policy updated"]
+        F5["Next scan informed"]
+    end
+
+    A1 --> S1
+    A2 --> S1
+    A3 --> S1
+    A4 --> S1
+
+    S8 --> O1
+    S8 --> O2
+    S8 --> O3
+    S8 --> O4
+    S8 --> O5
+    S8 --> O6
+
+    S9 --> F1
+    S9 --> F2
+    S9 --> F3
+    S9 --> F4
+    F5 --> S1
+
+    classDef step fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef actor fill:#ede9fe,stroke:#7c3aed,color:#4c1d95
+    classDef output fill:#d1fae5,stroke:#059669,color:#065f46
+    classDef feedback fill:#ffedd5,stroke:#ea580c,color:#7c2d12
+
+    class S1,S2,S3,S4,S5,S6,S7,S8,S9 step
+    class A1,A2,A3,A4 actor
+    class O1,O2,O3,O4,O5,O6 output
+    class F1,F2,F3,F4,F5 feedback

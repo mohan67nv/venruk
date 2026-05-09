@@ -1,0 +1,154 @@
+%% Face Redemption Gap Matrix v5 — color legend
+%% GREEN #d4edda done/frozen | YELLOW #fff3cd partial | BLUE #cce5ff planned sprint | RED #f8d7da deferred
+flowchart TB
+    subgraph legend ["Color Legend"]
+        L1["GREEN done or frozen"]
+        L2["YELLOW partial in progress"]
+        L3["BLUE planned assigned sprint"]
+        L4["RED deferred post Face RC"]
+    end
+
+    subgraph layers ["Architecture Layer Metrics"]
+        direction TB
+        A1["Compute Plane — GREEN frozen"]
+        A2["IntelligenceSnapshot — YELLOW P0 done residency defer Fdn"]
+        A3["EngineeringWorkspace — GREEN presentation-free"]
+        A4["Experience Projection Builder — YELLOW partial F2"]
+        A5["EngineeringProjection handoff — YELLOW F2 immutable DTO"]
+        A6["Platform Intelligence 4 domains — YELLOW partial F5-F8"]
+        A7["Platform Intelligence 6+ domains — RED Gen5 Gen7 2031"]
+        A8["Reasoning Layer — YELLOW Insight Reco partial F9 Decide"]
+        A9["Explainability mandatory gate — YELLOW F8 F9"]
+        A10["Experience Layer static — BLUE F1-F2 VDS modes"]
+        A11["Experience Layer adaptive — RED post F12 2031 V2"]
+        A12["Widget Registry 65 — YELLOW 4 of 65 F3 F5-F8"]
+        A13["VDS — BLUE F1"]
+        A14["Rendering 6 surfaces — YELLOW web MCP CLI partial"]
+    end
+
+    subgraph sprints ["Face Redemption Sprint Status"]
+        direction TB
+        S0["F0 Plan lock — GREEN this doc"]
+        S1["F1 VDS shell — BLUE next"]
+        S2["F2 static 9 modes — BLUE"]
+        S3["F3 DTO registry 65 — BLUE"]
+        S4["F4 PR-first delta — BLUE"]
+        S5["F5 Eng Security widgets — BLUE"]
+        S6["F6 Exec Repo Platform — BLUE"]
+        S7["F7 Quality Delivery Workflow — BLUE"]
+        S8["F8 AI Explainability Portfolio — BLUE"]
+        S9["F9 Decision Intelligence — BLUE"]
+        S10["F10 Goal Engine v1 — BLUE"]
+        S11["F11 MCP IDE exports — BLUE"]
+        S12["F12 Face RC cert — BLUE gate"]
+    end
+
+    subgraph foundation ["Intelligence Foundation POST F12"]
+        direction TB
+        F1["SLO OpenTelemetry — RED Fdn sprint"]
+        F2["SSE live patches — RED links 2031 Cap1"]
+        F3["Notifications webhooks — RED Fdn Part 5"]
+        F4["Empty states command palette — YELLOW add F1 F11"]
+        F5["Rate limit audit retention — RED Fdn Part 4"]
+        F6["Storage tiers hot warm cold — RED Fdn Part 8"]
+    end
+
+    subgraph ven2031 ["Venruk 2031 Ten Capabilities POST Adaptive"]
+        direction TB
+        C1["Cap1 Ambient Continuous — RED after Fdn SSE"]
+        C2["Cap2 AI Provenance — RED 2031 sprint"]
+        C3["Cap3 Autonomous Remediation — RED Gen5 surface"]
+        C4["Cap4 Conversational Intel — RED Gen4 bridge"]
+        C5["Cap5 Real-Time Threat — RED 2031"]
+        C6["Cap6 Engineering Memory — RED Gen5 hook"]
+        C7["Cap7 Org Intelligence — RED Gen7"]
+        C8["Cap8 NL Policy — RED 2031"]
+        C9["Cap9 Business Impact — RED 2031"]
+        C10["Cap10 Multi-Model Orchestrator — RED Gen4 exists partial"]
+    end
+
+    subgraph blocked ["Explicitly Blocked Until Face RC"]
+        direction TB
+        B1["Wave B MRP-05 — RED"]
+        B2["PQP remediation — RED"]
+        B3["Gen5-Gen10 product surfaces — RED"]
+    end
+
+    subgraph access ["Access Profile Mode Integration"]
+        direction TB
+        P1["TierFeatureGate — BLUE spec 2031 V2 wire F2 BFF"]
+        P2["9 modes x tier matrix — BLUE F2 doc + enforce"]
+        P3["Persona pr repo fleet audit — GREEN API exists"]
+        P4["ReportProfile density — YELLOW partial F1"]
+    end
+
+    S0 --> S1
+    S1 --> S2
+    S2 --> S3
+    S3 --> S4
+    S4 --> S5
+    S5 --> S12
+    S12 --> F1
+    F1 --> C1
+    C1 --> B1
+
+    style L1 fill:#d4edda,stroke:#28a745
+    style L2 fill:#fff3cd,stroke:#ffc107
+    style L3 fill:#cce5ff,stroke:#004085
+    style L4 fill:#f8d7da,stroke:#dc3545
+
+    style A1 fill:#d4edda,stroke:#28a745
+    style A2 fill:#fff3cd,stroke:#ffc107
+    style A3 fill:#d4edda,stroke:#28a745
+    style A4 fill:#fff3cd,stroke:#ffc107
+    style A5 fill:#fff3cd,stroke:#ffc107
+    style A6 fill:#fff3cd,stroke:#ffc107
+    style A7 fill:#f8d7da,stroke:#dc3545
+    style A8 fill:#fff3cd,stroke:#ffc107
+    style A9 fill:#fff3cd,stroke:#ffc107
+    style A10 fill:#cce5ff,stroke:#004085
+    style A11 fill:#f8d7da,stroke:#dc3545
+    style A12 fill:#fff3cd,stroke:#ffc107
+    style A13 fill:#cce5ff,stroke:#004085
+    style A14 fill:#fff3cd,stroke:#ffc107
+
+    style S0 fill:#d4edda,stroke:#28a745
+    style S1 fill:#cce5ff,stroke:#004085
+    style S2 fill:#cce5ff,stroke:#004085
+    style S3 fill:#cce5ff,stroke:#004085
+    style S4 fill:#cce5ff,stroke:#004085
+    style S5 fill:#cce5ff,stroke:#004085
+    style S6 fill:#cce5ff,stroke:#004085
+    style S7 fill:#cce5ff,stroke:#004085
+    style S8 fill:#cce5ff,stroke:#004085
+    style S9 fill:#cce5ff,stroke:#004085
+    style S10 fill:#cce5ff,stroke:#004085
+    style S11 fill:#cce5ff,stroke:#004085
+    style S12 fill:#cce5ff,stroke:#004085
+
+    style F1 fill:#f8d7da,stroke:#dc3545
+    style F2 fill:#f8d7da,stroke:#dc3545
+    style F3 fill:#f8d7da,stroke:#dc3545
+    style F4 fill:#fff3cd,stroke:#ffc107
+    style F5 fill:#f8d7da,stroke:#dc3545
+    style F6 fill:#f8d7da,stroke:#dc3545
+
+    style C1 fill:#f8d7da,stroke:#dc3545
+    style C2 fill:#f8d7da,stroke:#dc3545
+    style C3 fill:#f8d7da,stroke:#dc3545
+    style C4 fill:#f8d7da,stroke:#dc3545
+    style C5 fill:#f8d7da,stroke:#dc3545
+    style C6 fill:#f8d7da,stroke:#dc3545
+    style C7 fill:#f8d7da,stroke:#dc3545
+    style C8 fill:#f8d7da,stroke:#dc3545
+    style C9 fill:#f8d7da,stroke:#dc3545
+    style C10 fill:#fff3cd,stroke:#ffc107
+
+    style B1 fill:#f8d7da,stroke:#dc3545
+    style B2 fill:#f8d7da,stroke:#dc3545
+    style B3 fill:#f8d7da,stroke:#dc3545
+
+    style P1 fill:#cce5ff,stroke:#004085
+    style P2 fill:#cce5ff,stroke:#004085
+    style P3 fill:#d4edda,stroke:#28a745
+    style P4 fill:#fff3cd,stroke:#ffc107

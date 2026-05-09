@@ -1,0 +1,79 @@
+%% Venruk — User journeys (who → moment → surface → contract)
+%%{init: {'flowchart': {'curve': 'basis', 'padding': 24, 'nodeSpacing': 40, 'rankSpacing': 55, 'useMaxWidth': false}}}%%
+flowchart LR
+
+    subgraph WHO["WHO"]
+        direction TB
+        W1["Developer"]
+        W2["Security"]
+        W3["Eng lead"]
+        W4["CTO"]
+        W5["CI bot"]
+        W6["AI agent"]
+    end
+
+    subgraph WHEN["WHEN / MOMENT"]
+        direction TB
+        M1["PR opened"]
+        M2["Morning triage"]
+        M3["Security review"]
+        M4["Sprint planning"]
+        M5["Exec brief"]
+        M6["Agent asks"]
+    end
+
+    subgraph WHERE["SURFACE"]
+        direction TB
+        H1["PR comment<br/>DiffEngine"]
+        H2["Web Engineering"]
+        H3["Web Security"]
+        H4["Web Workflow"]
+        H5["Web Executive"]
+        H6["MCP tools"]
+    end
+
+    subgraph WHAT["CONTRACT"]
+        direction TB
+        C1["ScanReport v1"]
+        C2["ViewDTO"]
+        C3["Diff delta"]
+    end
+
+    W1 --> M1
+    W5 --> M1
+    W1 --> M2
+    W2 --> M3
+    W3 --> M4
+    W4 --> M5
+    W6 --> M6
+
+    M1 --> H1
+    M2 --> H2
+    M3 --> H3
+    M4 --> H4
+    M5 --> H5
+    M6 --> H6
+
+    H1 --> C3
+    H1 --> C1
+    H2 --> C2
+    H3 --> C2
+    H4 --> C2
+    H5 --> C2
+    H6 --> C1
+    H6 --> C2
+
+    classDef who fill:#ede9fe,stroke:#7c3aed
+    classDef when fill:#dbeafe,stroke:#2563eb
+    classDef where fill:#dcfce7,stroke:#16a34a
+    classDef what fill:#fef3c7,stroke:#d97706
+
+    class W1,W2,W3,W4,W5,W6 who
+    class M1,M2,M3,M4,M5,M6 when
+    class H1,H2,H3,H4,H5,H6 where
+    class C1,C2,C3 what
+
+    style WHO fill:#f5f3ff,stroke:#7c3aed
+    style WHEN fill:#eff6ff,stroke:#2563eb
+    style WHERE fill:#f0fdf4,stroke:#16a34a
+    style WHAT fill:#fffbeb,stroke:#d97706
