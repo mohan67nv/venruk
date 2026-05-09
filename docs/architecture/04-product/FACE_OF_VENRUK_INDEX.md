@@ -10,56 +10,50 @@
 
 | You might say… | Document | Status |
 |----------------|----------|--------|
-| **Face freeze ARB approval** | [FACE_FREEZE_v3_ARB_REPORT.md](./FACE_FREEZE_v3_ARB_REPORT.md) | **Approved (conditional)** — 2026-06-28 |
+| **Face freeze ARB approval** | [FACE_FREEZE_v3_ARB_REPORT.md](./FACE_FREEZE_v3_ARB_REPORT.md) | **Approved + foundation implemented** |
 | **Face pre-freeze review** (7.2/10) | [ENGINEERING_WORKSPACE_ARCHITECTURE_REVIEW.md](./ENGINEERING_WORKSPACE_ARCHITECTURE_REVIEW.md) | Pre-implementation review |
 | **Phase 5 workspace spec** | [../03-integration/phase5/ENGINEERING_WORKSPACE.md](../03-integration/phase5/ENGINEERING_WORKSPACE.md) | Frozen (phase5-waveb-v1.0.0) |
 | **Dashboard platform** | [../03-integration/phase5/DASHBOARD_PLATFORM.md](../03-integration/phase5/DASHBOARD_PLATFORM.md) | Phase 5 |
-| **Phase 5 blueprint** | [../03-integration/phase5/PHASE5_ARCH_BLUEPRINT.md](../03-integration/phase5/PHASE5_ARCH_BLUEPRINT.md) | Architecture |
-| **Product architecture** | [VENRUK_PRODUCT_ARCHITECTURE.md](./VENRUK_PRODUCT_ARCHITECTURE.md) | Product layer |
 | **Native scanner roadmap** | [../../future_native_engine_plans.md](../../future_native_engine_plans.md) | Planning (Compute plane) |
-| **Internal dogfood dashboard** | [../../engineering/dashboard.md](../../engineering/dashboard.md) | Live metrics (`make tech-debt-dashboard`) |
-| **WorkspaceService seam** | ADR-012 + `src/venruk/app/workspace_service.py` | Code — production entry |
-
----
-
-## Document lineage (newest first)
-
-```
-2026-06-28  FACE_FREEZE_v3_ARB_REPORT.md     ← ARB: Approve freeze + P0 refinements
-2026-06-27  ENGINEERING_WORKSPACE_ARCHITECTURE_REVIEW.md  ← Deep section-by-section review
-2026-06-27  future_native_engine_plans.md    ← Native engine (Compute), not Face UI
-Phase 5     ENGINEERING_WORKSPACE.md         ← Module spec (frozen)
-```
 
 ---
 
 ## Approved freeze verdict (one line)
 
-**Approve Architecture Freeze v3** — score **8.4/10**, **GO** with **5 P0 refinements** before implementation. Wave B platform hardening waits on ScanReport JSON Schema v1.
+**Architecture Freeze v3 implemented (foundation complete)** — Wave B **not started**.
 
-See [FACE_FREEZE_v3_ARB_REPORT.md](./FACE_FREEZE_v3_ARB_REPORT.md) §15.
-
----
-
-## P0 blockers before Face implementation (reminder)
-
-1. Remove widgets from `EngineeringWorkspace` → move to `projections/`
-2. Freeze Snapshot → ScanReport → Projection triangle
-3. ScanReport JSON Schema v1 + ReportProfile enum
-4. Persona entry points: `pr`, `repo`, `fleet`, `audit`
-5. Deprecate `ScanResult`-as-report-source timeline
+See [FACE_FREEZE_v3_ARB_REPORT.md](./FACE_FREEZE_v3_ARB_REPORT.md) §17.
 
 ---
 
-## Related code entry points
+## P0 refinements — current status
+
+| # | Refinement | Status |
+|---|------------|--------|
+| P0-1 | Remove widgets from `EngineeringWorkspace` | **Done** |
+| P0-2 | Snapshot → ScanReport → Projection triangle | **Done** (`FaceService`) |
+| P0-3 | ScanReport JSON Schema v1 | **Done** (`contracts/scan_report/schema_v1.json`) |
+| P0-4 | Persona entry points (`pr`, `repo`, `fleet`, `audit`) | **Done** (`projections/personas.py`, REST `/persona/{persona}`, MCP `venruk_persona`) |
+| P0-5 | Deprecate `ScanResult`-as-report-source | **Done** (`generate_face_report` primary; legacy shim retained) |
+
+---
+
+## Code entry points
 
 | Surface | Code |
 |---------|------|
-| Build workspace | `venruk.app.workspace_service.WorkspaceService` |
-| Domain model | `venruk.workspace.models.EngineeringWorkspace` |
-| Dashboard views | `venruk.workspace.api.render_dashboard_view` |
-| Web server | `venruk.dashboard.server` |
-| CLI dogfood TUI | `scripts/venruk_dashboard.py` |
+| Face pipeline | `venruk.app.face_service.FaceService` |
+| ScanReport contract | `venruk.contracts.scan_report` |
+| IntelligenceSnapshot | `venruk.contracts.snapshot` |
+| Trend Store / Event Log | `venruk.contracts.trend_store`, `venruk.contracts.event_log` |
+| Diff engine | `venruk.workspace.diff` |
+| Projections | `venruk.projections` |
+| Persona routing | `venruk.projections.personas` |
+| REST BFF | `venruk.dashboard.server` |
+| MCP | `venruk.integrations.mcp_server` |
+| CLI report | `venruk.cli.commands.report` |
+| CLI scan `--output` | `generate_face_report()` via `scan.py` |
+| Dogfood TUI + Face | `scripts/venruk_dashboard.py --face` |
 
 ---
 

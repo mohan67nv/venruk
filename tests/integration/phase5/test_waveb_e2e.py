@@ -18,9 +18,11 @@ from venruk.workspace import (
     IDEClient,
     create_workspace,
     create_workspace_from_run,
+    list_dashboard_views,
     render_dashboard_view,
     render_ide_view,
 )
+from venruk.projections.models import ViewKind
 
 
 @pytest.fixture
@@ -106,7 +108,7 @@ def test_e2e_medium_repo(medium_repo: Path) -> None:
     start = time.perf_counter()
     ws = create_workspace(medium_repo, persist=False, notify_runtime=False)
     assert time.perf_counter() - start < 20.0
-    assert len(ws.dashboards) == 9
+    assert len(list_dashboard_views(ws)) == len(ViewKind)
 
 
 def test_e2e_large_repo(large_repo: Path) -> None:

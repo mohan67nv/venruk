@@ -3,7 +3,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from enum import Enum
 from typing import Any
 
 from venruk.platform import (
@@ -16,19 +15,7 @@ from venruk.platform import (
 )
 from venruk.workflow.models import Review
 
-WORKSPACE_API_VERSION = "workspace/1.0"
-
-
-class DashboardKind(str, Enum):
-    EXECUTIVE = "executive"
-    ENGINEERING = "engineering"
-    SECURITY = "security"
-    PLATFORM = "platform"
-    FLEET = "fleet"
-    REPOSITORY = "repository"
-    TRENDS = "trends"
-    COMPLIANCE = "compliance"
-    POLICY = "policy"
+WORKSPACE_API_VERSION = "workspace/2.0"
 
 
 @dataclass(frozen=True)
@@ -160,30 +147,18 @@ class RuntimeStatus:
 
 
 @dataclass(frozen=True)
-class DashboardModel:
-    kind: DashboardKind
-    title: str
-    widgets: tuple[dict[str, Any], ...]
-
-    def to_dict(self) -> dict[str, Any]:
-        return {
-            "kind": self.kind.value,
-            "title": self.title,
-            "widgets": list(self.widgets),
-        }
-
-
-@dataclass(frozen=True)
 class EngineeringWorkspace:
     """
-    Aggregation layer for presentation surfaces.
+    Pure intelligence read model — no presentation (widgets, cards, HTML).
 
     Never performs scanning, reasoning, governance, learning, or AI.
+    Projections and ScanReport are derived separately.
     """
 
     workspace_id: str
     repo_id: str
     scan_id: str
+    snapshot_id: str
     review: Review | None
     findings: tuple[Any, ...]
     policy_results: tuple[Any, ...]
@@ -195,7 +170,6 @@ class EngineeringWorkspace:
     learning: LearningSnapshot | None
     copilot_context: CopilotContextSnapshot
     runtime_status: RuntimeStatus
-    dashboards: tuple[DashboardModel, ...]
     platform_version: PlatformVersion
     provenance: PlatformProvenance
     confidence: PlatformConfidence
@@ -209,6 +183,7 @@ class EngineeringWorkspace:
             "workspace_id": self.workspace_id,
             "repo_id": self.repo_id,
             "scan_id": self.scan_id,
+            "snapshot_id": self.snapshot_id,
             "review": self.review.to_dict() if self.review else None,
             "finding_count": len(self.findings),
             "recommendation_count": len(self.recommendations),
@@ -220,7 +195,6 @@ class EngineeringWorkspace:
             "learning": self.learning.to_dict() if self.learning else None,
             "copilot_context": self.copilot_context.to_dict(),
             "runtime_status": self.runtime_status.to_dict(),
-            "dashboards": [d.to_dict() for d in self.dashboards],
             "platform_version": self.platform_version.to_dict(),
             "provenance": {
                 "engine_name": self.provenance.engine_name,

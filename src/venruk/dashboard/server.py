@@ -8,13 +8,17 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from venruk.app.face_service import FaceService
 from venruk.app.workspace_service import WorkspaceService
+from venruk.contracts.scan_report.v1 import ReportProfile
 from venruk.core.config import load_config
 from venruk.dashboard.copilot_panel import build_copilot_panel
 from venruk.dashboard.models.db import DBFinding, get_db, init_db
 from venruk.dashboard.store_sync import sync_store_to_db
+from venruk.projections.registry import get_projection_registry
+from venruk.reports.scan_report_renderer import generate_from_scan_report
 from venruk.search import search_workspace
-from venruk.workspace import DashboardKind, render_dashboard_view
+from venruk.workspace import DashboardKind, list_dashboard_views, render_dashboard_view
 
 app = FastAPI(title="Venruk Enterprise Dashboard", version="1.5.0")
 
@@ -169,27 +173,101 @@ def get_metrics(db: Session = Depends(get_db)) -> dict:
 
 @app.get("/api/workspace")
 def get_workspace(project_root: str | None = None) -> dict:
-    """EngineeringWorkspace snapshot — composition over intelligence pipeline."""
+    """EngineeringWorkspace intelligence read model (internal shape, no widgets)."""
     root = _project_root(project_root)
-    workspace = WorkspaceService().build(root, persist=False, notify_runtime=False)
-    return {"status": "ok", "workspace": workspace.to_dict()}
+    bundle = FaceService().build(root, persist=False)
+    return {"status": "ok", "workspace": bundle.workspace.to_dict(), "snapshot_id": bundle.snapshot.snapshot_id}
+
+
+@app.get("/api/workspace/view/{kind}")
+def get_workspace_view(kind: str, project_root: str | None = None, density: str = "standard") -> dict:
+    """Derived View DTO — projection plane only."""
+    root = _project_root(project_root)
+    bundle = FaceService().build(root, persist=False)
+    try:
+        view = FaceService().render_view(bundle.workspace, kind, intelligence=bundle.intelligence)
+    except ValueError:
+        return {"status": "error", "message": f"Unknown view kind: {kind}"}
+    return {"status": "ok", "view": view}
+
+
+@app.get("/api/workspace/report")
+def get_workspace_report(
+    project_root: str | None = None,
+    profile: str = "developer",
+) -> dict:
+    """ScanReport v1 — public contract for external surfaces."""
+    root = _project_root(project_root)
+    try:
+        prof = ReportProfile(profile)
+    except ValueError:
+        return {"status": "error", "message": f"Unknown profile: {profile}"}
+    bundle = FaceService().build(root, persist=False, report_profile=prof)
+    return {"status": "ok", "report": bundle.report.to_dict()}
+
+
+@app.get("/api/workspace/trends")
+def get_workspace_trends(project_root: str | None = None) -> dict:
+    from venruk.intelligence.trends import derive_trends
+
+    root = _project_root(project_root)
+    bundle = FaceService().build(root, persist=False)
+    trends = derive_trends(root)
+    return {
+        "status": "ok",
+        "trends": trends,
+        "snapshot_id": bundle.snapshot.snapshot_id,
+        "risk": bundle.intelligence.risk.to_dict(),
+    }
 
 
 @app.get("/api/workspace/dashboard/{kind}")
 def get_workspace_dashboard(kind: str, project_root: str | None = None) -> dict:
-    """Dashboard view from EngineeringWorkspace — no direct scanner calls."""
+    """Legacy dashboard route — returns derived View DTO."""
+    result = get_workspace_view(kind, project_root=project_root)
+    if result.get("status") == "error":
+        return result
+    return {"status": "ok", "dashboard": result.get("view")}
+
+
+@app.get("/api/workspace/persona/{persona}")
+def get_workspace_persona(persona: str, project_root: str | None = None) -> dict:
+    """P0-4 persona entry — returns ScanReport + View DTO."""
+    from venruk.projections.personas import PersonaKind, resolve_persona
+
     root = _project_root(project_root)
-    workspace = WorkspaceService().build(root, persist=False, notify_runtime=False)
     try:
-        dash = render_dashboard_view(workspace, kind)
-    except (KeyError, ValueError):
-        return {"status": "error", "message": f"Unknown dashboard kind: {kind}"}
-    return {"status": "ok", "dashboard": dash}
+        view_kind, profile = resolve_persona(persona)
+        PersonaKind(persona.lower())
+    except ValueError:
+        return {"status": "error", "message": f"Unknown persona: {persona}"}
+    bundle = FaceService().build(root, persist=False, persona=persona)
+    view = FaceService().render_persona(bundle.workspace, persona, intelligence=bundle.intelligence)
+    return {
+        "status": "ok",
+        "persona": persona,
+        "view_kind": view_kind.value,
+        "report": bundle.report.to_dict(),
+        "view": view,
+        "diff": bundle.diff.to_dict() if bundle.diff else None,
+    }
 
 
 @app.get("/api/workspace/dashboards")
 def list_workspace_dashboards() -> dict:
-    return {"kinds": [k.value for k in DashboardKind]}
+    reg = get_projection_registry()
+    tabs = []
+    for t in reg.tabs():
+        tabs.append({
+            "id": t.id,
+            "label": t.label,
+            "view_kind": t.view_kind.value,
+            "widgets": [{"type": w.widget_type.value, "id": w.builder_id} for w in reg.widgets_for_tab(t.id)],
+        })
+    return {
+        "kinds": [k.value for k in DashboardKind],
+        "tabs": tabs,
+    }
 
 
 @app.get("/api/workspace/copilot")
