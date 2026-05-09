@@ -72,6 +72,9 @@ docs/architecture/
 
 | Document | Purpose |
 |---|---|
+| **[FACE_OF_VENRUK_INDEX.md](04-product/FACE_OF_VENRUK_INDEX.md)** | **Start here for Face / Workspace / Dashboard docs** (nickname lookup) |
+| [FACE_FREEZE_v3_ARB_REPORT.md](04-product/FACE_FREEZE_v3_ARB_REPORT.md) | ARB approval — Architecture Freeze v3 (8.4/10, conditional GO) |
+| [ENGINEERING_WORKSPACE_ARCHITECTURE_REVIEW.md](04-product/ENGINEERING_WORKSPACE_ARCHITECTURE_REVIEW.md) | Pre-freeze deep review (7.2/10) |
 | [VENRUK_PRODUCT_ARCHITECTURE.md](04-product/VENRUK_PRODUCT_ARCHITECTURE.md) | Product architecture |
 | [PRODUCT_TIER_AND_ACCESS_MODEL.md](04-product/PRODUCT_TIER_AND_ACCESS_MODEL.md) | Profiles, tiers, pillars |
 | [GENERATIONS_AND_COMPETITIVE_POSITION.md](04-product/GENERATIONS_AND_COMPETITIVE_POSITION.md) | Competitive positioning |
