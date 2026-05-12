@@ -2,6 +2,7 @@
 from venruk.projections.builder import Density, ProjectionBuilder
 from venruk.projections.cache import ReadModelCache, get_read_model_cache, reset_read_model_cache
 from venruk.projections.catalog import TAB_WIDGET_CATALOG, catalog_for_tab
+from venruk.projections.face_modes import FACE_MODES, get_face_mode, list_face_modes
 from venruk.projections.models import DashboardKind, DashboardModel, ViewDTO, ViewKind, WidgetDTO, WidgetType
 from venruk.projections.personas import PERSONA_PROFILE, PERSONA_VIEW, PersonaKind, resolve_persona
 from venruk.projections.registry import ProjectionRegistry, get_projection_registry
@@ -12,6 +13,7 @@ __all__ = [
     "ReadModelCache",
     "TAB_WIDGET_CATALOG",
     "catalog_for_tab",
+    "FACE_MODES",
     "DashboardKind",
     "DashboardModel",
     "PERSONA_PROFILE",
@@ -24,6 +26,7 @@ __all__ = [
     "WidgetType",
     "get_projection_registry",
     "get_read_model_cache",
+    "list_face_modes",
     "reset_read_model_cache",
     "resolve_persona",
 ]

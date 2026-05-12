@@ -1,23 +1,31 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import type { TabRegistration } from "@/lib/types";
+import React from "react";
+
+import type { Density, ReportProfile } from "@/lib/types";
+import type { FaceModeId, FaceModeRegistration } from "@/lib/workspace-modes";
 
 interface SidebarProps {
-  activeTab: string;
-  onTabChange: (tabId: string) => void;
+  modes: readonly FaceModeRegistration[];
+  activeModeId: FaceModeId;
+  profile: ReportProfile;
+  density: Density;
+  onModeChange: (modeId: FaceModeId) => void;
+  onProfileChange: (profile: ReportProfile) => void;
+  onDensityChange: (density: Density) => void;
+  onCycleProfile: () => void;
+  onCycleDensity: () => void;
 }
 
-export default function Sidebar({ activeTab, onTabChange }: SidebarProps) {
-  const [tabs, setTabs] = useState<TabRegistration[]>([]);
-
-  useEffect(() => {
-    fetch("/api/workspace/dashboards")
-      .then((res) => res.json())
-      .then((data) => setTabs(data.tabs ?? []))
-      .catch(() => setTabs([]));
-  }, []);
-
+export default function Sidebar({
+  modes,
+  activeModeId,
+  profile,
+  density,
+  onModeChange,
+  onProfileChange,
+  onDensityChange,
+}: SidebarProps) {
   return (
     <aside
       style={{
@@ -48,13 +56,13 @@ export default function Sidebar({ activeTab, onTabChange }: SidebarProps) {
       </div>
 
       <nav style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-        {tabs.map((tab) => (
+        {modes.map((mode) => (
           <SidebarLink
-            key={tab.id}
-            active={tab.id === activeTab}
-            onClick={() => onTabChange(tab.id)}
+            key={mode.modeId}
+            active={mode.modeId === activeModeId}
+            onClick={() => onModeChange(mode.modeId)}
           >
-            {tab.label}
+            {mode.label}
           </SidebarLink>
         ))}
       </nav>
@@ -62,16 +70,39 @@ export default function Sidebar({ activeTab, onTabChange }: SidebarProps) {
       <div
         style={{
           marginTop: "auto",
-          padding: "1rem",
-          background: "var(--bg-surface)",
-          borderRadius: "8px",
-          border: "1px solid var(--border-default)",
+          display: "flex",
+          flexDirection: "column",
+          gap: "0.75rem",
+          paddingTop: "1.5rem",
         }}
       >
-        <div className="text-xs text-muted" style={{ marginBottom: "0.5rem" }}>
-          FACE PROJECTIONS
-        </div>
-        <div className="text-sm font-semibold">ScanReport-driven shell</div>
+        <label className="text-xs text-muted">
+          Profile
+          <select
+            className="btn btn-secondary"
+            style={{ width: "100%", marginTop: "0.35rem" }}
+            value={profile}
+            onChange={(event) => onProfileChange(event.target.value as ReportProfile)}
+          >
+            <option value="developer">Developer</option>
+            <option value="lead">Lead</option>
+            <option value="executive">Executive</option>
+            <option value="compliance">Compliance</option>
+          </select>
+        </label>
+        <label className="text-xs text-muted">
+          Density
+          <select
+            className="btn btn-secondary"
+            style={{ width: "100%", marginTop: "0.35rem" }}
+            value={density}
+            onChange={(event) => onDensityChange(event.target.value as Density)}
+          >
+            <option value="summary">Summary</option>
+            <option value="standard">Standard</option>
+            <option value="forensic">Forensic</option>
+          </select>
+        </label>
       </div>
     </aside>
   );

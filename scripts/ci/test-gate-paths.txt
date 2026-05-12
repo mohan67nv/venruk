@@ -15,3 +15,10 @@ tests/integration/test_cli.py::test_cli_info_with_path
 tests/integration/test_cli.py::test_config_show_command
 tests/integration/test_cli.py::test_config_view_command
 tests/integration/devex/
+tests/architecture/
+tests/unit/face/test_composition_strategy_green.py
+tests/unit/face/test_scan_report_determinism_green.py
+tests/unit/face/test_diff_engine_determinism_green.py
+tests/unit/face/test_profile_redaction_green.py
+tests/unit/face/test_face_architecture.py
+tests/unit/cli/test_dashboard_cli_green.py
