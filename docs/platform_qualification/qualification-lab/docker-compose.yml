@@ -1,0 +1,16 @@
+# SonarQube CE for local competitive qualification (P2-S0 bootstrap).
+# Usage: docker compose -f docs/platform_qualification/qualification-lab/docker-compose.yml up -d
+services:
+  sonarqube:
+    image: sonarqube:10.6-community
+    ports:
+      - "9000:9000"
+    environment:
+      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
+    volumes:
+      - sonarqube_data:/opt/sonarqube/data
+      - sonarqube_extensions:/opt/sonarqube/extensions
+
+volumes:
+  sonarqube_data:
+  sonarqube_extensions:

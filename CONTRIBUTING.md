@@ -26,8 +26,9 @@ venruk --help
 2. **Create** a feature branch: `git checkout -b feature/my-feature`
 3. **Make** your changes
 4. **Test**: `pytest tests/ -v`
-5. **Lint**: `ruff check src/ tests/`
-6. **Format**: `ruff format src/ tests/`
+5. **Lint**: `ruff check src/ tests/` (full repo) or `make lint-gate` (PR scope)
+6. **Format**: `ruff format src/ tests/` or `make format-check-gate`
+7. **PR gate**: `make check` — see [docs/engineering/ONBOARDING.md](docs/engineering/ONBOARDING.md)
 7. **Type check**: `mypy src/venruk`
 8. **Commit**: `git commit -m "feat: add my feature"`
 9. **Push**: `git push origin feature/my-feature`

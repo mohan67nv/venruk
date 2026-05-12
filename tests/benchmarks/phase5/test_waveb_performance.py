@@ -6,7 +6,7 @@ import time
 import pytest
 
 from venruk.workspace import create_workspace, render_dashboard_view, render_ide_view
-from venruk.workspace.models import DashboardKind
+from venruk.projections.models import DashboardKind
 from venruk.workspace.ide import IDEClient
 
 

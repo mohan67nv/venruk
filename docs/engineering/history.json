@@ -1,0 +1,235 @@
+{
+  "snapshots": [
+    {
+      "generated_at": "2026-06-27T22:45:30.676855+00:00",
+      "lint_total": 3663,
+      "taint_coverage_pct": 100.0,
+      "risk_score": 80,
+      "ci_pass": true
+    },
+    {
+      "generated_at": "2026-06-27T22:48:17.020448+00:00",
+      "lint_total": 3663,
+      "taint_coverage_pct": 100.0,
+      "risk_score": 80,
+      "ci_pass": false
+    },
+    {
+      "generated_at": "2026-06-27T22:52:07.810530+00:00",
+      "lint_total": 3663,
+      "taint_coverage_pct": 100.0,
+      "risk_score": 80,
+      "ci_pass": true
+    },
+    {
+      "generated_at": "2026-06-27T23:28:06.239523+00:00",
+      "lint_total": 0,
+      "taint_coverage_pct": 0.0,
+      "risk_score": 100,
+      "ci_pass": false
+    },
+    {
+      "generated_at": "2026-06-27T23:29:22.703895+00:00",
+      "lint_total": 3663,
+      "taint_coverage_pct": 100.0,
+      "risk_score": 80,
+      "ci_pass": true
+    },
+    {
+      "generated_at": "2026-06-27T23:53:39.068535+00:00",
+      "lint_total": 3663,
+      "taint_coverage_pct": 100.0,
+      "risk_score": 65,
+      "ci_pass": false
+    },
+    {
+      "generated_at": "2026-06-27T23:56:29.597355+00:00",
+      "lint_total": 3663,
+      "taint_coverage_pct": 100.0,
+      "risk_score": 80,
+      "ci_pass": true
+    },
+    {
+      "generated_at": "2026-06-27T23:58:05.139449+00:00",
+      "lint_total": 3663,
+      "taint_coverage_pct": 100.0,
+      "risk_score": 80,
+      "ci_pass": true
+    },
+    {
+      "generated_at": "2026-06-28T00:05:03.151615+00:00",
+      "lint_total": 3663,
+      "taint_coverage_pct": 100.0,
+      "risk_score": 65,
+      "ci_pass": false
+    },
+    {
+      "generated_at": "2026-06-28T00:06:11.822178+00:00",
+      "lint_total": 3663,
+      "taint_coverage_pct": 100.0,
+      "risk_score": 65,
+      "ci_pass": false
+    },
+    {
+      "generated_at": "2026-06-28T00:06:14.268876+00:00",
+      "lint_total": 3663,
+      "taint_coverage_pct": 100.0,
+      "risk_score": 65,
+      "ci_pass": false
+    },
+    {
+      "generated_at": "2026-06-28T00:08:12.468738+00:00",
+      "lint_total": 3663,
+      "taint_coverage_pct": 100.0,
+      "risk_score": 80,
+      "ci_pass": true
+    },
+    {
+      "generated_at": "2026-06-28T00:16:02.318124+00:00",
+      "lint_total": 3663,
+      "taint_coverage_pct": 100.0,
+      "risk_score": 65,
+      "ci_pass": false
+    },
+    {
+      "generated_at": "2026-06-28T00:18:34.052721+00:00",
+      "lint_total": 3663,
+      "taint_coverage_pct": 100.0,
+      "risk_score": 65,
+      "ci_pass": false
+    },
+    {
+      "generated_at": "2026-06-28T00:19:01.787175+00:00",
+      "lint_total": 3663,
+      "taint_coverage_pct": 100.0,
+      "risk_score": 65,
+      "ci_pass": false
+    },
+    {
+      "generated_at": "2026-06-28T00:20:50.744265+00:00",
+      "lint_total": 3663,
+      "taint_coverage_pct": 100.0,
+      "risk_score": 80,
+      "ci_pass": true
+    },
+    {
+      "generated_at": "2026-06-28T00:28:17.102894+00:00",
+      "lint_total": 3663,
+      "taint_coverage_pct": 100.0,
+      "risk_score": 65,
+      "ci_pass": false
+    },
+    {
+      "generated_at": "2026-06-28T00:29:32.029619+00:00",
+      "lint_total": 3663,
+      "taint_coverage_pct": 100.0,
+      "risk_score": 65,
+      "ci_pass": false
+    },
+    {
+      "generated_at": "2026-06-28T00:29:34.393876+00:00",
+      "lint_total": 3663,
+      "taint_coverage_pct": 100.0,
+      "risk_score": 65,
+      "ci_pass": false
+    },
+    {
+      "generated_at": "2026-06-28T00:30:30.471284+00:00",
+      "lint_total": 3663,
+      "taint_coverage_pct": 100.0,
+      "risk_score": 65,
+      "ci_pass": false
+    },
+    {
+      "generated_at": "2026-06-28T00:41:49.244113+00:00",
+      "lint_total": 3663,
+      "taint_coverage_pct": 100.0,
+      "risk_score": 80,
+      "ci_pass": true
+    },
+    {
+      "generated_at": "2026-06-28T00:56:48.523068+00:00",
+      "lint_total": 3663,
+      "taint_coverage_pct": 100.0,
+      "risk_score": 65,
+      "ci_pass": false
+    },
+    {
+      "generated_at": "2026-06-28T01:07:36.756781+00:00",
+      "lint_total": 3663,
+      "taint_coverage_pct": 100.0,
+      "risk_score": 80,
+      "ci_pass": true
+    },
+    {
+      "generated_at": "2026-06-28T01:15:00.177935+00:00",
+      "lint_total": 3663,
+      "taint_coverage_pct": 100.0,
+      "risk_score": 65,
+      "ci_pass": false
+    },
+    {
+      "generated_at": "2026-06-28T01:19:34.836319+00:00",
+      "lint_total": 3663,
+      "taint_coverage_pct": 100.0,
+      "risk_score": 65,
+      "ci_pass": false
+    },
+    {
+      "generated_at": "2026-06-28T01:20:05.071248+00:00",
+      "lint_total": 3663,
+      "taint_coverage_pct": 100.0,
+      "risk_score": 65,
+      "ci_pass": false
+    },
+    {
+      "generated_at": "2026-06-28T01:21:42.471285+00:00",
+      "lint_total": 3663,
+      "taint_coverage_pct": 100.0,
+      "risk_score": 80,
+      "ci_pass": true
+    },
+    {
+      "generated_at": "2026-06-28T01:29:12.663872+00:00",
+      "lint_total": 3663,
+      "taint_coverage_pct": 100.0,
+      "risk_score": 65,
+      "ci_pass": false
+    },
+    {
+      "generated_at": "2026-06-28T01:30:24.812257+00:00",
+      "lint_total": 3663,
+      "taint_coverage_pct": 100.0,
+      "risk_score": 65,
+      "ci_pass": false
+    },
+    {
+      "generated_at": "2026-06-28T01:30:26.501824+00:00",
+      "lint_total": 3663,
+      "taint_coverage_pct": 100.0,
+      "risk_score": 65,
+      "ci_pass": false
+    },
+    {
+      "generated_at": "2026-06-28T01:31:09.098981+00:00",
+      "lint_total": 3663,
+      "taint_coverage_pct": 100.0,
+      "risk_score": 65,
+      "ci_pass": false
+    },
+    {
+      "generated_at": "2026-06-28T01:32:35.210937+00:00",
+      "lint_total": 3663,
+      "taint_coverage_pct": 100.0,
+      "risk_score": 80,
+      "ci_pass": true
+    },
+    {
+      "generated_at": "2026-06-28T01:36:33.549063+00:00",
+      "lint_total": 3663,
+      "taint_coverage_pct": 100.0,
+      "risk_score": 65,
+      "ci_pass": false
+    }
+  ]
+}

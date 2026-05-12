@@ -1,0 +1,67 @@
+"""Grouped Engineering Intelligence Services — deterministic derivations."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from venruk.intelligence.services.delivery import DeliveryIntelligence, derive_delivery_intelligence
+from venruk.intelligence.services.engineering import EngineeringIntelligence, derive_engineering_intelligence
+from venruk.intelligence.services.recommendations import (
+    RecommendationIntelligence,
+    derive_recommendation_intelligence,
+)
+from venruk.intelligence.services.repository import RepositoryIntelligence, derive_repository_intelligence
+from venruk.intelligence.services.risk import RiskIntelligence, derive_risk_intelligence
+from venruk.workspace.models import EngineeringWorkspace
+
+# Re-export types for backward compatibility
+__all__ = [
+    "RepositoryIntelligence",
+    "EngineeringIntelligence",
+    "DeliveryIntelligence",
+    "RiskIntelligence",
+    "RecommendationIntelligence",
+    "IntelligenceBundle",
+    "derive_intelligence",
+]
+
+
+@dataclass(frozen=True)
+class IntelligenceBundle:
+    repository: RepositoryIntelligence
+    engineering: EngineeringIntelligence
+    delivery: DeliveryIntelligence
+    risk: RiskIntelligence
+    recommendations: RecommendationIntelligence
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "repository": self.repository.to_dict(),
+            "engineering": self.engineering.to_dict(),
+            "delivery": self.delivery.to_dict(),
+            "risk": self.risk.to_dict(),
+            "recommendations": self.recommendations.to_dict(),
+        }
+
+
+def derive_intelligence(
+    workspace: EngineeringWorkspace,
+    *,
+    project_root: Path | str | None = None,
+    trend_series: dict[str, list[dict[str, Any]]] | None = None,
+) -> IntelligenceBundle:
+    """Derive grouped intelligence from workspace — never runs scanners."""
+    series = trend_series
+    if series is None and project_root is not None:
+        from venruk.contracts.trend_store import TrendStore
+
+        series = TrendStore(project_root).all_series()
+
+    return IntelligenceBundle(
+        repository=derive_repository_intelligence(workspace),
+        engineering=derive_engineering_intelligence(workspace),
+        delivery=derive_delivery_intelligence(workspace),
+        risk=derive_risk_intelligence(workspace, trend_series=series),
+        recommendations=derive_recommendation_intelligence(workspace),
+    )

@@ -96,13 +96,32 @@ def version() -> None:
 
 
 @app.command()
-def info() -> None:
+def info(
+    path: str = typer.Argument(
+        default=".",
+        help="Project directory (optional; defaults to current directory).",
+    ),
+) -> None:
     """Show project info and loaded plugins."""
+    from pathlib import Path
+
     from venruk.cli.output.console import print_banner
+    from venruk.core.constants import CONFIG_FILE_NAME
     from venruk.plugins.loader import load_builtin_plugins, load_plugins
     from venruk.plugins.registry import get_registry
 
+    project_root = Path(path).resolve()
+    if not project_root.is_dir():
+        console.print(f"[red]Not a directory:[/red] {project_root}")
+        raise typer.Exit(code=1)
+
     print_banner()
+    console.print(f"[bold]Project:[/bold] {project_root}")
+    config_path = project_root / CONFIG_FILE_NAME
+    if config_path.exists():
+        console.print(f"[bold]Config:[/bold] {config_path}")
+    else:
+        console.print(f"[dim]Config:[/dim] no {CONFIG_FILE_NAME} (using defaults)")
 
     registry = get_registry()
     try:

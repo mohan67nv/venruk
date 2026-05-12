@@ -33,21 +33,13 @@ Total: 12 tests
 from __future__ import annotations
 
 import json
-from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
 
 from venruk.core.models import (
-    ConfidenceLevel,
-    Finding,
-    FindingCategory,
-    Location,
-    ScanMode,
     ScanResult,
-    Severity,
 )
-
 
 # ──────────────────────────────────────────────────────────────────────────────
 # Helpers

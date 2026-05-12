@@ -19,8 +19,6 @@ from venruk.platform import (
 )
 from venruk.scanners.rulepack.registry import get_rulepack_registry
 from venruk.utils.logger import get_logger
-from venruk.workspace.analytics import build_extended_dashboards
-from venruk.workspace.dashboard import build_dashboard_models
 from venruk.workspace.fleet import build_fleet_statistics, build_portfolio_snapshot
 from venruk.workspace.models import (
     WORKSPACE_API_VERSION,
@@ -72,7 +70,18 @@ class WorkspaceBuilder:
         *,
         persist: bool = False,
     ) -> EngineeringWorkspace:
-        """Build workspace via scan → specialist → governance → review (composition)."""
+        """Build workspace via scan → specialist → governance → review (composition).
+
+        Deprecated for production — prefer ``WorkspaceService.build()`` (ADR-012).
+        """
+        import warnings
+
+        warnings.warn(
+            "WorkspaceBuilder.from_pipeline() is for tests/benchmarks only; "
+            "use WorkspaceService.build() in production surfaces.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
         from venruk.app.scan_service import ScanService
         from venruk.governance.pipeline import GovernancePipeline
         from venruk.specialists.pipeline import SpecialistAnalysisPipeline
@@ -187,23 +196,6 @@ class WorkspaceBuilder:
             event_count=0,
         )
 
-        dashboards = build_dashboard_models(
-            repo_summary=repo_summary,
-            health=health,
-            fleet=fleet,
-            portfolio=portfolio,
-            review=review,
-            finding_count=len(findings),
-            recommendation_count=len(recommendations),
-        ) + build_extended_dashboards(
-            repo_summary=repo_summary,
-            findings=findings,
-            policy_results=policy_results,
-            health=health,
-            scan_id=scan.scan_id or "",
-            project_root=project_root,
-        )
-
         workspace_id = build_workspace_id(scan.scan_id or "", repo_id)
         content_hash = generate_id(
             "workspace-content",
@@ -211,6 +203,8 @@ class WorkspaceBuilder:
             str(len(findings)),
             str(len(recommendations)),
         )
+
+        snapshot_id = generate_id("snapshot-pending", workspace_id, content_hash)
 
         try:
             reg = get_rulepack_registry()
@@ -235,6 +229,7 @@ class WorkspaceBuilder:
             workspace_id=workspace_id,
             repo_id=repo_id,
             scan_id=scan.scan_id or "",
+            snapshot_id=snapshot_id,
             review=review,
             findings=findings,
             policy_results=policy_results,
@@ -246,7 +241,6 @@ class WorkspaceBuilder:
             learning=learning,
             copilot_context=copilot,
             runtime_status=runtime,
-            dashboards=dashboards,
             platform_version=PlatformVersion(
                 platform_api_version=WORKSPACE_API_VERSION,
                 engine_version=WORKSPACE_API_VERSION,

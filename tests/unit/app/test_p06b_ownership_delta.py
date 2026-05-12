@@ -27,7 +27,7 @@ from __future__ import annotations
 import ast
 import inspect
 from pathlib import Path
-from unittest.mock import MagicMock, call, patch
+from unittest.mock import patch
 
 import pytest
 
@@ -38,7 +38,6 @@ from venruk.core.models import (
     Location,
     Severity,
 )
-
 
 # ──────────────────────────────────────────────────────────────────────────────
 # Shared helpers
@@ -374,13 +373,12 @@ class TestSkipGuard:
 
         empty_report = TechDebtReport(god_classes=[], chokepoints=[], average_coupling=0.0)
 
-        with patch.object(own_mod.OwnershipEngine, "__init__", counting_init):
-            with patch(
-                "venruk.intelligence.tech_debt.TechDebtPredictor.predict",
-                return_value=empty_report,
-            ):
-                svc = ScanService(root_path=tmp_path)
-                svc.scan()
+        with patch.object(own_mod.OwnershipEngine, "__init__", counting_init), patch(
+            "venruk.intelligence.tech_debt.TechDebtPredictor.predict",
+            return_value=empty_report,
+        ):
+            svc = ScanService(root_path=tmp_path)
+            svc.scan()
 
         # EnrichmentStage always creates one instance.
         # Post-pipeline must NOT create a second instance when delta is empty.

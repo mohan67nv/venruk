@@ -2,12 +2,12 @@
 
 import React from 'react';
 
-export default function Header() {
+export default function Header({ subtitle }: { subtitle?: string }) {
   return (
     <header className="glass-header flex items-center justify-between" style={{ padding: '1rem 2rem', position: 'sticky', top: 0, zIndex: 10 }}>
       <div>
         <h1 className="text-xl font-bold">Dashboard</h1>
-        <p className="text-sm text-muted">Overview of your enterprise code health</p>
+        <p className="text-sm text-muted">{subtitle ?? "Projection-driven engineering intelligence"}</p>
       </div>
 
       <div className="flex items-center gap-4">

@@ -101,6 +101,7 @@ def _git_info(root: Path) -> tuple[str | None, str | None]:
 # GA-1 — Attack Path Persistence block (pure function, no I/O)
 # ──────────────────────────────────────────────────────────────────────────────
 
+
 def _extract_node_locations(
     attack_paths: list[Any],
     graph: Any,
@@ -144,10 +145,10 @@ def _extract_node_locations(
 
             entry: dict[str, Any] = {"file_path": file_path}
             start = node_data.get("start_line")
-            end   = node_data.get("end_line")
+            end = node_data.get("end_line")
             entry["start_line"] = start
-            entry["end_line"]   = end
-            locations[node_id]  = entry
+            entry["end_line"] = end
+            locations[node_id] = entry
 
     return locations
 
@@ -249,10 +250,7 @@ def _build_attack_path_block(
         "schema_version": "attack_paths.v1",
         "entrypoints": [ep.to_dict() for ep in report.entrypoints],
         "attack_paths": [ap.to_dict() for ap in paths],
-        "finding_meta": {
-            fid: meta.to_dict()
-            for fid, meta in report.finding_meta.items()
-        },
+        "finding_meta": {fid: meta.to_dict() for fid, meta in report.finding_meta.items()},
         "stats": dict(report.stats),
         "node_locations": _extract_node_locations(paths, graph),
         "limits_hit": limits_hit,
@@ -264,6 +262,7 @@ def _build_attack_path_block(
 # ──────────────────────────────────────────────────────────────────────────────
 # P1.1b — metadata summary builders (pure functions, no I/O)
 # ──────────────────────────────────────────────────────────────────────────────
+
 
 def _build_reachability_summary(
     reachability_report: Any,
@@ -479,6 +478,7 @@ class ScanService:
         ai_filter: bool = False,
         *,
         persist: bool = False,
+        with_runners: list[str] | None = None,
     ) -> ScanResult:
         """
         Run a full scan and return the aggregated ScanResult.
@@ -493,6 +493,7 @@ class ScanService:
             changed_only: Restrict to git-changed files only.
             ai_filter:    Accepted for backward compatibility; no-op in P0.2+.
             persist:      When True, save scan to Intelligence Store via persist_scan().
+            with_runners: OSS tools to run before native scan (semgrep, trivy, gitleaks).
 
         Returns:
             ScanResult with findings, scores, and metadata.
@@ -501,6 +502,10 @@ class ScanService:
         # Capture scan start epoch before anything executes.
         scan_started_at = datetime.now(UTC)
         start_time = time.time()  # monotonic reference for duration
+
+        runners = with_runners
+        if runners is None and self.config.scan.with_runners:
+            runners = list(self.config.scan.with_runners)
 
         # ── 1. Staged pipeline: Discovery → Scanner → Correlation → Graph ─────
         context = PipelineContext(
@@ -512,16 +517,19 @@ class ScanService:
             scan_mode=scan_mode,
             changed_only=changed_only,
             ai_filter=ai_filter,
+            oss_runners=runners,
         )
 
-        pipeline = ScanPipeline([
-            DiscoveryStage(self.config),
-            ScannerStage(self.config),
-            CorrelationStage(),
-            GraphStage(),
-            EnrichmentStage(),
-            RiskStage(),
-        ])
+        pipeline = ScanPipeline(
+            [
+                DiscoveryStage(self.config),
+                ScannerStage(self.config),
+                CorrelationStage(),
+                GraphStage(),
+                EnrichmentStage(),
+                RiskStage(),
+            ]
+        )
         context = pipeline.execute(context)
 
         # Surface pipeline results; expose for backward-compat attributes
@@ -550,46 +558,46 @@ class ScanService:
         td_report = TechDebtPredictor(graph).predict()
 
         for gc in td_report.god_classes:
-            all_findings.append(Finding(
-                id=f"ARCH-GOD-{gc['id']}",
-                title=f"God Class: {gc['title']}",
-                description=(
-                    f"{gc['type']} has excessive complexity with "
-                    f"{gc['out_degree']} outbound calls and "
-                    f"{gc['in_degree']} inbound dependencies."
-                ),
-                severity=Severity.HIGH,
-                category=FindingCategory.ARCHITECTURE,
-                confidence=ConfidenceLevel.HIGH,
-                location=Location(
-                    file_path=gc['title'], start_line=1, end_line=1, snippet=""
-                ),
-                rule_id="ARCH-GOD-CLASS",
-                scanner="tech-debt",
-                cwe_id="",
-                owasp_id="",
-            ))
+            all_findings.append(
+                Finding(
+                    id=f"ARCH-GOD-{gc['id']}",
+                    title=f"God Class: {gc['title']}",
+                    description=(
+                        f"{gc['type']} has excessive complexity with "
+                        f"{gc['out_degree']} outbound calls and "
+                        f"{gc['in_degree']} inbound dependencies."
+                    ),
+                    severity=Severity.HIGH,
+                    category=FindingCategory.ARCHITECTURE,
+                    confidence=ConfidenceLevel.HIGH,
+                    location=Location(file_path=gc["title"], start_line=1, end_line=1, snippet=""),
+                    rule_id="ARCH-GOD-CLASS",
+                    scanner="tech-debt",
+                    cwe_id="",
+                    owasp_id="",
+                )
+            )
 
         for cp in td_report.chokepoints:
-            all_findings.append(Finding(
-                id=f"ARCH-CHOKE-{cp['id']}",
-                title=f"High-Risk Chokepoint: {cp['title']}",
-                description=(
-                    f"This {cp['type']} is depended upon by "
-                    f"{cp['blast_radius']} components but contains a "
-                    f"vulnerability: {cp['vulnerability']}."
-                ),
-                severity=Severity.CRITICAL,
-                category=FindingCategory.ARCHITECTURE,
-                confidence=ConfidenceLevel.HIGH,
-                location=Location(
-                    file_path=cp['title'], start_line=1, end_line=1, snippet=""
-                ),
-                rule_id="ARCH-CHOKEPOINT",
-                scanner="tech-debt",
-                cwe_id="",
-                owasp_id="",
-            ))
+            all_findings.append(
+                Finding(
+                    id=f"ARCH-CHOKE-{cp['id']}",
+                    title=f"High-Risk Chokepoint: {cp['title']}",
+                    description=(
+                        f"This {cp['type']} is depended upon by "
+                        f"{cp['blast_radius']} components but contains a "
+                        f"vulnerability: {cp['vulnerability']}."
+                    ),
+                    severity=Severity.CRITICAL,
+                    category=FindingCategory.ARCHITECTURE,
+                    confidence=ConfidenceLevel.HIGH,
+                    location=Location(file_path=cp["title"], start_line=1, end_line=1, snippet=""),
+                    rule_id="ARCH-CHOKEPOINT",
+                    scanner="tech-debt",
+                    cwe_id="",
+                    owasp_id="",
+                )
+            )
 
         # ── 3. Ownership Engine (post-pipeline pass for tech-debt findings) ─────
         # EnrichmentStage already resolved ownership for context.findings.
@@ -606,13 +614,9 @@ class ScanService:
                 "Running Ownership Engine (post-pipeline pass, %d tech-debt findings)...",
                 len(tech_debt_findings),
             )
-            OwnershipEngine(str(self.root_path)).enrich_findings(
-                tech_debt_findings, graph=None
-            )
+            OwnershipEngine(str(self.root_path)).enrich_findings(tech_debt_findings, graph=None)
         else:
-            logger.debug(
-                "Ownership Engine post-pipeline pass skipped — no tech-debt findings."
-            )
+            logger.debug("Ownership Engine post-pipeline pass skipped — no tech-debt findings.")
 
         # ── 4. Risk Attribution ───────────────────────────────────────────────
         # context.risk_attribution_report (Phase D2) contains the enriched
@@ -669,9 +673,7 @@ class ScanService:
         # context.stage_diagnostics is populated by ScanPipeline.execute() with
         # per-stage {duration_ms, status}.  total_duration_ms is derived from
         # context.timings["_pipeline_total"] (seconds → ms).
-        pipeline_total_ms = (
-            context.timings.get("_pipeline_total", 0.0) * 1000
-        )
+        pipeline_total_ms = context.timings.get("_pipeline_total", 0.0) * 1000
         scan_metadata["pipeline"] = _build_pipeline_summary(
             context.stage_diagnostics,
             pipeline_total_ms,

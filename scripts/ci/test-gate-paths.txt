@@ -1,0 +1,17 @@
+# Progressive regression gate — pytest node paths (one per line).
+# Excluded tests documented in docs/engineering/EXCLUDED_TESTS.md.
+tests/unit/app/test_workspace_service.py
+tests/unit/workspace/test_workspace_foundation.py
+tests/unit/scanners/test_large_fixture_seeded.py
+tests/unit/scanners/test_oss_runners.py
+tests/unit/platform/test_capability_taxonomy.py
+tests/unit/integrations/test_mcp_server.py
+tests/unit/workflow/test_workflow_publishers.py
+tests/unit/plugins/test_loader_parity.py
+tests/integration/test_orchestrator_workspace_parity.py
+tests/integration/test_cli.py::test_cli_version
+tests/integration/test_cli.py::test_cli_info
+tests/integration/test_cli.py::test_cli_info_with_path
+tests/integration/test_cli.py::test_config_show_command
+tests/integration/test_cli.py::test_config_view_command
+tests/integration/devex/

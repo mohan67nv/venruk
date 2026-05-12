@@ -4,6 +4,7 @@
 # Intentional vulnerable samples and test harnesses
 tests/
 examples/vulnerable*
+docs/platform_qualification/
 
 # Next.js build output (minified bundles trigger JS SAST false positives)
 src/venruk/dashboard/frontend/

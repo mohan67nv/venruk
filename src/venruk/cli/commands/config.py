@@ -19,18 +19,8 @@ config_app = typer.Typer(
 )
 
 
-@config_app.command()
-def view(
-    path: Path = typer.Argument(
-        default=Path("."),
-        help="Project directory to load configuration from.",
-    )
-) -> None:
-    """
-    View the currently resolved configuration.
-    
-    This merges the default settings with any local .venruk.yml file.
-    """
+def _render_config(path: Path) -> None:
+    """Load and display resolved configuration for a project directory."""
     try:
         config = load_config(path)
         # Convert to dict and dump as YAML for readability
@@ -47,6 +37,32 @@ def view(
     except Exception as e:
         print_error(f"Failed to load configuration: {e}")
         raise typer.Exit(code=1)
+
+
+@config_app.command()
+def view(
+    path: Path = typer.Argument(
+        default=Path("."),
+        help="Project directory to load configuration from.",
+    ),
+) -> None:
+    """
+    View the currently resolved configuration.
+
+    This merges the default settings with any local .venruk.yml file.
+    """
+    _render_config(path)
+
+
+@config_app.command(name="show")
+def show(
+    path: Path = typer.Argument(
+        default=Path("."),
+        help="Project directory to load configuration from.",
+    ),
+) -> None:
+    """Alias for `venruk config view` (PQP-3 golden path)."""
+    _render_config(path)
 
 
 @config_app.command()

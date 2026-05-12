@@ -130,14 +130,32 @@ class SASTScanner(BaseScannerPlugin):
 
         for file_path in context.manifest.source_files:
             full_path = os.path.join(context.manifest.root_path, file_path)
+            ext = os.path.splitext(str(file_path))[1].lower()
+
+            try:
+                with open(full_path, encoding="utf-8") as f:
+                    content = f.read()
+            except OSError as e:
+                logger.warning("sast_file_read_error", file=str(file_path), error=str(e))
+                continue
+
+            # ES3 beta — Java/Go line rules (MRP-03) before full tree-sitter wiring
+            if ext == ".java":
+                from venruk.scanners.sast.rules.injection_java import check_java_source
+
+                findings.extend(check_java_source(content, str(file_path), self._name))
+                continue
+            if ext == ".go":
+                from venruk.scanners.sast.rules.injection_go import check_go_source
+
+                findings.extend(check_go_source(content, str(file_path), self._name))
+                continue
+
             parser, lang = self._get_parser(str(file_path))
             if not parser:
                 continue
 
             try:
-                with open(full_path, encoding="utf-8") as f:
-                    content = f.read()
-
                 root_node = parser.parse(content, str(file_path))
 
                 if lang == "python":
