@@ -1,0 +1,187 @@
+<style>
+.sec{font-size:13px;font-weight:500;color:var(--text-primary);margin:20px 0 6px;padding-top:16px;border-top:1px solid var(--border)}
+</style>
+<h2 class="sr-only">Venruk data flow, contract flow, and event flow diagrams showing how data transforms from snapshot to user outputs and how events propagate through the system</h2>
+
+<div class="sec">Data flow and contract flow</div>
+
+<svg width="100%" viewBox="0 0 680 480" role="img">
+<title>Venruk data and contract flow — from intelligence snapshot through scan report v1 and view DTOs to all output surfaces</title>
+<desc>Shows canonical objects at top flowing into ScanReport v1 public contract and internal ViewDTO, then branching to export surfaces and experience surfaces respectively.</desc>
+<defs>
+  <marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+</defs>
+
+<g class="c-gray">
+  <rect x="40" y="20" width="600" height="52" rx="6" stroke-width="0.5"/>
+  <text class="th" x="340" y="38" text-anchor="middle" dominant-baseline="central">Canonical objects — never persisted as derived</text>
+  <text class="ts" x="340" y="58" text-anchor="middle" dominant-baseline="central">IntelligenceSnapshot · Finding · Scan · EngineeringWorkspace · Decision · Capability</text>
+</g>
+
+<line x1="340" y1="72" x2="340" y2="84" class="arr" marker-end="url(#a2)"/>
+
+<g class="c-green">
+  <rect x="40" y="86" width="600" height="44" rx="6" stroke-width="0.5"/>
+  <text class="th" x="340" y="104" text-anchor="middle" dominant-baseline="central">Engineering Projection — derived at read time, never stored</text>
+  <text class="ts" x="340" y="120" text-anchor="middle" dominant-baseline="central">ProjectionBuilder merges contexts · normalizes data · builds immutable DTO graph</text>
+</g>
+
+<path d="M260 130 L182 130 L182 156" fill="none" stroke="#185FA5" stroke-width="1.5" marker-end="url(#a2)"/>
+<path d="M420 130 L497 130 L497 156" fill="none" stroke="#1D9E75" stroke-width="1.5" marker-end="url(#a2)"/>
+
+<text class="ts" x="110" y="146">public contract</text>
+<text class="ts" x="510" y="146">internal contract</text>
+
+<g class="c-blue">
+  <rect x="40" y="158" width="285" height="62" rx="6" stroke-width="1"/>
+  <text class="th" x="182" y="178" text-anchor="middle" dominant-baseline="central">ScanReport v1</text>
+  <text class="ts" x="182" y="196" text-anchor="middle" dominant-baseline="central">THE only public external contract</text>
+  <text class="ts" x="182" y="210" text-anchor="middle" dominant-baseline="central">ReportProfile controls redaction</text>
+</g>
+
+<g class="c-teal">
+  <rect x="355" y="158" width="285" height="62" rx="6" stroke-width="0.5"/>
+  <text class="th" x="497" y="178" text-anchor="middle" dominant-baseline="central">ViewDTO + WidgetDTO</text>
+  <text class="ts" x="497" y="196" text-anchor="middle" dominant-baseline="central">Internal only — never expose raw workspace</text>
+  <text class="ts" x="497" y="210" text-anchor="middle" dominant-baseline="central">Profile-filtered · density-aware</text>
+</g>
+
+<line x1="182" y1="220" x2="182" y2="234" class="arr" marker-end="url(#a2)" stroke="#185FA5"/>
+<line x1="497" y1="220" x2="497" y2="234" class="arr" marker-end="url(#a2)" stroke="#1D9E75"/>
+
+<text class="ts" x="78" y="226">X-Content-Hash header</text>
+<text class="ts" x="510" y="226">BFF only reads ViewDTO</text>
+
+<g class="c-blue">
+  <rect x="40" y="236" width="285" height="76" rx="6" stroke-width="0.5"/>
+  <text class="th" x="182" y="254" text-anchor="middle" dominant-baseline="central">Export Surfaces</text>
+  <text class="ts" x="182" y="272" text-anchor="middle" dominant-baseline="central">SARIF 2.1.0 · JSON · HTML</text>
+  <text class="ts" x="182" y="288" text-anchor="middle" dominant-baseline="central">PDF · PR Markdown (DiffEngine)</text>
+  <text class="ts" x="182" y="304" text-anchor="middle" dominant-baseline="central">Compliance export (control mapping, GPG)</text>
+</g>
+
+<g class="c-teal">
+  <rect x="355" y="236" width="285" height="76" rx="6" stroke-width="0.5"/>
+  <text class="th" x="497" y="254" text-anchor="middle" dominant-baseline="central">Experience Surfaces</text>
+  <text class="ts" x="497" y="272" text-anchor="middle" dominant-baseline="central">Web workspace (Next.js)</text>
+  <text class="ts" x="497" y="288" text-anchor="middle" dominant-baseline="central">CLI/Rich · VS Code · JetBrains</text>
+  <text class="ts" x="497" y="304" text-anchor="middle" dominant-baseline="central">MCP tools (ReportProfile.mcp)</text>
+</g>
+
+<line x1="182" y1="312" x2="182" y2="324" class="arr" marker-end="url(#a2)" stroke="#185FA5"/>
+<line x1="497" y1="312" x2="497" y2="324" class="arr" marker-end="url(#a2)" stroke="#1D9E75"/>
+
+<g class="c-gray">
+  <rect x="40" y="326" width="285" height="44" rx="6" stroke-width="0.5"/>
+  <text class="th" x="182" y="344" text-anchor="middle" dominant-baseline="central">Auditors · CI/CD · GRC platforms</text>
+  <text class="ts" x="182" y="360" text-anchor="middle" dominant-baseline="central">SARIF ingested · signed report verified</text>
+</g>
+
+<g class="c-gray">
+  <rect x="355" y="326" width="285" height="44" rx="6" stroke-width="0.5"/>
+  <text class="th" x="497" y="344" text-anchor="middle" dominant-baseline="central">Engineers · agents · executives</text>
+  <text class="ts" x="497" y="360" text-anchor="middle" dominant-baseline="central">Web workspace · IDE · agent tools</text>
+</g>
+
+<rect x="40" y="386" width="600" height="82" rx="6" fill="none" stroke="var(--border)" stroke-width="0.5"/>
+<text class="ts" x="340" y="406" text-anchor="middle" dominant-baseline="central">ReportProfile redaction — applied at ScanReport generation, not at display time</text>
+<text class="ts" x="96" y="426" dominant-baseline="central">developer</text><text class="ts" x="162" y="426" dominant-baseline="central">full detail, CVE IDs, fix commands</text>
+<text class="ts" x="96" y="444" dominant-baseline="central">lead</text><text class="ts" x="162" y="444" dominant-baseline="central">no fix commands, full rationale</text>
+<text class="ts" x="96" y="460" dominant-baseline="central">executive</text><text class="ts" x="162" y="460" dominant-baseline="central">business language only, no CVEs, no tool names</text>
+
+</svg>
+
+<div class="sec">Event flow architecture — Venruk Face and Venruk 2031</div>
+
+<svg width="100%" viewBox="0 0 680 430" role="img">
+<title>Venruk event flow — scan triggers fan out to SSE browser updates, fleet materialization, notifications, PR comments, and threat alerts</title>
+<desc>Shows four event triggers on the left fanning into the central event bus and scan engine, which then dispatches to five output channels on the right. Venruk 2031 adds a continuous scan path using file watching and SSE workspace patches.</desc>
+<defs>
+  <marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+</defs>
+
+<text class="ts" x="74" y="22" text-anchor="middle">Triggers</text>
+<text class="ts" x="340" y="22" text-anchor="middle">Event bus + scan engine</text>
+<text class="ts" x="576" y="22" text-anchor="middle">Output channels</text>
+
+<g class="c-gray">
+  <rect x="22" y="34" width="104" height="36" rx="6" stroke-width="0.5"/>
+  <text class="ts" x="74" y="52" text-anchor="middle" dominant-baseline="central">File save / push</text>
+</g>
+<g class="c-gray">
+  <rect x="22" y="86" width="104" height="36" rx="6" stroke-width="0.5"/>
+  <text class="ts" x="74" y="104" text-anchor="middle" dominant-baseline="central">PR opened</text>
+</g>
+<g class="c-gray">
+  <rect x="22" y="138" width="104" height="36" rx="6" stroke-width="0.5"/>
+  <text class="ts" x="74" y="156" text-anchor="middle" dominant-baseline="central">CVE published</text>
+</g>
+<g class="c-gray">
+  <rect x="22" y="190" width="104" height="36" rx="6" stroke-width="0.5"/>
+  <text class="ts" x="74" y="208" text-anchor="middle" dominant-baseline="central">Manual scan</text>
+</g>
+
+<line x1="126" y1="52" x2="222" y2="88" class="arr" marker-end="url(#a3)"/>
+<line x1="126" y1="104" x2="222" y2="100" class="arr" marker-end="url(#a3)"/>
+<line x1="126" y1="156" x2="222" y2="152" class="arr" marker-end="url(#a3)"/>
+<line x1="126" y1="208" x2="222" y2="174" class="arr" marker-end="url(#a3)"/>
+
+<g class="c-green">
+  <rect x="224" y="74" width="212" height="44" rx="6" stroke-width="0.5"/>
+  <text class="th" x="330" y="92" text-anchor="middle" dominant-baseline="central">Scan Engine</text>
+  <text class="ts" x="330" y="108" text-anchor="middle" dominant-baseline="central">compute → snapshot → projection</text>
+</g>
+
+<g class="c-purple">
+  <rect x="224" y="138" width="212" height="56" rx="6" stroke-width="0.5"/>
+  <text class="th" x="330" y="158" text-anchor="middle" dominant-baseline="central">Continuous Scanner (2031)</text>
+  <text class="ts" x="330" y="174" text-anchor="middle" dominant-baseline="central">file watcher → incremental scan</text>
+  <text class="ts" x="330" y="188" text-anchor="middle" dominant-baseline="central">WorkspacePatch → SSE stream</text>
+</g>
+
+<line x1="436" y1="96" x2="554" y2="56" class="arr" marker-end="url(#a3)"/>
+<line x1="436" y1="100" x2="554" y2="104" class="arr" marker-end="url(#a3)"/>
+<line x1="436" y1="108" x2="554" y2="152" class="arr" marker-end="url(#a3)"/>
+<line x1="436" y1="114" x2="554" y2="200" class="arr" marker-end="url(#a3)"/>
+<line x1="436" y1="160" x2="554" y2="248" class="arr" marker-end="url(#a3)"/>
+
+<g class="c-blue">
+  <rect x="556" y="34" width="110" height="44" rx="6" stroke-width="0.5"/>
+  <text class="ts" x="611" y="52" text-anchor="middle" dominant-baseline="central">SSE → browser</text>
+  <text class="ts" x="611" y="66" text-anchor="middle" dominant-baseline="central">workspace refresh</text>
+</g>
+<g class="c-teal">
+  <rect x="556" y="86" width="110" height="44" rx="6" stroke-width="0.5"/>
+  <text class="ts" x="611" y="104" text-anchor="middle" dominant-baseline="central">Fleet materializer</text>
+  <text class="ts" x="611" y="118" text-anchor="middle" dominant-baseline="central">event-driven, debounced</text>
+</g>
+<g class="c-amber">
+  <rect x="556" y="136" width="110" height="44" rx="6" stroke-width="0.5"/>
+  <text class="ts" x="611" y="154" text-anchor="middle" dominant-baseline="central">Notifications</text>
+  <text class="ts" x="611" y="168" text-anchor="middle" dominant-baseline="central">in-app · webhook · email</text>
+</g>
+<g class="c-teal">
+  <rect x="556" y="186" width="110" height="44" rx="6" stroke-width="0.5"/>
+  <text class="ts" x="611" y="204" text-anchor="middle" dominant-baseline="central">PR comment</text>
+  <text class="ts" x="611" y="218" text-anchor="middle" dominant-baseline="central">DiffEngine, 60k limit</text>
+</g>
+<g class="c-red">
+  <rect x="556" y="234" width="110" height="44" rx="6" stroke-width="0.5"/>
+  <text class="ts" x="611" y="252" text-anchor="middle" dominant-baseline="central">CVE alert SSE</text>
+  <text class="ts" x="611" y="266" text-anchor="middle" dominant-baseline="central">SLO: &lt; 60 seconds</text>
+</g>
+
+<g class="c-gray">
+  <rect x="22" y="300" width="630" height="110" rx="6" stroke-width="0.5"/>
+  <text class="th" x="46" y="322" dominant-baseline="central">ScanEvent types emitted</text>
+  <text class="ts" x="46" y="342" dominant-baseline="central">scan.started · scan.stage.completed · scan.completed · scan.failed</text>
+  <text class="ts" x="46" y="360" dominant-baseline="central">snapshot.persisted · workspace.invalidated · projection.rebuilt · pr.comment.posted</text>
+  <text class="ts" x="46" y="382" dominant-baseline="central">2031 adds: WorkspacePatch events (finding.added · finding.resolved · indicator.updated · brief.updated)</text>
+  <text class="ts" x="46" y="400" dominant-baseline="central">All events carry: scan_id, repo_id, tenant_id, timestamp — tenant isolation enforced at event bus level</text>
+</g>
+
+</svg>
