@@ -1,4 +1,4 @@
-"""Dashboard server — Intelligence Store + fleet (W-E2)."""
+"""Dashboard server — Intelligence Store + fleet + EngineeringWorkspace (Wave B)."""
 import os
 from pathlib import Path
 
@@ -8,11 +8,19 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from venruk.app.face_service import FaceService
+from venruk.app.workspace_service import WorkspaceService
+from venruk.contracts.scan_report.v1 import ReportProfile
 from venruk.core.config import load_config
-from venruk.dashboard.models.db import init_db, get_db, DBFinding, DBScan
+from venruk.dashboard.copilot_panel import build_copilot_panel
+from venruk.dashboard.models.db import DBFinding, get_db, init_db
 from venruk.dashboard.store_sync import sync_store_to_db
+from venruk.projections.registry import get_projection_registry
+from venruk.reports.scan_report_renderer import generate_from_scan_report
+from venruk.search import search_workspace
+from venruk.workspace import DashboardKind, list_dashboard_views, render_dashboard_view
 
-app = FastAPI(title="Venruk Enterprise Dashboard", version="1.2.0")
+app = FastAPI(title="Venruk Enterprise Dashboard", version="1.5.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -161,6 +169,251 @@ def get_metrics(db: Session = Depends(get_db)) -> dict:
         }
     except Exception:
         return {"total": 0, "critical": 0, "high": 0, "medium": 0, "low": 0}
+
+
+@app.get("/api/workspace")
+def get_workspace(project_root: str | None = None) -> dict:
+    """EngineeringWorkspace intelligence read model (internal shape, no widgets)."""
+    root = _project_root(project_root)
+    bundle = FaceService().build(root, persist=False)
+    return {"status": "ok", "workspace": bundle.workspace.to_dict(), "snapshot_id": bundle.snapshot.snapshot_id}
+
+
+@app.get("/api/workspace/view/{kind}")
+def get_workspace_view(kind: str, project_root: str | None = None, density: str = "standard") -> dict:
+    """Derived View DTO — projection plane only."""
+    root = _project_root(project_root)
+    bundle = FaceService().build(root, persist=False)
+    try:
+        view = FaceService().render_view(bundle.workspace, kind, intelligence=bundle.intelligence)
+    except ValueError:
+        return {"status": "error", "message": f"Unknown view kind: {kind}"}
+    return {"status": "ok", "view": view}
+
+
+@app.get("/api/workspace/report")
+def get_workspace_report(
+    project_root: str | None = None,
+    profile: str = "developer",
+) -> dict:
+    """ScanReport v1 — public contract for external surfaces."""
+    root = _project_root(project_root)
+    try:
+        prof = ReportProfile(profile)
+    except ValueError:
+        return {"status": "error", "message": f"Unknown profile: {profile}"}
+    bundle = FaceService().build(root, persist=False, report_profile=prof)
+    return {"status": "ok", "report": bundle.report.to_dict()}
+
+
+@app.get("/api/workspace/trends")
+def get_workspace_trends(project_root: str | None = None) -> dict:
+    from venruk.intelligence.trends import derive_trends
+
+    root = _project_root(project_root)
+    bundle = FaceService().build(root, persist=False)
+    trends = derive_trends(root)
+    return {
+        "status": "ok",
+        "trends": trends,
+        "snapshot_id": bundle.snapshot.snapshot_id,
+        "risk": bundle.intelligence.risk.to_dict(),
+    }
+
+
+@app.get("/api/workspace/dashboard/{kind}")
+def get_workspace_dashboard(kind: str, project_root: str | None = None) -> dict:
+    """Legacy dashboard route — returns derived View DTO."""
+    result = get_workspace_view(kind, project_root=project_root)
+    if result.get("status") == "error":
+        return result
+    return {"status": "ok", "dashboard": result.get("view")}
+
+
+@app.get("/api/workspace/persona/{persona}")
+def get_workspace_persona(persona: str, project_root: str | None = None) -> dict:
+    """P0-4 persona entry — returns ScanReport + View DTO."""
+    from venruk.projections.personas import PersonaKind, resolve_persona
+
+    root = _project_root(project_root)
+    try:
+        view_kind, profile = resolve_persona(persona)
+        PersonaKind(persona.lower())
+    except ValueError:
+        return {"status": "error", "message": f"Unknown persona: {persona}"}
+    bundle = FaceService().build(root, persist=False, persona=persona)
+    view = FaceService().render_persona(bundle.workspace, persona, intelligence=bundle.intelligence)
+    return {
+        "status": "ok",
+        "persona": persona,
+        "view_kind": view_kind.value,
+        "report": bundle.report.to_dict(),
+        "view": view,
+        "diff": bundle.diff.to_dict() if bundle.diff else None,
+    }
+
+
+@app.get("/api/workspace/dashboards")
+def list_workspace_dashboards() -> dict:
+    reg = get_projection_registry()
+    tabs = []
+    for t in reg.tabs():
+        tabs.append({
+            "id": t.id,
+            "label": t.label,
+            "view_kind": t.view_kind.value,
+            "widgets": [{"type": w.widget_type.value, "id": w.builder_id} for w in reg.widgets_for_tab(t.id)],
+        })
+    return {
+        "kinds": [k.value for k in DashboardKind],
+        "tabs": tabs,
+    }
+
+
+@app.get("/api/workspace/copilot")
+def get_copilot_panel(project_root: str | None = None) -> dict:
+    """Copilot panel from EngineeringWorkspace — no scanner or copilot kernel calls."""
+    root = _project_root(project_root)
+    workspace = WorkspaceService().build(root, persist=False, notify_runtime=False)
+    return {"status": "ok", "copilot": build_copilot_panel(workspace)}
+
+
+@app.get("/api/search")
+def search_engineering_workspace(
+    q: str,
+    project_root: str | None = None,
+    category: str | None = None,
+    limit: int = 25,
+) -> dict:
+    """Code search over workspace aggregates."""
+    root = _project_root(project_root)
+    categories = [category] if category else None
+    result = search_workspace(q, project_root=root, categories=categories, limit=limit)
+    return {"status": "ok", **result}
+
+
+@app.get("/api/explain")
+def explain_finding_endpoint(
+    finding_id: str,
+    project_root: str | None = None,
+) -> dict:
+    from venruk.devtools import explain_finding
+
+    root = _project_root(project_root)
+    return {"status": "ok", **explain_finding(finding_id=finding_id, project_root=root)}
+
+
+@app.get("/api/impact")
+def impact_endpoint(
+    finding_id: str,
+    project_root: str | None = None,
+) -> dict:
+    from venruk.devtools import analyze_impact
+
+    root = _project_root(project_root)
+    return {"status": "ok", **analyze_impact(finding_id=finding_id, project_root=root)}
+
+
+@app.get("/api/reachability")
+def reachability_endpoint(project_root: str | None = None) -> dict:
+    from venruk.devtools import reachability_summary
+
+    root = _project_root(project_root)
+    return {"status": "ok", **reachability_summary(project_root=root)}
+
+
+@app.get("/api/analytics/dora")
+def dora_export(project_root: str | None = None, fmt: str = "json") -> dict:
+    from venruk.analytics import DORAExporter
+
+    root = _project_root(project_root)
+    exporter = DORAExporter()
+    if fmt == "csv":
+        return {"status": "ok", "format": "csv", "content": exporter.export_csv(root)}
+    metrics = exporter.compute(root)
+    return {"status": "ok", "metrics": metrics.to_dict()}
+
+
+@app.get("/api/platform/capabilities")
+def capability_inventory() -> dict:
+    from venruk.platform.capability_inventory import inventory_as_dict
+
+    return {"status": "ok", **inventory_as_dict()}
+
+
+@app.get("/api/platform/decision-candidates")
+def decision_candidates(project_root: str | None = None) -> dict:
+    from venruk.platform.decision_candidates import DecisionCandidateRegistry
+
+    root = _project_root(project_root)
+    ws = WorkspaceService().build(root, persist=False, notify_runtime=False)
+    reg = DecisionCandidateRegistry()
+    if ws.review:
+        reg.record_from_review(ws.review)
+    return {"status": "ok", **reg.export()}
+
+
+@app.get("/api/github/app/manifest")
+def github_app_manifest() -> dict:
+    from venruk.integrations.github_app import GitHubAppAuth
+
+    return {"status": "ok", "manifest": GitHubAppAuth().generate_manifest()}
+
+
+@app.post("/api/runtime/webhook/{source}")
+def ingest_runtime_webhook(source: str, payload: dict, project_root: str | None = None) -> dict:
+    from venruk.integrations.runtime import get_runtime_bridge
+
+    bridge = get_runtime_bridge()
+    bridge.set_project_root(_project_root(project_root))
+    result = bridge.ingest_webhook(source, payload)
+    return {"status": "ok", "source": source, **result}
+
+
+@app.post("/api/runtime/datadog")
+def ingest_datadog(payload: dict, project_root: str | None = None) -> dict:
+    from venruk.integrations.runtime import get_runtime_bridge
+
+    bridge = get_runtime_bridge()
+    bridge.set_project_root(_project_root(project_root))
+    return {"status": "ok", **bridge.ingest_datadog(payload)}
+
+
+@app.post("/api/runtime/sentry")
+def ingest_sentry(payload: dict, project_root: str | None = None) -> dict:
+    from venruk.integrations.runtime import get_runtime_bridge
+
+    bridge = get_runtime_bridge()
+    bridge.set_project_root(_project_root(project_root))
+    return {"status": "ok", **bridge.ingest_sentry(payload)}
+
+
+@app.post("/api/runtime/deployment")
+def notify_deployment(payload: dict, project_root: str | None = None) -> dict:
+    from venruk.integrations.runtime import get_runtime_bridge
+
+    bridge = get_runtime_bridge()
+    bridge.set_project_root(_project_root(project_root))
+    return {"status": "ok", **bridge.notify_deployment(payload)}
+
+
+@app.post("/api/runtime/container")
+def ingest_container(payload: dict, project_root: str | None = None) -> dict:
+    from venruk.integrations.runtime import get_runtime_bridge
+
+    bridge = get_runtime_bridge()
+    bridge.set_project_root(_project_root(project_root))
+    digest = payload.get("digest", "")
+    return {"status": "ok", **bridge.ingest_container(digest, payload)}
+
+
+@app.post("/api/runtime/kubernetes")
+def ingest_kubernetes(payload: dict, project_root: str | None = None) -> dict:
+    from venruk.integrations.runtime import get_runtime_bridge
+
+    bridge = get_runtime_bridge()
+    bridge.set_project_root(_project_root(project_root))
+    return {"status": "ok", **bridge.ingest_kubernetes(payload)}
 
 
 app.mount("/", StaticFiles(directory=str(FRONTEND_DIR), html=True), name="frontend")

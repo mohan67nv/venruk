@@ -1,0 +1,23 @@
+{
+  "version": 4,
+  "description": "OWASP corpus v3 — GATE-A1 native recall ≥60% (MRP-04)",
+  "min_recall_pct": 60,
+  "samples": [
+    {"file": "hardcoded_secret.py", "expected_rule_ids": ["CC-CRY-001"], "min_findings": 1},
+    {"file": "sql_injection_concat.py", "expected_rule_ids": ["CC-INJ-001"], "min_findings": 1},
+    {"file": "sql_injection_fstring.py", "expected_rule_ids": ["CC-INJ-001"], "min_findings": 1},
+    {"file": "sql_injection_percent.py", "expected_rule_ids": ["CC-INJ-001"], "min_findings": 1},
+    {"file": "command_injection.py", "expected_rule_ids": ["CC-INJ-004"], "min_findings": 1},
+    {"file": "eval_code_exec.py", "expected_rule_ids": ["CC-INJ-006"], "min_findings": 1},
+    {"file": "insecure_deserialization.py", "expected_rule_ids": ["CC-INJ-011"], "min_findings": 1},
+    {"file": "yaml_deserialization.py", "expected_rule_ids": ["CC-INJ-012"], "min_findings": 1},
+    {"file": "path_traversal.py", "expected_rule_ids": ["CC-INJ-007"], "min_findings": 1},
+    {"file": "ssrf_requests.py", "expected_rule_ids": ["CC-INJ-009"], "min_findings": 1},
+    {"file": "xxe_elementtree.py", "expected_rule_ids": ["CC-INJ-010"], "min_findings": 1},
+    {"file": "open_redirect.py", "expected_rule_ids": ["CC-INJ-013"], "min_findings": 1},
+    {"file": "weak_hash_md5.py", "expected_rule_ids": ["CC-CRY-003"], "min_findings": 1},
+    {"file": "taint_sql_via_replace.py", "expected_rule_ids": ["CC-TNT-001"], "min_findings": 1},
+    {"file": "taint_cmd_via_alias.py", "expected_rule_ids": ["CC-TNT-002"], "min_findings": 1},
+    {"file": "taint_path_via_alias.py", "expected_rule_ids": ["CC-TNT-003"], "min_findings": 1}
+  ]
+}

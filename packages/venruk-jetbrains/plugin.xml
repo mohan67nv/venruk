@@ -1,0 +1,8 @@
+{
+  "name": "venruk-jetbrains",
+  "version": "0.1.0",
+  "description": "JetBrains plugin scaffold — MCP + EngineeringWorkspace (Wave D)",
+  "vendor": "venruk",
+  "ideaVersion": "2023.3",
+  "depends": ["com.intellij.modules.platform"]
+}

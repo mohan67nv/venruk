@@ -1,0 +1,68 @@
+"""Projection models — typed View DTOs and widgets (derived only)."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from enum import Enum
+from typing import Any
+
+# ViewKind extends dashboard kinds + PR; DashboardKind remains alias for compat
+class ViewKind(str, Enum):
+    EXECUTIVE = "executive"
+    ENGINEERING = "engineering"
+    SECURITY = "security"
+    PLATFORM = "platform"
+    FLEET = "fleet"
+    REPOSITORY = "repository"
+    TRENDS = "trends"
+    COMPLIANCE = "compliance"
+    POLICY = "policy"
+    PULL_REQUEST = "pull_request"
+
+
+class WidgetType(str, Enum):
+    KPI = "kpi"
+    TREND = "trend"
+    CHART = "chart"
+    RISK = "risk"
+    SUMMARY = "summary"
+    TABLE = "table"
+    TIMELINE = "timeline"
+    RECOMMENDATION = "recommendation"
+
+
+@dataclass(frozen=True)
+class WidgetDTO:
+    type: WidgetType
+    id: str
+    data: dict[str, Any]
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"type": self.type.value, "id": self.id, **self.data}
+
+
+@dataclass(frozen=True)
+class ViewDTO:
+    kind: ViewKind
+    title: str
+    widgets: tuple[WidgetDTO, ...]
+    density: str = "standard"
+
+    def to_dict(self) -> dict[str, Any]:
+        """Legacy dashboard-compatible shape for gradual migration."""
+        legacy_widgets = []
+        for w in self.widgets:
+            legacy = {"type": w.id, **w.data}
+            legacy_widgets.append(legacy)
+        return {
+            "kind": self.kind.value,
+            "title": self.title,
+            "density": self.density,
+            "widgets": legacy_widgets,
+        }
+
+
+# Backward-compatible alias
+DashboardKind = ViewKind
+
+# Legacy name used in tests
+DashboardModel = ViewDTO

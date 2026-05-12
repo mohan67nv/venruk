@@ -1,8 +1,15 @@
-.PHONY: help install dev test lint format typecheck clean build docs
+.PHONY: help install dev test lint format typecheck clean build docs benchmark-scanner lint-gate check check-full tech-debt-dashboard dashboard-forensic pr-check
 
 PYTHON := python3
 UV := uv
-VENV := codeCTO-env
+VENV := venruk-env
+CI_DIR := scripts/ci
+
+# Gate paths — single source in scripts/ci/*.txt (see docs/engineering/ONBOARDING.md)
+GATE_LINT := $(shell $(PYTHON) $(CI_DIR)/read_paths.py $(CI_DIR)/lint-gate-paths.txt)
+GATE_FORMAT := $(shell $(PYTHON) $(CI_DIR)/read_paths.py $(CI_DIR)/format-gate-paths.txt)
+GATE_TEST := $(shell $(PYTHON) $(CI_DIR)/read_paths.py $(CI_DIR)/test-gate-paths.txt)
+GATE_TYPECHECK := $(shell $(PYTHON) $(CI_DIR)/read_paths.py $(CI_DIR)/typecheck-gate-paths.txt)
 
 help: ## Show this help message
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | \
@@ -25,7 +32,7 @@ test: ## Run tests
 	pytest tests/ -v --tb=short
 
 test-cov: ## Run tests with coverage
-	pytest tests/ -v --cov=src/codecto --cov-report=html --cov-report=term-missing
+	pytest tests/ -v --cov=src/venruk --cov-report=html --cov-report=term-missing
 
 test-unit: ## Run only unit tests
 	pytest tests/unit/ -v
@@ -33,7 +40,7 @@ test-unit: ## Run only unit tests
 test-integration: ## Run only integration tests
 	pytest tests/integration/ -v -m integration
 
-lint: ## Run linter
+lint: ## Run linter (full repo — informational)
 	ruff check src/ tests/
 
 lint-fix: ## Run linter with auto-fix
@@ -42,13 +49,39 @@ lint-fix: ## Run linter with auto-fix
 format: ## Format code
 	ruff format src/ tests/
 
-format-check: ## Check code formatting
+format-check: ## Check code formatting (full repo)
 	ruff format src/ tests/ --check
 
-typecheck: ## Run type checker
-	mypy src/codecto
+format-check-gate: ## Format check on progressive gate paths
+	ruff format $(GATE_FORMAT) --check
 
-check: lint format-check typecheck test ## Run all checks
+typecheck: ## Run type checker (full src/venruk)
+	mypy src/venruk
+
+typecheck-gate: ## Typecheck progressive gate paths
+	mypy $(GATE_TYPECHECK)
+
+benchmark-scanner: ## OWASP scanner benchmark + recall + taint gates
+	pytest tests/benchmark/scanner/ -v --tb=short
+
+lint-gate: ## Ruff essential rules on progressive gate paths
+	ruff check --select F,E,W,I $(GATE_LINT)
+
+test-gate: ## Wave regression tests (scoped — see EXCLUDED_TESTS.md)
+	pytest $(GATE_TEST) -v --tb=short
+
+check: lint-gate format-check-gate typecheck-gate test-gate benchmark-scanner ## PR CI gate (progressive hardening)
+
+check-full: lint format-check typecheck test ## Full repo check (MRP-08 target)
+
+tech-debt-dashboard: ## Regenerate engineering dashboard (Rich terminal + md + html + json)
+	$(UV) run python scripts/venruk_dashboard.py
+
+dashboard-forensic: ## Full dashboard with forensic detail
+	$(UV) run python scripts/venruk_dashboard.py --density forensic --format all
+
+pr-check: ## PR-comment markdown (skip gates for speed)
+	$(UV) run python scripts/venruk_dashboard.py --format pr-comment --skip-gates
 
 clean: ## Clean build artifacts
 	rm -rf build/ dist/ *.egg-info .pytest_cache .mypy_cache .ruff_cache htmlcov/ .coverage
@@ -57,8 +90,8 @@ clean: ## Clean build artifacts
 build: clean ## Build distribution packages
 	$(PYTHON) -m build
 
-scan: ## Run codecto on itself (dogfooding)
-	codecto scan
+scan: ## Run venruk on itself (dogfooding)
+	venruk scan
 
-scan-full: ## Run full codecto scan on itself
-	codecto scan --profile enterprise
+scan-full: ## Run full venruk scan on itself
+	venruk scan --profile enterprise

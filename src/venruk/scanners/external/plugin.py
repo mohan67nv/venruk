@@ -24,17 +24,17 @@ class ExternalScannerPlugin(BaseScannerPlugin):
     _categories = ["security", "quality", "dependency"]
 
     def scan(self, context: ScanContext) -> list[Finding]:
-        findings = []
+        findings: list[Finding] = []
         reports_dir = Path(context.manifest.root_path) / ".venruk-reports"
-        
+
         if not reports_dir.exists():
             return findings
-            
+
         for report_file in reports_dir.glob("*.json"):
             try:
                 with open(report_file, "r", encoding="utf-8") as f:
                     data = json.load(f)
-                
+
                 # Try to guess format
                 if "runs" in data and "version" in data:
                     # SARIF format
@@ -45,11 +45,14 @@ class ExternalScannerPlugin(BaseScannerPlugin):
                 elif "Results" in data and "ArtifactName" in data:
                     # Trivy format
                     findings.extend(self._parse_trivy(data))
+                elif isinstance(data, list) and data and "RuleID" in data[0]:
+                    # Gitleaks JSON array
+                    findings.extend(self._parse_gitleaks(data))
                 else:
                     logger.warning("unknown_external_format", file=report_file.name)
             except Exception as e:
                 logger.error("external_parser_error", file=report_file.name, error=str(e))
-                
+
         return findings
 
     def _parse_semgrep(self, data: dict[str, Any]) -> list[Finding]:
@@ -63,28 +66,30 @@ class ExternalScannerPlugin(BaseScannerPlugin):
             }
             raw_severity = extra.get("severity", "WARNING").upper()
             severity = severity_map.get(raw_severity, Severity.MEDIUM)
-            
+
             loc = result.get("start", {})
             end_loc = result.get("end", {})
-            
-            findings.append(Finding(
-                id=result.get("check_id", str(uuid.uuid4())[:8]),
-                title=f"Semgrep: {result.get('check_id')}",
-                description=extra.get("message", "No description provided"),
-                severity=severity,
-                category=FindingCategory.SECURITY,
-                confidence=ConfidenceLevel.HIGH,
-                location=Location(
-                    file_path=result.get("path", "unknown"),
-                    start_line=loc.get("line", 1),
-                    end_line=end_loc.get("line", 1),
-                    start_col=loc.get("col"),
-                    end_col=end_loc.get("col"),
-                    snippet=extra.get("lines")
-                ),
-                rule_id=result.get("check_id", "semgrep-rule"),
-                scanner="external-semgrep"
-            ))
+
+            findings.append(
+                Finding(
+                    id=result.get("check_id", str(uuid.uuid4())[:8]),
+                    title=f"Semgrep: {result.get('check_id')}",
+                    description=extra.get("message", "No description provided"),
+                    severity=severity,
+                    category=FindingCategory.SECURITY,
+                    confidence=ConfidenceLevel.HIGH,
+                    location=Location(
+                        file_path=result.get("path", "unknown"),
+                        start_line=loc.get("line", 1),
+                        end_line=end_loc.get("line", 1),
+                        start_col=loc.get("col"),
+                        end_col=end_loc.get("col"),
+                        snippet=extra.get("lines"),
+                    ),
+                    rule_id=result.get("check_id", "semgrep-rule"),
+                    scanner="external-semgrep",
+                )
+            )
         return findings
 
     def _parse_trivy(self, data: dict[str, Any]) -> list[Finding]:
@@ -97,28 +102,53 @@ class ExternalScannerPlugin(BaseScannerPlugin):
                     "HIGH": Severity.HIGH,
                     "MEDIUM": Severity.MEDIUM,
                     "LOW": Severity.LOW,
-                    "UNKNOWN": Severity.INFO
+                    "UNKNOWN": Severity.INFO,
                 }
                 severity = severity_map.get(vuln.get("Severity", "MEDIUM").upper(), Severity.MEDIUM)
-                
-                findings.append(Finding(
-                    id=vuln.get("VulnerabilityID", str(uuid.uuid4())[:8]),
-                    title=f"Trivy: {vuln.get('PkgName')} {vuln.get('VulnerabilityID')}",
-                    description=vuln.get("Description", vuln.get("Title", "No description")),
-                    severity=severity,
-                    category=FindingCategory.DEPENDENCY,
+
+                findings.append(
+                    Finding(
+                        id=vuln.get("VulnerabilityID", str(uuid.uuid4())[:8]),
+                        title=f"Trivy: {vuln.get('PkgName')} {vuln.get('VulnerabilityID')}",
+                        description=vuln.get("Description", vuln.get("Title", "No description")),
+                        severity=severity,
+                        category=FindingCategory.DEPENDENCY,
+                        confidence=ConfidenceLevel.HIGH,
+                        location=Location(file_path=target, start_line=1, end_line=1),
+                        rule_id=vuln.get("VulnerabilityID", "trivy-rule"),
+                        scanner="external-trivy",
+                        cwe_id=vuln.get("CweIDs", [None])[0] if vuln.get("CweIDs") else None,
+                        cvss_score=vuln.get("CVSS", {}).get("nvd", {}).get("V3Score"),
+                        fix_suggestion=(
+                            f"Upgrade to {vuln.get('FixedVersion')}"
+                            if vuln.get("FixedVersion")
+                            else None
+                        ),
+                    )
+                )
+        return findings
+
+    def _parse_gitleaks(self, data: list[dict[str, Any]]) -> list[Finding]:
+        findings = []
+        for item in data:
+            rule_id = item.get("RuleID", "gitleaks-rule")
+            findings.append(
+                Finding(
+                    id=rule_id,
+                    title=f"Gitleaks: {rule_id}",
+                    description=item.get("Description", "Secret detected by Gitleaks"),
+                    severity=Severity.HIGH,
+                    category=FindingCategory.SECURITY,
                     confidence=ConfidenceLevel.HIGH,
                     location=Location(
-                        file_path=target,
-                        start_line=1,
-                        end_line=1
+                        file_path=item.get("File", "unknown"),
+                        start_line=item.get("StartLine", 1),
+                        end_line=item.get("EndLine", item.get("StartLine", 1)),
                     ),
-                    rule_id=vuln.get("VulnerabilityID", "trivy-rule"),
-                    scanner="external-trivy",
-                    cwe_id=vuln.get("CweIDs", [None])[0] if vuln.get("CweIDs") else None,
-                    cvss_score=vuln.get("CVSS", {}).get("nvd", {}).get("V3Score"),
-                    fix_suggestion=f"Upgrade to {vuln.get('FixedVersion')}" if vuln.get("FixedVersion") else None
-                ))
+                    rule_id=rule_id,
+                    scanner="external-gitleaks",
+                )
+            )
         return findings
 
     def _parse_sarif(self, data: dict[str, Any]) -> list[Finding]:
@@ -128,42 +158,42 @@ class ExternalScannerPlugin(BaseScannerPlugin):
             for result in run.get("results", []):
                 rule_id = result.get("ruleId", str(uuid.uuid4())[:8])
                 message = result.get("message", {}).get("text", "No message")
-                
+
                 # Map SARIF levels: error -> HIGH, warning -> MEDIUM, note -> LOW
                 level_map = {
                     "error": Severity.HIGH,
                     "warning": Severity.MEDIUM,
                     "note": Severity.LOW,
-                    "none": Severity.INFO
+                    "none": Severity.INFO,
                 }
                 level = result.get("level", "warning")
                 severity = level_map.get(level, Severity.MEDIUM)
-                
+
                 locations = result.get("locations", [])
                 file_path = "unknown"
                 start_line = 1
                 end_line = 1
-                
+
                 if locations:
                     phys_loc = locations[0].get("physicalLocation", {})
                     file_path = phys_loc.get("artifactLocation", {}).get("uri", "unknown")
                     region = phys_loc.get("region", {})
                     start_line = region.get("startLine", 1)
                     end_line = region.get("endLine", start_line)
-                    
-                findings.append(Finding(
-                    id=rule_id,
-                    title=f"{tool_name}: {rule_id}",
-                    description=message,
-                    severity=severity,
-                    category=FindingCategory.SECURITY,
-                    confidence=ConfidenceLevel.MEDIUM,
-                    location=Location(
-                        file_path=file_path,
-                        start_line=start_line,
-                        end_line=end_line
-                    ),
-                    rule_id=rule_id,
-                    scanner=f"external-{tool_name.lower()}"
-                ))
+
+                findings.append(
+                    Finding(
+                        id=rule_id,
+                        title=f"{tool_name}: {rule_id}",
+                        description=message,
+                        severity=severity,
+                        category=FindingCategory.SECURITY,
+                        confidence=ConfidenceLevel.MEDIUM,
+                        location=Location(
+                            file_path=file_path, start_line=start_line, end_line=end_line
+                        ),
+                        rule_id=rule_id,
+                        scanner=f"external-{tool_name.lower()}",
+                    )
+                )
         return findings

@@ -38,6 +38,7 @@ from venruk.scanners.sast.rules.injection import (
     check_ssrf,
     check_xxe,
 )
+from venruk.scanners.sast.taint import check_taint_flows
 
 # ── All rule checkers ──────────────────────────────────────────────────────
 
@@ -51,6 +52,7 @@ ALL_RULES = [
     check_open_redirect,
     check_hardcoded_credentials,
     check_weak_cryptography,
+    check_taint_flows,
 ]
 
 # ── Expected findings registry ─────────────────────────────────────────────
@@ -233,6 +235,35 @@ def run_benchmark(benchmark_dir: Path) -> None:
     print("-" * 47)
     print(f"{'Recall  (TP / expected)':<35} {recall:>9.1%}")
     print(f"{'Precision (TP / (TP+FP))':<35} {precision:>9.1%}")
+
+    # Taint coverage (T1 corpus)
+    try:
+        from venruk.scanners.sast.taint import collect_taint_coverage
+
+        taint_dir = benchmark_dir.parent / "scanner" / "vulnerable_samples"
+        taint_files = (
+            "taint_sql_via_replace.py",
+            "taint_cmd_via_alias.py",
+            "taint_path_via_alias.py",
+        )
+        sources = sinks = reachable = covered = 0
+        for name in taint_files:
+            p = taint_dir / name
+            if not p.exists():
+                continue
+            rep = collect_taint_coverage(p.read_text(encoding="utf-8"), name)
+            sources += rep.sources_discovered
+            sinks += rep.sinks_discovered
+            reachable += rep.reachable_paths
+            covered += rep.covered_paths
+        if reachable:
+            print(f"\n{'Taint sources':<35} {sources:>10}")
+            print(f"{'Taint sinks':<35} {sinks:>10}")
+            print(f"{'Taint reachable paths':<35} {reachable:>10}")
+            print(f"{'Taint covered paths':<35} {covered:>10}")
+            print(f"{'Taint coverage':<35} {covered/reachable:>9.1%}")
+    except ImportError:
+        pass
 
     # Per-rule breakdown
     rule_stats: dict[str, dict[str, int]] = {}

@@ -1,0 +1,174 @@
+2026-06-27 14:59:34 [info     ] pipeline_start                 root_path=/home/mnvgowda/MNVProjects/codeCTO/docs/platform_qualification/fixtures/fleet/repo-00 stages=['discovery', 'scanning', 'correlation', 'graph', 'enrichment', 'risk']
+2026-06-27 14:59:34 [debug    ] pipeline_stage_start           stage=discovery
+2026-06-27 14:59:34 [info     ] project_discovered             files=8 frameworks=[] languages=['python'] lines=1 package_managers=['pip/poetry/pdm']
+2026-06-27 14:59:34 [info     ] cache_hit                      cached_findings=1 unchanged_files=1
+2026-06-27 14:59:34 [info     ] all_files_cached
+2026-06-27 14:59:34 [debug    ] pipeline_stage_complete        elapsed_s=0.031 stage=discovery
+2026-06-27 14:59:34 [debug    ] pipeline_stage_start           stage=scanning
+2026-06-27 14:59:34 [debug    ] plugin_discovery_start         entry_point_count=11
+2026-06-27 14:59:34 [debug    ] plugin_registered              plugin=architecture version=0.2.0
+2026-06-27 14:59:34 [debug    ] plugin_loaded                  name=architecture version=0.2.0
+2026-06-27 14:59:34 [debug    ] plugin_registered              plugin=config_audit version=0.2.0
+2026-06-27 14:59:34 [debug    ] plugin_loaded                  name=config_audit version=0.2.0
+2026-06-27 14:59:34 [debug    ] plugin_registered              plugin=dependencies version=0.2.0
+2026-06-27 14:59:34 [debug    ] plugin_loaded                  name=dependencies version=0.2.0
+2026-06-27 14:59:34 [debug    ] plugin_registered              plugin=docker version=1.0.0
+2026-06-27 14:59:34 [debug    ] plugin_loaded                  name=docker version=1.0.0
+2026-06-27 14:59:34 [debug    ] plugin_registered              plugin=external version=1.0.0
+2026-06-27 14:59:34 [debug    ] plugin_loaded                  name=external version=1.0.0
+2026-06-27 14:59:34 [debug    ] plugin_registered              plugin=kubernetes version=1.0.0
+2026-06-27 14:59:34 [debug    ] plugin_loaded                  name=kubernetes version=1.0.0
+2026-06-27 14:59:34 [debug    ] plugin_registered              plugin=quality version=0.1.0
+2026-06-27 14:59:34 [debug    ] plugin_loaded                  name=quality version=0.1.0
+2026-06-27 14:59:34 [debug    ] plugin_registered              plugin=sast version=0.3.0
+2026-06-27 14:59:34 [debug    ] plugin_loaded                  name=sast version=0.3.0
+2026-06-27 14:59:34 [debug    ] plugin_registered              plugin=sbom version=1.0.0
+2026-06-27 14:59:34 [debug    ] plugin_loaded                  name=sbom version=1.0.0
+2026-06-27 14:59:34 [debug    ] plugin_registered              plugin=secrets version=0.1.0
+2026-06-27 14:59:34 [debug    ] plugin_loaded                  name=secrets version=0.1.0
+2026-06-27 14:59:34 [debug    ] plugin_registered              plugin=terraform version=1.0.0
+2026-06-27 14:59:34 [debug    ] plugin_loaded                  name=terraform version=1.0.0
+2026-06-27 14:59:34 [info     ] plugin_discovery_complete      loaded=11 plugins=['architecture', 'config_audit', 'dependencies', 'docker', 'external', 'kubernetes', 'quality', 'sast', 'sbom', 'secrets', 'terraform']
+2026-06-27 14:59:34 [debug    ] plugins_ready                  count=11
+2026-06-27 14:59:34 [debug    ] secrets_scan_complete found=0
+2026-06-27 14:59:34 [info     ] scanner_complete               duration=0.00s findings=0 scanner=secrets
+2026-06-27 14:59:34 [debug    ] quality_scan_complete found=0
+2026-06-27 14:59:34 [info     ] scanner_complete               duration=0.00s findings=0 scanner=quality
+2026-06-27 14:59:34 [debug    ] rulepack_registered            pack_id=pack-v2-python rules=3 version=2.0.0
+2026-06-27 14:59:34 [debug    ] rulepack_registered            pack_id=pack-v2-javascript rules=3 version=2.0.0
+2026-06-27 14:59:34 [debug    ] rulepack_registered            pack_id=pack-v2-go rules=3 version=2.0.0
+2026-06-27 14:59:34 [debug    ] rulepack_registered            pack_id=pack-v2-terraform rules=3 version=2.0.0
+2026-06-27 14:59:34 [debug    ] rulepack_registered            pack_id=pack-v2-java rules=3 version=2.0.0
+2026-06-27 14:59:34 [debug    ] rulepack_registered            pack_id=pack-v2-csharp rules=1 version=2.0.0
+2026-06-27 14:59:34 [debug    ] rulepack_registered            pack_id=pack-v2-ruby rules=1 version=2.0.0
+2026-06-27 14:59:34 [debug    ] rulepack_registered            pack_id=pack-v2-php rules=1 version=2.0.0
+2026-06-27 14:59:34 [info     ] rulepack_load_complete         elapsed_ms=6.02 new_rules=18 packs=8 rules=18
+2026-06-27 14:59:34 [debug    ] rulepack_execute_complete      findings=0
+2026-06-27 14:59:34 [debug    ] sast_scan_complete             found=0
+2026-06-27 14:59:34 [info     ] scanner_complete               duration=0.01s findings=0 scanner=sast
+2026-06-27 14:59:34 [debug    ] dependency_scan_no_manifests   root=/home/mnvgowda/MNVProjects/codeCTO/docs/platform_qualification/fixtures/fleet/repo-00
+2026-06-27 14:59:34 [info     ] scanner_complete               duration=0.01s findings=0 scanner=dependencies
+2026-06-27 14:59:34 [debug    ] cache_saved                    file_count=1
+2026-06-27 14:59:34 [debug    ] pipeline_stage_complete        elapsed_s=0.098 stage=scanning
+2026-06-27 14:59:34 [debug    ] pipeline_stage_start           stage=correlation
+2026-06-27 14:59:34 [info     ] correlation_start              total_raw_findings=1
+2026-06-27 14:59:34 [info     ] correlation_complete           final_count=1 root_causes_created=0
+2026-06-27 14:59:34 [info     ] correlation_stage_complete     dedup_removed=0 final=1 ignored=0 raw=1 root_causes=0
+2026-06-27 14:59:34 [debug    ] pipeline_stage_complete        elapsed_s=0.002 stage=correlation
+2026-06-27 14:59:34 [debug    ] pipeline_stage_start           stage=graph
+2026-06-27 14:59:35 [info     ] building_knowledge_graph
+2026-06-27 14:59:35 [info     ] parsing_source_ast
+2026-06-27 14:59:35 [info     ] graph_stage_complete           aliases_added=0 edges=1 findings_injected=1 nodes=2
+2026-06-27 14:59:35 [debug    ] pipeline_stage_complete        elapsed_s=0.241 stage=graph
+2026-06-27 14:59:35 [debug    ] pipeline_stage_start           stage=enrichment
+2026-06-27 14:59:35 [info     ] Resolving ownership for 1 findings...
+2026-06-27 14:59:35 [debug    ] enrichment_stage: ownership resolved findings=1
+2026-06-27 14:59:35 [debug    ] ownership_graph_built          owner_nodes=1 owns_edges=1 responsible_for_edges=1 team_nodes=0
+2026-06-27 14:59:35 [debug    ] enrichment_stage: graph built  owner_nodes=1 owns_edges=1 responsible_for_edges=1 team_nodes=0
+2026-06-27 14:59:35 [debug    ] pipeline_stage_complete        elapsed_s=0.012 stage=enrichment
+2026-06-27 14:59:35 [debug    ] pipeline_stage_start           stage=risk
+2026-06-27 14:59:35 [info     ] risk_stage_entrypoints         count=0
+2026-06-27 14:59:35 [debug    ] ReachabilityAnalyzer: building indices…
+2026-06-27 14:59:35 [debug    ] ReachabilityAnalyzer: 0 entrypoints (0 ghosts), 0 callable nodes in call graph, 0 hard gaps, 0 soft gaps, 0 ambiguous aliases
+2026-06-27 14:59:35 [debug    ] Finding CC-PY2-001:app.py:1: no callable found at app.py:1 — UNKNOWN
+2026-06-27 14:59:35 [info     ] risk_stage_reachability        attack_paths_raw=0 findings_analyzed=1 reachable=0 unknown=1 unreachable=0
+2026-06-27 14:59:35 [debug    ] risk_stage_reachability_writeback findings_written=1
+2026-06-27 14:59:35 [debug    ] AttackPathBuilder: materialized 0 paths for 0 findings
+2026-06-27 14:59:35 [info     ] risk_stage_attack_paths        reachable_findings=0 total_paths=0
+2026-06-27 14:59:35 [debug    ] risk_attribution_report_built  owners=1 reachable=0 records=1 unreachable=0
+2026-06-27 14:59:35 [info     ] risk_stage_attribution         owners=1 records=1
+2026-06-27 14:59:35 [debug    ] pipeline_stage_complete        elapsed_s=0.022 stage=risk
+2026-06-27 14:59:35 [info     ] pipeline_complete              elapsed_s=0.407 errors=0 stages=['discovery', 'scanning', 'correlation', 'graph', 'enrichment', 'risk']
+2026-06-27 14:59:35 [info     ] Running Tech Debt Predictor...
+2026-06-27 14:59:35 [info     ] Running Ownership Engine (post-pipeline pass, 1 tech-debt findings)...
+2026-06-27 14:59:35 [info     ] Resolving ownership for 1 findings...
+2026-06-27 14:59:35 [info     ] Running Risk Attribution Engine...
+2026-06-27 14:59:35 [info     ] knowledge_graph_complete       attack_paths=0 edges=3 nodes=3
+2026-06-27 14:59:35 [info     ] scores_calculated              findings_count=2 grade=A+ overall=95.3 quality=100.0 security=92.0
+2026-06-27 14:59:35 [info     ] scan_complete                  duration=0.44s findings=2 grade=A+ pipeline_timings={'discovery': 0.0308, 'scanning': 0.0982, 'correlation': 0.0015, 'graph': 0.2411, 'enrichment': 0.0118, 'risk': 0.0222, '_pipeline_total': 0.4065} score=95.3
+2026-06-27 14:59:35 [debug    ] specialist_registered          identifier=specialist.security name='Security Specialist'
+2026-06-27 14:59:35 [debug    ] specialist_registered          identifier=specialist.dependencies name='Dependencies Specialist'
+2026-06-27 14:59:35 [debug    ] specialist_registered          identifier=specialist.documentation name='Documentation Specialist'
+2026-06-27 14:59:35 [debug    ] specialist_registered          identifier=specialist.testing name='Testing Specialist'
+2026-06-27 14:59:35 [debug    ] specialist_registered          identifier=specialist.architecture name='Architecture Specialist'
+2026-06-27 14:59:35 [debug    ] specialist_registered          identifier=specialist.performance name='Performance Specialist'
+2026-06-27 14:59:35 [debug    ] specialist_registered          identifier=specialist.iac name='Infrastructure-as-Code Specialist'
+2026-06-27 14:59:35 [info     ] specialist_pipeline_complete   elapsed_ms=0.43 findings=2 recommendations=3 specialists=3
+2026-06-27 14:59:35 [debug    ] policy_registered              category=architecture policy_id=policy.architecture
+2026-06-27 14:59:35 [debug    ] policy_registered              category=dependency policy_id=policy.dependency
+2026-06-27 14:59:35 [debug    ] policy_registered              category=documentation policy_id=policy.documentation
+2026-06-27 14:59:35 [debug    ] policy_registered              category=testing policy_id=policy.testing
+2026-06-27 14:59:35 [debug    ] policy_registered              category=license policy_id=policy.license
+2026-06-27 14:59:35 [debug    ] policy_registered              category=secrets policy_id=policy.secrets
+2026-06-27 14:59:35 [debug    ] policy_registered              category=iac policy_id=policy.iac
+2026-06-27 14:59:35 [debug    ] policy_registered              category=runtime policy_id=policy.runtime
+2026-06-27 14:59:35 [debug    ] policy_registered              category=sbom policy_id=policy.sbom
+2026-06-27 14:59:35 [debug    ] policy_registered              category=ownership policy_id=policy.ownership
+2026-06-27 14:59:35 [debug    ] policy_registered              category=compliance policy_id=policy.compliance
+2026-06-27 14:59:35 [debug    ] policy_evaluated               elapsed_ms=0.16 policies=3 rec_id=rec.ac96e6dc1f87b025
+2026-06-27 14:59:35 [debug    ] policy_evaluated               elapsed_ms=0.1 policies=2 rec_id=rec.39e3f43b90d5d7c6
+2026-06-27 14:59:35 [debug    ] policy_evaluated               elapsed_ms=0.08 policies=2 rec_id=rec.2c71cd9df442a228
+2026-06-27 14:59:35 [info     ] governance_pipeline_complete   blocked=0 elapsed_ms=0.69 policies=5 recommendations=3
+2026-06-27 14:59:35 [info     ] review_created                 findings=2 recommendations=3 review_id=review.04e079b1b277fe42 status=approval_required
+2026-06-27 14:59:35 [info     ] pipeline_start                 root_path=/home/mnvgowda/MNVProjects/codeCTO/docs/platform_qualification/fixtures/fleet/repo-00 stages=['discovery', 'scanning', 'correlation', 'graph', 'enrichment', 'risk']
+2026-06-27 14:59:35 [debug    ] pipeline_stage_start           stage=discovery
+2026-06-27 14:59:35 [info     ] project_discovered             files=9 frameworks=[] languages=['python'] lines=1 package_managers=['pip/poetry/pdm']
+2026-06-27 14:59:35 [info     ] cache_hit                      cached_findings=1 unchanged_files=1
+2026-06-27 14:59:35 [info     ] all_files_cached
+2026-06-27 14:59:35 [debug    ] pipeline_stage_complete        elapsed_s=0.002 stage=discovery
+2026-06-27 14:59:35 [debug    ] pipeline_stage_start           stage=scanning
+2026-06-27 14:59:35 [debug    ] secrets_scan_complete found=0
+2026-06-27 14:59:35 [info     ] scanner_complete               duration=0.00s findings=0 scanner=secrets
+2026-06-27 14:59:35 [debug    ] quality_scan_complete found=0
+2026-06-27 14:59:35 [info     ] scanner_complete               duration=0.00s findings=0 scanner=quality
+2026-06-27 14:59:35 [info     ] rulepack_load_complete         elapsed_ms=0.02 new_rules=0 packs=8 rules=18
+2026-06-27 14:59:35 [debug    ] rulepack_execute_complete      findings=0
+2026-06-27 14:59:35 [debug    ] sast_scan_complete             found=0
+2026-06-27 14:59:35 [info     ] scanner_complete               duration=0.00s findings=0 scanner=sast
+2026-06-27 14:59:35 [debug    ] dependency_scan_no_manifests   root=/home/mnvgowda/MNVProjects/codeCTO/docs/platform_qualification/fixtures/fleet/repo-00
+2026-06-27 14:59:35 [info     ] scanner_complete               duration=0.00s findings=0 scanner=dependencies
+2026-06-27 14:59:35 [debug    ] cache_saved                    file_count=1
+2026-06-27 14:59:35 [debug    ] pipeline_stage_complete        elapsed_s=0.008 stage=scanning
+2026-06-27 14:59:35 [debug    ] pipeline_stage_start           stage=correlation
+2026-06-27 14:59:35 [info     ] correlation_start              total_raw_findings=1
+2026-06-27 14:59:35 [info     ] correlation_complete           final_count=1 root_causes_created=0
+2026-06-27 14:59:35 [info     ] correlation_stage_complete     dedup_removed=0 final=1 ignored=0 raw=1 root_causes=0
+2026-06-27 14:59:35 [debug    ] pipeline_stage_complete        elapsed_s=0.001 stage=correlation
+2026-06-27 14:59:35 [debug    ] pipeline_stage_start           stage=graph
+2026-06-27 14:59:35 [info     ] building_knowledge_graph
+2026-06-27 14:59:35 [info     ] parsing_source_ast
+2026-06-27 14:59:35 [info     ] graph_stage_complete           aliases_added=0 edges=1 findings_injected=1 nodes=2
+2026-06-27 14:59:35 [debug    ] pipeline_stage_complete        elapsed_s=0.001 stage=graph
+2026-06-27 14:59:35 [debug    ] pipeline_stage_start           stage=enrichment
+2026-06-27 14:59:35 [info     ] Resolving ownership for 1 findings...
+2026-06-27 14:59:35 [debug    ] enrichment_stage: ownership resolved findings=1
+2026-06-27 14:59:35 [debug    ] ownership_graph_built          owner_nodes=1 owns_edges=1 responsible_for_edges=1 team_nodes=0
+2026-06-27 14:59:35 [debug    ] enrichment_stage: graph built  owner_nodes=1 owns_edges=1 responsible_for_edges=1 team_nodes=0
+2026-06-27 14:59:35 [debug    ] pipeline_stage_complete        elapsed_s=0.004 stage=enrichment
+2026-06-27 14:59:35 [debug    ] pipeline_stage_start           stage=risk
+2026-06-27 14:59:35 [info     ] risk_stage_entrypoints         count=0
+2026-06-27 14:59:35 [debug    ] ReachabilityAnalyzer: building indices…
+2026-06-27 14:59:35 [debug    ] ReachabilityAnalyzer: 0 entrypoints (0 ghosts), 0 callable nodes in call graph, 0 hard gaps, 0 soft gaps, 0 ambiguous aliases
+2026-06-27 14:59:35 [debug    ] Finding CC-PY2-001:app.py:1: no callable found at app.py:1 — UNKNOWN
+2026-06-27 14:59:35 [info     ] risk_stage_reachability        attack_paths_raw=0 findings_analyzed=1 reachable=0 unknown=1 unreachable=0
+2026-06-27 14:59:35 [debug    ] risk_stage_reachability_writeback findings_written=1
+2026-06-27 14:59:35 [debug    ] AttackPathBuilder: materialized 0 paths for 0 findings
+2026-06-27 14:59:35 [info     ] risk_stage_attack_paths        reachable_findings=0 total_paths=0
+2026-06-27 14:59:35 [debug    ] risk_attribution_report_built  owners=1 reachable=0 records=1 unreachable=0
+2026-06-27 14:59:35 [info     ] risk_stage_attribution         owners=1 records=1
+2026-06-27 14:59:35 [debug    ] pipeline_stage_complete        elapsed_s=0.001 stage=risk
+2026-06-27 14:59:35 [info     ] pipeline_complete              elapsed_s=0.018 errors=0 stages=['discovery', 'scanning', 'correlation', 'graph', 'enrichment', 'risk']
+2026-06-27 14:59:35 [info     ] Running Tech Debt Predictor...
+2026-06-27 14:59:35 [info     ] Running Ownership Engine (post-pipeline pass, 1 tech-debt findings)...
+2026-06-27 14:59:35 [info     ] Resolving ownership for 1 findings...
+2026-06-27 14:59:35 [info     ] Running Risk Attribution Engine...
+2026-06-27 14:59:35 [info     ] knowledge_graph_complete       attack_paths=0 edges=3 nodes=3
+2026-06-27 14:59:35 [info     ] scores_calculated              findings_count=2 grade=A+ overall=95.3 quality=100.0 security=92.0
+2026-06-27 14:59:35 [info     ] scan_complete                  duration=0.04s findings=2 grade=A+ pipeline_timings={'discovery': 0.0018, 'scanning': 0.0084, 'correlation': 0.0006, 'graph': 0.0009, 'enrichment': 0.0043, 'risk': 0.0011, '_pipeline_total': 0.0176} score=95.3
+2026-06-27 14:59:35 [info     ] specialist_pipeline_complete   elapsed_ms=0.52 findings=2 recommendations=3 specialists=3
+2026-06-27 14:59:35 [debug    ] policy_evaluated               elapsed_ms=0.13 policies=3 rec_id=rec.ac96e6dc1f87b025
+2026-06-27 14:59:35 [debug    ] policy_evaluated               elapsed_ms=0.09 policies=2 rec_id=rec.39e3f43b90d5d7c6
+2026-06-27 14:59:35 [debug    ] policy_evaluated               elapsed_ms=0.07 policies=2 rec_id=rec.2c71cd9df442a228
+2026-06-27 14:59:35 [info     ] governance_pipeline_complete   blocked=0 elapsed_ms=0.66 policies=5 recommendations=3
+2026-06-27 14:59:35 [info     ] review_created                 findings=2 recommendations=3 review_id=review.fa10f748943e4697 status=approval_required
+{"scan_id": "bf87e89d", "finding_count": 2, "critical": 1, "high": 1, "stored_scan_id": "bf87e89d", "store_ok": true, "review_id": "review.04e079b1b277fe42", "review_status": "approval_required", "workspace_id": "workspace.fa10f748943e4697", "dashboard_count": 9, "timings_s": {"scan": 0.53, "store": 0.001, "specialist": 0.001, "governance": 0.002, "review": 0.0, "workspace": 0.07, "total": 0.604}}

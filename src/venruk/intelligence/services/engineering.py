@@ -1,0 +1,53 @@
+"""Engineering Intelligence service."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any
+
+from venruk.workspace.models import EngineeringWorkspace
+
+
+@dataclass(frozen=True)
+class EngineeringIntelligence:
+    engineering_brief: dict[str, Any]
+    engineering_momentum: dict[str, Any]
+    architecture_summary: dict[str, Any]
+    technical_debt_summary: dict[str, Any]
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "engineering_brief": self.engineering_brief,
+            "engineering_momentum": self.engineering_momentum,
+            "architecture_summary": self.architecture_summary,
+            "technical_debt_summary": self.technical_debt_summary,
+        }
+
+
+def derive_engineering_intelligence(workspace: EngineeringWorkspace) -> EngineeringIntelligence:
+    repo = workspace.repository_summary
+    debt_by_severity = {
+        "critical": repo.critical_count,
+        "high": repo.high_count,
+        "remaining": max(0, repo.finding_count - repo.critical_count - repo.high_count),
+    }
+    return EngineeringIntelligence(
+        engineering_brief={
+            "headline": f"Repository {repo.repo_id} — grade {repo.grade}",
+            "finding_count": repo.finding_count,
+            "health_status": workspace.health.status,
+        },
+        engineering_momentum={
+            "trend": "stable",
+            "score": repo.overall_score,
+            "reserved": "gen3",
+        },
+        architecture_summary={
+            "grade": repo.grade,
+            "score": repo.overall_score,
+            "review_status": workspace.review.status.value if workspace.review else "none",
+        },
+        technical_debt_summary={
+            "finding_count": repo.finding_count,
+            "by_severity": debt_by_severity,
+        },
+    )

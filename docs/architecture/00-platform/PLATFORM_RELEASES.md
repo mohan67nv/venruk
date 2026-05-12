@@ -49,7 +49,22 @@
 
 **Reference:** [03-integration/phase5/PHASE5_ARCH_BLUEPRINT.md](../03-integration/phase5/PHASE5_ARCH_BLUEPRINT.md) · [ADR-005](../../adr/ADR-005-phase5-parity-architecture-freeze.md)
 
-**Note:** Implementation sprints P5-2 through P5-13 follow this frozen contract.
+**Note:** Implementation complete through Wave D (2026-06-27). Phase 5 permanently frozen.
+
+---
+
+## Phase 5 Wave D — Enterprise Completion
+
+| Field | Value |
+|---|---|
+| **Status** | ✅ **FROZEN** |
+| **Version** | phase5-waved-v1.0.0 |
+| **Date** | 2026-06-27 |
+| **RC** | 91/100 |
+| **RC1** | 0 |
+| **Certification** | **PASS** |
+
+**Reference:** [PHASE5_ENTERPRISE_RC_CERTIFICATION.md](../03-integration/phase5/PHASE5_ENTERPRISE_RC_CERTIFICATION.md)
 
 ---
 

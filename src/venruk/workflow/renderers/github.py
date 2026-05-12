@@ -12,7 +12,13 @@ class GitHubPRRenderer:
 
     target = RenderTarget.GITHUB_PR
 
-    def render(self, review: Review, **kwargs) -> str:
+    def render(self, review: Review, **kwargs: Any) -> str:
+        scan_report = kwargs.get("scan_report")
+        if scan_report is not None:
+            from venruk.workflow.scan_report import render_pr_comment
+
+            return render_pr_comment(scan_report, view=kwargs.get("view"))
+
         md = MarkdownRenderer().render(review)
         header = "<!-- venruk-review -->\n"
         return header + md
@@ -24,6 +30,12 @@ class GitHubCheckRenderer:
     target = RenderTarget.GITHUB_CHECK
 
     def render(self, review: Review, **kwargs: Any) -> dict[str, Any]:
+        scan_report = kwargs.get("scan_report")
+        if scan_report is not None:
+            from venruk.workflow.scan_report import render_github_check
+
+            return render_github_check(scan_report, **kwargs)
+
         conclusion = {
             ReviewStatus.PASS: "success",
             ReviewStatus.WARN: "neutral",

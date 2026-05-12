@@ -147,8 +147,11 @@ def load_builtin_plugins(registry: PluginRegistry | None = None) -> PluginRegist
         ("venruk.scanners.sast", "SASTScanner"),
         ("venruk.scanners.dependencies", "DependencyScanner"),
         ("venruk.scanners.architecture", "ArchitectureScanner"),
-        ("venruk.scanners.configuration", "ConfigurationScanner"),
-        ("venruk.scanners.external", "ExternalScannerPlugin"),
+        ("venruk.scanners.config_audit", "ConfigAuditScanner"),
+        ("venruk.scanners.docker.scanner", "DockerScanner"),
+        ("venruk.scanners.kubernetes.scanner", "KubernetesScanner"),
+        ("venruk.scanners.iac.scanner", "TerraformScanner"),
+        ("venruk.scanners.external.plugin", "ExternalScannerPlugin"),
         ("venruk.sbom.scanner", "SBOMScanner"),
     ]
 

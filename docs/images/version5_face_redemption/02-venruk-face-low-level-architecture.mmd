@@ -1,0 +1,237 @@
+%% Venruk Face — Low-Level Architectural Workflow v5
+%% Static Face F1-F12 + 2031 Adaptive fork + access control
+%% THE HANDOFF LAW: nothing below EngineeringProjection reads Compute Plane
+%%{init: {'flowchart': {'curve': 'basis', 'padding': 10, 'nodeSpacing': 24, 'rankSpacing': 32, 'htmlLabels': false}}}%%
+flowchart TB
+    subgraph access ["Access Control Entry"]
+        direction TB
+        Profile["ReportProfile developer executive compliance"]
+        Persona["Persona pr repo fleet audit"]
+        Tier["Tier Community to Enterprise"]
+        TFG["TierFeatureGate"]
+        Mode["Runtime Mode 9 workflows"]
+        Density["Density summary standard forensic"]
+    end
+
+    subgraph compute ["Compute Plane FROZEN"]
+        direction TB
+        Repo["Repository"]
+        Scanners["Native External Scanners"]
+        Corr["Correlation Engine"]
+        Reach["Reachability Engine"]
+        Gov["Governance Engine"]
+        Review["Review Engine"]
+        Bench["Benchmark Engine"]
+        Own["Ownership Engine"]
+        CapReg["Capability Registry"]
+    end
+
+    subgraph persist ["Persistence Plane"]
+        direction TB
+        ISnap["IntelligenceSnapshot schema_version"]
+        TrendStore["Trend Store"]
+        EventLog["Scan Event Log"]
+        Hot["Hot tier latest snapshot"]
+        Warm["Warm tier 90d history"]
+        Cold["Cold archive"]
+    end
+
+    subgraph workspace ["Engineering Workspace NO UI"]
+        direction TB
+        EWS["EngineeringWorkspace presentation-free"]
+        CtxRepo["Repository Context"]
+        CtxSec["Security Context"]
+        CtxArch["Architecture Context"]
+        CtxQual["Quality Context"]
+        CtxDel["Delivery Context"]
+        CtxOwn["Ownership Context"]
+        CtxGoal["Goal Context"]
+        CtxPol["Policy Context"]
+    end
+
+    subgraph projection ["Experience Projection Builder"]
+        direction TB
+        EPB["ProjectionBuilder to ExperienceProjectionBuilder"]
+        Merge["Merge Normalize Aggregate"]
+        EProj["EngineeringProjection IMMUTABLE HANDOFF"]
+        Filter["Filter by RBAC tenant scope"]
+    end
+
+    subgraph platform ["Platform Intelligence Domains"]
+        direction TB
+        PIEng["Engineering Intelligence DONE partial"]
+        PISec["Security Intelligence DONE partial"]
+        PIArch["Architecture Intelligence PARTIAL"]
+        PIDel["Delivery Intelligence PARTIAL"]
+        PIRepo["Repository Intelligence Gen5 hook"]
+        PIMem["Memory Intelligence Gen5 hook"]
+        PIOrg["Organization Intelligence Gen7"]
+        PIConv["Conversation Intelligence Gen4 bridge"]
+        PIPred["Prediction Intelligence 2031"]
+        PIBiz["Business Intelligence future"]
+    end
+
+    subgraph reasoning ["Reasoning Layer"]
+        direction TB
+        Insight["Insight Engine L1-L2"]
+        Decide["Decision Intelligence Engine F9"]
+        Reco["Recommendation Engine L1"]
+        Predict["Prediction Engine L0-L1 honest"]
+        Explain["Explainability Engine MANDATORY GATE"]
+        Goal["Goal Engine F10"]
+    end
+
+    subgraph experience ["Experience Layer"]
+        direction TB
+        ExpEng["Experience Engine 2031"]
+        Personal["Personalization Engine L1 profile"]
+        StaticC["StaticModeComposition Face F2-F12"]
+        AdaptC["AdaptiveCompositionEngine Business Enterprise"]
+        Intent["WorkspaceIntent release incident standup"]
+        EventBus["Event Bus extension RFC"]
+    end
+
+    subgraph presentation ["Presentation Layer NO LOGIC"]
+        direction TB
+        WReg["Widget Registry 65 DTO contracts"]
+        WCat["Widget Catalog by domain"]
+        VDS["Venruk Design System"]
+        Render["Rendering Engine"]
+    end
+
+    subgraph surfaces ["Export Surfaces"]
+        direction TB
+        Web["Next.js BFF dashboard/web"]
+        PR["PR Comment Check delta first"]
+        MCP["MCP venruk_scan_report persona"]
+        CLI["CLI terminal renderers"]
+        IDE["IDE webview payload"]
+        Alert["Alerts webhooks Slack P1 Foundation"]
+    end
+
+    subgraph diff ["PR Delta Path PARALLEL"]
+        direction TB
+        DiffE["DiffEngine base vs head"]
+        DeltaDTO["Delta View DTO"]
+        PRMd["PR Markdown 60KB stable"]
+    end
+
+    Profile --> TFG
+    Persona --> Mode
+    Tier --> TFG
+    TFG --> StaticC
+    TFG --> AdaptC
+    TFG --> Filter
+    Mode --> StaticC
+    Mode --> AdaptC
+    Density --> Render
+
+    Repo --> Scanners
+    Scanners --> Corr
+    Corr --> Reach
+    Reach --> Gov
+    Gov --> Review
+    Review --> Bench
+    Bench --> Own
+    CapReg --> Scanners
+
+    Scanners --> ISnap
+    ISnap --> TrendStore
+    ISnap --> EventLog
+    ISnap --> Hot
+    Hot --> Warm
+    Warm --> Cold
+
+    ISnap --> EWS
+    EWS --> CtxRepo
+    EWS --> CtxSec
+    EWS --> CtxArch
+    EWS --> CtxQual
+    EWS --> CtxDel
+    EWS --> CtxOwn
+    EWS --> CtxGoal
+    EWS --> CtxPol
+
+    EWS --> EPB
+    EPB --> Merge
+    Merge --> EProj
+    Filter --> EProj
+
+    EProj --> PIEng
+    EProj --> PISec
+    EProj --> PIArch
+    EProj --> PIDel
+    EProj --> PIRepo
+    EProj --> PIMem
+    EProj --> PIOrg
+    EProj --> PIConv
+    EProj --> PIPred
+    EProj --> PIBiz
+
+    PIEng --> Insight
+    PISec --> Insight
+    Insight --> Decide
+    Insight --> Reco
+    Insight --> Predict
+    Decide --> Explain
+    Reco --> Explain
+    Predict --> Explain
+    Goal --> AdaptC
+
+    Explain --> ExpEng
+    ExpEng --> Personal
+    Personal --> StaticC
+    Personal --> AdaptC
+    Intent --> AdaptC
+    EventBus -.-> ExpEng
+
+    StaticC --> WReg
+    AdaptC --> WReg
+    WCat --> WReg
+    WReg --> VDS
+    VDS --> Render
+
+    Render --> Web
+    Render --> PR
+    Render --> MCP
+    Render --> CLI
+    Render --> IDE
+    Render --> Alert
+
+    ISnap --> DiffE
+    DiffE --> DeltaDTO
+    DeltaDTO --> PRMd
+    PRMd --> PR
+    EProj --> ScanRpt["ScanReport v1 contract"]
+    ScanRpt --> MCP
+    ScanRpt --> CLI
+    ScanRpt --> ExportMd["MD HTML PDF"]
+
+    classDef frozen fill:#d4edda,stroke:#28a745,color:#155724
+    classDef partial fill:#fff3cd,stroke:#ffc107,color:#856404
+    classDef planned fill:#cce5ff,stroke:#004085,color:#004085
+    classDef defer fill:#f8d7da,stroke:#dc3545,color:#721c24
+    classDef gate fill:#e2d9f3,stroke:#6f42c1,color:#4a235a
+    classDef handoff fill:#ffe5b4,stroke:#fd7e14,color:#7c2d12
+
+    class Repo,Scanners,Corr,Reach,Gov,Review,Bench,Own frozen
+    class CapReg partial
+    class ISnap,EWS,EPB partial
+    class TrendStore,EventLog partial
+    class Hot,Warm,Cold defer
+    class EProj handoff
+    class PIEng,PISec partial
+    class PIArch,PIDel partial
+    class PIRepo,PIMem planned
+    class PIOrg,PIConv,PIPred,PIBiz defer
+    class Insight,Reco partial
+    class Decide,Goal planned
+    class Predict partial
+    class Explain partial
+    class StaticC,VDS,WReg partial
+    class AdaptC,ExpEng,Personal planned
+    class EventBus defer
+    class Web,MCP,CLI partial
+    class PR,DiffE,DeltaDTO planned
+    class IDE,Alert defer
+    class TFG,Filter,Explain gate

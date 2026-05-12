@@ -1,0 +1,234 @@
+"""Face pipeline — canonical snapshot → workspace → intelligence → projections → report."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from venruk.contracts.event_bus import get_face_event_bus
+from venruk.contracts.event_log import ScanEventLog
+from venruk.contracts.events import FaceEvent, FaceEventType
+from venruk.contracts.lifecycle import on_snapshot_persisted
+from venruk.contracts.scan_report.exporter import export_scan_report
+from venruk.contracts.scan_report.v1 import ReportProfile, ScanReport
+from venruk.contracts.snapshot import IntelligenceSnapshot, SnapshotStore
+from venruk.contracts.trend_store import TrendStore
+from venruk.core.config import load_config
+from venruk.core.models import ScanMode
+from venruk.intelligence.services.bundle import IntelligenceBundle, derive_intelligence
+from venruk.intelligence.trends import derive_trends
+from venruk.projections.builder import Density, ProjectionBuilder
+from venruk.projections.cache import ReadModelCache, get_read_model_cache
+from venruk.projections.models import ViewKind
+from venruk.projections.personas import PersonaKind, resolve_persona
+from venruk.workspace.diff import WorkspaceDiff, diff_snapshots
+from venruk.workspace.models import EngineeringWorkspace
+
+
+@dataclass(frozen=True)
+class FaceBundle:
+    """Complete Face pipeline output — internal composition seam."""
+
+    snapshot: IntelligenceSnapshot
+    workspace: EngineeringWorkspace
+    intelligence: IntelligenceBundle
+    report: ScanReport
+    diff: WorkspaceDiff | None = None
+
+
+class FaceService:
+    """
+    Production Face composition — implements Architecture Freeze v3 pipeline.
+
+    Compute plane is frozen; this service only integrates outputs.
+    """
+
+    def __init__(
+        self,
+        *,
+        workspace_service: Any | None = None,
+        projection_builder: ProjectionBuilder | None = None,
+        read_model_cache: ReadModelCache | None = None,
+    ) -> None:
+        self._workspace_service = workspace_service
+        self._projection_builder = projection_builder or ProjectionBuilder()
+        self._cache = read_model_cache or get_read_model_cache()
+        self._event_bus = get_face_event_bus()
+
+    def _get_workspace_service(self) -> Any:
+        if self._workspace_service is None:
+            from venruk.app.workspace_service import WorkspaceService
+
+            self._workspace_service = WorkspaceService()
+        return self._workspace_service
+
+    def build(
+        self,
+        project_root: Path | str,
+        *,
+        persist: bool = False,
+        scan_mode: ScanMode = ScanMode.QUICK,
+        report_profile: ReportProfile = ReportProfile.DEVELOPER,
+        persona: PersonaKind | str | None = None,
+    ) -> FaceBundle:
+        root = Path(project_root).resolve()
+        if persona is not None:
+            _, report_profile = resolve_persona(persona)
+
+        workspace = self._get_workspace_service().build(
+            root,
+            persist=persist,
+            notify_runtime=True,
+            via_orchestrator=True,
+            scan_mode=scan_mode,
+        )
+        tenant_id = "default"
+        try:
+            tenant_id = load_config(root).deployment.organization_id or "default"
+        except Exception:
+            pass
+
+        snapshot_store = SnapshotStore(root)
+        previous = snapshot_store.load_latest()
+        trend_metadata = derive_trends(root)
+
+        snapshot = IntelligenceSnapshot.from_workspace(
+            workspace,
+            tenant_id=tenant_id,
+            trend_metadata=trend_metadata,
+        )
+        ws_diff = diff_snapshots(previous, snapshot)
+
+        if persist:
+            snapshot_store.save(snapshot)
+            on_snapshot_persisted(root, snapshot)
+            self._event_bus.publish(
+                FaceEvent(
+                    event_type=FaceEventType.SNAPSHOT_PERSISTED,
+                    snapshot_id=snapshot.snapshot_id,
+                    tenant_id=tenant_id,
+                    repo_id=snapshot.repo_id,
+                    scan_id=snapshot.scan_id,
+                    payload={"content_hash": snapshot.content_hash},
+                )
+            )
+
+        workspace = EngineeringWorkspace(
+            workspace_id=workspace.workspace_id,
+            repo_id=workspace.repo_id,
+            scan_id=workspace.scan_id,
+            snapshot_id=snapshot.snapshot_id,
+            review=workspace.review,
+            findings=workspace.findings,
+            policy_results=workspace.policy_results,
+            recommendations=workspace.recommendations,
+            repository_summary=workspace.repository_summary,
+            health=workspace.health,
+            portfolio=workspace.portfolio,
+            fleet=workspace.fleet,
+            learning=workspace.learning,
+            copilot_context=workspace.copilot_context,
+            runtime_status=workspace.runtime_status,
+            platform_version=workspace.platform_version,
+            provenance=workspace.provenance,
+            confidence=workspace.confidence,
+            lifecycle=workspace.lifecycle,
+            scope=workspace.scope,
+            content_hash=workspace.content_hash,
+            produced_at=workspace.produced_at,
+        )
+
+        trend_series = TrendStore(root).all_series()
+        intelligence = derive_intelligence(workspace, project_root=root, trend_series=trend_series)
+        self._event_bus.publish(
+            FaceEvent(
+                event_type=FaceEventType.INTELLIGENCE_DERIVED,
+                snapshot_id=snapshot.snapshot_id,
+                tenant_id=tenant_id,
+                repo_id=snapshot.repo_id,
+                scan_id=snapshot.scan_id,
+            )
+        )
+
+        report = export_scan_report(snapshot, workspace, intelligence, profile=report_profile)
+
+        for view in self._projection_builder.build_all(workspace, intelligence):
+            self._cache.put(
+                snapshot.snapshot_id,
+                view.kind,
+                view.to_dict(),
+                density=view.density,
+                tenant_id=tenant_id,
+            )
+            self._event_bus.publish(
+                FaceEvent(
+                    event_type=FaceEventType.PROJECTION_BUILT,
+                    snapshot_id=snapshot.snapshot_id,
+                    tenant_id=tenant_id,
+                    repo_id=snapshot.repo_id,
+                    scan_id=snapshot.scan_id,
+                    payload={"view_kind": view.kind.value},
+                )
+            )
+
+        return FaceBundle(
+            snapshot=snapshot,
+            workspace=workspace,
+            intelligence=intelligence,
+            report=report,
+            diff=ws_diff,
+        )
+
+    def render_persona(
+        self,
+        workspace: EngineeringWorkspace,
+        persona: PersonaKind | str,
+        *,
+        intelligence: IntelligenceBundle | None = None,
+        density: Density = Density.STANDARD,
+    ) -> dict[str, Any]:
+        view_kind, _ = resolve_persona(persona)
+        return self.render_view(workspace, view_kind, intelligence=intelligence, density=density)
+
+    def render_view(
+        self,
+        workspace: EngineeringWorkspace,
+        kind: ViewKind | str,
+        *,
+        intelligence: IntelligenceBundle | None = None,
+        density: Density = Density.STANDARD,
+        use_cache: bool = True,
+        tenant_id: str = "default",
+    ) -> dict[str, Any]:
+        """Return derived View DTO dict — never reads workspace.widgets."""
+        target = kind if isinstance(kind, ViewKind) else ViewKind(kind)
+        sid = workspace.snapshot_id or workspace.workspace_id
+        if use_cache:
+            cached = self._cache.get(sid, target, density=density.value, tenant_id=tenant_id)
+            if cached is not None:
+                return cached
+
+        intel = intelligence or derive_intelligence(workspace)
+        view = self._projection_builder.build(workspace, intel, target, density=density)
+        self._cache.put(sid, target, view.to_dict(), density=density.value, tenant_id=tenant_id)
+        return view.to_dict()
+
+    def export_report(
+        self,
+        bundle: FaceBundle,
+        *,
+        profile: ReportProfile | None = None,
+    ) -> ScanReport:
+        prof = profile or bundle.report.profile
+        if prof == bundle.report.profile:
+            return bundle.report
+        return export_scan_report(
+            bundle.snapshot,
+            bundle.workspace,
+            bundle.intelligence,
+            profile=prof,
+        )
+
+    def list_views(self, workspace: EngineeringWorkspace) -> tuple[dict[str, Any], ...]:
+        intel = derive_intelligence(workspace)
+        return tuple(v.to_dict() for v in self._projection_builder.build_all(workspace, intel))

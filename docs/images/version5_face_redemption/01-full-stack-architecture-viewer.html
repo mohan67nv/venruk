@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Venruk Architecture Viewer v3</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #0c1017;
+      --panel: #151c28;
+      --border: #2a3548;
+      --text: #e8eef7;
+      --muted: #8fa3bf;
+      --accent: #24b47e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Inter, system-ui, sans-serif; background: var(--bg); color: var(--text); }
+
+    header { padding: 1.25rem 1.75rem; border-bottom: 1px solid var(--border); background: var(--panel); }
+    header h1 { font-size: 1.25rem; }
+    header p { color: var(--muted); font-size: 0.88rem; margin-top: 0.4rem; max-width: 960px; line-height: 1.55; }
+
+    .layout { display: flex; min-height: calc(100vh - 88px); }
+    .sidebar {
+      width: 280px; flex-shrink: 0; border-right: 1px solid var(--border);
+      background: var(--panel); padding: 1rem 0; display: flex; flex-direction: column;
+    }
+    .sidebar h2 { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); padding: 0 1.25rem 0.75rem; }
+    .tab {
+      display: block; width: 100%; text-align: left; padding: 0.75rem 1.25rem;
+      border: none; background: transparent; color: var(--muted); cursor: pointer;
+      font-size: 0.88rem; border-left: 3px solid transparent;
+    }
+    .tab:hover { background: #1c2535; color: var(--text); }
+    .tab.active { background: #1a2436; color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+    .tab small { display: block; font-size: 0.72rem; color: var(--muted); margin-top: 0.2rem; font-weight: 400; }
+
+    .guide {
+      margin-top: auto; padding: 1rem 1.25rem; border-top: 1px solid var(--border);
+      font-size: 0.75rem; color: var(--muted); line-height: 1.55;
+    }
+    .guide strong { color: var(--text); display: block; margin-bottom: 0.35rem; }
+
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .toolbar {
+      display: flex; align-items: center; gap: 0.75rem; padding: 0.65rem 1.25rem;
+      border-bottom: 1px solid var(--border); background: #111822; flex-wrap: wrap;
+    }
+    .toolbar button {
+      background: var(--panel); border: 1px solid var(--border); color: var(--text);
+      padding: 0.35rem 0.75rem; border-radius: 6px; cursor: pointer; font-size: 0.8rem;
+    }
+    .toolbar button:hover { border-color: var(--accent); color: var(--accent); }
+    .toolbar span { color: var(--muted); font-size: 0.78rem; }
+
+    .hint {
+      padding: 0.85rem 1.25rem; background: #121a26; border-bottom: 1px solid var(--border);
+      font-size: 0.84rem; color: var(--muted); line-height: 1.55;
+    }
+    .hint strong { color: var(--accent); }
+
+    .viewport { flex: 1; overflow: auto; padding: 1.5rem; cursor: grab; background: #0a0e14; }
+    .viewport:active { cursor: grabbing; }
+    .canvas { transform-origin: 0 0; width: max-content; min-width: 100%; padding-bottom: 4rem; }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .diagram-card {
+      background: #ffffff; border-radius: 14px; padding: 2rem 2.5rem;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.45); min-width: min(100%, 900px);
+    }
+    .panel-wide .diagram-card { min-width: 1200px; }
+    .panel-xl .diagram-card { min-width: 1600px; }
+
+    .diagram-card svg { max-width: none !important; height: auto !important; }
+    .loading { color: #64748b; text-align: center; padding: 3rem; font-size: 0.9rem; }
+    .error { color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 1rem; font-size: 0.85rem; white-space: pre-wrap; }
+
+    .legend-row {
+      display: flex; flex-wrap: wrap; gap: 1rem; padding: 0.5rem 1.25rem 0;
+      font-size: 0.72rem; color: var(--muted);
+    }
+    .leg { display: flex; align-items: center; gap: 0.35rem; }
+    .dot { width: 12px; height: 12px; border-radius: 3px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Venruk Architecture Viewer v3</h1>
+    <p>
+      Redesigned for clear dataflow. Start with <strong>Core spine</strong> (8 steps left→right),
+      then <strong>Platform → Face → Surfaces</strong>, then the full <strong>layer cake</strong> (bottom = compute, top = users).
+    </p>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar">
+      <h2>Diagrams</h2>
+      <button type="button" class="tab active" data-panel="p1">
+        ① Core spine
+        <small>8 steps · memorize this</small>
+      </button>
+      <button type="button" class="tab" data-panel="p2">
+        ② Platform → Surface
+        <small>3 columns · who builds vs delivers</small>
+      </button>
+      <button type="button" class="tab" data-panel="p3">
+        ③ Full stack workflow
+        <small>v4 core + Face + Gen1–4 + 2031</small>
+      </button>
+      <button type="button" class="tab" data-panel="p4">
+        ④ User journeys
+        <small>Who → when → surface → contract</small>
+      </button>
+      <button type="button" class="tab" data-panel="p5">
+        ⑤ Face pipeline
+        <small>Low-level Face only</small>
+      </button>
+      <button type="button" class="tab" data-panel="p6">
+        ⑥ Gap matrix
+        <small>What is done vs planned</small>
+      </button>
+
+      <div class="guide">
+        <strong>How to read</strong>
+        Thick arrows = main data path.<br />
+        Orange node = EngineeringProjection handoff.<br />
+        Dotted = side path (PR diff, trust, future).<br />
+        Full stack tab: zoom out — every subgraph from users to deferred parity.
+      </div>
+    </nav>
+
+    <div class="main">
+      <div class="legend-row">
+        <span class="leg"><span class="dot" style="background:#d4edda"></span> Frozen / done</span>
+        <span class="leg"><span class="dot" style="background:#fed7aa;border:2px solid #ea580c"></span> Handoff ⭐</span>
+        <span class="leg"><span class="dot" style="background:#bbf7d0"></span> Face experience</span>
+        <span class="leg"><span class="dot" style="background:#99f6e4"></span> Surfaces</span>
+        <span class="leg"><span class="dot" style="background:#fbcfe8"></span> PR delta branch</span>
+      </div>
+
+      <div class="toolbar">
+        <button type="button" id="zoomIn">Zoom +</button>
+        <button type="button" id="zoomOut">Zoom −</button>
+        <button type="button" id="zoomReset">100%</button>
+        <span id="zoomLabel">100%</span>
+        <span>· Scroll or drag to pan · Tab renders on first open</span>
+      </div>
+
+      <div class="hint" id="hint"></div>
+
+      <div class="viewport" id="viewport">
+        <div class="canvas" id="canvas">
+          <div class="panel panel-wide active" id="p1"><div class="diagram-card" data-diagram="p1"></div></div>
+          <div class="panel panel-wide" id="p2"><div class="diagram-card" data-diagram="p2"></div></div>
+          <div class="panel panel-xl" id="p3"><div class="diagram-card" data-diagram="p3"></div></div>
+          <div class="panel panel-wide" id="p4"><div class="diagram-card" data-diagram="p4"></div></div>
+          <div class="panel panel-wide" id="p5"><div class="diagram-card" data-diagram="p5"></div></div>
+          <div class="panel" id="p6"><div class="diagram-card" data-diagram="p6"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DIAGRAMS = {
+      p1: `flowchart LR
+    N1["① Scan<br/>Compute Plane"]
+    N2["② Store"]
+    N3["③ Snapshot"]
+    N4["④ Workspace"]
+    N5["⑤ Projection<br/>HANDOFF"]
+    N6["⑥ Reason"]
+    N7["⑦ Compose"]
+    N8["⑧ Surfaces"]
+    N1 ==>|write| N2
+    N2 ==> N3
+    N3 ==> N4
+    N4 ==>|handoff| N5
+    N5 ==> N6
+    N6 ==> N7
+    N7 ==> N8
+    N3 -.-> PR["PR delta<br/>DiffEngine"]
+    classDef frozen fill:#d4edda,stroke:#28a745,stroke-width:2px
+    classDef handoff fill:#fed7aa,stroke:#ea580c,stroke-width:3px
+    classDef face fill:#dbeafe,stroke:#2563eb,stroke-width:2px
+    classDef surf fill:#99f6e4,stroke:#0d9488,stroke-width:2px
+    classDef branch fill:#fbcfe8,stroke:#db2777,stroke-width:2px
+    class N1,N2,N3,N4 frozen
+    class N5 handoff
+    class N6,N7 face
+    class N8 surf
+    class PR branch`,
+
+      p2: `flowchart LR
+    subgraph PLATFORM["PLATFORM · frozen"]
+        direction TB
+        PL1["Compute"]
+        PL2["Persist · Snapshot"]
+        PL3["Gen1 → Gen2 → Gen3 → Gen4"]
+        PL1 --> PL2 --> PL3
+    end
+    subgraph FACE["FACE · shapes experience"]
+        direction TB
+        FC1["Workspace"]
+        FC2["Projection HANDOFF"]
+        FC3["Reasoning"]
+        FC4["Widgets + VDS"]
+        FC1 --> FC2 --> FC3 --> FC4
+    end
+    subgraph SURFACES["SURFACES · deliver"]
+        direction TB
+        SV1["Web"]
+        SV2["PR delta"]
+        SV3["MCP"]
+        SV4["CLI"]
+    end
+    PL2 ==>|snapshot| FC1
+    PL3 -.-> FC3
+    FC4 ==> SV1
+    FC4 ==> SV2
+    FC4 ==> SV3
+    FC4 ==> SV4
+    PL2 -.-> SV2
+    classDef plat fill:#dbeafe,stroke:#2563eb,stroke-width:2px
+    classDef handoff fill:#fed7aa,stroke:#ea580c,stroke-width:3px
+    classDef face fill:#bbf7d0,stroke:#16a34a,stroke-width:2px
+    classDef surf fill:#99f6e4,stroke:#0d9488,stroke-width:2px
+    class PL1,PL2,PL3 plat
+    class FC2 handoff
+    class FC1,FC3,FC4 face
+    class SV1,SV2,SV3,SV4 surf
+    style PLATFORM fill:#eff6ff,stroke:#2563eb,stroke-width:3px
+    style FACE fill:#f0fdf4,stroke:#16a34a,stroke-width:3px
+    style SURFACES fill:#f0fdfa,stroke:#0d9488,stroke-width:3px`,
+
+      p3: `%%{init: {'flowchart': {'curve': 'basis', 'padding': 12, 'nodeSpacing': 28, 'rankSpacing': 36, 'htmlLabels': false, 'useMaxWidth': false}}}%%
+flowchart TB
+    subgraph users ["Users CI Agents"]
+        direction TB
+        Dev["Developer CLI"]
+        CI["GitHub Actions"]
+        GLCI["GitLab CI"]
+        IDE["IDE Extensions"]
+        Agent["AI Agents MCP"]
+        Buyer["Enterprise Buyer"]
+    end
+
+    subgraph surface ["Product Surface Layer"]
+        direction TB
+        CLI["venruk CLI"]
+        API["REST API v1"]
+        MCP["MCP Server"]
+        Dash["Engineering Workspace Web"]
+        GHInt["GitHub PR Integration"]
+        GLInt["GitLab MR Integration"]
+        TUI["Terminal Dogfood TUI"]
+        Export["MD HTML PDF SARIF"]
+    end
+
+    subgraph face ["Face Redemption Layer NEW v5"]
+        direction TB
+        FaceSvc["FaceService orchestrator"]
+        ScanRpt["ScanReport v1 contract"]
+        ViewDTO["ViewDTO WidgetDTO"]
+        StaticComp["StaticModeComposition F1-F12"]
+        AdaptComp["AdaptiveCompositionEngine 2031"]
+        VDS["Venruk Design System VDS"]
+        WidgetReg["Widget Registry 65 widgets"]
+        TierGate["TierFeatureGate profiles tiers"]
+        DiffEng["DiffEngine PR delta"]
+    end
+
+    subgraph orchestration ["Orchestration Layer UNCHANGED v4"]
+        direction TB
+        IRO["Intelligence Runtime Orchestrator"]
+        DP["Deployment Profile"]
+        PRGate["review-pr release-check"]
+        PRCopilot["PR Copilot PR_COMMENT"]
+    end
+
+    subgraph write ["Write Plane UNCHANGED v4"]
+        direction TB
+        ScanCmd["venruk scan"]
+        ScanSvc["Scan Service"]
+        Store["Intelligence Store"]
+        Snap["IntelligenceSnapshot Face"]
+        PGStore["PostgreSQL Store RLS"]
+        Audit["Audit Emitter"]
+    end
+
+    subgraph trust ["Trust Foundation TF-2 to TF-6 UNCHANGED v4"]
+        direction TB
+        RBAC["Identity RBAC TF-3"]
+        Sign["Signed Bundles TF-2"]
+        Enc["Encryption TF-4"]
+        Tenant["Tenant Isolation TF-5"]
+        Purge["GDPR Purge"]
+        AIDec["AI Decision Record TF-6"]
+    end
+
+    subgraph gen1 ["Gen1 Engineering Intelligence FROZEN"]
+        direction TB
+        Ctx["Intelligence Context Provider"]
+        G1Platform["Engineering Intelligence Platform"]
+        G1Orch["Orchestrator GA-7A"]
+        G1Memory["Repository Memory GA-7B"]
+        G1Cap["Capability Engine GA-7C"]
+        G1Explain["Explainability GA-7E"]
+        G1Impact["Impact Platform GA-7F"]
+    end
+
+    subgraph gen2 ["Gen2 Organization Fabric FROZEN"]
+        direction TB
+        G2Fabric["Engineering Intelligence Fabric"]
+        G2Registry["Repository Registry"]
+        G2OrgMem["Organization Memory"]
+        G2Search["Org Search and Query"]
+        G2Health["Organization Health"]
+    end
+
+    subgraph gen3 ["Gen3 Learning Fabric FROZEN"]
+        direction TB
+        G3Fabric["Learning Fabric"]
+        G3Snap["Snapshot Store"]
+        G3Timeline["Timeline Index"]
+        G3Pattern["Pattern Engine"]
+        G3Trend["Trend Engine"]
+        G3Evolution["Evolution Engine"]
+        G3Outcome["Outcome Engine"]
+    end
+
+    subgraph enterprise ["Enterprise Intelligence Layer"]
+        direction TB
+        PolicyEng["Policy Engine"]
+        ComplianceEng["Standards Compliance"]
+        FleetReg["Fleet Registry"]
+        FleetStale["Fleet Staleness CLI"]
+    end
+
+    subgraph gen4 ["Gen4 Copilot FROZEN v2"]
+        direction TB
+        G4Policy["Conversation Policy"]
+        G4Planner["Copilot Planner"]
+        G4CtxB["Context Builder and Cache"]
+        G4Skills["Skill Registry"]
+        G4Prompt["Prompt Assembler"]
+        G4Router["Model Router"]
+        G4Prov["Model Providers"]
+        G4Composer["Response Composer"]
+        G4Exec["Copilot Execution"]
+    end
+
+    subgraph gen5 ["Gen5 Autonomous DEFER product surface"]
+        direction TB
+        G5Auto["Autonomous Engine"]
+        G5Propose["Propose Approve Execute"]
+        G5Audit["Action Audit Trail"]
+        G5Jira["Jira Connector"]
+    end
+
+    subgraph saas ["SaaS Control Plane Phase 4"]
+        direction TB
+        SaaSProv["Tenant Provisioning"]
+        SaaSSSO["SSO OIDC Pilot"]
+        SaaSBench["Engineering Benchmark"]
+    end
+
+    subgraph foundation ["Intelligence Foundation POST Face F12"]
+        direction TB
+        SLO["SLO Engine OpenTelemetry"]
+        Notify["Notifications Webhooks Slack"]
+        SSE["SSE Live Patches 2031"]
+        Residency["Data Residency EU US"]
+    end
+
+    subgraph gen2031 ["Venruk 2031 Capabilities POST Adaptive"]
+        direction TB
+        C1["Ambient Continuous Intelligence"]
+        C2["AI Code Provenance"]
+        C3["Autonomous Remediation"]
+        C4["Conversational Intelligence"]
+        C5["Real-Time Threat Intel"]
+        C6["Engineering Memory"]
+        C7["Organizational Intelligence"]
+        C8["NL Policy Engine"]
+        C9["Business Impact Quant"]
+        C10["Multi-Model Orchestrator"]
+    end
+
+    subgraph parity ["Phase 5-6 Wave B PQP DEFERRED"]
+        direction TB
+        Runtime["Runtime Bridge"]
+        Market["Marketplace"]
+        SOC2["SOC2 Observation"]
+    end
+
+    Dev --> CLI
+    CI --> PRGate
+    GLCI --> PRGate
+    CI --> GHInt
+    GLCI --> GLInt
+    Buyer --> Dash
+    IDE --> MCP
+    Agent --> MCP
+
+    CLI --> IRO
+    CLI --> ScanCmd
+    CLI --> PRGate
+    CLI --> FaceSvc
+    API --> RBAC
+    MCP --> FaceSvc
+    Dash --> FaceSvc
+    TUI --> FaceSvc
+    Export --> ScanRpt
+    GHInt --> DiffEng
+    GHInt --> ScanRpt
+
+    TierGate --> StaticComp
+    TierGate --> AdaptComp
+    FaceSvc --> Snap
+    Snap --> ScanRpt
+    FaceSvc --> ViewDTO
+    StaticComp --> WidgetReg
+    AdaptComp --> WidgetReg
+    WidgetReg --> VDS
+    VDS --> Dash
+    DiffEng --> GHInt
+
+    DP --> IRO
+    IRO --> ScanCmd
+    ScanCmd --> ScanSvc
+    ScanSvc --> Store
+    Store --> Snap
+    Store --> PGStore
+    Store --> Audit
+    Store --> Ctx
+
+    PRGate --> ScanSvc
+    PRGate --> Store
+    PRGate --> PRCopilot
+    PRGate --> PolicyEng
+    PRCopilot --> GHInt
+    PRCopilot --> GLInt
+
+    Ctx --> G1Platform
+    G1Platform --> G1Orch
+    G1Orch --> G1Memory
+    G1Memory --> G1Cap
+    G1Cap --> G1Explain
+    G1Explain --> G1Impact
+
+    G1Impact --> G2Fabric
+    G2Fabric --> G2Registry
+    G2Registry --> G2OrgMem
+    G2OrgMem --> G2Search
+    G2Search --> G2Health
+    G2Registry --> FleetReg
+
+    G2Health --> G3Fabric
+    G3Fabric --> G3Snap
+    G3Snap --> G3Timeline
+    G3Timeline --> G3Pattern
+    G3Pattern --> G3Trend
+    G3Trend --> G3Evolution
+    G3Evolution --> G3Outcome
+
+    G1Platform --> G4CtxB
+    G2Health --> G4CtxB
+    G3Outcome --> G4CtxB
+
+    G4Policy --> G4Planner
+    G4Planner --> G4CtxB
+    G4CtxB --> G4Skills
+    G4Skills --> G4Prompt
+    G4Prompt --> G4Router
+    G4Router --> G4Prov
+    G4Prov --> G4Composer
+    G4Composer --> G4Exec
+    G4Exec --> G3Snap
+
+    G1Platform --> PolicyEng
+    G1Platform --> ComplianceEng
+    API --> PolicyEng
+    API --> ComplianceEng
+    API --> FleetReg
+    FleetReg --> FleetStale
+
+    FaceSvc --> G1Platform
+    Snap --> FaceSvc
+
+    G4Exec --> G5Auto
+    G5Auto --> G5Propose
+    G5Propose --> G5Audit
+    G5Auto --> G5Jira
+    G5Auto --> SaaSProv
+    SaaSProv --> Dash
+    SaaSSSO --> RBAC
+
+    RBAC -.-> Store
+    RBAC -.-> API
+    RBAC -.-> TierGate
+    Sign -.-> Store
+    Enc -.-> Store
+    Tenant -.-> PGStore
+    Purge -.-> Store
+    AIDec --> G4Exec
+
+    foundation -.-> FaceSvc
+    foundation -.-> Dash
+    gen2031 -.-> AdaptComp
+    Runtime -.-> G2Fabric
+    Market -.-> CLI
+    SOC2 -.-> RBAC
+
+    classDef users fill:#ede9fe,stroke:#7c3aed,color:#4c1d95
+    classDef surface fill:#e0e7ff,stroke:#4338ca,color:#312e81
+    classDef face fill:#bbf7d0,stroke:#15803d,color:#14532d
+    classDef facePartial fill:#fff3cd,stroke:#ffc107,color:#856404
+    classDef facePlan fill:#cce5ff,stroke:#004085,color:#004085
+    classDef orch fill:#ccfbf1,stroke:#0d9488,color:#134e4a
+    classDef write fill:#fef3c7,stroke:#b45309,color:#78350f
+    classDef trust fill:#fef08a,stroke:#eab308,color:#713f12
+    classDef gen1 fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef gen2 fill:#bfdbfe,stroke:#1d4ed8,color:#1e3a8a
+    classDef gen3 fill:#93c5fd,stroke:#1e40af,color:#1e3a8a
+    classDef enterprise fill:#cffafe,stroke:#0891b2,color:#164e63
+    classDef gen4 fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef gen5 fill:#ffedd5,stroke:#ea580c,color:#7c2d12
+    classDef saas fill:#fef9c3,stroke:#ca8a04,color:#713f12
+    classDef foundation fill:#e2e3e5,stroke:#6c757d,color:#343a40
+    classDef gen2031 fill:#f3e8ff,stroke:#9333ea,color:#581c87
+    classDef parity fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+    classDef defer fill:#f8d7da,stroke:#dc3545,color:#721c24
+
+    class Dev,CI,GLCI,IDE,Agent,Buyer users
+    class CLI,API,MCP,Dash,GHInt,GLInt,TUI,Export surface
+    class FaceSvc,Snap,ScanRpt,ViewDTO,DiffEng facePartial
+    class StaticComp,VDS,WidgetReg facePlan
+    class AdaptComp,TierGate facePlan
+    class IRO,DP,PRGate,PRCopilot orch
+    class ScanCmd,ScanSvc,Store,PGStore,Audit write
+    class RBAC,Sign,Enc,Tenant,Purge,AIDec trust
+    class Ctx,G1Platform,G1Orch,G1Memory,G1Cap,G1Explain,G1Impact gen1
+    class G2Fabric,G2Registry,G2OrgMem,G2Search,G2Health gen2
+    class G3Fabric,G3Snap,G3Timeline,G3Pattern,G3Trend,G3Evolution,G3Outcome gen3
+    class PolicyEng,ComplianceEng,FleetReg,FleetStale enterprise
+    class G4Policy,G4Planner,G4CtxB,G4Skills,G4Prompt,G4Router,G4Prov,G4Composer,G4Exec gen4
+    class G5Auto,G5Propose,G5Audit,G5Jira defer
+    class SaaSProv,SaaSSSO,SaaSBench saas
+    class SLO,Notify,SSE,Residency foundation
+    class C1,C2,C3,C4,C5,C6,C7,C8,C9,C10 gen2031
+    class Runtime,Market,SOC2 defer
+
+    style users fill:#f5f3ff,stroke:#7c3aed
+    style surface fill:#eef2ff,stroke:#4338ca
+    style face fill:#ecfdf5,stroke:#15803d
+    style orchestration fill:#f0fdfa,stroke:#0d9488
+    style write fill:#fffbeb,stroke:#b45309
+    style trust fill:#fefce8,stroke:#eab308
+    style gen1 fill:#eff6ff,stroke:#2563eb
+    style gen2 fill:#eff6ff,stroke:#1d4ed8
+    style gen3 fill:#eff6ff,stroke:#1e40af
+    style enterprise fill:#ecfeff,stroke:#0891b2
+    style gen4 fill:#f0fdf4,stroke:#16a34a
+    style gen5 fill:#fff7ed,stroke:#ea580c
+    style saas fill:#fefce8,stroke:#ca8a04
+    style foundation fill:#f8f9fa,stroke:#6c757d
+    style gen2031 fill:#faf5ff,stroke:#9333ea
+    style parity fill:#fef2f2,stroke:#dc2626`,
+
+      p4: `flowchart LR
+    subgraph WHO["WHO"]
+        direction TB
+        W1["Developer"]
+        W2["Security"]
+        W3["Lead"]
+        W4["CTO"]
+        W5["CI"]
+        W6["Agent"]
+    end
+    subgraph WHEN["MOMENT"]
+        direction TB
+        M1["PR open"]
+        M2["Triage"]
+        M3["Sec review"]
+        M4["Planning"]
+        M5["Exec brief"]
+        M6["Ask agent"]
+    end
+    subgraph WHERE["SURFACE"]
+        direction TB
+        H1["PR delta"]
+        H2["Eng mode"]
+        H3["Sec mode"]
+        H4["Workflow"]
+        H5["Executive"]
+        H6["MCP"]
+    end
+    subgraph WHAT["CONTRACT"]
+        direction TB
+        C1["ScanReport"]
+        C2["ViewDTO"]
+        C3["Diff"]
+    end
+    W1 --> M1
+    W5 --> M1
+    W1 --> M2
+    W2 --> M3
+    W3 --> M4
+    W4 --> M5
+    W6 --> M6
+    M1 --> H1
+    M2 --> H2
+    M3 --> H3
+    M4 --> H4
+    M5 --> H5
+    M6 --> H6
+    H1 --> C3
+    H1 --> C1
+    H2 --> C2
+    H3 --> C2
+    H6 --> C1
+    style WHO fill:#f5f3ff,stroke:#7c3aed
+    style WHEN fill:#eff6ff,stroke:#2563eb
+    style WHERE fill:#f0fdf4,stroke:#16a34a
+    style WHAT fill:#fffbeb,stroke:#d97706`,
+
+      p5: `flowchart LR
+    A["Tier Persona Mode"]
+    B["FaceService"]
+    C["Snapshot"]
+    D["Workspace"]
+    E["Projection"]
+    F["HANDOFF"]
+    G["Reasoning"]
+    H["Composition"]
+    I["Widgets VDS"]
+    J["Web PR MCP"]
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+    G --> H
+    H --> I
+    I --> J
+    C -.-> K["DiffEngine PR"]
+    K -.-> J
+    classDef h fill:#fed7aa,stroke:#ea580c,stroke-width:3px
+    class F h`,
+
+      p6: `flowchart LR
+    subgraph G["DONE"]
+        direction TB
+        a1["Compute"]
+        a2["Snapshot"]
+        a3["FaceService"]
+    end
+    subgraph Y["PARTIAL"]
+        direction TB
+        b1["Projection"]
+        b2["4/65 widgets"]
+    end
+    subgraph B["PLANNED F1-F12"]
+        direction TB
+        c1["VDS modes"]
+        c2["PR-first"]
+        c3["Decision Intel"]
+    end
+    subgraph R["DEFERRED"]
+        direction TB
+        d1["2031 adaptive"]
+        d2["Foundation"]
+        d3["Wave B PQP"]
+    end
+    G --> Y --> B --> R
+    style G fill:#d4edda,stroke:#28a745
+    style Y fill:#fff3cd,stroke:#ffc107
+    style B fill:#cce5ff,stroke:#004085
+    style R fill:#f8d7da,stroke:#dc3545`,
+    };
+
+    const HINTS = {
+      p1: "<strong>Core spine:</strong> Read left → right. This is the product story in 8 steps. PR branches from Snapshot only (delta, not full workspace).",
+      p2: "<strong>Platform → Face → Surfaces:</strong> Left builds data (frozen). Center shapes experience. Right delivers to users. Same intelligence, many views.",
+      p3: "<strong>Complete stack:</strong> v4 frozen core + Face Redemption layer + enterprise + Gen5/SaaS + Foundation + 2031 capabilities. Dotted = trust cross-cuts and deferred Wave B/PQP.",
+      p4: "<strong>Journeys:</strong> Four columns — who, when, surface, contract. Every path ends in ScanReport or ViewDTO.",
+      p5: "<strong>Face pipeline:</strong> Compressed Face-only path from access control to rendering.",
+      p6: "<strong>Gap matrix:</strong> Green = done today. Blue = Face Redemption sprints. Red = after Face RC.",
+    };
+
+    const rendered = new Set();
+    let scale = 1;
+    const canvas = document.getElementById("canvas");
+    const zoomLabel = document.getElementById("zoomLabel");
+    const hintEl = document.getElementById("hint");
+
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: "default",
+      flowchart: {
+        useMaxWidth: false,
+        htmlLabels: true,
+        curve: "basis",
+        padding: 22,
+        nodeSpacing: 55,
+        rankSpacing: 65,
+      },
+      securityLevel: "loose",
+    });
+
+    function setScale(v) {
+      scale = v;
+      canvas.style.transform = "scale(" + scale + ")";
+      zoomLabel.textContent = Math.round(scale * 100) + "%";
+    }
+
+    async function renderDiagram(id) {
+      if (rendered.has(id)) return;
+      const card = document.querySelector('[data-diagram="' + id + '"]');
+      if (!card) return;
+      card.innerHTML = '<div class="loading">Rendering…</div>';
+      try {
+        const uid = "mmd-" + id + "-" + Date.now();
+        const out = await mermaid.render(uid, DIAGRAMS[id]);
+        card.innerHTML = out.svg;
+        if (out.bindFunctions) out.bindFunctions(card);
+        rendered.add(id);
+      } catch (e) {
+        card.innerHTML = '<div class="error">' + (e.message || e) + '</div>';
+        console.error(id, e);
+      }
+    }
+
+    async function showPanel(id) {
+      document.querySelectorAll(".tab").forEach(function (t) {
+        t.classList.toggle("active", t.dataset.panel === id);
+      });
+      document.querySelectorAll(".panel").forEach(function (p) {
+        p.classList.toggle("active", p.id === id);
+      });
+      hintEl.innerHTML = HINTS[id] || "";
+      setScale(1);
+      await renderDiagram(id);
+    }
+
+    document.querySelectorAll(".tab").forEach(function (btn) {
+      btn.addEventListener("click", function () { showPanel(btn.dataset.panel); });
+    });
+
+    document.getElementById("zoomIn").onclick = function () { setScale(Math.min(2.2, scale + 0.12)); };
+    document.getElementById("zoomOut").onclick = function () { setScale(Math.max(0.35, scale - 0.12)); };
+    document.getElementById("zoomReset").onclick = function () { setScale(1); };
+
+    var vp = document.getElementById("viewport");
+    var dragging = false, sx, sy, sl, st;
+    vp.addEventListener("mousedown", function (e) {
+      if (e.target.closest("button")) return;
+      dragging = true;
+      sx = e.pageX; sy = e.pageY; sl = vp.scrollLeft; st = vp.scrollTop;
+    });
+    window.addEventListener("mouseup", function () { dragging = false; });
+    vp.addEventListener("mousemove", function (e) {
+      if (!dragging) return;
+      e.preventDefault();
+      vp.scrollLeft = sl - (e.pageX - sx);
+      vp.scrollTop = st - (e.pageY - sy);
+    });
+
+    document.querySelectorAll("[data-diagram]").forEach(function (el) {
+      el.innerHTML = '<div class="loading">Select tab or wait…</div>';
+    });
+
+    showPanel("p1");
+  </script>
+</body>
+</html>

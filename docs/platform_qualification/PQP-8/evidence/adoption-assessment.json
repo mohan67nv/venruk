@@ -1,0 +1,6 @@
+{
+  "enterprise_cto_score": 72,
+  "developer_workflow_e2e": true,
+  "capability_count": "PQP-8/evidence/capabilities/capability-inventory.stdout.txt",
+  "product_fit_notes": "POC-ready with enterprise workflow integrations; infra gaps remain"
+}

@@ -1,0 +1,128 @@
+[
+  {
+    "name": "security.sast",
+    "category": "security",
+    "module": "venruk.scanners",
+    "status": "active"
+  },
+  {
+    "name": "security.sbom",
+    "category": "security",
+    "module": "venruk.sbom",
+    "status": "active"
+  },
+  {
+    "name": "security.governance",
+    "category": "security",
+    "module": "venruk.governance",
+    "status": "active"
+  },
+  {
+    "name": "review.github",
+    "category": "workflow",
+    "module": "venruk.workflow.publish.github",
+    "status": "active"
+  },
+  {
+    "name": "review.gitlab",
+    "category": "workflow",
+    "module": "venruk.workflow.publish.gitlab",
+    "status": "active"
+  },
+  {
+    "name": "review.azure",
+    "category": "workflow",
+    "module": "venruk.workflow.publish.azure_devops",
+    "status": "active"
+  },
+  {
+    "name": "review.bitbucket",
+    "category": "workflow",
+    "module": "venruk.workflow.publish.bitbucket",
+    "status": "active"
+  },
+  {
+    "name": "dashboard.fleet",
+    "category": "dashboard",
+    "module": "venruk.workspace.dashboard",
+    "status": "active"
+  },
+  {
+    "name": "dashboard.executive",
+    "category": "dashboard",
+    "module": "venruk.workspace.dashboard",
+    "status": "active"
+  },
+  {
+    "name": "dashboard.trends",
+    "category": "dashboard",
+    "module": "venruk.workspace.analytics",
+    "status": "active"
+  },
+  {
+    "name": "learning.trends",
+    "category": "learning",
+    "module": "venruk.learning",
+    "status": "active"
+  },
+  {
+    "name": "copilot.review",
+    "category": "copilot",
+    "module": "venruk.copilot",
+    "status": "active"
+  },
+  {
+    "name": "search.workspace",
+    "category": "search",
+    "module": "venruk.search",
+    "status": "active"
+  },
+  {
+    "name": "search.sourcegraph",
+    "category": "search",
+    "module": "venruk.integrations.sourcegraph",
+    "status": "active"
+  },
+  {
+    "name": "runtime.datadog",
+    "category": "runtime",
+    "module": "venruk.integrations.runtime",
+    "status": "active"
+  },
+  {
+    "name": "runtime.sentry",
+    "category": "runtime",
+    "module": "venruk.integrations.runtime",
+    "status": "active"
+  },
+  {
+    "name": "runtime.deployment",
+    "category": "runtime",
+    "module": "venruk.integrations.runtime",
+    "status": "active"
+  },
+  {
+    "name": "ide.vscode",
+    "category": "ide",
+    "module": "packages/venruk-vscode",
+    "status": "active"
+  },
+  {
+    "name": "ide.jetbrains",
+    "category": "ide",
+    "module": "packages/venruk-jetbrains",
+    "status": "scaffold"
+  },
+  {
+    "name": "devtools.explain",
+    "category": "devtools",
+    "module": "venruk.devtools",
+    "status": "active"
+  },
+  {
+    "name": "analytics.dora",
+    "category": "analytics",
+    "module": "venruk.analytics",
+    "status": "active"
+  }
+]

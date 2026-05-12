@@ -1,0 +1,230 @@
+{
+  "10": {
+    "repo_count": 10,
+    "total_duration_s": 15.126,
+    "repos": {
+      "bf87e89d": {
+        "scan_id": "bf87e89d",
+        "finding_count": 2,
+        "critical": 1,
+        "high": 1,
+        "stored_scan_id": "bf87e89d",
+        "store_ok": true,
+        "review_id": "review.04e079b1b277fe42",
+        "review_status": "approval_required",
+        "workspace_id": "workspace.fa10f748943e4697",
+        "dashboard_count": 9,
+        "timings_s": {
+          "scan": 0.53,
+          "store": 0.001,
+          "specialist": 0.001,
+          "governance": 0.002,
+          "review": 0.0,
+          "workspace": 0.07,
+          "total": 0.604
+        }
+      },
+      "9227179b": {
+        "scan_id": "9227179b",
+        "finding_count": 2,
+        "critical": 1,
+        "high": 1,
+        "stored_scan_id": "9227179b",
+        "store_ok": true,
+        "review_id": "review.5b5c3398f009007c",
+        "review_status": "approval_required",
+        "workspace_id": "workspace.8d4f33d111fc926f",
+        "dashboard_count": 9,
+        "timings_s": {
+          "scan": 0.437,
+          "store": 0.001,
+          "specialist": 0.001,
+          "governance": 0.002,
+          "review": 0.0,
+          "workspace": 0.064,
+          "total": 0.505
+        }
+      },
+      "e438297f": {
+        "scan_id": "e438297f",
+        "finding_count": 2,
+        "critical": 1,
+        "high": 1,
+        "stored_scan_id": "e438297f",
+        "store_ok": true,
+        "review_id": "review.52dc8133e90349d5",
+        "review_status": "approval_required",
+        "workspace_id": "workspace.bb68eea883aeba28",
+        "dashboard_count": 9,
+        "timings_s": {
+          "scan": 0.436,
+          "store": 0.001,
+          "specialist": 0.001,
+          "governance": 0.002,
+          "review": 0.0,
+          "workspace": 0.064,
+          "total": 0.504
+        }
+      },
+      "bff30a98": {
+        "scan_id": "bff30a98",
+        "finding_count": 2,
+        "critical": 1,
+        "high": 1,
+        "stored_scan_id": "bff30a98",
+        "store_ok": true,
+        "review_id": "review.6ae8e533b35dd0cd",
+        "review_status": "approval_required",
+        "workspace_id": "workspace.9eae00c3430d347c",
+        "dashboard_count": 9,
+        "timings_s": {
+          "scan": 0.515,
+          "store": 0.001,
+          "specialist": 0.001,
+          "governance": 0.003,
+          "review": 0.0,
+          "workspace": 0.081,
+          "total": 0.602
+        }
+      },
+      "58b2a031": {
+        "scan_id": "58b2a031",
+        "finding_count": 2,
+        "critical": 1,
+        "high": 1,
+        "stored_scan_id": "58b2a031",
+        "store_ok": true,
+        "review_id": "review.a8ec9379089c52cd",
+        "review_status": "approval_required",
+        "workspace_id": "workspace.bed652dddfabdf82",
+        "dashboard_count": 9,
+        "timings_s": {
+          "scan": 0.618,
+          "store": 0.002,
+          "specialist": 0.002,
+          "governance": 0.003,
+          "review": 0.0,
+          "workspace": 0.094,
+          "total": 0.719
+        }
+      },
+      "e5b207ff": {
+        "scan_id": "e5b207ff",
+        "finding_count": 2,
+        "critical": 1,
+        "high": 1,
+        "stored_scan_id": "e5b207ff",
+        "store_ok": true,
+        "review_id": "review.3b27f702ed9da919",
+        "review_status": "approval_required",
+        "workspace_id": "workspace.23db175fa3288d2f",
+        "dashboard_count": 9,
+        "timings_s": {
+          "scan": 1.101,
+          "store": 0.002,
+          "specialist": 0.003,
+          "governance": 0.004,
+          "review": 0.001,
+          "workspace": 0.125,
+          "total": 1.235
+        }
+      },
+      "be354c37": {
+        "scan_id": "be354c37",
+        "finding_count": 2,
+        "critical": 1,
+        "high": 1,
+        "stored_scan_id": "be354c37",
+        "store_ok": true,
+        "review_id": "review.3f5873b071795e77",
+        "review_status": "approval_required",
+        "workspace_id": "workspace.5b7a53443a8b4631",
+        "dashboard_count": 9,
+        "timings_s": {
+          "scan": 0.64,
+          "store": 0.001,
+          "specialist": 0.001,
+          "governance": 0.001,
+          "review": 0.0,
+          "workspace": 0.055,
+          "total": 0.699
+        }
+      },
+      "20cb2898": {
+        "scan_id": "20cb2898",
+        "finding_count": 2,
+        "critical": 1,
+        "high": 1,
+        "stored_scan_id": "20cb2898",
+        "store_ok": true,
+        "review_id": "review.7d777834fdec3484",
+        "review_status": "approval_required",
+        "workspace_id": "workspace.d49e91c0263af91c",
+        "dashboard_count": 9,
+        "timings_s": {
+          "scan": 0.321,
+          "store": 0.001,
+          "specialist": 0.001,
+          "governance": 0.001,
+          "review": 0.0,
+          "workspace": 0.048,
+          "total": 0.372
+        }
+      },
+      "fe505d9f": {
+        "scan_id": "fe505d9f",
+        "finding_count": 2,
+        "critical": 1,
+        "high": 1,
+        "stored_scan_id": "fe505d9f",
+        "store_ok": true,
+        "review_id": "review.52ba54d78f06c7ad",
+        "review_status": "approval_required",
+        "workspace_id": "workspace.996ac95d7e254794",
+        "dashboard_count": 9,
+        "timings_s": {
+          "scan": 0.32,
+          "store": 0.001,
+          "specialist": 0.001,
+          "governance": 0.001,
+          "review": 0.0,
+          "workspace": 0.051,
+          "total": 0.374
+        }
+      },
+      "e7f01983": {
+        "scan_id": "e7f01983",
+        "finding_count": 2,
+        "critical": 1,
+        "high": 1,
+        "stored_scan_id": "e7f01983",
+        "store_ok": true,
+        "review_id": "review.6787031472a0aa79",
+        "review_status": "approval_required",
+        "workspace_id": "workspace.3afa46a5577688e5",
+        "dashboard_count": 9,
+        "timings_s": {
+          "scan": 0.504,
+          "store": 0.001,
+          "specialist": 0.001,
+          "governance": 0.001,
+          "review": 0.0,
+          "workspace": 0.053,
+          "total": 0.561
+        }
+      }
+    }
+  },
+  "100": {
+    "simulated": true,
+    "repos": 100,
+    "estimated_total_s": 67.0,
+    "method": "linear extrapolation from small-repo scan (0.67s \u00d7 100)"
+  },
+  "1000": {
+    "simulated": true,
+    "repos": 1000,
+    "estimated_total_s": 670.0,
+    "method": "linear extrapolation from small-repo scan (0.67s \u00d7 1000)"
+  }
+}

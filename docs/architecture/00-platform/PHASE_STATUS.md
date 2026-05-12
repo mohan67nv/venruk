@@ -2,47 +2,47 @@
 
 **Purpose:** Sprint-level status for active platform phases.  
 **Owner:** Principal Architect  
-**Last updated:** 2026-06-27 (Sprint P5-5 complete)
+**Last updated:** 2026-06-27 (Phase 5 Wave D — permanently frozen)
 
 ---
 
 ## Phase 5 — Parity Layers 1–3
 
-| Sprint | Status | RC1 | Certification | Frozen |
+| Sprint / Wave | Status | RC1 | Certification | Frozen |
 |---|---|---:|---|---|
-| P5-1 Architecture & Foundation | ✅ Complete | 0 | PASS 96/100 (arch) | Yes |
-| P5-2 Rule Pack + SBOM Foundation | ✅ Complete | 0 | PASS 94/100 | Yes |
-| P5-3 Specialist Analysis | ✅ Complete | 0 | PASS 93/100 | Yes |
-| P5-4 Enterprise Governance | ✅ Complete | 0 | PASS 92/100 | Yes |
-| **P5-5 Developer Workflow Platform** | ✅ **Complete** | **0** | **PASS 91/100** | **Yes** |
+| P5-1 … P5-5 (Wave A) | ✅ Complete | 0 | PASS | Yes |
+| Wave B (P5-6 + P5-7 + P5-8) | ✅ Complete | 0 | PASS 90/100 | Yes |
+| Wave C | ✅ Complete | 0 | PASS 89/100 | Yes |
+| **Wave D (Enterprise Completion)** | ✅ **Complete** | **0** | **PASS 91/100** | **Yes** |
 
 ---
 
-## Current sprint
+## Current phase
 
-**P5-6** — Next Phase 5 sprint (not started).
+**Platform Qualification** — not started (Phase 6 planning after qualification).
 
 ---
 
-## P5-5 deliverables
+## Wave D deliverables
 
 | Deliverable | Status |
 |---|---|
-| Review Engine | ✅ |
-| Review object model | ✅ |
-| Renderer framework (10 targets) | ✅ |
-| GitHub integration (first provider) | ✅ |
-| Workflow APIs | ✅ |
-| Suggested fix framework | ✅ |
-| Orchestrator review step | ✅ |
-| Product review (mandatory) | ✅ |
-| E2E + performance tests (17) | ✅ |
+| GitHub App JWT + manifest + install lifecycle | ✅ |
+| Live Azure DevOps / Bitbucket / GitLab parity | ✅ |
+| Runtime incident→finding correlation | ✅ |
+| Deploy SHA→scan snapshot mapping | ✅ |
+| DORA export + trends/compliance/policy dashboards | ✅ |
+| SBOM license policy engine | ✅ |
+| Sourcegraph connector | ✅ |
+| MCP + REST explain/impact/reachability | ✅ |
+| VS Code v0.2 + JetBrains scaffold | ✅ |
+| Capability inventory + decision candidates | ✅ |
+| Enterprise qualification tests | ✅ |
 
 ---
 
 ## References
 
-- [PHASE5_P5-5_COMPLETION_REPORT.md](../03-integration/phase5/PHASE5_P5-5_COMPLETION_REPORT.md)
-- [PHASE5_P5-5_PRODUCT_REVIEW.md](../03-integration/phase5/PHASE5_P5-5_PRODUCT_REVIEW.md)
-- [DEVELOPER_WORKFLOW_PLATFORM.md](../03-integration/phase5/DEVELOPER_WORKFLOW_PLATFORM.md)
-- [PLATFORM_CAPABILITIES.md](PLATFORM_CAPABILITIES.md)
+- [PHASE5_ENTERPRISE_COMPLETION_REPORT.md](../03-integration/phase5/PHASE5_ENTERPRISE_COMPLETION_REPORT.md)
+- [PHASE5_ENTERPRISE_RC_CERTIFICATION.md](../03-integration/phase5/PHASE5_ENTERPRISE_RC_CERTIFICATION.md)
+- [PHASE5_RFP_MATRIX.md](../03-integration/phase5/PHASE5_RFP_MATRIX.md)

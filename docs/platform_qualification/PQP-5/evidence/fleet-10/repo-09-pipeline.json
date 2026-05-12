@@ -1,0 +1,21 @@
+{
+  "scan_id": "e7f01983",
+  "finding_count": 2,
+  "critical": 1,
+  "high": 1,
+  "stored_scan_id": "e7f01983",
+  "store_ok": true,
+  "review_id": "review.6787031472a0aa79",
+  "review_status": "approval_required",
+  "workspace_id": "workspace.3afa46a5577688e5",
+  "dashboard_count": 9,
+  "timings_s": {
+    "scan": 0.504,
+    "store": 0.001,
+    "specialist": 0.001,
+    "governance": 0.001,
+    "review": 0.0,
+    "workspace": 0.053,
+    "total": 0.561
+  }
+}

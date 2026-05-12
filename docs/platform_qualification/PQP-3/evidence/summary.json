@@ -1,0 +1,87 @@
+{
+  "timestamp": "2026-06-27T12:59:17.260830+00:00",
+  "steps": {
+    "version": {
+      "label": "version",
+      "command": "/home/mnvgowda/MNVProjects/codeCTO/.venv/bin/venruk version",
+      "exit_code": 0,
+      "duration_s": 4.116,
+      "timestamp": "2026-06-27T12:58:51.744553+00:00",
+      "stdout_path": "PQP-3/evidence/cli/version.stdout.txt",
+      "stderr_path": "PQP-3/evidence/cli/version.stderr.txt"
+    },
+    "init": {
+      "label": "init",
+      "command": "/home/mnvgowda/MNVProjects/codeCTO/.venv/bin/venruk init /home/mnvgowda/MNVProjects/codeCTO/docs/platform_qualification/fixtures/small-python-app",
+      "exit_code": 0,
+      "duration_s": 2.656,
+      "timestamp": "2026-06-27T12:58:54.402071+00:00",
+      "stdout_path": "PQP-3/evidence/cli/init.stdout.txt",
+      "stderr_path": "PQP-3/evidence/cli/init.stderr.txt"
+    },
+    "info": {
+      "label": "info",
+      "command": "/home/mnvgowda/MNVProjects/codeCTO/.venv/bin/venruk info /home/mnvgowda/MNVProjects/codeCTO/docs/platform_qualification/fixtures/small-python-app",
+      "exit_code": 2,
+      "duration_s": 2.804,
+      "timestamp": "2026-06-27T12:58:57.206821+00:00",
+      "stdout_path": "PQP-3/evidence/cli/info.stdout.txt",
+      "stderr_path": "PQP-3/evidence/cli/info.stderr.txt"
+    },
+    "config-show": {
+      "label": "config-show",
+      "command": "/home/mnvgowda/MNVProjects/codeCTO/.venv/bin/venruk config show /home/mnvgowda/MNVProjects/codeCTO/docs/platform_qualification/fixtures/small-python-app",
+      "exit_code": 2,
+      "duration_s": 3.916,
+      "timestamp": "2026-06-27T12:59:01.123738+00:00",
+      "stdout_path": "PQP-3/evidence/cli/config-show.stdout.txt",
+      "stderr_path": "PQP-3/evidence/cli/config-show.stderr.txt"
+    },
+    "scan-json": {
+      "label": "scan-json",
+      "command": "/home/mnvgowda/MNVProjects/codeCTO/.venv/bin/venruk scan /home/mnvgowda/MNVProjects/codeCTO/docs/platform_qualification/fixtures/small-python-app --format json",
+      "exit_code": 0,
+      "duration_s": 5.856,
+      "timestamp": "2026-06-27T12:59:06.981205+00:00",
+      "stdout_path": "PQP-3/evidence/cli/scan-json.stdout.txt",
+      "stderr_path": "PQP-3/evidence/cli/scan-json.stderr.txt"
+    },
+    "scan-table": {
+      "label": "scan-table",
+      "command": "/home/mnvgowda/MNVProjects/codeCTO/.venv/bin/venruk scan /home/mnvgowda/MNVProjects/codeCTO/docs/platform_qualification/fixtures/small-python-app",
+      "exit_code": 0,
+      "duration_s": 4.503,
+      "timestamp": "2026-06-27T12:59:11.486441+00:00",
+      "stdout_path": "PQP-3/evidence/cli/scan-table.stdout.txt",
+      "stderr_path": "PQP-3/evidence/cli/scan-table.stderr.txt"
+    },
+    "mcp": {
+      "label": "mcp-e2e-tests",
+      "command": "/home/mnvgowda/MNVProjects/codeCTO/.venv/bin/python -m pytest tests/integration/phase5/test_wavec_e2e.py -v --tb=short -q",
+      "exit_code": 0,
+      "duration_s": 4.618,
+      "timestamp": "2026-06-27T12:59:16.106165+00:00",
+      "stdout_path": "PQP-3/evidence/mcp/mcp-e2e-tests.stdout.txt",
+      "stderr_path": "PQP-3/evidence/mcp/mcp-e2e-tests.stderr.txt"
+    },
+    "rest": {
+      "label": "explain-tests",
+      "command": "/home/mnvgowda/MNVProjects/codeCTO/.venv/bin/python -m pytest tests/unit/intelligence/explainability/test_ga7e_green.py -v --tb=short -q",
+      "exit_code": 0,
+      "duration_s": 1.153,
+      "timestamp": "2026-06-27T12:59:17.260325+00:00",
+      "stdout_path": "PQP-3/evidence/rest/explain-tests.stdout.txt",
+      "stderr_path": "PQP-3/evidence/rest/explain-tests.stderr.txt"
+    }
+  },
+  "friction": {
+    "install_steps": 1,
+    "config_required_before_scan": false,
+    "first_scan_success": true,
+    "cli_commands_tested": 6,
+    "documentation_gaps": [
+      "No interactive onboarding wizard",
+      "Dashboard requires separate build step"
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "version": "v3",
+  "description": "PQP-6 model routing — one primary per category, 3-model ensemble, composer fallback",
+  "ensemble_size": 3,
+  "categories": {
+    "architecture": {
+      "primary": { "id": "gpt-5.5", "note": "GPT 5.5 — architecture review" },
+      "ensemble_peers": ["claude-sonnet-4-6", "deepseek-v4-pro"]
+    },
+    "infrastructure": {
+      "primary": { "id": "deepseek-v4-pro", "note": "DeepSeek v4 Pro — infra review" },
+      "ensemble_peers": ["gpt-5.5", "composer-2.5-fast"]
+    },
+    "implementation": {
+      "primary": { "id": "claude-sonnet-4-6", "note": "Sonnet 4.6 — implementation review" },
+      "ensemble_peers": ["gpt-5.5", "deepseek-v4-pro"]
+    },
+    "enterprise": {
+      "primary": { "id": "gemini-3.1-pro", "note": "Gemini Pro 3.1 — enterprise/CTO review" },
+      "ensemble_peers": ["claude-sonnet-4-6", "gpt-5.5"]
+    }
+  },
+  "fallback_chain": [
+    "gpt-5.5",
+    "claude-sonnet-4-6",
+    "deepseek-v4-pro",
+    "gemini-3.1-pro",
+    "composer-2.5-fast"
+  ],
+  "env_keys": {
+    "OPENAI_API_KEY": "gpt-5.5",
+    "ANTHROPIC_API_KEY": "claude-sonnet-4-6",
+    "DEEPSEEK_API_KEY": "deepseek-v4-pro",
+    "GEMINI_API_KEY": "gemini-3.1-pro",
+    "CURSOR_API_KEY": "composer-2.5-fast (fallback when quota/limit hit)"
+  },
+  "workflow": [
+    "1. Set API keys in .env (see env_keys above)",
+    "2. Run: .venv/bin/python docs/platform_qualification/PQP-6/scripts/run_pqp6.py run --version v3 --prepare-first",
+    "3. Script collects evidence, calls 3 models per category, ingests, validates, aggregates, synthesizes GAP plan",
+    "4. Output: results/v3/gap/PQP6_FINAL_GAP_SPRINT_PLAN.md + canonical copy at PQP-6 root"
+  ]
+}

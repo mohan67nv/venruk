@@ -1,4 +1,4 @@
-# CodeCTO (Venruk) RC1 Release Report
+# Venruk RC1 Release Report
 
 **Prepared by:** Release Manager  
 **Date:** 2026-06-24  

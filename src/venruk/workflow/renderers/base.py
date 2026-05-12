@@ -34,6 +34,8 @@ _global_registry: RendererRegistry | None = None
 def get_renderer_registry() -> RendererRegistry:
     global _global_registry
     if _global_registry is None:
+        from venruk.workflow.renderers.azure_devops import AzureDevOpsRenderer
+        from venruk.workflow.renderers.bitbucket import BitbucketRenderer
         from venruk.workflow.renderers.cli import CLIRenderer
         from venruk.workflow.renderers.dashboard import DashboardRenderer
         from venruk.workflow.renderers.github import GitHubPRRenderer, GitHubCheckRenderer
@@ -54,6 +56,8 @@ def get_renderer_registry() -> RendererRegistry:
             GitHubPRRenderer(),
             GitHubCheckRenderer(),
             GitLabMRRenderer(),
+            AzureDevOpsRenderer(),
+            BitbucketRenderer(),
             DashboardRenderer(),
             IDERenderer(),
         ):
