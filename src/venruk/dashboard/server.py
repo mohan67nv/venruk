@@ -253,6 +253,33 @@ def get_workspace_persona(persona: str, project_root: str | None = None) -> dict
     }
 
 
+@app.get("/api/workspace/diff")
+def get_workspace_diff(project_root: str | None = None) -> dict:
+    """DiffResult from latest persisted snapshot vs current workspace scan."""
+    from venruk.contracts.snapshot import SnapshotStore
+
+    root = _project_root(project_root)
+    store = SnapshotStore(root)
+    previous = store.load_latest()
+    bundle = FaceService().build(root, persist=False)
+    diff = DiffEngine.compute(previous, bundle.snapshot)
+    return {"status": "ok", "diff": diff.to_dict()}
+
+
+@app.get("/api/workspace/pr-comment")
+def get_workspace_pr_comment(project_root: str | None = None) -> dict:
+    """Stable PR markdown — delta-first, top-3 decisions, 60KB budget."""
+    root = _project_root(project_root)
+    bundle = FaceService().build(root, persist=False, persona="pr")
+    comment = FaceService().render_pr_comment(bundle)
+    return {
+        "status": "ok",
+        "markdown": comment,
+        "byte_length": len(comment.encode("utf-8")),
+        "diff": bundle.diff.to_dict() if bundle.diff else None,
+    }
+
+
 @app.get("/api/workspace/dashboards")
 def list_workspace_dashboards() -> dict:
     modes = list_face_modes()

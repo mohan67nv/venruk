@@ -3,11 +3,11 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from venruk.intelligence.services.serialization import recommendation_action_item
 from venruk.projections.models import WidgetDTO, WidgetType
 
 if TYPE_CHECKING:
     from venruk.intelligence.services.bundle import IntelligenceBundle
+    from venruk.projections.engineering_projection import EngineeringProjection
     from venruk.workspace.models import EngineeringWorkspace
 
 # Catalog widget class name → stable slug (matches frontend registry).
@@ -61,98 +61,60 @@ def catalog_slug(catalog_name: str) -> str:
     return CATALOG_WIDGET_SLUGS.get(catalog_name, catalog_name)
 
 
-def _finding_category(finding: Any) -> str:
-    category = getattr(finding, "category", None)
-    if category is None:
-        return ""
-    return str(getattr(category, "value", category)).lower()
-
-
-def _finding_severity(finding: Any) -> str:
-    severity = getattr(finding, "severity", None)
-    if severity is None:
-        return "medium"
-    return str(getattr(severity, "value", severity)).lower()
-
-
-def _decision_items(workspace: EngineeringWorkspace, *, limit: int = 5) -> list[dict[str, Any]]:
-    return [recommendation_action_item(r) for r in workspace.recommendations[:limit]]
-
-
-def _count_findings_by_category(workspace: EngineeringWorkspace, *categories: str) -> int:
-    wanted = {c.lower() for c in categories}
-    return sum(1 for f in workspace.findings if _finding_category(f) in wanted)
-
-
-def _hotspot_files(workspace: EngineeringWorkspace, *, limit: int = 5) -> list[dict[str, Any]]:
-    counts: dict[str, int] = {}
-    for finding in workspace.findings:
-        location = getattr(finding, "location", None)
-        path = getattr(location, "file_path", None) if location else None
-        if not path:
-            continue
-        counts[str(path)] = counts.get(str(path), 0) + 1
-    ranked = sorted(counts.items(), key=lambda item: item[1], reverse=True)
-    return [{"path": path, "finding_count": count} for path, count in ranked[:limit]]
-
-
-def _indicator_strip(
-    ws: EngineeringWorkspace,
-    intel: IntelligenceBundle,
-) -> list[dict[str, Any]]:
-    repo = ws.repository_summary
-    momentum = intel.engineering.engineering_momentum
+def _indicator_strip(projection: EngineeringProjection) -> list[dict[str, Any]]:
+    ctx = projection.workspace
+    eng = projection.intelligence.engineering
+    momentum = eng.get("engineering_momentum", {})
     trend = momentum.get("trend", "stable")
     trend_arrow = "►" if trend == "stable" else ("▲" if trend == "up" else "▼")
     return [
         {
             "name": "Open findings",
-            "value": str(repo.finding_count),
+            "value": str(ctx.finding_count),
             "trend": trend_arrow,
-            "severity": "critical" if repo.critical_count else ("warn" if repo.high_count else "good"),
-            "explanation": f"{repo.critical_count} critical and {repo.high_count} high severity findings.",
+            "severity": "critical" if ctx.critical_count else ("warn" if ctx.high_count else "good"),
+            "explanation": f"{ctx.critical_count} critical and {ctx.high_count} high severity findings.",
         },
         {
             "name": "Critical exposure",
-            "value": str(repo.critical_count),
+            "value": str(ctx.critical_count),
             "trend": "►",
-            "severity": "critical" if repo.critical_count else "good",
+            "severity": "critical" if ctx.critical_count else "good",
             "explanation": "Count of critical-severity findings requiring immediate attention.",
         },
         {
             "name": "Repository health",
-            "value": f"{repo.grade} ({repo.overall_score:.1f})",
+            "value": f"{ctx.grade} ({ctx.overall_score:.1f})",
             "trend": trend_arrow,
-            "severity": "good" if repo.overall_score >= 75 else "warn",
+            "severity": "good" if ctx.overall_score >= 75 else "warn",
             "explanation": "Composite score — one named indicator, not the page hero.",
         },
         {
             "name": "Release readiness",
-            "value": ws.health.status,
+            "value": ctx.health_status,
             "trend": "►",
-            "severity": "critical" if ws.health.blocked_recommendations else "warn",
+            "severity": "critical" if ctx.blocked_recommendations else "warn",
             "explanation": (
-                f"{ws.health.blocked_recommendations} blocked · "
-                f"{ws.health.approval_required} awaiting approval."
+                f"{ctx.blocked_recommendations} blocked · "
+                f"{ctx.approval_required} awaiting approval."
             ),
         },
     ]
 
 
-def build_engineering_widgets(
-    ws: EngineeringWorkspace,
-    intel: IntelligenceBundle,
+def build_engineering_widgets_from_projection(
+    projection: EngineeringProjection,
 ) -> tuple[WidgetDTO, ...]:
-    repo = ws.repository_summary
-    eng = intel.engineering
-    rec = intel.recommendations
-    risk = intel.risk
-    decisions = _decision_items(ws)
-    all_recommendations = [recommendation_action_item(r) for r in ws.recommendations[:12]]
-    debt = eng.technical_debt_summary
-    momentum = eng.engineering_momentum
-    series = risk.risk_trends.get("series") or [
-        {"at": ws.produced_at.isoformat() if ws.produced_at else "now", "value": repo.overall_score}
+    ctx = projection.workspace
+    eng = projection.intelligence.engineering
+    risk = projection.intelligence.risk
+    decisions = list(ctx.decision_items[:5])
+    all_recommendations = list(ctx.decision_items)
+    debt = eng.get("technical_debt_summary", {})
+    momentum = eng.get("engineering_momentum", {})
+    brief = eng.get("engineering_brief", {})
+    series = risk.get("risk_trends", {}).get("series") or [
+        {"at": projection.produced_at or "now", "value": ctx.overall_score}
     ]
 
     return (
@@ -161,14 +123,14 @@ def build_engineering_widgets(
             "engineering-brief",
             {
                 "dto_type": "EngineeringBriefDTO",
-                "headline": eng.engineering_brief.get("headline", f"Repository {repo.repo_id}"),
+                "headline": brief.get("headline", f"Repository {projection.repo_id}"),
                 "body": [
-                    f"{repo.finding_count} open findings across the repository.",
-                    f"Health status: {ws.health.status} · risk {ws.health.risk_classification}.",
+                    f"{ctx.finding_count} open findings across the repository.",
+                    f"Health status: {ctx.health_status} · risk {ctx.risk_classification}.",
                 ],
-                "repo_id": repo.repo_id,
-                "finding_count": repo.finding_count,
-                "health_status": ws.health.status,
+                "repo_id": projection.repo_id,
+                "finding_count": ctx.finding_count,
+                "health_status": ctx.health_status,
             },
         ),
         WidgetDTO(
@@ -185,12 +147,12 @@ def build_engineering_widgets(
             "risk-delta",
             {
                 "dto_type": "RiskDeltaDTO",
-                "classification": risk.risk_delta.get("classification", ws.health.risk_classification),
-                "risk_score": risk.risk_delta.get("risk_score", 0),
-                "introduced": risk.risk_delta.get("introduced", 0),
-                "fixed": risk.risk_delta.get("fixed", 0),
-                "regressed": risk.risk_delta.get("regressed", 0),
-                "since": risk.risk_delta.get("since", "last scan"),
+                "classification": risk.get("risk_delta", {}).get("classification", ctx.risk_classification),
+                "risk_score": risk.get("risk_delta", {}).get("risk_score", 0),
+                "introduced": risk.get("risk_delta", {}).get("introduced", 0),
+                "fixed": risk.get("risk_delta", {}).get("fixed", 0),
+                "regressed": risk.get("risk_delta", {}).get("regressed", 0),
+                "since": risk.get("risk_delta", {}).get("since", "last scan"),
             },
         ),
         WidgetDTO(
@@ -198,7 +160,7 @@ def build_engineering_widgets(
             "indicator-strip",
             {
                 "dto_type": "IndicatorStripDTO",
-                "indicators": _indicator_strip(ws, intel),
+                "indicators": _indicator_strip(projection),
             },
         ),
         WidgetDTO(
@@ -218,7 +180,7 @@ def build_engineering_widgets(
                 "label": "Engineering momentum",
                 "points": series,
                 "trend": momentum.get("trend", "stable"),
-                "score": momentum.get("score", repo.overall_score),
+                "score": momentum.get("score", ctx.overall_score),
             },
         ),
         WidgetDTO(
@@ -226,7 +188,7 @@ def build_engineering_widgets(
             "technical-debt",
             {
                 "dto_type": "TechnicalDebtDTO",
-                "finding_count": debt.get("finding_count", repo.finding_count),
+                "finding_count": debt.get("finding_count", ctx.finding_count),
                 "by_severity": debt.get("by_severity", {}),
             },
         ),
@@ -235,7 +197,7 @@ def build_engineering_widgets(
             "architecture-health",
             {
                 "dto_type": "ArchitectureHealthDTO",
-                **eng.architecture_summary,
+                **eng.get("architecture_summary", {}),
             },
         ),
         WidgetDTO(
@@ -243,8 +205,8 @@ def build_engineering_widgets(
             "benchmark",
             {
                 "dto_type": "BenchmarkDTO",
-                "score": repo.overall_score,
-                "grade": repo.grade,
+                "score": ctx.overall_score,
+                "grade": ctx.grade,
             },
         ),
         WidgetDTO(
@@ -252,29 +214,20 @@ def build_engineering_widgets(
             "hotspot",
             {
                 "dto_type": "HotspotDTO",
-                "items": _hotspot_files(ws),
-                "finding_count": repo.finding_count,
+                "items": list(ctx.hotspot_files),
+                "finding_count": ctx.finding_count,
             },
         ),
     )
 
 
-def build_security_widgets(
-    ws: EngineeringWorkspace,
-    intel: IntelligenceBundle,
+def build_security_widgets_from_projection(
+    projection: EngineeringProjection,
 ) -> tuple[WidgetDTO, ...]:
-    repo = ws.repository_summary
-    reach = intel.risk.reachability_summary
-    dependency_count = _count_findings_by_category(ws, "dependency", "supply_chain")
-    secret_count = _count_findings_by_category(ws, "secret")
-    security_count = _count_findings_by_category(ws, "security")
-    high_critical = repo.critical_count + repo.high_count
-    blocked_policies = sum(
-        1
-        for result in ws.policy_results
-        if str(getattr(getattr(result, "verdict", None), "value", getattr(result, "verdict", ""))).lower()
-        in {"block", "require_approval"}
-    )
+    ctx = projection.workspace
+    reach = projection.intelligence.risk.get("reachability_summary", {})
+    high_critical = ctx.critical_count + ctx.high_count
+    total_findings = ctx.finding_count
 
     return (
         WidgetDTO(
@@ -282,10 +235,10 @@ def build_security_widgets(
             "security-brief",
             {
                 "dto_type": "SecurityBriefDTO",
-                "headline": f"Security posture — {repo.critical_count} critical · {repo.high_count} high",
+                "headline": f"Security posture — {ctx.critical_count} critical · {ctx.high_count} high",
                 "body": [
-                    f"{len(ws.findings)} total findings · {reach.get('reachable_findings', 0)} reachable.",
-                    f"Risk classification: {ws.health.risk_classification}.",
+                    f"{total_findings} total findings · {reach.get('reachable_findings', 0)} reachable.",
+                    f"Risk classification: {ctx.risk_classification}.",
                 ],
             },
         ),
@@ -302,10 +255,10 @@ def build_security_widgets(
             "risk-distribution",
             {
                 "dto_type": "RiskDistributionDTO",
-                "critical": repo.critical_count,
-                "high": repo.high_count,
-                "medium": max(0, repo.finding_count - high_critical),
-                "total": len(ws.findings),
+                "critical": ctx.critical_count,
+                "high": ctx.high_count,
+                "medium": max(0, ctx.finding_count - high_critical),
+                "total": total_findings,
             },
         ),
         WidgetDTO(
@@ -313,8 +266,8 @@ def build_security_widgets(
             "dependency-risk",
             {
                 "dto_type": "DependencyRiskDTO",
-                "count": dependency_count,
-                "severity": "critical" if dependency_count and repo.critical_count else "warn",
+                "count": ctx.dependency_finding_count,
+                "severity": "critical" if ctx.dependency_finding_count and ctx.critical_count else "warn",
             },
         ),
         WidgetDTO(
@@ -322,8 +275,8 @@ def build_security_widgets(
             "secret-detection",
             {
                 "dto_type": "SecretDetectionDTO",
-                "count": secret_count,
-                "blocked": ws.health.blocked_recommendations,
+                "count": ctx.secret_finding_count,
+                "blocked": ctx.blocked_recommendations,
             },
         ),
         WidgetDTO(
@@ -340,9 +293,9 @@ def build_security_widgets(
             "attack-surface",
             {
                 "dto_type": "AttackSurfaceDTO",
-                "security_findings": security_count,
-                "total_findings": len(ws.findings),
-                "risk_classification": ws.health.risk_classification,
+                "security_findings": ctx.security_finding_count,
+                "total_findings": total_findings,
+                "risk_classification": ctx.risk_classification,
             },
         ),
         WidgetDTO(
@@ -350,9 +303,27 @@ def build_security_widgets(
             "compliance",
             {
                 "dto_type": "ComplianceDTO",
-                "policy_results": len(ws.policy_results),
-                "blocked_policies": blocked_policies,
-                "approval_required": ws.health.approval_required,
+                "policy_results": ctx.policy_results_count,
+                "blocked_policies": ctx.blocked_policies,
+                "approval_required": ctx.approval_required,
             },
         ),
     )
+
+
+def build_engineering_widgets(
+    ws: EngineeringWorkspace,
+    intel: IntelligenceBundle,
+) -> tuple[WidgetDTO, ...]:
+    from venruk.projections.engineering_projection import build_engineering_projection
+
+    return build_engineering_widgets_from_projection(build_engineering_projection(ws, intel))
+
+
+def build_security_widgets(
+    ws: EngineeringWorkspace,
+    intel: IntelligenceBundle,
+) -> tuple[WidgetDTO, ...]:
+    from venruk.projections.engineering_projection import build_engineering_projection
+
+    return build_security_widgets_from_projection(build_engineering_projection(ws, intel))

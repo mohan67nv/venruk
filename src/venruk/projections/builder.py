@@ -2,9 +2,14 @@
 from __future__ import annotations
 
 from enum import Enum
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from venruk.projections.batch_a import build_engineering_widgets, build_security_widgets
+from venruk.intelligence.services.serialization import recommendation_action_item
+from venruk.projections.batch_a import (
+    build_engineering_widgets_from_projection,
+    build_security_widgets_from_projection,
+)
+from venruk.projections.engineering_projection import EngineeringProjection, build_engineering_projection
 from venruk.projections.models import ViewDTO, ViewKind, WidgetDTO, WidgetType
 from venruk.workspace.models import (
     EngineeringWorkspace,
@@ -15,6 +20,9 @@ from venruk.workspace.models import (
 )
 from venruk.workflow.models import Review
 
+if TYPE_CHECKING:
+    from venruk.intelligence.services.bundle import IntelligenceBundle
+
 
 class Density(str, Enum):
     SUMMARY = "summary"
@@ -24,6 +32,14 @@ class Density(str, Enum):
 
 class ProjectionBuilder:
     """Transform workspace + intelligence → typed View DTOs (derived, never persisted)."""
+
+    def build_projection(
+        self,
+        workspace: EngineeringWorkspace,
+        intelligence: IntelligenceBundle,
+    ) -> EngineeringProjection:
+        """Produce immutable EngineeringProjection — SSOT for widget derivation."""
+        return build_engineering_projection(workspace, intelligence)
 
     def build(
         self,
@@ -94,20 +110,22 @@ class ProjectionBuilder:
     def _engineering(
         self, ws: EngineeringWorkspace, intel: IntelligenceBundle, *, density: Density
     ) -> ViewDTO:
+        projection = self.build_projection(ws, intel)
         return ViewDTO(
             ViewKind.ENGINEERING,
             "Engineering Dashboard",
-            build_engineering_widgets(ws, intel),
+            build_engineering_widgets_from_projection(projection),
             density.value,
         )
 
     def _security(
         self, ws: EngineeringWorkspace, intel: IntelligenceBundle, *, density: Density
     ) -> ViewDTO:
+        projection = self.build_projection(ws, intel)
         return ViewDTO(
             ViewKind.SECURITY,
             "Security Dashboard",
-            build_security_widgets(ws, intel),
+            build_security_widgets_from_projection(projection),
             density.value,
         )
 
@@ -227,11 +245,16 @@ class ProjectionBuilder:
     def _pull_request(
         self, ws: EngineeringWorkspace, intel: IntelligenceBundle, *, density: Density
     ) -> ViewDTO:
+        decisions = [recommendation_action_item(r) for r in ws.recommendations[:5]]
         return ViewDTO(
             ViewKind.PULL_REQUEST,
             "Pull Request Context",
             (
-                WidgetDTO(WidgetType.RECOMMENDATION, "decision_queue", intel.recommendations.decision_queue),
+                WidgetDTO(
+                    WidgetType.RECOMMENDATION,
+                    "decision_queue",
+                    {"items": decisions, "count": len(ws.recommendations)},
+                ),
                 WidgetDTO(WidgetType.RISK, "top_risks", intel.risk.top_risks),
             ),
             density.value,
