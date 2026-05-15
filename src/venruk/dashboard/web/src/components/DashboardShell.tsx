@@ -3,8 +3,11 @@
 import React from "react";
 
 import WidgetRenderer from "@/components/widgets/WidgetRenderer";
+import EngineeringHeroLayout, {
+  splitEngineeringWidgets,
+} from "@/components/widgets/batch-a/EngineeringHeroLayout";
 import { useWorkspaceView } from "@/lib/hooks/useWorkspaceQueries";
-import type { Density, ReportProfile, ViewKind } from "@/lib/types";
+import type { Density, ReportProfile, ViewKind, WidgetDTO } from "@/lib/types";
 import EmptyState from "@/vds/primitives/EmptyState";
 import ErrorState from "@/vds/primitives/ErrorState";
 import Skeleton from "@/vds/primitives/Skeleton";
@@ -15,6 +18,29 @@ interface DashboardShellProps {
   density: Density;
 }
 
+function WidgetCell({
+  widget,
+  profile,
+  density,
+  index,
+}: {
+  widget: WidgetDTO;
+  profile: ReportProfile;
+  density: Density;
+  index: number;
+}) {
+  return (
+    <div className="dashboard-widget-cell">
+      <WidgetRenderer
+        key={`${String(widget.id ?? widget.type)}-${index}`}
+        widget={widget}
+        profile={profile}
+        density={density}
+      />
+    </div>
+  );
+}
+
 export default function DashboardShell({ viewKind, profile, density }: DashboardShellProps) {
   const { data: view, isLoading, isError, error, refetch } = useWorkspaceView(viewKind, density);
 
@@ -22,13 +48,7 @@ export default function DashboardShell({ viewKind, profile, density }: Dashboard
     return (
       <div style={{ display: "grid", gap: "1rem" }}>
         <Skeleton lines={2} />
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-            gap: "1rem",
-          }}
-        >
+        <div className="dashboard-widget-grid">
           <Skeleton lines={4} />
           <Skeleton lines={4} />
           <Skeleton lines={4} />
@@ -65,22 +85,27 @@ export default function DashboardShell({ viewKind, profile, density }: Dashboard
     );
   }
 
+  const isEngineering = viewKind === "engineering";
+  const { heroWidgets, bodyWidgets } = isEngineering
+    ? splitEngineeringWidgets(view)
+    : { heroWidgets: [], bodyWidgets: view.widgets };
+
+  const gridWidgets = isEngineering ? bodyWidgets : view.widgets;
+
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem", width: "100%" }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem", width: "100%", minWidth: 0 }}>
       <h2 className="text-xl font-semibold">{view.title}</h2>
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-          gap: "1rem",
-        }}
-      >
-        {view.widgets.map((widget, index) => (
-          <WidgetRenderer
+      {isEngineering ? (
+        <EngineeringHeroLayout widgets={heroWidgets} profile={profile} density={density} />
+      ) : null}
+      <div className="dashboard-widget-grid">
+        {gridWidgets.map((widget, index) => (
+          <WidgetCell
             key={`${widget.id ?? widget.type}-${index}`}
             widget={widget}
             profile={profile}
             density={density}
+            index={index}
           />
         ))}
       </div>

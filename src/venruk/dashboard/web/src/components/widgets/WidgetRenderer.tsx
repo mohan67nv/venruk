@@ -3,6 +3,7 @@
 import React, { memo } from "react";
 
 import type { Density, ReportProfile, WidgetDTO } from "@/lib/types";
+import { BATCH_A_WIDGET_REGISTRY, resolveBatchAWidgetId } from "@/lib/widget-registry";
 import KpiWidget from "@/components/widgets/KpiWidget";
 import SummaryWidget from "@/components/widgets/SummaryWidget";
 import TrendWidget from "@/components/widgets/TrendWidget";
@@ -15,8 +16,20 @@ interface WidgetRendererProps {
 }
 
 function WidgetRenderer({ widget, profile, density }: WidgetRendererProps) {
-  const type = String(widget.type ?? "summary");
-  const id = String(widget.id ?? type);
+  const batchId = resolveBatchAWidgetId(widget);
+  if (batchId) {
+    const Component = BATCH_A_WIDGET_REGISTRY[batchId];
+    return (
+      <Component
+        dto={widget as Record<string, unknown>}
+        profile={profile}
+        density={density}
+      />
+    );
+  }
+
+  const type = String(widget.widget_type ?? widget.type ?? "summary");
+  const id = String(widget.id ?? widget.type ?? type);
 
   if (type === "kpi" || id.includes("score") || id.includes("kpi")) {
     return (

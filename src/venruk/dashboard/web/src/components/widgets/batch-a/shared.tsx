@@ -1,0 +1,72 @@
+"use client";
+
+import React from "react";
+
+import EmptyState from "@/vds/primitives/EmptyState";
+
+export function widgetId(widget: Record<string, unknown>): string {
+  return String(widget.widget_id ?? widget.id ?? widget.type ?? "unknown");
+}
+
+/** Recover human title if backend/cache still sends a Python repr string. */
+export function displayTitle(value: unknown, max = 160): string {
+  const text = String(value ?? "").trim();
+  if (!text || text === "undefined") {
+    return "Recommendation";
+  }
+  if (text.includes("GovernedRecommendation(") || text.includes("SpecialistRecommendation(")) {
+    const quoted = text.match(/title='([^']+)'/);
+    if (quoted?.[1]) {
+      return quoted[1].slice(0, max);
+    }
+    return "Recommendation";
+  }
+  return text.slice(0, max);
+}
+
+/** Normalize enum repr like "RecommendationPriority.P2: 'p2'" → "p2". */
+export function displayEnum(value: unknown, fallback = "—"): string {
+  const text = String(value ?? "").trim();
+  if (!text || text === "undefined") {
+    return fallback;
+  }
+  const quoted = text.match(/'([^']+)'\s*\)?$/);
+  if (quoted?.[1]) {
+    return quoted[1];
+  }
+  if (text.includes(".")) {
+    const tail = text.split(".").pop();
+    if (tail && tail.length <= 12) {
+      return tail.toLowerCase();
+    }
+  }
+  return text.slice(0, 24);
+}
+
+export function PanelList({
+  items,
+  emptyTitle,
+  renderItem,
+  scroll = false,
+}: {
+  items: unknown[];
+  emptyTitle: string;
+  renderItem: (item: Record<string, unknown>, index: number) => React.ReactNode;
+  scroll?: boolean;
+}) {
+  if (!items.length) {
+    return <EmptyState title={emptyTitle} description="Run venruk scan to populate this panel." />;
+  }
+  return (
+    <ul
+      className={scroll ? "vds-scroll-panel" : undefined}
+      style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: "0.75rem", minWidth: 0 }}
+    >
+      {items.map((item, index) => (
+        <li key={index} className="vds-list-item">
+          {renderItem(item as Record<string, unknown>, index)}
+        </li>
+      ))}
+    </ul>
+  );
+}
