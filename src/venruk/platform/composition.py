@@ -12,6 +12,7 @@ from venruk.workspace.models import EngineeringWorkspace
 
 from venruk.projections.batch_a import (
     BATCH_A_ENGINEERING_ORDER,
+    BATCH_A_EXECUTIVE_ORDER,
     BATCH_A_SECURITY_ORDER,
     catalog_slug,
 )
@@ -21,6 +22,26 @@ ENGINEERING_DENSITY_LIMITS: dict[Density, int] = {
     Density.SUMMARY: 4,
     Density.STANDARD: 8,
     Density.FORENSIC: len(BATCH_A_ENGINEERING_ORDER),
+}
+
+SECURITY_HERO_SLUGS: frozenset[str] = frozenset(
+    {
+        "security-brief",
+        "security-reachability",
+        "risk-distribution",
+    }
+)
+
+SECURITY_DENSITY_LIMITS: dict[Density, int] = {
+    Density.SUMMARY: len(SECURITY_HERO_SLUGS),
+    Density.STANDARD: len(BATCH_A_SECURITY_ORDER),
+    Density.FORENSIC: len(BATCH_A_SECURITY_ORDER),
+}
+
+EXECUTIVE_DENSITY_LIMITS: dict[Density, int] = {
+    Density.SUMMARY: 3,
+    Density.STANDARD: len(BATCH_A_EXECUTIVE_ORDER),
+    Density.FORENSIC: len(BATCH_A_EXECUTIVE_ORDER),
 }
 
 LEGACY_WIDGET_ALIASES: dict[str, str] = {
@@ -97,16 +118,7 @@ class StaticModeComposition:
 
     MODE_CONFIGS: dict[str, tuple[str, ...]] = {
         "engineering": BATCH_A_ENGINEERING_ORDER,
-        "executive": (
-            "ExecutiveSummaryWidget",
-            "KPIWidget",
-            "StatusWidget",
-            "FleetHealthWidget",
-            "MilestoneProgressWidget",
-            "ComplianceWidget",
-            "PortfolioTrendWidget",
-            "RecommendationCardWidget",
-        ),
+        "executive": BATCH_A_EXECUTIVE_ORDER,
         "security": BATCH_A_SECURITY_ORDER,
         "platform": (
             "FleetHealthWidget",
@@ -179,6 +191,12 @@ class StaticModeComposition:
                 selected.append(widget)
         if mode_id == "engineering":
             limit = ENGINEERING_DENSITY_LIMITS.get(context.density, len(selected))
+            selected = selected[:limit]
+        elif mode_id == "security":
+            limit = SECURITY_DENSITY_LIMITS.get(context.density, len(selected))
+            selected = selected[:limit]
+        elif mode_id == "executive":
+            limit = EXECUTIVE_DENSITY_LIMITS.get(context.density, len(selected))
             selected = selected[:limit]
         return selected
 

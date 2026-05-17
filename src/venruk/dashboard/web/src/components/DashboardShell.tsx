@@ -6,6 +6,10 @@ import WidgetRenderer from "@/components/widgets/WidgetRenderer";
 import EngineeringHeroLayout, {
   splitEngineeringWidgets,
 } from "@/components/widgets/batch-a/EngineeringHeroLayout";
+import ExecutiveHeroLayout from "@/components/widgets/batch-a/ExecutiveHeroLayout";
+import SecurityHeroLayout, {
+  splitSecurityWidgets,
+} from "@/components/widgets/batch-a/SecurityHeroLayout";
 import { useWorkspaceView } from "@/lib/hooks/useWorkspaceQueries";
 import type { Density, ReportProfile, ViewKind, WidgetDTO } from "@/lib/types";
 import EmptyState from "@/vds/primitives/EmptyState";
@@ -86,11 +90,16 @@ export default function DashboardShell({ viewKind, profile, density }: Dashboard
   }
 
   const isEngineering = viewKind === "engineering";
+  const isSecurity = viewKind === "security";
+  const isExecutive = viewKind === "executive";
+
   const { heroWidgets, bodyWidgets } = isEngineering
     ? splitEngineeringWidgets(view)
-    : { heroWidgets: [], bodyWidgets: view.widgets };
+    : isSecurity
+      ? splitSecurityWidgets(view)
+      : { heroWidgets: [], bodyWidgets: view.widgets };
 
-  const gridWidgets = isEngineering ? bodyWidgets : view.widgets;
+  const gridWidgets = isEngineering || isSecurity ? bodyWidgets : isExecutive ? [] : view.widgets;
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem", width: "100%", minWidth: 0 }}>
@@ -98,17 +107,25 @@ export default function DashboardShell({ viewKind, profile, density }: Dashboard
       {isEngineering ? (
         <EngineeringHeroLayout widgets={heroWidgets} profile={profile} density={density} />
       ) : null}
-      <div className="dashboard-widget-grid">
-        {gridWidgets.map((widget, index) => (
-          <WidgetCell
-            key={`${widget.id ?? widget.type}-${index}`}
-            widget={widget}
-            profile={profile}
-            density={density}
-            index={index}
-          />
-        ))}
-      </div>
+      {isSecurity ? (
+        <SecurityHeroLayout widgets={heroWidgets} profile={profile} density={density} />
+      ) : null}
+      {isExecutive ? (
+        <ExecutiveHeroLayout widgets={view.widgets} profile={profile} density={density} />
+      ) : null}
+      {gridWidgets.length > 0 ? (
+        <div className="dashboard-widget-grid">
+          {gridWidgets.map((widget, index) => (
+            <WidgetCell
+              key={`${widget.id ?? widget.type}-${index}`}
+              widget={widget}
+              profile={profile}
+              density={density}
+              index={index}
+            />
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -30,6 +30,10 @@ CATALOG_WIDGET_SLUGS: dict[str, str] = {
     "ExploitabilityWidget": "exploitability",
     "AttackSurfaceWidget": "attack-surface",
     "ComplianceWidget": "compliance",
+    "ExecutiveSummaryWidget": "executive-summary",
+    "ExecutiveKPIStripWidget": "executive-kpi-strip",
+    "ExecutiveRiskPostureWidget": "executive-risk-posture",
+    "ExecutiveDecisionsWidget": "executive-decisions",
 }
 
 BATCH_A_ENGINEERING_ORDER: tuple[str, ...] = (
@@ -56,9 +60,26 @@ BATCH_A_SECURITY_ORDER: tuple[str, ...] = (
     "ComplianceWidget",
 )
 
+BATCH_A_EXECUTIVE_ORDER: tuple[str, ...] = (
+    "ExecutiveSummaryWidget",
+    "ExecutiveKPIStripWidget",
+    "ExecutiveRiskPostureWidget",
+    "ExecutiveDecisionsWidget",
+)
+
 
 def catalog_slug(catalog_name: str) -> str:
     return CATALOG_WIDGET_SLUGS.get(catalog_name, catalog_name)
+
+
+def _reachability_grade(reach: dict[str, Any]) -> str:
+    coverage = float(reach.get("coverage_pct", 0.0) or 0.0)
+    reachable = int(reach.get("reachable_findings", 0) or 0)
+    if reachable > 0 and coverage >= 50:
+        return "high"
+    if reachable > 0:
+        return "medium"
+    return "low"
 
 
 def _indicator_strip(projection: EngineeringProjection) -> list[dict[str, Any]]:
@@ -221,6 +242,74 @@ def build_engineering_widgets_from_projection(
     )
 
 
+def _executive_headline(projection: EngineeringProjection) -> str:
+    ctx = projection.workspace
+    exec_sum = projection.intelligence.recommendations.get("executive_summary", {})
+    grade = ctx.grade
+    blocked = ctx.blocked_recommendations
+    if blocked:
+        return f"Release posture requires attention — {blocked} blocked item(s)"
+    return exec_sum.get("headline") or f"Engineering health grade {grade} — overall score {ctx.overall_score:.0f}"
+
+
+def build_executive_widgets_from_projection(
+    projection: EngineeringProjection,
+) -> tuple[WidgetDTO, ...]:
+    """Executive mode — business language, no CVE jargon (Face S6)."""
+    ctx = projection.workspace
+    risk = projection.intelligence.risk
+    reach = risk.get("reachability_summary", {})
+    decisions = list(ctx.decision_items[:3])
+    momentum = projection.intelligence.engineering.get("engineering_momentum", {})
+
+    return (
+        WidgetDTO(
+            WidgetType.SUMMARY,
+            "executive-summary",
+            {
+                "dto_type": "ExecutiveSummaryDTO",
+                "headline": _executive_headline(projection),
+                "body": [
+                    f"{ctx.finding_count} open issues across the repository.",
+                    f"Health: {ctx.health_status.replace('_', ' ')} · readiness {ctx.risk_classification}.",
+                ],
+            },
+        ),
+        WidgetDTO(
+            WidgetType.KPI,
+            "executive-kpi-strip",
+            {
+                "dto_type": "ExecutiveKPIStripDTO",
+                "grade": ctx.grade,
+                "score": ctx.overall_score,
+                "health_status": ctx.health_status,
+                "blocked_items": ctx.blocked_recommendations,
+                "approval_required": ctx.approval_required,
+            },
+        ),
+        WidgetDTO(
+            WidgetType.RISK,
+            "executive-risk-posture",
+            {
+                "dto_type": "ExecutiveRiskPostureDTO",
+                "classification": ctx.risk_classification,
+                "reachable_issues": reach.get("reachable_findings", 0),
+                "total_issues": ctx.finding_count,
+                "trend": momentum.get("trend", "stable"),
+            },
+        ),
+        WidgetDTO(
+            WidgetType.RECOMMENDATION,
+            "executive-decisions",
+            {
+                "dto_type": "ExecutiveDecisionsDTO",
+                "items": decisions,
+                "count": len(decisions),
+            },
+        ),
+    )
+
+
 def build_security_widgets_from_projection(
     projection: EngineeringProjection,
 ) -> tuple[WidgetDTO, ...]:
@@ -247,6 +336,7 @@ def build_security_widgets_from_projection(
             "security-reachability",
             {
                 "dto_type": "ReachabilityDTO",
+                "grade": _reachability_grade(reach),
                 **reach,
             },
         ),
@@ -327,3 +417,12 @@ def build_security_widgets(
     from venruk.projections.engineering_projection import build_engineering_projection
 
     return build_security_widgets_from_projection(build_engineering_projection(ws, intel))
+
+
+def build_executive_widgets(
+    ws: EngineeringWorkspace,
+    intel: IntelligenceBundle,
+) -> tuple[WidgetDTO, ...]:
+    from venruk.projections.engineering_projection import build_engineering_projection
+
+    return build_executive_widgets_from_projection(build_engineering_projection(ws, intel))

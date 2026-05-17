@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any
 from venruk.intelligence.services.serialization import recommendation_action_item
 from venruk.projections.batch_a import (
     build_engineering_widgets_from_projection,
+    build_executive_widgets_from_projection,
     build_security_widgets_from_projection,
 )
 from venruk.projections.engineering_projection import EngineeringProjection, build_engineering_projection
@@ -84,28 +85,13 @@ class ProjectionBuilder:
         *,
         density: Density,
     ) -> ViewDTO:
-        repo = ws.repository_summary
-        widgets = [
-            WidgetDTO(WidgetType.KPI, "cto_score", {"score": repo.overall_score, "grade": repo.grade}),
-            WidgetDTO(WidgetType.KPI, "health_status", {"status": ws.health.status}),
-            WidgetDTO(WidgetType.RISK, "risk", {"classification": ws.health.risk_classification}),
-        ]
-        if ws.portfolio:
-            widgets.append(
-                WidgetDTO(
-                    WidgetType.SUMMARY,
-                    "portfolio",
-                    {
-                        "total_repositories": ws.portfolio.total_repositories,
-                        "active": ws.portfolio.active_repositories,
-                    },
-                )
-            )
-        if ws.fleet:
-            widgets.append(
-                WidgetDTO(WidgetType.KPI, "fleet_size", {"repositories": ws.fleet.repository_count})
-            )
-        return ViewDTO(ViewKind.EXECUTIVE, "Executive Dashboard", tuple(widgets), density.value)
+        projection = self.build_projection(ws, intel)
+        return ViewDTO(
+            ViewKind.EXECUTIVE,
+            "Executive Dashboard",
+            build_executive_widgets_from_projection(projection),
+            density.value,
+        )
 
     def _engineering(
         self, ws: EngineeringWorkspace, intel: IntelligenceBundle, *, density: Density
