@@ -27,6 +27,11 @@ function DecisionQueueWidget({ dto, profile }: BatchAWidgetProps<DecisionQueueDT
               <SeverityBadge severity={displayEnum(item.severity, "medium")} />
               <span className="text-xs text-muted">Effort {displayEnum(item.effort_band)}</span>
             </div>
+            {profile === "developer" && item.command ? (
+              <code className="text-xs" style={{ display: "block", marginTop: "0.5rem", opacity: 0.9 }}>
+                {String(item.command)}
+              </code>
+            ) : null}
           </>
         )}
       />

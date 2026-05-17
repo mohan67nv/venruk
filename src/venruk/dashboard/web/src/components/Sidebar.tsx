@@ -27,16 +27,16 @@ export default function Sidebar({
   onDensityChange,
 }: SidebarProps) {
   return (
-    <aside
-      style={{
-        width: "260px",
-        borderRight: "1px solid var(--border-default)",
-        padding: "1.5rem",
-        display: "flex",
-        flexDirection: "column",
-      }}
-    >
-      <div className="flex items-center gap-2" style={{ marginBottom: "2rem" }}>
+    <>
+      <div
+        style={{
+          height: "100%",
+          display: "flex",
+          flexDirection: "column",
+          minHeight: 0,
+        }}
+      >
+      <div className="flex items-center gap-2" style={{ padding: "1.5rem 1.5rem 0", flexShrink: 0 }}>
         <div
           style={{
             width: "32px",
@@ -55,7 +55,17 @@ export default function Sidebar({
         <span className="font-bold text-lg">Venruk</span>
       </div>
 
-      <nav style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+      <nav
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          gap: "0.5rem",
+          padding: "1.5rem",
+          flex: 1,
+          overflowY: "auto",
+          minHeight: 0,
+        }}
+      >
         {modes.map((mode) => (
           <SidebarLink
             key={mode.modeId}
@@ -69,11 +79,12 @@ export default function Sidebar({
 
       <div
         style={{
-          marginTop: "auto",
+          flexShrink: 0,
           display: "flex",
           flexDirection: "column",
           gap: "0.75rem",
-          paddingTop: "1.5rem",
+          padding: "1rem 1.5rem 1.5rem",
+          borderTop: "1px solid var(--border-default)",
         }}
       >
         <label className="text-xs text-muted">
@@ -104,7 +115,8 @@ export default function Sidebar({
           </select>
         </label>
       </div>
-    </aside>
+      </div>
+    </>
   );
 }
 

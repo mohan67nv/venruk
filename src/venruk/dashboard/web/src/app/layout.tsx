@@ -19,7 +19,7 @@ export default function RootLayout({
     <html lang="en">
       <body className={inter.className}>
         <QueryProvider>
-          <div className="flex min-h-screen">{children}</div>
+          <div className="workspace-root">{children}</div>
         </QueryProvider>
       </body>
     </html>

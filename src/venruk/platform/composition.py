@@ -16,6 +16,13 @@ from venruk.projections.batch_a import (
     catalog_slug,
 )
 
+# Engineering mode widget counts per density (Face S5 — agreement §profile/density).
+ENGINEERING_DENSITY_LIMITS: dict[Density, int] = {
+    Density.SUMMARY: 4,
+    Density.STANDARD: 8,
+    Density.FORENSIC: len(BATCH_A_ENGINEERING_ORDER),
+}
+
 LEGACY_WIDGET_ALIASES: dict[str, str] = {
     "ExecutiveSummaryWidget": "portfolio",
     "KPIWidget": "cto_score",
@@ -170,6 +177,9 @@ class StaticModeComposition:
             widget = projection.get_widget(builder_id)
             if widget is not None:
                 selected.append(widget)
+        if mode_id == "engineering":
+            limit = ENGINEERING_DENSITY_LIMITS.get(context.density, len(selected))
+            selected = selected[:limit]
         return selected
 
     def compose_view(self, context: WorkspaceContext) -> ViewDTO:

@@ -10,7 +10,7 @@ from venruk.projections.batch_a import (
     BATCH_A_SECURITY_ORDER,
     CATALOG_WIDGET_SLUGS,
 )
-from venruk.projections.builder import ProjectionBuilder
+from venruk.projections.builder import Density, ProjectionBuilder
 from venruk.projections.models import ViewKind
 from venruk.projections import reset_read_model_cache
 from venruk.intelligence.services import derive_intelligence
@@ -68,7 +68,12 @@ def test_composition_selects_all_batch_a_engineering_widgets(small_repo) -> None
     ws = create_workspace(small_repo, persist=False, notify_runtime=False)
     intel = derive_intelligence(ws)
     composition = StaticModeComposition()
-    ctx = WorkspaceContext(mode_id="engineering", workspace=ws, intelligence=intel)
+    ctx = WorkspaceContext(
+        mode_id="engineering",
+        workspace=ws,
+        intelligence=intel,
+        density=Density.FORENSIC,
+    )
     selected = composition.compose(ctx)
     assert len(selected) == 10
     assert [w.id for w in selected] == [CATALOG_WIDGET_SLUGS[name] for name in BATCH_A_ENGINEERING_ORDER]

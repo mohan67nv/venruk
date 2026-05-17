@@ -1,0 +1,37 @@
+flowchart TB
+    subgraph compute["L1 Compute — frozen"]
+        SCAN["venruk scan / pipeline"]
+    end
+
+    subgraph persist["L2 Persistence"]
+        SNAP["IntelligenceSnapshot"]
+    end
+
+    subgraph workspace["L3 Workspace"]
+        WS["EngineeringWorkspace<br/>no UI"]
+    end
+
+    subgraph projection["L4–L5 Projection"]
+        PB["ProjectionBuilder"]
+        EP["EngineeringProjection SSOT"]
+    end
+
+    subgraph intel["L6 Platform Intelligence"]
+        PI["engineering · security · delivery · risk · recommendations"]
+    end
+
+    subgraph experience["L8 Experience — Face S1/S5"]
+        COMP["StaticModeComposition<br/>mode → widget list"]
+        DENS["Density filter<br/>summary 4 · standard 8 · forensic 10"]
+    end
+
+    subgraph surface["L9–L10 Surface"]
+        VD["ViewDTO"]
+        REG["Widget registry<br/>Batch A React components"]
+        UI["Next.js dashboard"]
+    end
+
+    SCAN --> SNAP --> WS --> PB --> EP
+    EP --> PI
+    EP --> COMP
+    COMP --> DENS --> VD --> REG --> UI

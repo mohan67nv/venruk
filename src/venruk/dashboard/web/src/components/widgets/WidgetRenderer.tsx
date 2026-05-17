@@ -15,6 +15,38 @@ interface WidgetRendererProps {
   density: Density;
 }
 
+function humanizeId(id: string): string {
+  return id.replace(/_/g, " ").replace(/-/g, " ");
+}
+
+function StructuredFallbackWidget({ widget }: { widget: WidgetDTO }) {
+  const id = String(widget.id ?? widget.widget_id ?? widget.type ?? "widget");
+  const title = humanizeId(id);
+  const count =
+    widget.count ??
+    widget.total ??
+    widget.total_repositories ??
+    widget.finding_count ??
+    widget.value;
+  const grade = widget.grade;
+  const status = widget.status ?? widget.classification ?? widget.health_status;
+
+  return (
+    <WidgetFrame title={title}>
+      {count !== undefined && count !== null ? (
+        <div className="text-2xl font-bold">{String(count)}</div>
+      ) : null}
+      {grade ? <div className="text-sm text-muted">Grade {String(grade)}</div> : null}
+      {status ? <div className="text-sm" style={{ marginTop: "0.5rem" }}>{String(status)}</div> : null}
+      {!count && !grade && !status ? (
+        <div className="text-sm text-muted">
+          Widget data available — Batch B/C React component coming in S7/S8.
+        </div>
+      ) : null}
+    </WidgetFrame>
+  );
+}
+
 function WidgetRenderer({ widget, profile, density }: WidgetRendererProps) {
   const batchId = resolveBatchAWidgetId(widget);
   if (batchId) {
@@ -73,18 +105,11 @@ function WidgetRenderer({ widget, profile, density }: WidgetRendererProps) {
     );
   }
 
-  return (
-    <WidgetFrame title={id.replace(/_/g, " ")}>
-      <SummaryWidget
-        title={id.replace(/_/g, " ")}
-        body={
-          <pre style={{ whiteSpace: "pre-wrap", fontSize: "0.75rem" }}>
-            {JSON.stringify({ ...widget, profile, density }, null, 2)}
-          </pre>
-        }
-      />
-    </WidgetFrame>
-  );
+  if (type === "table" || type === "portfolio" || type === "policy_results") {
+    return <StructuredFallbackWidget widget={widget} />;
+  }
+
+  return <StructuredFallbackWidget widget={widget} />;
 }
 
 export default memo(WidgetRenderer);

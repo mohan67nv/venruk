@@ -143,7 +143,9 @@ def build_engineering_projection(workspace: Any, intelligence: Any) -> Engineeri
     findings = workspace.findings
     produced_at = workspace.produced_at.isoformat() if workspace.produced_at else None
 
-    decision_items = tuple(recommendation_action_item(r) for r in workspace.recommendations[:12])
+    decision_items = tuple(
+        recommendation_action_item(r, scan_id=repo.scan_id) for r in workspace.recommendations[:12]
+    )
     dependency_count = sum(
         1 for f in findings if _finding_category(f) in {"dependency", "supply_chain"}
     )
