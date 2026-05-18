@@ -3,20 +3,14 @@ from __future__ import annotations
 
 from typing import Any
 
-from venruk.workspace.models import EngineeringWorkspace
+from venruk.intelligence.services.serialization import recommendation_action_item
 
 
-def top_recommendations(workspace: EngineeringWorkspace, *, limit: int = 5) -> list[dict[str, Any]]:
-    return [
-        {
-            "title": getattr(r, "title", str(r)),
-            "priority": getattr(r, "priority", "medium"),
-        }
-        for r in workspace.recommendations[:limit]
-    ]
+def top_recommendations(workspace: Any, *, limit: int = 5) -> list[dict[str, Any]]:
+    return [recommendation_action_item(r) for r in workspace.recommendations[:limit]]
 
 
-def reachable_finding_count(workspace: EngineeringWorkspace) -> int:
+def reachable_finding_count(workspace: Any) -> int:
     return sum(
         1
         for f in workspace.findings

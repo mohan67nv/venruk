@@ -1,0 +1,34 @@
+flowchart TB
+    subgraph controls["Sidebar controls"]
+        SEL["User selects Profile or Density"]
+    end
+
+    subgraph persist["Persistence"]
+        URL["Update URL query params"]
+        STORE["localStorage venruk.face.prefs"]
+    end
+
+    subgraph fetch["Data fetch"]
+        BFF["GET /api/workspace/view/{kind}?density="]
+        RPT["GET /api/workspace/report?profile="]
+    end
+
+    subgraph redact["Profile redaction — ScanReport + widgets"]
+        DEV["developer<br/>fix commands · full rationale · CVE IDs"]
+        LEAD["lead<br/>no fix commands · full rationale"]
+        EXEC["executive<br/>no jargon · business language · max 3 decisions"]
+        COMP["compliance<br/>audit fields · control mapping"]
+    end
+
+    subgraph density_eng["Engineering density — composition"]
+        SUM["summary → 4 hero widgets"]
+        STD["standard → 8 widgets"]
+        FOR["forensic → 10 widgets"]
+    end
+
+    SEL --> URL
+    SEL --> STORE
+    SEL --> BFF
+    SEL --> RPT
+    BFF --> density_eng
+    RPT --> redact

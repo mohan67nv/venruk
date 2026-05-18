@@ -61,6 +61,72 @@ button {
   border-radius: 12px;
 }
 
+/* Face widget shells — opaque + clipped so content never bleeds into neighbors */
+.vds-widget-frame {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+  background: var(--bg-surface);
+  contain: layout paint;
+}
+
+.dashboard-widget-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+  width: 100%;
+  align-items: stretch;
+}
+
+.dashboard-widget-cell {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.dashboard-hero-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.dashboard-hero-row > * {
+  min-width: 0;
+}
+
+.vds-scroll-panel {
+  max-height: 280px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.vds-list-item {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.02);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.vds-clamp-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.vds-truncate-path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
 .glass-header {
   background: rgba(28, 28, 28, 0.8);
   backdrop-filter: blur(16px);
@@ -118,6 +184,149 @@ button {
 
 .min-h-screen { min-height: 100vh; }
 
+/* Face workspace shell — fixed sidebar + sticky header, content scrolls */
+.workspace-root {
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.workspace-app {
+  display: flex;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  position: relative;
+}
+
+.workspace-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: var(--sidebar-width, 260px);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-default);
+  border-right: 1px solid var(--border-default);
+  transition: transform var(--transition-normal);
+  overflow: hidden;
+}
+
+.workspace-sidebar--collapsed {
+  transform: translateX(calc(-1 * var(--sidebar-width, 260px)));
+}
+
+.workspace-sidebar-edge {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 14px;
+  z-index: 45;
+}
+
+.workspace-main {
+  flex: 1;
+  margin-left: var(--sidebar-width, 260px);
+  min-width: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transition: margin-left var(--transition-normal);
+}
+
+.workspace-main--sidebar-collapsed {
+  margin-left: 0;
+}
+
+.workspace-header {
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+.workspace-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 2rem;
+  min-height: 0;
+}
+
+.workspace-sidebar-toggle {
+  position: fixed;
+  left: 0.75rem;
+  bottom: 1rem;
+  z-index: 55;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  color: var(--text-default);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  transition: left var(--transition-normal), background var(--transition-fast);
+}
+
+.workspace-sidebar-toggle--expanded {
+  /* Sit just outside the sidebar — avoids Profile/Density controls at sidebar bottom */
+  left: calc(var(--sidebar-width, 260px) + 0.75rem);
+}
+
+.workspace-sidebar-toggle:hover {
+  background: var(--bg-surface-hover);
+}
+
+.vds-chart-tooltip {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+  color: var(--text-default);
+  font-size: 0.75rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.vds-chart-tooltip-label {
+  color: var(--text-muted);
+  margin-bottom: 0.35rem;
+}
+
+.vds-chart-tooltip-row {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--text-default);
+}
+
+.vds-chart-tooltip-row strong {
+  color: var(--primary-default);
+  font-weight: 600;
+}
+
+.recharts-default-tooltip {
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-strong) !important;
+  border-radius: 8px !important;
+  color: var(--text-default) !important;
+}
+
+.recharts-tooltip-label {
+  color: var(--text-muted) !important;
+}
+
+.recharts-tooltip-item {
+  color: var(--text-default) !important;
+}
+
 /* Text utilities */
 .text-xs { font-size: 0.75rem; }
 .text-sm { font-size: 0.875rem; }
@@ -170,4 +379,28 @@ button {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--text-muted);
+}
+
+.severity-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-default);
+}
+
+.severity-critical,
+.severity-bad {
+  color: var(--danger-default);
+}
+
+.severity-warn,
+.severity-medium {
+  color: var(--warning-default);
+}
+
+.severity-good {
+  color: var(--primary-default);
 }

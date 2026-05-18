@@ -15,6 +15,7 @@ class ViewKind(str, Enum):
     REPOSITORY = "repository"
     TRENDS = "trends"
     COMPLIANCE = "compliance"
+    BENCHMARKS = "benchmarks"
     POLICY = "policy"
     PULL_REQUEST = "pull_request"
 
@@ -37,7 +38,13 @@ class WidgetDTO:
     data: dict[str, Any]
 
     def to_dict(self) -> dict[str, Any]:
-        return {"type": self.type.value, "id": self.id, **self.data}
+        return {
+            "type": self.id,
+            "id": self.id,
+            "widget_id": self.id,
+            "widget_type": self.type.value,
+            **self.data,
+        }
 
 
 @dataclass(frozen=True)
@@ -51,14 +58,23 @@ class ViewDTO:
         """Legacy dashboard-compatible shape for gradual migration."""
         legacy_widgets = []
         for w in self.widgets:
-            legacy = {"type": w.id, **w.data}
-            legacy_widgets.append(legacy)
+            payload = w.to_dict()
+            legacy_widgets.append(payload)
         return {
             "kind": self.kind.value,
             "title": self.title,
             "density": self.density,
             "widgets": legacy_widgets,
         }
+
+    def widget_index(self) -> dict[str, WidgetDTO]:
+        return {w.id: w for w in self.widgets}
+
+    def get_widget(self, widget_id: str) -> WidgetDTO | None:
+        return self.widget_index().get(widget_id)
+
+    def has_widget(self, widget_id: str) -> bool:
+        return widget_id in self.widget_index()
 
 
 # Backward-compatible alias

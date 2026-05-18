@@ -1,0 +1,23 @@
+flowchart TB
+    subgraph viewport["Browser viewport — 100vh"]
+        subgraph fixed["Fixed layer"]
+            SB["Sidebar 260px<br/>position fixed · left"]
+            TOG["Toggle ◧/☰<br/>pin vs auto-hide"]
+        end
+
+        subgraph main["Main column — margin-left 260px"]
+            HDR["Sticky header<br/>mode · profile · density"]
+            SCROLL["workspace-scroll<br/>overflow-y auto"]
+        end
+    end
+
+    subgraph behavior["Scroll behavior"]
+        PIN["Pinned default<br/>sidebar always visible"]
+        AUTO["Auto-hide mode<br/>scroll down → collapse"]
+        EDGE["Hover left 14px edge<br/>peek sidebar"]
+    end
+
+    SCROLL --> AUTO
+    TOG --> PIN
+    TOG --> AUTO
+    EDGE --> SB

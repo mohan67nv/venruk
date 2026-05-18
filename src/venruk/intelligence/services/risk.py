@@ -36,6 +36,10 @@ def derive_risk_intelligence(
         risk_delta={
             "classification": workspace.health.risk_classification,
             "risk_score": risk_score,
+            "introduced": max(0, repo.finding_count - repo.critical_count),
+            "fixed": 0,
+            "regressed": repo.critical_count,
+            "since": "last scan",
         },
         risk_trends={"series": (trend_series or {}).get("risk_score", []), "source": "trend_store"},
         top_risks={
