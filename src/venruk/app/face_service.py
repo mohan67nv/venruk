@@ -17,11 +17,17 @@ from venruk.core.config import load_config
 from venruk.core.models import ScanMode
 from venruk.intelligence.services.bundle import IntelligenceBundle, derive_intelligence
 from venruk.intelligence.trends import derive_trends
+from venruk.platform.composition import (
+    FACE_MODE_IDS,
+    PERSONA_ONLY_VIEW_KINDS,
+    StaticModeComposition,
+    WorkspaceContext,
+)
 from venruk.projections.builder import Density, ProjectionBuilder
 from venruk.projections.cache import ReadModelCache, get_read_model_cache
 from venruk.projections.models import ViewKind
 from venruk.projections.personas import PersonaKind, resolve_persona
-from venruk.workspace.diff import WorkspaceDiff, diff_snapshots
+from venruk.workspace.diff import DiffEngine, DiffResult, WorkspaceDiff
 from venruk.workspace.models import EngineeringWorkspace
 
 
@@ -33,7 +39,7 @@ class FaceBundle:
     workspace: EngineeringWorkspace
     intelligence: IntelligenceBundle
     report: ScanReport
-    diff: WorkspaceDiff | None = None
+    diff: DiffResult | None = None
 
 
 class FaceService:
@@ -97,7 +103,7 @@ class FaceService:
             tenant_id=tenant_id,
             trend_metadata=trend_metadata,
         )
-        ws_diff = diff_snapshots(previous, snapshot)
+        ws_diff = DiffEngine.compute(previous, snapshot)
 
         if persist:
             snapshot_store.save(snapshot)
@@ -209,9 +215,37 @@ class FaceService:
                 return cached
 
         intel = intelligence or derive_intelligence(workspace)
-        view = self._projection_builder.build(workspace, intel, target, density=density)
+        if target in PERSONA_ONLY_VIEW_KINDS or target.value not in FACE_MODE_IDS:
+            view = self._projection_builder.build(workspace, intel, target, density=density)
+        else:
+            composition = StaticModeComposition(self._projection_builder)
+            ctx = WorkspaceContext(
+                mode_id=target.value,
+                workspace=workspace,
+                intelligence=intel,
+                density=density,
+            )
+            view = composition.compose_view(ctx)
         self._cache.put(sid, target, view.to_dict(), density=density.value, tenant_id=tenant_id)
         return view.to_dict()
+
+    def render_pr_comment(
+        self,
+        bundle: FaceBundle,
+        *,
+        diff: DiffResult | None = None,
+        workspace_url: str | None = None,
+    ) -> str:
+        """PR markdown — DiffEngine delta + top-3 decisions."""
+        from venruk.workflow.scan_report import build_pr_surface
+
+        view = self.render_persona(bundle.workspace, PersonaKind.PR, intelligence=bundle.intelligence)
+        return build_pr_surface(
+            bundle.report,
+            diff=diff or bundle.diff,
+            view=view,
+            workspace_url=workspace_url,
+        )
 
     def export_report(
         self,

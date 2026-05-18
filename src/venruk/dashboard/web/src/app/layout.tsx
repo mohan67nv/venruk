@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
+import QueryProvider from "./providers";
 
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Venruk Dashboard",
-  description: "AI-powered Enterprise Code Review and CTO Scoring",
+  title: "Venruk — Engineering Intelligence Workspace",
+  description: "Adaptive Engineering Intelligence Workspace (Face web console)",
 };
 
 export default function RootLayout({
@@ -17,9 +18,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={inter.className}>
-        <div className="flex min-h-screen">
-          {children}
-        </div>
+        <QueryProvider>
+          <div className="workspace-root">{children}</div>
+        </QueryProvider>
       </body>
     </html>
   );

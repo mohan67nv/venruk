@@ -2,7 +2,7 @@
 import os
 from pathlib import Path
 
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, Header
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -15,7 +15,7 @@ from venruk.core.config import load_config
 from venruk.dashboard.copilot_panel import build_copilot_panel
 from venruk.dashboard.models.db import DBFinding, get_db, init_db
 from venruk.dashboard.store_sync import sync_store_to_db
-from venruk.projections.registry import get_projection_registry
+from venruk.projections.face_modes import list_face_modes
 from venruk.reports.scan_report_renderer import generate_from_scan_report
 from venruk.search import search_workspace
 from venruk.workspace import DashboardKind, list_dashboard_views, render_dashboard_view
@@ -180,12 +180,29 @@ def get_workspace(project_root: str | None = None) -> dict:
 
 
 @app.get("/api/workspace/view/{kind}")
-def get_workspace_view(kind: str, project_root: str | None = None, density: str = "standard") -> dict:
+def get_workspace_view(
+    kind: str,
+    project_root: str | None = None,
+    density: str = "standard",
+    x_venruk_density: str | None = Header(default=None, alias="X-Venruk-Density"),
+) -> dict:
     """Derived View DTO — projection plane only."""
+    from venruk.projections.builder import Density
+
     root = _project_root(project_root)
     bundle = FaceService().build(root, persist=False)
+    effective_density = x_venruk_density or density
     try:
-        view = FaceService().render_view(bundle.workspace, kind, intelligence=bundle.intelligence)
+        target_density = Density(effective_density)
+    except ValueError:
+        return {"status": "error", "message": f"Unknown density: {effective_density}"}
+    try:
+        view = FaceService().render_view(
+            bundle.workspace,
+            kind,
+            intelligence=bundle.intelligence,
+            density=target_density,
+        )
     except ValueError:
         return {"status": "error", "message": f"Unknown view kind: {kind}"}
     return {"status": "ok", "view": view}
@@ -195,13 +212,15 @@ def get_workspace_view(kind: str, project_root: str | None = None, density: str 
 def get_workspace_report(
     project_root: str | None = None,
     profile: str = "developer",
+    x_venruk_profile: str | None = Header(default=None, alias="X-Venruk-Profile"),
 ) -> dict:
     """ScanReport v1 — public contract for external surfaces."""
     root = _project_root(project_root)
+    effective_profile = x_venruk_profile or profile
     try:
-        prof = ReportProfile(profile)
+        prof = ReportProfile(effective_profile)
     except ValueError:
-        return {"status": "error", "message": f"Unknown profile: {profile}"}
+        return {"status": "error", "message": f"Unknown profile: {effective_profile}"}
     bundle = FaceService().build(root, persist=False, report_profile=prof)
     return {"status": "ok", "report": bundle.report.to_dict()}
 
@@ -253,19 +272,39 @@ def get_workspace_persona(persona: str, project_root: str | None = None) -> dict
     }
 
 
+@app.get("/api/workspace/diff")
+def get_workspace_diff(project_root: str | None = None) -> dict:
+    """DiffResult from latest persisted snapshot vs current workspace scan."""
+    from venruk.contracts.snapshot import SnapshotStore
+
+    root = _project_root(project_root)
+    store = SnapshotStore(root)
+    previous = store.load_latest()
+    bundle = FaceService().build(root, persist=False)
+    diff = DiffEngine.compute(previous, bundle.snapshot)
+    return {"status": "ok", "diff": diff.to_dict()}
+
+
+@app.get("/api/workspace/pr-comment")
+def get_workspace_pr_comment(project_root: str | None = None) -> dict:
+    """Stable PR markdown — delta-first, top-3 decisions, 60KB budget."""
+    root = _project_root(project_root)
+    bundle = FaceService().build(root, persist=False, persona="pr")
+    comment = FaceService().render_pr_comment(bundle)
+    return {
+        "status": "ok",
+        "markdown": comment,
+        "byte_length": len(comment.encode("utf-8")),
+        "diff": bundle.diff.to_dict() if bundle.diff else None,
+    }
+
+
 @app.get("/api/workspace/dashboards")
 def list_workspace_dashboards() -> dict:
-    reg = get_projection_registry()
-    tabs = []
-    for t in reg.tabs():
-        tabs.append({
-            "id": t.id,
-            "label": t.label,
-            "view_kind": t.view_kind.value,
-            "widgets": [{"type": w.widget_type.value, "id": w.builder_id} for w in reg.widgets_for_tab(t.id)],
-        })
+    modes = list_face_modes()
+    tabs = [m.to_tab_dict() for m in modes]
     return {
-        "kinds": [k.value for k in DashboardKind],
+        "kinds": [m.view_kind.value for m in modes],
         "tabs": tabs,
     }
 
