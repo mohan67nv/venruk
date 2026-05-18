@@ -2,7 +2,7 @@
 import os
 from pathlib import Path
 
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, Header
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -180,16 +180,22 @@ def get_workspace(project_root: str | None = None) -> dict:
 
 
 @app.get("/api/workspace/view/{kind}")
-def get_workspace_view(kind: str, project_root: str | None = None, density: str = "standard") -> dict:
+def get_workspace_view(
+    kind: str,
+    project_root: str | None = None,
+    density: str = "standard",
+    x_venruk_density: str | None = Header(default=None, alias="X-Venruk-Density"),
+) -> dict:
     """Derived View DTO — projection plane only."""
     from venruk.projections.builder import Density
 
     root = _project_root(project_root)
     bundle = FaceService().build(root, persist=False)
+    effective_density = x_venruk_density or density
     try:
-        target_density = Density(density)
+        target_density = Density(effective_density)
     except ValueError:
-        return {"status": "error", "message": f"Unknown density: {density}"}
+        return {"status": "error", "message": f"Unknown density: {effective_density}"}
     try:
         view = FaceService().render_view(
             bundle.workspace,
@@ -206,13 +212,15 @@ def get_workspace_view(kind: str, project_root: str | None = None, density: str 
 def get_workspace_report(
     project_root: str | None = None,
     profile: str = "developer",
+    x_venruk_profile: str | None = Header(default=None, alias="X-Venruk-Profile"),
 ) -> dict:
     """ScanReport v1 — public contract for external surfaces."""
     root = _project_root(project_root)
+    effective_profile = x_venruk_profile or profile
     try:
-        prof = ReportProfile(profile)
+        prof = ReportProfile(effective_profile)
     except ValueError:
-        return {"status": "error", "message": f"Unknown profile: {profile}"}
+        return {"status": "error", "message": f"Unknown profile: {effective_profile}"}
     bundle = FaceService().build(root, persist=False, report_profile=prof)
     return {"status": "ok", "report": bundle.report.to_dict()}
 

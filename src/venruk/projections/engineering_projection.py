@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
+from venruk.intelligence.decision_intelligence import DecisionIntelligenceEngine
 from venruk.intelligence.services.serialization import recommendation_action_item
 
 
@@ -95,6 +96,7 @@ class EngineeringProjection:
     summary: dict[str, Any]
     intelligence: PlatformIntelligenceDomains
     workspace: WorkspaceProjectionContext
+    decisions: tuple[dict[str, Any], ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -105,6 +107,7 @@ class EngineeringProjection:
             "summary": self.summary,
             "intelligence": self.intelligence.to_dict(),
             "workspace": self.workspace.to_dict(),
+            "decisions": list(self.decisions),
         }
 
 
@@ -146,6 +149,10 @@ def build_engineering_projection(workspace: Any, intelligence: Any) -> Engineeri
     decision_items = tuple(
         recommendation_action_item(r, scan_id=repo.scan_id) for r in workspace.recommendations[:12]
     )
+    comparative_decisions = tuple(
+        d.to_dict()
+        for d in DecisionIntelligenceEngine().evaluate(workspace, scan_id=repo.scan_id, limit=5)
+    )
     dependency_count = sum(
         1 for f in findings if _finding_category(f) in {"dependency", "supply_chain"}
     )
@@ -185,4 +192,5 @@ def build_engineering_projection(workspace: Any, intelligence: Any) -> Engineeri
             dependency_finding_count=dependency_count,
             secret_finding_count=secret_count,
         ),
+        decisions=comparative_decisions,
     )

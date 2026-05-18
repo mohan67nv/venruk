@@ -151,6 +151,7 @@ def build_engineering_widgets_from_projection(
     eng = projection.intelligence.engineering
     risk = projection.intelligence.risk
     decisions = list(ctx.decision_items[:5])
+    comparative = list(projection.decisions[:5])
     all_recommendations = list(ctx.decision_items)
     debt = eng.get("technical_debt_summary", {})
     momentum = eng.get("engineering_momentum", {})
@@ -181,7 +182,8 @@ def build_engineering_widgets_from_projection(
             {
                 "dto_type": "DecisionQueueDTO",
                 "items": decisions,
-                "count": len(decisions),
+                "decisions": comparative,
+                "count": len(comparative) or len(decisions),
             },
         ),
         WidgetDTO(

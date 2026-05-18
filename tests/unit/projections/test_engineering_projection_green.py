@@ -43,6 +43,7 @@ def test_build_engineering_projection_groups_intelligence(small_repo) -> None:
     assert "engineering" in projection.intelligence.to_dict()
     assert "risk" in projection.intelligence.to_dict()
     assert projection.summary["finding_count"] >= 0
+    assert "decisions" in projection.to_dict()
 
 
 def test_projection_builder_emits_engineering_projection(small_repo) -> None:

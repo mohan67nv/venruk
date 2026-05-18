@@ -1,6 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 
-import { VIEW_API_PATHS } from "@/lib/view-routes";
+import {
+  fetchWorkspaceDashboards,
+  fetchWorkspaceReport,
+  fetchWorkspaceView,
+} from "@/lib/bff-fetch";
 import type { Density, ReportProfile } from "@/lib/workspace-modes";
 import type { ScanReport, TabRegistration, ViewDTO, ViewKind } from "@/lib/types";
 
@@ -8,7 +12,7 @@ export function useWorkspaceDashboards() {
   return useQuery({
     queryKey: ["workspace", "dashboards"],
     queryFn: async (): Promise<TabRegistration[]> => {
-      const res = await fetch("/api/workspace/dashboards");
+      const res = await fetchWorkspaceDashboards();
       if (!res.ok) {
         throw new Error("Failed to load workspace modes");
       }
@@ -26,8 +30,7 @@ export function useWorkspaceView(
   return useQuery({
     queryKey: ["workspace", "view", viewKind, density],
     queryFn: async (): Promise<ViewDTO | null> => {
-      const path = VIEW_API_PATHS[viewKind];
-      const res = await fetch(`${path}?density=${encodeURIComponent(density)}`);
+      const res = await fetchWorkspaceView(viewKind, density);
       if (!res.ok) {
         throw new Error(`Failed to load view: ${viewKind}`);
       }
@@ -45,9 +48,7 @@ export function useWorkspaceReport(profile: ReportProfile, enabled = true) {
   return useQuery({
     queryKey: ["workspace", "report", profile],
     queryFn: async (): Promise<ScanReport | null> => {
-      const res = await fetch(
-        `/api/workspace/report?profile=${encodeURIComponent(profile)}`,
-      );
+      const res = await fetchWorkspaceReport(profile);
       if (!res.ok) {
         throw new Error("Failed to load ScanReport");
       }

@@ -7,7 +7,10 @@ import typer
 import uvicorn
 from rich.console import Console
 
-app = typer.Typer(help="Enterprise Dashboard commands")
+app = typer.Typer(
+    help="Enterprise Dashboard commands (default: start local Face console; use --port / -p)",
+    rich_markup_mode="rich",
+)
 console = Console()
 
 
