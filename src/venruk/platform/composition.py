@@ -12,9 +12,19 @@ from venruk.workspace.models import EngineeringWorkspace
 
 from venruk.projections.batch_a import (
     BATCH_A_ENGINEERING_ORDER,
-    BATCH_A_EXECUTIVE_ORDER,
     BATCH_A_SECURITY_ORDER,
     catalog_slug,
+)
+from venruk.projections.batch_b import (
+    BATCH_B_EXECUTIVE_ORDER,
+    BATCH_B_FLEET_ORDER,
+    BATCH_B_PLATFORM_ORDER,
+    BATCH_B_REPOSITORY_ORDER,
+)
+from venruk.projections.batch_c import (
+    BATCH_C_BENCHMARKS_ORDER,
+    BATCH_C_COMPLIANCE_ORDER,
+    BATCH_C_TRENDS_ORDER,
 )
 
 # Engineering mode widget counts per density (Face S5 — agreement §profile/density).
@@ -39,9 +49,9 @@ SECURITY_DENSITY_LIMITS: dict[Density, int] = {
 }
 
 EXECUTIVE_DENSITY_LIMITS: dict[Density, int] = {
-    Density.SUMMARY: 3,
-    Density.STANDARD: len(BATCH_A_EXECUTIVE_ORDER),
-    Density.FORENSIC: len(BATCH_A_EXECUTIVE_ORDER),
+    Density.SUMMARY: 4,
+    Density.STANDARD: len(BATCH_B_EXECUTIVE_ORDER),
+    Density.FORENSIC: len(BATCH_B_EXECUTIVE_ORDER),
 }
 
 LEGACY_WIDGET_ALIASES: dict[str, str] = {
@@ -118,50 +128,14 @@ class StaticModeComposition:
 
     MODE_CONFIGS: dict[str, tuple[str, ...]] = {
         "engineering": BATCH_A_ENGINEERING_ORDER,
-        "executive": BATCH_A_EXECUTIVE_ORDER,
+        "executive": BATCH_B_EXECUTIVE_ORDER,
         "security": BATCH_A_SECURITY_ORDER,
-        "platform": (
-            "FleetHealthWidget",
-            "PipelineHealthWidget",
-            "DeploymentHealthWidget",
-            "RepositoryRankingWidget",
-            "ComplianceWidget",
-            "PortfolioTrendWidget",
-        ),
-        "fleet": (
-            "FleetHealthWidget",
-            "RepositoryRankingWidget",
-            "PortfolioTrendWidget",
-            "BenchmarkAgainstFleetWidget",
-            "LanguageDistributionWidget",
-        ),
-        "repository": (
-            "EngineeringBriefWidget",
-            "HotspotWidget",
-            "DependencyGraphWidget",
-            "OwnershipWidget",
-            "TrendChartWidget",
-            "TechnicalDebtWidget",
-        ),
-        "compliance": (
-            "ComplianceWidget",
-            "PolicyViolationWidget",
-            "LicenseComplianceWidget",
-            "AuditTrailWidget",
-            "EvidenceTrailWidget",
-        ),
-        "trends": (
-            "TrendChartWidget",
-            "TrendSparklineWidget",
-            "MilestoneProgressWidget",
-            "VulnerabilityTrendWidget",
-            "PortfolioTrendWidget",
-        ),
-        "benchmarks": (
-            "BenchmarkWidget",
-            "BenchmarkAgainstFleetWidget",
-            "ConfidenceWidget",
-        ),
+        "platform": BATCH_B_PLATFORM_ORDER,
+        "fleet": BATCH_B_FLEET_ORDER,
+        "repository": BATCH_B_REPOSITORY_ORDER,
+        "compliance": BATCH_C_COMPLIANCE_ORDER,
+        "trends": BATCH_C_TRENDS_ORDER,
+        "benchmarks": BATCH_C_BENCHMARKS_ORDER,
     }
 
     def __init__(self, builder: ProjectionBuilder | None = None) -> None:
@@ -216,3 +190,21 @@ class StaticModeComposition:
             widgets,
             context.density.value,
         )
+
+
+class AdaptiveCompositionEngine:
+    """
+    2031 Y31 — intent-aware workspace composition (Business / Enterprise only).
+
+    Placeholder delegates to StaticModeComposition until AdaptiveCompositionEngine
+    intent routing lands in Y31.
+    """
+
+    def __init__(self, builder: ProjectionBuilder | None = None) -> None:
+        self._static = StaticModeComposition(builder)
+
+    def compose(self, context: WorkspaceContext) -> list[WidgetDTO]:
+        return self._static.compose(context)
+
+    def compose_view(self, context: WorkspaceContext) -> ViewDTO:
+        return self._static.compose_view(context)

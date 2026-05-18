@@ -12,11 +12,11 @@ from venruk.platform.composition import (
     WorkspaceContext,
 )
 from venruk.projections.batch_a import (
-    BATCH_A_EXECUTIVE_ORDER,
     BATCH_A_SECURITY_ORDER,
     catalog_slug,
     _reachability_grade,
 )
+from venruk.projections.batch_b import BATCH_B_EXECUTIVE_ORDER
 from venruk.projections.builder import Density, ProjectionBuilder
 from venruk.projections.cache import reset_read_model_cache
 from venruk.projections.models import ViewKind
@@ -70,9 +70,9 @@ def test_executive_widgets_have_dto_types_and_business_language(small_repo) -> N
 @pytest.mark.parametrize(
     ("density", "expected_max"),
     [
-        (Density.SUMMARY, 3),
-        (Density.STANDARD, len(BATCH_A_EXECUTIVE_ORDER)),
-        (Density.FORENSIC, len(BATCH_A_EXECUTIVE_ORDER)),
+        (Density.SUMMARY, 4),
+        (Density.STANDARD, len(BATCH_B_EXECUTIVE_ORDER)),
+        (Density.FORENSIC, len(BATCH_B_EXECUTIVE_ORDER)),
     ],
 )
 def test_executive_density_limits_widgets(small_repo, density: Density, expected_max: int) -> None:

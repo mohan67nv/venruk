@@ -43,6 +43,31 @@ export function displayEnum(value: unknown, fallback = "—"): string {
   return text.slice(0, 24);
 }
 
+export function StatGrid({
+  items,
+  columns = 2,
+}: {
+  items: Array<{ label: string; value: string | number }>;
+  columns?: number;
+}) {
+  return (
+    <div
+      style={{
+        display: "grid",
+        gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+        gap: "0.75rem",
+      }}
+    >
+      {items.map((item) => (
+        <div key={item.label}>
+          <div className="text-xs text-muted">{item.label}</div>
+          <div className="text-lg font-semibold">{item.value}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function PanelList({
   items,
   emptyTitle,
