@@ -404,3 +404,138 @@ button {
 .severity-good {
   color: var(--primary-default);
 }
+
+.engineering-brief-hero {
+  padding: 1.75rem 2rem;
+  margin-bottom: 0.5rem;
+  border: 0.5px solid var(--border-default);
+  border-radius: 8px;
+  background: var(--bg-surface);
+}
+
+.engineering-brief-kicker {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 0.75rem;
+}
+
+.engineering-brief-headline {
+  font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.35;
+  max-width: 52rem;
+}
+
+.engineering-brief-why {
+  margin-top: 0.75rem;
+  max-width: 48rem;
+}
+
+.engineering-brief-line {
+  max-width: 48rem;
+}
+
+.engineering-brief-next {
+  margin-top: 1.25rem;
+  padding: 1rem 1.1rem;
+  border-left: 3px solid var(--primary-default);
+  background: rgba(36, 180, 126, 0.08);
+  border-radius: 0 8px 8px 0;
+}
+
+.engineering-brief-command {
+  display: block;
+  margin-top: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.workspace-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 10vh 1rem 1rem;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.workspace-palette,
+.workspace-sheet {
+  width: min(640px, 100%);
+  padding: 1rem;
+}
+
+.workspace-palette-input {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-default);
+  color: var(--text-default);
+  font-size: 1rem;
+}
+
+.workspace-palette-list {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.workspace-palette-item {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0.85rem;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-default);
+  text-align: left;
+}
+
+.workspace-palette-item--active,
+.workspace-palette-item:hover {
+  background: var(--bg-surface-hover);
+}
+
+.workspace-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.workspace-sheet-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.workspace-shortcut-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.workspace-shortcut-table th,
+.workspace-shortcut-table td {
+  padding: 0.65rem 0.5rem;
+  border-bottom: 1px solid var(--border-default);
+  text-align: left;
+  vertical-align: top;
+}
+
+kbd {
+  display: inline-block;
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-default);
+  font-size: 0.75rem;
+}

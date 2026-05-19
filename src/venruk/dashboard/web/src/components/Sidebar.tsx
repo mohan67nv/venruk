@@ -15,6 +15,7 @@ interface SidebarProps {
   onDensityChange: (density: Density) => void;
   onCycleProfile: () => void;
   onCycleDensity: () => void;
+  onOpenCommandPalette?: () => void;
 }
 
 export default function Sidebar({
@@ -25,6 +26,7 @@ export default function Sidebar({
   onModeChange,
   onProfileChange,
   onDensityChange,
+  onOpenCommandPalette,
 }: SidebarProps) {
   return (
     <>
@@ -56,6 +58,7 @@ export default function Sidebar({
       </div>
 
       <nav
+        aria-label="Workspace modes"
         style={{
           display: "flex",
           flexDirection: "column",
@@ -114,6 +117,15 @@ export default function Sidebar({
             <option value="forensic">Forensic</option>
           </select>
         </label>
+        <button
+          type="button"
+          className="btn btn-secondary"
+          style={{ width: "100%" }}
+          aria-label="Open command palette"
+          onClick={onOpenCommandPalette}
+        >
+          Command palette ⌘K
+        </button>
       </div>
       </div>
     </>

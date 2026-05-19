@@ -30,5 +30,6 @@ tests/unit/face/test_executive_security_s6_green.py
 tests/unit/platform/test_tier_gate_green.py
 tests/unit/face/test_batch_d_s8_green.py
 tests/unit/face/test_decision_intelligence_s9_green.py
+tests/unit/face/test_face_s10_green.py
 tests/unit/face/test_batch_bc_s7_green.py
 tests/unit/cli/test_dashboard_cli_green.py
