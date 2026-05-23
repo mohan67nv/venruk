@@ -1,7 +1,21 @@
 """Recommendation DTO serialization — no workspace/projection imports."""
 from __future__ import annotations
 
+import re
 from typing import Any
+
+# Specialist source prefixes stripped from display titles
+_SPECIALIST_PREFIX_RE = re.compile(
+    r"^\[(?:Security|Dependencies|Architecture|Testing|Documentation|Performance|"
+    r"Infrastructure-as-Code|IaC)\s+Specialist\]\s*",
+    re.IGNORECASE,
+)
+
+# Verbose dependency patterns → condensed form
+_DEPENDENCY_VERBOSE_RE = re.compile(
+    r"^Remediate dependency:\s*(?:Vulnerable dependency|License issue):\s*",
+    re.IGNORECASE,
+)
 
 
 def enum_value(value: Any, *, default: str = "") -> str:
@@ -13,6 +27,16 @@ def enum_value(value: Any, *, default: str = "") -> str:
     if text.startswith("<") or "Recommendation(" in text or "GovernedRecommendation(" in text:
         return default
     return text
+
+
+def _clean_title(raw: str) -> str:
+    """Remove internal specialist prefixes and verbose boilerplate from recommendation titles."""
+    title = _SPECIALIST_PREFIX_RE.sub("", raw).strip()
+    # "Remediate dependency: Vulnerable dependency: gitpython" → "Remediate: gitpython"
+    title = _DEPENDENCY_VERBOSE_RE.sub("Remediate: ", title).strip()
+    # Trim trailing backtick-wrapped identifiers that duplicate the sentence
+    title = title.strip("`").strip()
+    return title or raw
 
 
 def _clean_rationale(governance: Any, inner: Any) -> str:
@@ -62,9 +86,10 @@ def recommendation_action_item(rec: Any, *, scan_id: str = "") -> dict[str, Any]
     inner = getattr(rec, "recommendation", rec)
     governance = getattr(rec, "governance", None)
 
-    title = getattr(inner, "title", None)
-    if not isinstance(title, str) or not title.strip():
-        title = "Recommendation"
+    raw_title = getattr(inner, "title", None)
+    if not isinstance(raw_title, str) or not raw_title.strip():
+        raw_title = "Recommendation"
+    title = _clean_title(raw_title)
 
     finding_id = getattr(inner, "finding_id", "") or ""
     recommendation_id = getattr(
