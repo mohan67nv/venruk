@@ -103,7 +103,6 @@ export default function DashboardShell({ viewKind, profile, density }: Dashboard
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem", width: "100%", minWidth: 0 }}>
-      <h2 className="text-xl font-semibold">{view.title}</h2>
       {isEngineering ? (
         <EngineeringHeroLayout widgets={heroWidgets} profile={profile} density={density} />
       ) : null}

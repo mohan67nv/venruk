@@ -270,36 +270,30 @@ export default function WorkspaceShell() {
     scanConfirmOpen,
   ]);
 
-  const showSidebar = sidebarPinned || !sidebarCollapsed;
+  const sidebarVisible = sidebarPinned || !sidebarCollapsed;
   const activeMode = getFaceMode(activeModeId) ?? DEFAULT_FACE_MODE;
 
   return (
     <div className="workspace-app">
-      {showSidebar ? (
-        <aside className="workspace-sidebar">
-          <Sidebar
-            modes={FACE_MODES}
-            activeModeId={activeModeId}
-            profile={profile}
-            density={density}
-            onModeChange={handleModeChange}
-            onProfileChange={handleProfileChange}
-            onDensityChange={handleDensityChange}
-            onCycleProfile={() => handleProfileChange(cycleValue(PROFILES, profile))}
-            onCycleDensity={() => handleDensityChange(cycleValue(DENSITIES, density))}
-            onOpenCommandPalette={() => setPaletteOpen(true)}
-          />
-        </aside>
-      ) : (
-        <div
-          className="workspace-sidebar-edge"
-          onMouseEnter={() => setSidebarCollapsed(false)}
-          aria-hidden
+      <aside
+        className={`workspace-sidebar${!sidebarVisible ? " workspace-sidebar--collapsed" : ""}`}
+        onMouseEnter={!sidebarPinned ? () => setSidebarCollapsed(false) : undefined}
+      >
+        <Sidebar
+          modes={FACE_MODES}
+          activeModeId={activeModeId}
+          profile={profile}
+          density={density}
+          onModeChange={handleModeChange}
+          onProfileChange={handleProfileChange}
+          onDensityChange={handleDensityChange}
+          onCycleProfile={() => handleProfileChange(cycleValue(PROFILES, profile))}
+          onCycleDensity={() => handleDensityChange(cycleValue(DENSITIES, density))}
         />
-      )}
+      </aside>
 
       <div
-        className={`workspace-main${showSidebar ? "" : " workspace-main--sidebar-collapsed"}`}
+        className={`workspace-main${!sidebarVisible ? " workspace-main--sidebar-collapsed" : ""}`}
       >
         <div className="workspace-header">
           <Header
@@ -326,8 +320,8 @@ export default function WorkspaceShell() {
 
       <button
         type="button"
-        className={`workspace-sidebar-toggle${showSidebar ? " workspace-sidebar-toggle--expanded" : ""}`}
-        aria-label={showSidebar ? "Unpin sidebar (auto-hide on scroll)" : "Show sidebar"}
+        className={`workspace-sidebar-toggle${sidebarVisible ? " workspace-sidebar-toggle--expanded" : ""}`}
+        aria-label={sidebarVisible ? "Unpin sidebar (auto-hide on scroll)" : "Show sidebar"}
         title={sidebarPinned ? "Auto-hide sidebar on scroll" : "Pin sidebar open"}
         onClick={() => {
           if (sidebarPinned) {
@@ -342,7 +336,7 @@ export default function WorkspaceShell() {
           }
         }}
       >
-        {showSidebar ? "◧" : "☰"}
+        {sidebarVisible ? "◧" : "☰"}
       </button>
 
       <CommandPalette open={paletteOpen} actions={paletteActions} onClose={() => setPaletteOpen(false)} />
