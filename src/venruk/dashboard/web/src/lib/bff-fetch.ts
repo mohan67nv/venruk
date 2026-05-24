@@ -50,3 +50,7 @@ export function fetchWorkspaceReport(profile: ReportProfile): Promise<Response> 
 export function fetchWorkspaceDashboards(): Promise<Response> {
   return fetch("/api/workspace/dashboards");
 }
+
+export function fetchWorkspaceMeta(): Promise<Response> {
+  return fetch("/api/workspace/meta");
+}

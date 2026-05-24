@@ -406,7 +406,7 @@ button {
 }
 
 .engineering-brief-hero {
-  padding: 1.75rem 2rem;
+  padding: 1.25rem 1.5rem;
   margin-bottom: 0.5rem;
   border: 0.5px solid var(--border-default);
   border-radius: 8px;
@@ -416,37 +416,49 @@ button {
 .engineering-brief-kicker {
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.5rem;
 }
 
 .engineering-brief-headline {
-  font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+  font-size: clamp(1.1rem, 2vw, 1.4rem);
   font-weight: 600;
   line-height: 1.35;
   max-width: 52rem;
 }
 
 .engineering-brief-why {
-  margin-top: 0.75rem;
+  margin-top: 0.5rem;
   max-width: 48rem;
 }
 
 .engineering-brief-line {
   max-width: 48rem;
+  margin-top: 0.2rem;
 }
 
 .engineering-brief-next {
-  margin-top: 1.25rem;
-  padding: 1rem 1.1rem;
+  margin-top: 0.875rem;
+  padding: 0.5rem 0.9rem;
   border-left: 3px solid var(--primary-default);
   background: rgba(36, 180, 126, 0.08);
-  border-radius: 0 8px 8px 0;
+  border-radius: 0 6px 6px 0;
+  display: flex;
+  align-items: center;
+}
+
+.engineering-brief-next-text {
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 
 .engineering-brief-command {
   display: block;
-  margin-top: 0.75rem;
-  padding: 0.5rem 0.75rem;
+  margin-top: 0.5rem;
+  padding: 0.4rem 0.75rem;
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.04);
 }

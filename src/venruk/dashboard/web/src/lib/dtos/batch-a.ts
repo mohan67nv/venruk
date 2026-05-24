@@ -49,6 +49,7 @@ export interface EngineeringBriefDTO {
   next_action?: string;
   priority_reason?: string;
   fix_command?: string;
+  kicker?: string;
   repo_id?: string;
   finding_count?: number;
   health_status?: string;
