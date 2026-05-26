@@ -129,7 +129,7 @@ export default function Header({ modeLabel, profile, density, onOpenCommandPalet
       >
         {meta?.repo_slug ? (
           <a
-            href={repoUrl ?? "#"}
+            href={repoUrl ?? `https://github.com/${meta.repo_slug}`}
             target="_blank"
             rel="noreferrer"
             style={{

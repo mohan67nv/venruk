@@ -190,9 +190,8 @@ def _engineering_brief_payload(projection: EngineeringProjection) -> dict[str, A
 
     fix_command = str(top_item.get("command") or "")
 
-    body = [why, next_action]
-    if fix_command:
-        body.append(f"Fix path: {fix_command}")
+    # body contains ONLY the supporting context lines — never next_action (it has its own bar)
+    body = [why]
 
     # Time-aware kicker — produced_at carries the hour when the projection was built.
     kicker = "Engineering brief"

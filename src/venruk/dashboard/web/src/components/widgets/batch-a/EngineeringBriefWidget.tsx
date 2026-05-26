@@ -6,10 +6,8 @@ import type { BatchAWidgetProps, EngineeringBriefDTO } from "@/lib/dtos/batch-a"
 
 function EngineeringBriefWidget({ dto, profile }: BatchAWidgetProps<EngineeringBriefDTO>) {
   const showCommand = profile === "developer" && dto.fix_command;
-  // Body: skip the next_action line (it's already in the next-action bar) and cap at 2 lines
-  const bodyLines = (dto.body ?? [])
-    .filter((line) => line && !line.startsWith("Fix path:"))
-    .slice(0, 2);
+  // body[] contains only supporting context lines (never next_action)
+  const bodyLines = (dto.body ?? []).slice(0, 2);
 
   return (
     <section

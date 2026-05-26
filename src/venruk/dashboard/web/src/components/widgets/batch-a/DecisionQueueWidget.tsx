@@ -1,12 +1,24 @@
 "use client";
 
-import React, { memo } from "react";
+import React, { memo, useMemo } from "react";
 
-import type { BatchAWidgetProps, ComparativeDecision, DecisionQueueDTO } from "@/lib/dtos/batch-a";
+import type { BatchAWidgetProps, ComparativeDecision, DecisionItem, DecisionQueueDTO } from "@/lib/dtos/batch-a";
 import SeverityBadge from "@/vds/components/SeverityBadge";
 import WidgetFrame from "@/vds/primitives/WidgetFrame";
 
 import { PanelList, displayEnum, displayTitle } from "./shared";
+
+const SEV_RANK: Record<string, number> = {
+  blocker: 0, critical: 1, high: 2, medium: 3, low: 4,
+};
+
+function sevRank(s: string | undefined): number {
+  return SEV_RANK[String(s ?? "medium").toLowerCase()] ?? 3;
+}
+
+function sortBySeverity<T extends { severity?: string }>(items: T[]): T[] {
+  return [...items].sort((a, b) => sevRank(a.severity) - sevRank(b.severity));
+}
 
 function OptionTradeoffs({ options }: { options: ComparativeDecision["options"] }) {
   return (
@@ -53,7 +65,14 @@ function OptionTradeoffs({ options }: { options: ComparativeDecision["options"] 
 }
 
 function DecisionQueueWidget({ dto, profile }: BatchAWidgetProps<DecisionQueueDTO>) {
-  const comparative = dto.decisions ?? [];
+  const comparative = useMemo(
+    () => sortBySeverity(dto.decisions ?? []) as ComparativeDecision[],
+    [dto.decisions],
+  );
+  const items = useMemo(
+    () => sortBySeverity(dto.items ?? []) as DecisionItem[],
+    [dto.items],
+  );
   const hasComparative = comparative.length > 0;
 
   return (
@@ -83,7 +102,7 @@ function DecisionQueueWidget({ dto, profile }: BatchAWidgetProps<DecisionQueueDT
         />
       ) : (
         <PanelList
-          items={dto.items}
+          items={items}
           emptyTitle="No decisions queued"
           scroll
           renderItem={(item) => (
