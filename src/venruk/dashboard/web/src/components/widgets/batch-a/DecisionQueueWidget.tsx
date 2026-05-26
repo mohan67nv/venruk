@@ -1,131 +1,530 @@
 "use client";
 
-import React, { memo, useMemo } from "react";
+import React, { memo, useMemo, useState } from "react";
 
-import type { BatchAWidgetProps, ComparativeDecision, DecisionItem, DecisionQueueDTO } from "@/lib/dtos/batch-a";
+import type {
+  BatchAWidgetProps,
+  ComparativeDecision,
+  DecisionItem,
+  DecisionQueueDTO,
+} from "@/lib/dtos/batch-a";
 import SeverityBadge from "@/vds/components/SeverityBadge";
 import WidgetFrame from "@/vds/primitives/WidgetFrame";
 
-import { PanelList, displayEnum, displayTitle } from "./shared";
+import { displayEnum, displayTitle } from "./shared";
 
 const SEV_RANK: Record<string, number> = {
-  blocker: 0, critical: 1, high: 2, medium: 3, low: 4,
+  blocker: 0,
+  critical: 1,
+  high: 2,
+  medium: 3,
+  low: 4,
 };
 
 function sevRank(s: string | undefined): number {
   return SEV_RANK[String(s ?? "medium").toLowerCase()] ?? 3;
 }
 
-function sortBySeverity<T extends { severity?: string }>(items: T[]): T[] {
-  return [...items].sort((a, b) => sevRank(a.severity) - sevRank(b.severity));
+function extractDisplayId(findingId: string | undefined): string | null {
+  if (!findingId) return null;
+  const m = findingId.match(/(CVE-\d{4}-\d+|GHSA-[a-z0-9-]+)/i);
+  if (m) return m[1].toUpperCase();
+  // Strip common verbose prefixes, return short ID
+  const stripped = findingId.replace(/^(DEP-CVE-|DEP-LIC-|CC-)/, "");
+  return stripped.length > 30 ? stripped.slice(0, 30) : stripped;
 }
 
-function OptionTradeoffs({ options }: { options: ComparativeDecision["options"] }) {
+const DEFER_OPTIONS = [
+  "Next sprint",
+  "Next release window",
+  "This module is deprecated",
+  "Accepted risk — team decision",
+  "Custom date",
+];
+
+// ─── Fix command panel ──────────────────────────────────────────────────────
+
+function FixCommandPanel({ command }: { command: string }) {
+  const [copied, setCopied] = useState(false);
+  const copy = () => {
+    void navigator.clipboard?.writeText(command);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem", marginTop: "0.5rem" }}>
-      {options.map((option) => (
-        <div
-          key={option.option_id}
-          className="glass-panel"
-          style={{
-            padding: "0.75rem",
-            borderLeft: option.recommended ? "3px solid var(--vds-accent, #3b82f6)" : "3px solid transparent",
-          }}
-        >
-          <div className="text-xs text-muted" style={{ marginBottom: "0.25rem" }}>
-            {option.label}
-            {option.recommended ? " · recommended" : null}
-          </div>
-          <div className="text-sm font-semibold vds-clamp-title">{displayTitle(option.title)}</div>
-          <dl
-            className="text-xs text-muted"
-            style={{
-              display: "grid",
-              gridTemplateColumns: "4.5rem 1fr",
-              gap: "0.25rem 0.5rem",
-              marginTop: "0.5rem",
-            }}
-          >
-            <dt>Impact</dt>
-            <dd>{option.impact}</dd>
-            <dt>Risk</dt>
-            <dd>{option.risk}</dd>
-            <dt>Cost</dt>
-            <dd>{option.cost}</dd>
-            <dt>Delay</dt>
-            <dd>{option.delay}</dd>
-          </dl>
-          <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.5rem", flexWrap: "wrap" }}>
-            <span className="text-xs text-muted">Confidence {(option.confidence * 100).toFixed(0)}%</span>
-          </div>
-        </div>
-      ))}
+    <div
+      style={{
+        marginTop: "0.6rem",
+        padding: "0.6rem 0.75rem",
+        borderRadius: "6px",
+        background: "rgba(255,255,255,0.04)",
+        display: "flex",
+        alignItems: "flex-start",
+        gap: "0.5rem",
+      }}
+    >
+      <code
+        style={{
+          flex: 1,
+          fontSize: "0.75rem",
+          fontFamily: "monospace",
+          lineHeight: 1.6,
+          color: "var(--text-default)",
+          wordBreak: "break-all",
+        }}
+      >
+        $ {command}
+      </code>
+      <button
+        type="button"
+        onClick={copy}
+        style={{
+          flexShrink: 0,
+          padding: "0.2rem 0.55rem",
+          fontSize: "0.7rem",
+          borderRadius: "4px",
+          border: "1px solid var(--border-default)",
+          background: "var(--bg-surface)",
+          color: copied ? "#1D9E75" : "var(--text-muted)",
+          cursor: "pointer",
+          transition: "color 0.15s",
+        }}
+      >
+        {copied ? "✓" : "Copy"}
+      </button>
     </div>
   );
 }
 
-function DecisionQueueWidget({ dto, profile }: BatchAWidgetProps<DecisionQueueDTO>) {
-  const comparative = useMemo(
-    () => sortBySeverity(dto.decisions ?? []) as ComparativeDecision[],
-    [dto.decisions],
-  );
-  const items = useMemo(
-    () => sortBySeverity(dto.items ?? []) as DecisionItem[],
-    [dto.items],
-  );
-  const hasComparative = comparative.length > 0;
+// ─── Defer expand panel ─────────────────────────────────────────────────────
+
+function DeferPanel({
+  deferOption,
+  onConfirm,
+  onCancel,
+}: {
+  deferOption: ComparativeDecision["options"][number] | undefined;
+  onConfirm: (until: string, reason: string) => void;
+  onCancel: () => void;
+}) {
+  const [deferUntil, setDeferUntil] = useState("Next sprint");
+  const [reason, setReason] = useState("");
+  const canConfirm = reason.trim().length > 0;
 
   return (
-    <WidgetFrame
-      title="Decision Queue"
-      subtitle={hasComparative ? `${comparative.length} decisions with tradeoffs` : `Top ${dto.count}`}
+    <div
+      style={{
+        marginTop: "0.75rem",
+        paddingTop: "0.75rem",
+        borderTop: "1px solid var(--border-default)",
+      }}
     >
-      {hasComparative ? (
-        <PanelList
-          items={comparative}
-          emptyTitle="No decisions queued"
-          scroll
-          renderItem={(raw) => {
-            const decision = raw as unknown as ComparativeDecision;
-            return (
-            <>
-              <div className="text-sm font-semibold vds-clamp-title">{displayTitle(decision.title)}</div>
-              {profile !== "executive" && decision.severity ? (
-                <div style={{ marginTop: "0.35rem" }}>
-                  <SeverityBadge severity={displayEnum(decision.severity, "medium")} />
-                </div>
-              ) : null}
-              <OptionTradeoffs options={decision.options ?? []} />
-            </>
-            );
+      {deferOption && (deferOption.risk || deferOption.delay) && (
+        <div style={{ marginBottom: "0.65rem" }}>
+          <p
+            style={{
+              fontSize: "0.7rem",
+              fontWeight: 600,
+              color: "var(--text-muted)",
+              textTransform: "uppercase",
+              letterSpacing: "0.06em",
+              margin: "0 0 0.35rem",
+            }}
+          >
+            If you defer
+          </p>
+          {deferOption.risk && (
+            <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", margin: "0 0 0.2rem" }}>
+              Risk: {deferOption.risk}
+            </p>
+          )}
+          {deferOption.delay && deferOption.delay !== "none" && (
+            <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", margin: 0 }}>
+              {deferOption.delay}
+            </p>
+          )}
+        </div>
+      )}
+
+      <label
+        style={{ display: "block", fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: "0.4rem" }}
+      >
+        Defer until
+        <select
+          value={deferUntil}
+          onChange={(e) => setDeferUntil(e.target.value)}
+          style={{
+            display: "block",
+            width: "100%",
+            marginTop: "0.25rem",
+            padding: "0.35rem 0.5rem",
+            fontSize: "0.8rem",
+            borderRadius: "6px",
+            border: "1px solid var(--border-default)",
+            background: "var(--bg-surface)",
+            color: "var(--text-default)",
+          }}
+        >
+          {DEFER_OPTIONS.map((opt) => (
+            <option key={opt} value={opt}>
+              {opt}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <label
+        style={{
+          display: "block",
+          fontSize: "0.75rem",
+          color: "var(--text-muted)",
+          marginTop: "0.5rem",
+        }}
+      >
+        Reason <span style={{ color: "#E24B4A" }}>*</span>
+        <input
+          type="text"
+          placeholder="Required for audit trail"
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+          style={{
+            display: "block",
+            width: "100%",
+            marginTop: "0.25rem",
+            padding: "0.35rem 0.5rem",
+            fontSize: "0.8rem",
+            borderRadius: "6px",
+            border: "1px solid var(--border-default)",
+            background: "var(--bg-surface)",
+            color: "var(--text-default)",
+            boxSizing: "border-box",
+            outline: "none",
           }}
         />
-      ) : (
-        <PanelList
-          items={items}
-          emptyTitle="No decisions queued"
-          scroll
-          renderItem={(item) => (
+      </label>
+
+      <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.65rem" }}>
+        <button
+          type="button"
+          disabled={!canConfirm}
+          onClick={() => onConfirm(deferUntil, reason)}
+          style={{
+            flex: 1,
+            padding: "0.4rem",
+            fontSize: "0.8rem",
+            fontWeight: 500,
+            borderRadius: "6px",
+            border: "none",
+            background: canConfirm ? "var(--primary-default)" : "var(--border-default)",
+            color: canConfirm ? "#fff" : "var(--text-muted)",
+            cursor: canConfirm ? "pointer" : "not-allowed",
+            transition: "background 0.15s",
+          }}
+        >
+          Confirm defer
+        </button>
+        <button
+          type="button"
+          onClick={onCancel}
+          style={{
+            padding: "0.4rem 0.75rem",
+            fontSize: "0.8rem",
+            borderRadius: "6px",
+            border: "1px solid var(--border-default)",
+            background: "transparent",
+            color: "var(--text-muted)",
+            cursor: "pointer",
+          }}
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ─── Single decision card ────────────────────────────────────────────────────
+
+function DecisionCard({
+  decision,
+  scanId,
+  profile,
+}: {
+  decision: ComparativeDecision;
+  scanId: string | undefined;
+  profile: string;
+}) {
+  const [mode, setMode] = useState<"default" | "fix" | "defer">("default");
+
+  const fixOption = decision.options.find((o) => o.recommended) ?? decision.options[0];
+  const deferOption = decision.options.find((o) => !o.recommended) ?? decision.options[1];
+
+  const displayId = extractDisplayId(decision.finding_id);
+  const command =
+    decision.command ??
+    (scanId && decision.finding_id
+      ? `venruk fix --scan ${scanId} --finding ${decision.finding_id}`
+      : "");
+
+  const impact = fixOption?.impact ?? "";
+  const cost = fixOption?.cost ?? "—";
+  const confidence = fixOption ? `${(fixOption.confidence * 100).toFixed(0)}%` : "—";
+
+  return (
+    <article
+      style={{
+        padding: "0.875rem 1rem",
+        borderRadius: "8px",
+        border: "1px solid var(--border-default)",
+        background: "var(--bg-surface)",
+      }}
+    >
+      {/* Row 1: severity badge + title */}
+      <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
+        <SeverityBadge severity={displayEnum(decision.severity, "medium")} />
+        <span style={{ fontWeight: 600, fontSize: "0.875rem", lineHeight: 1.3 }}>
+          {displayTitle(decision.title)}
+        </span>
+      </div>
+
+      {/* Row 2: CVE / finding ID */}
+      {displayId ? (
+        <p
+          style={{
+            fontSize: "0.72rem",
+            fontFamily: "monospace",
+            color: "var(--text-muted)",
+            margin: "0.25rem 0 0",
+          }}
+        >
+          {displayId}
+        </p>
+      ) : null}
+
+      {/* Row 3: impact */}
+      {impact ? (
+        <p style={{ fontSize: "0.8rem", color: "var(--text-default)", margin: "0.3rem 0 0" }}>
+          Impact: {impact}
+        </p>
+      ) : null}
+
+      {/* Row 4: cost + confidence */}
+      <p style={{ fontSize: "0.75rem", color: "var(--text-muted)", margin: "0.2rem 0 0" }}>
+        Cost: {cost} · Confidence: {confidence}
+      </p>
+
+      {/* Action buttons — only in default mode */}
+      {mode === "default" ? (
+        <div style={{ display: "flex", gap: "0.4rem", marginTop: "0.6rem", flexWrap: "wrap" }}>
+          <button
+            type="button"
+            onClick={() => setMode("fix")}
+            style={{
+              padding: "0.3rem 0.7rem",
+              fontSize: "0.75rem",
+              fontWeight: 600,
+              borderRadius: "6px",
+              border: "none",
+              background: "var(--primary-default)",
+              color: "#fff",
+              cursor: "pointer",
+            }}
+          >
+            Fix now ▶
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode("defer")}
+            style={{
+              padding: "0.3rem 0.7rem",
+              fontSize: "0.75rem",
+              borderRadius: "6px",
+              border: "1px solid var(--border-default)",
+              background: "transparent",
+              color: "var(--text-muted)",
+              cursor: "pointer",
+            }}
+          >
+            Defer →
+          </button>
+          {profile !== "executive" ? (
             <>
-              <div className="text-sm font-semibold vds-clamp-title">{displayTitle(item.title)}</div>
-              {profile !== "executive" && item.rationale ? (
-                <div className="text-xs text-muted vds-clamp-title" style={{ marginTop: "0.35rem" }}>
-                  {displayTitle(item.rationale, 280)}
-                </div>
-              ) : null}
-              <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.5rem", flexWrap: "wrap" }}>
-                <SeverityBadge severity={displayEnum(item.severity, "medium")} />
-                <span className="text-xs text-muted">Effort {displayEnum(item.effort_band)}</span>
-              </div>
-              {profile === "developer" && item.command ? (
-                <code className="text-xs" style={{ display: "block", marginTop: "0.5rem", opacity: 0.9 }}>
-                  {String(item.command)}
-                </code>
-              ) : null}
+              <button
+                type="button"
+                style={{
+                  padding: "0.3rem 0.7rem",
+                  fontSize: "0.75rem",
+                  borderRadius: "6px",
+                  border: "1px solid var(--border-default)",
+                  background: "transparent",
+                  color: "var(--text-muted)",
+                  cursor: "pointer",
+                }}
+              >
+                Assign
+              </button>
+              <button
+                type="button"
+                style={{
+                  padding: "0.3rem 0.7rem",
+                  fontSize: "0.75rem",
+                  borderRadius: "6px",
+                  border: "1px solid var(--border-default)",
+                  background: "transparent",
+                  color: "var(--text-muted)",
+                  cursor: "pointer",
+                }}
+              >
+                Dismiss
+              </button>
             </>
-          )}
+          ) : null}
+        </div>
+      ) : null}
+
+      {/* Fix now — expanded: inline command + copy */}
+      {mode === "fix" ? (
+        <>
+          {command ? <FixCommandPanel command={command} /> : null}
+          <button
+            type="button"
+            onClick={() => setMode("default")}
+            style={{
+              display: "inline-block",
+              marginTop: "0.5rem",
+              padding: "0.25rem 0.55rem",
+              fontSize: "0.72rem",
+              borderRadius: "6px",
+              border: "1px solid var(--border-default)",
+              background: "transparent",
+              color: "var(--text-muted)",
+              cursor: "pointer",
+            }}
+          >
+            ✕ Close
+          </button>
+        </>
+      ) : null}
+
+      {/* Defer — expanded inline */}
+      {mode === "defer" ? (
+        <DeferPanel
+          deferOption={deferOption}
+          onConfirm={(_until, _reason) => {
+            // Foundation scope: write to audit store
+            setMode("default");
+          }}
+          onCancel={() => setMode("default")}
         />
-      )}
+      ) : null}
+    </article>
+  );
+}
+
+// ─── Simple item card (non-comparative fallback) ─────────────────────────────
+
+function SimpleItemCard({ item }: { item: DecisionItem }) {
+  return (
+    <article
+      style={{
+        padding: "0.875rem 1rem",
+        borderRadius: "8px",
+        border: "1px solid var(--border-default)",
+        background: "var(--bg-surface)",
+      }}
+    >
+      <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
+        <SeverityBadge severity={displayEnum(item.severity, "medium")} />
+        <span style={{ fontWeight: 600, fontSize: "0.875rem" }}>{displayTitle(item.title)}</span>
+      </div>
+      {item.rationale ? (
+        <p style={{ fontSize: "0.75rem", color: "var(--text-muted)", margin: "0.3rem 0 0" }}>
+          {displayTitle(item.rationale, 160)}
+        </p>
+      ) : null}
+      <p style={{ fontSize: "0.75rem", color: "var(--text-muted)", margin: "0.2rem 0 0" }}>
+        Effort {displayEnum(item.effort_band)} · Confidence{" "}
+        {item.confidence ? `${(Number(item.confidence) * 100).toFixed(0)}%` : "—"}
+      </p>
+      {item.command ? (
+        <code
+          style={{
+            display: "block",
+            marginTop: "0.4rem",
+            fontSize: "0.72rem",
+            fontFamily: "monospace",
+            color: "var(--text-muted)",
+          }}
+        >
+          $ {item.command}
+        </code>
+      ) : null}
+    </article>
+  );
+}
+
+// ─── Widget ──────────────────────────────────────────────────────────────────
+
+const VISIBLE_MAX = 5;
+
+function DecisionQueueWidget({ dto, profile }: BatchAWidgetProps<DecisionQueueDTO>) {
+  const sortedComparative = useMemo(
+    () =>
+      [...(dto.decisions ?? [])].sort((a, b) => {
+        const rankDiff = sevRank(a.severity) - sevRank(b.severity);
+        if (rankDiff !== 0) return rankDiff;
+        return 0; // same severity: keep insertion order (backend already ordered)
+      }) as ComparativeDecision[],
+    [dto.decisions],
+  );
+
+  const sortedItems = useMemo(
+    () =>
+      [...(dto.items ?? [])].sort(
+        (a, b) => sevRank(a.severity) - sevRank(b.severity),
+      ) as DecisionItem[],
+    [dto.items],
+  );
+
+  const hasComparative = sortedComparative.length > 0;
+  const totalCount = hasComparative ? sortedComparative.length : sortedItems.length;
+  const visible = hasComparative
+    ? sortedComparative.slice(0, VISIBLE_MAX)
+    : sortedItems.slice(0, VISIBLE_MAX);
+
+  const subtitle = `${Math.min(VISIBLE_MAX, totalCount)} of ${totalCount} decision${totalCount === 1 ? "" : "s"}`;
+  const scanId = dto.scan_id;
+
+  return (
+    <WidgetFrame title="Decision Queue" subtitle={subtitle}>
+      <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+        {hasComparative
+          ? (visible as ComparativeDecision[]).map((decision) => (
+              <DecisionCard
+                key={decision.decision_id}
+                decision={decision}
+                scanId={scanId}
+                profile={profile ?? "developer"}
+              />
+            ))
+          : (visible as DecisionItem[]).map((item, idx) => (
+              <SimpleItemCard key={idx} item={item} />
+            ))}
+
+        {totalCount > VISIBLE_MAX ? (
+          <p
+            style={{
+              textAlign: "center",
+              fontSize: "0.75rem",
+              color: "var(--text-muted)",
+              padding: "0.4rem 0",
+              margin: 0,
+            }}
+          >
+            +{totalCount - VISIBLE_MAX} more — use CLI or full report to view all
+          </p>
+        ) : null}
+      </div>
     </WidgetFrame>
   );
 }
