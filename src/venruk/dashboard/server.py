@@ -205,7 +205,7 @@ def get_workspace_view(
         )
     except ValueError:
         return {"status": "error", "message": f"Unknown view kind: {kind}"}
-    return {"status": "ok", "view": view}
+    return {"status": "ok", "view": view, "meta": _collect_topbar_meta(root)}
 
 
 @app.get("/api/workspace/report")
@@ -375,16 +375,15 @@ def dora_export(project_root: str | None = None, fmt: str = "json") -> dict:
 
 @app.get("/api/workspace/meta")
 def get_workspace_meta(project_root: str | None = None) -> dict:
-    """Topbar context — repo id, branch, health status, scan age, active PR.
+    """Topbar context — repo id, branch, health status, scan age, active PR."""
+    root = _project_root(project_root)
+    return {"status": "ok", **_collect_topbar_meta(root)}
 
-    Intentionally lightweight: reads git metadata and snapshot store only.
-    Never triggers a scan or workspace build.
-    """
+
+def _collect_topbar_meta(root: Path) -> dict[str, str | None]:
+    """Lightweight topbar fields — git metadata + snapshot/store, no full scan."""
     import subprocess
 
-    root = _project_root(project_root)
-
-    # Git branch (best-effort)
     branch = "main"
     try:
         result = subprocess.run(
@@ -399,7 +398,6 @@ def get_workspace_meta(project_root: str | None = None) -> dict:
     except Exception:
         pass
 
-    # Repo remote slug (best-effort)
     repo_slug = root.name
     try:
         result = subprocess.run(
@@ -413,30 +411,52 @@ def get_workspace_meta(project_root: str | None = None) -> dict:
             url = result.stdout.strip()
             for prefix in ("git@github.com:", "https://github.com/"):
                 if url.startswith(prefix):
-                    repo_slug = url[len(prefix):].rstrip(".git")
+                    repo_slug = url[len(prefix) :].rstrip(".git")
                     break
     except Exception:
         pass
 
-    # Health + last scan from snapshot store (read-only, no scan)
     health_status = "unknown"
     last_scan_at: str | None = None
     try:
         from venruk.contracts.snapshot import SnapshotStore
+
         snapshot = SnapshotStore(root).load_latest()
         if snapshot is not None:
             ws_dict = snapshot.workspace or {}
             health_status = (
                 ws_dict.get("health", {}).get("status", None)
                 or ws_dict.get("health_status", None)
-                or "unknown"
+                or health_status
             )
             last_scan_at = snapshot.produced_at.isoformat()
+            if snapshot.repo_id and "/" not in repo_slug:
+                repo_slug = snapshot.repo_id
     except Exception:
         pass
 
+    if health_status == "unknown" or last_scan_at is None:
+        try:
+            from venruk.intelligence.context import IntelligenceContextProvider
+            from venruk.store import StoreFactory
+
+            store = StoreFactory.resolve(root)
+            load = IntelligenceContextProvider(store).load_latest()
+            if load.ok and load.context is not None:
+                result = load.context.scan_result
+                ts = result.timestamp
+                last_scan_at = ts.isoformat() if hasattr(ts, "isoformat") else str(ts)
+                if health_status == "unknown":
+                    critical = sum(
+                        1
+                        for f in result.findings
+                        if str(getattr(f.severity, "value", f.severity)).lower() == "critical"
+                    )
+                    health_status = "blocked" if critical else "healthy"
+        except Exception:
+            pass
+
     return {
-        "status": "ok",
         "repo_slug": repo_slug,
         "branch": branch,
         "health_status": health_status,
