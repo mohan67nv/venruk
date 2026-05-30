@@ -96,6 +96,132 @@ button {
   min-width: 0;
 }
 
+/* Engineering hero — decision queue left, stacked widgets right */
+.dashboard-engineering-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.85fr);
+  gap: 1rem;
+  min-width: 0;
+  align-items: stretch;
+}
+
+.dashboard-engineering-hero-grid__queue {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.dashboard-engineering-hero-grid__right {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  height: 100%;
+}
+
+.dashboard-engineering-hero-grid__metrics {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem;
+  min-width: 0;
+}
+
+.dashboard-engineering-hero-grid__delta,
+.dashboard-engineering-hero-grid__debt,
+.dashboard-engineering-hero-grid__strip {
+  min-width: 0;
+}
+
+.dashboard-engineering-hero-grid__recommendations {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.dashboard-engineering-hero-grid__queue > .dashboard-widget-cell,
+.dashboard-engineering-hero-grid__delta > .dashboard-widget-cell,
+.dashboard-engineering-hero-grid__debt > .dashboard-widget-cell,
+.dashboard-engineering-hero-grid__strip > .dashboard-widget-cell,
+.dashboard-engineering-hero-grid__recommendations > .dashboard-widget-cell {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.dashboard-engineering-hero-grid__queue > .dashboard-widget-cell {
+  height: 100%;
+}
+
+.dashboard-engineering-hero-grid__queue > .dashboard-widget-cell > .vds-widget-frame {
+  flex: 1;
+  min-height: 0;
+}
+
+.dashboard-engineering-hero-grid__recommendations > .dashboard-widget-cell {
+  flex: 1;
+  min-height: 0;
+}
+
+.dashboard-engineering-hero-grid__recommendations > .dashboard-widget-cell > .vds-widget-frame {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.dashboard-engineering-hero-grid__recommendations .recommendation-list-widget {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.dashboard-engineering-hero-grid__recommendations .recommendation-list-widget > ul {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.dashboard-engineering-hero-grid__strip .indicator-strip-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.indicator-strip-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.75rem;
+}
+
+@media (max-width: 960px) {
+  .dashboard-engineering-hero-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-engineering-hero-grid__metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-engineering-hero-grid__recommendations {
+    flex: none;
+  }
+
+  .dashboard-engineering-hero-grid__recommendations .vds-scroll-panel {
+    max-height: 280px;
+  }
+}
+
+.dashboard-hero-right-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.dashboard-hero-right-stack .indicator-strip-grid {
+  grid-template-columns: 1fr 1fr;
+}
+
 .vds-scroll-panel {
   max-height: 280px;
   overflow-x: hidden;

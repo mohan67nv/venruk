@@ -222,6 +222,7 @@ def _engineering_brief_payload(projection: EngineeringProjection) -> dict[str, A
         "repo_id": projection.repo_id,
         "finding_count": ctx.finding_count,
         "health_status": ctx.health_status,
+        "last_scan_at": projection.produced_at,
         "source": brief.get("source", "deterministic-v1"),
     }
 

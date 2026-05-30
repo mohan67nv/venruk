@@ -20,6 +20,7 @@ from venruk.projections.batch_c import (
     build_compliance_widgets_from_projection,
     build_trends_widgets_from_projection,
 )
+from venruk.projections.batch_workflow import build_workflow_widgets_from_projection
 from venruk.projections.engineering_projection import EngineeringProjection, build_engineering_projection
 from venruk.projections.models import ViewDTO, ViewKind, WidgetDTO, WidgetType
 from venruk.workspace.models import (
@@ -70,6 +71,7 @@ class ProjectionBuilder:
             ViewKind.TRENDS: self._trends,
             ViewKind.BENCHMARKS: self._benchmarks,
             ViewKind.COMPLIANCE: self._compliance,
+            ViewKind.WORKFLOW: self._workflow,
             ViewKind.POLICY: self._policy,
             ViewKind.PULL_REQUEST: self._pull_request,
         }
@@ -188,6 +190,17 @@ class ProjectionBuilder:
             ViewKind.COMPLIANCE,
             "Compliance Dashboard",
             build_compliance_widgets_from_projection(projection),
+            density.value,
+        )
+
+    def _workflow(
+        self, ws: EngineeringWorkspace, intel: IntelligenceBundle, *, density: Density
+    ) -> ViewDTO:
+        projection = self.build_projection(ws, intel)
+        return ViewDTO(
+            ViewKind.WORKFLOW,
+            "Workflow Dashboard",
+            build_workflow_widgets_from_projection(projection, ws),
             density.value,
         )
 

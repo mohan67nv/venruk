@@ -34,9 +34,9 @@ def small_repo(tmp_path):
     return root
 
 
-def test_face_mode_registry_has_nine_modes() -> None:
+def test_face_mode_registry_has_ten_modes() -> None:
     modes = list_face_modes()
-    assert len(modes) == 9
+    assert len(modes) == 10
     assert [m.mode_id for m in modes] == [
         "engineering",
         "executive",
@@ -45,6 +45,7 @@ def test_face_mode_registry_has_nine_modes() -> None:
         "fleet",
         "repository",
         "compliance",
+        "workflow",
         "trends",
         "benchmarks",
     ]

@@ -9,13 +9,7 @@ import WidgetFrame from "@/vds/primitives/WidgetFrame";
 function IndicatorStripWidget({ dto }: BatchAWidgetProps<IndicatorStripDTO>) {
   return (
     <WidgetFrame title="Indicator Strip">
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
-          gap: "0.75rem",
-        }}
-      >
+      <div className="indicator-strip-grid">
         {dto.indicators.map((indicator) => (
           <div key={indicator.name} className="glass-panel" style={{ padding: "0.75rem" }} title={indicator.explanation}>
             <div className="text-xs text-muted">{indicator.name}</div>

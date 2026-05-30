@@ -8,6 +8,7 @@ export type FaceModeId =
   | "fleet"
   | "repository"
   | "compliance"
+  | "workflow"
   | "trends"
   | "benchmarks";
 
@@ -23,7 +24,7 @@ export interface FaceModeRegistration {
   order: number;
 }
 
-/** Nine static Face sidebar modes — policy/PR are persona-only (no sidebar slot). */
+/** Ten static Face sidebar modes — policy/PR are persona-only (no sidebar slot). */
 export const FACE_MODES: readonly FaceModeRegistration[] = [
   { modeId: "engineering", label: "Engineering", viewKind: "engineering", defaultProfile: "developer", defaultDensity: "standard", order: 0 },
   { modeId: "executive", label: "Executive", viewKind: "executive", defaultProfile: "executive", defaultDensity: "summary", order: 1 },
@@ -32,8 +33,9 @@ export const FACE_MODES: readonly FaceModeRegistration[] = [
   { modeId: "fleet", label: "Fleet", viewKind: "fleet", defaultProfile: "lead", defaultDensity: "standard", order: 4 },
   { modeId: "repository", label: "Repository", viewKind: "repository", defaultProfile: "developer", defaultDensity: "standard", order: 5 },
   { modeId: "compliance", label: "Compliance", viewKind: "compliance", defaultProfile: "compliance", defaultDensity: "standard", order: 6 },
-  { modeId: "trends", label: "Trends", viewKind: "trends", defaultProfile: "lead", defaultDensity: "standard", order: 7 },
-  { modeId: "benchmarks", label: "Benchmarks", viewKind: "benchmarks", defaultProfile: "developer", defaultDensity: "standard", order: 8 },
+  { modeId: "workflow", label: "Workflow", viewKind: "workflow", defaultProfile: "lead", defaultDensity: "standard", order: 7 },
+  { modeId: "trends", label: "Trends", viewKind: "trends", defaultProfile: "lead", defaultDensity: "standard", order: 8 },
+  { modeId: "benchmarks", label: "Benchmarks", viewKind: "benchmarks", defaultProfile: "developer", defaultDensity: "standard", order: 9 },
 ] as const;
 
 export const DEFAULT_FACE_MODE: FaceModeRegistration = FACE_MODES[0];

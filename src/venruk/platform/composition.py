@@ -25,6 +25,7 @@ from venruk.projections.batch_c import (
     BATCH_C_COMPLIANCE_ORDER,
     BATCH_C_TRENDS_ORDER,
 )
+from venruk.projections.batch_workflow import BATCH_WORKFLOW_ORDER
 from venruk.projections.widget_catalog import BATCH_D_BENCHMARKS_ORDER
 
 # Engineering mode widget counts per density (Face S5 — agreement §profile/density).
@@ -92,6 +93,7 @@ MODE_TO_VIEW_KIND: dict[str, ViewKind] = {
     "fleet": ViewKind.FLEET,
     "repository": ViewKind.REPOSITORY,
     "compliance": ViewKind.COMPLIANCE,
+    "workflow": ViewKind.WORKFLOW,
     "trends": ViewKind.TRENDS,
     "benchmarks": ViewKind.BENCHMARKS,
 }
@@ -134,6 +136,7 @@ class StaticModeComposition:
         "fleet": BATCH_B_FLEET_ORDER,
         "repository": BATCH_B_REPOSITORY_ORDER,
         "compliance": BATCH_C_COMPLIANCE_ORDER,
+        "workflow": BATCH_WORKFLOW_ORDER,
         "trends": BATCH_C_TRENDS_ORDER,
         "benchmarks": BATCH_D_BENCHMARKS_ORDER,
     }

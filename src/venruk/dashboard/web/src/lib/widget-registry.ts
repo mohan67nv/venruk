@@ -130,7 +130,9 @@ export const ENGINEERING_HERO_WIDGET_IDS: FaceWidgetId[] = [
   "engineering-brief",
   "decision-queue",
   "risk-delta",
+  "technical-debt",
   "indicator-strip",
+  "recommendation-list",
 ];
 
 export const SECURITY_HERO_WIDGET_IDS: FaceWidgetId[] = [
