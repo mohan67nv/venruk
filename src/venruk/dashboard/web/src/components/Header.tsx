@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 
 import type { Density, ReportProfile } from "@/lib/types";
 import { useWorkspaceTopbar } from "@/lib/hooks/useWorkspaceTopbar";
+import FreshnessBadge, { type DataFreshness } from "@/vds/components/FreshnessBadge";
 
 interface HeaderProps {
   modeLabel: string;
@@ -83,7 +84,7 @@ function HealthChip({ status }: { status: string }) {
 }
 
 export default function Header({ modeLabel, profile, density, onOpenCommandPalette }: HeaderProps) {
-  const { repoSlug, branch, healthStatus, lastScanAt, activePrUrl, isScanning, runScan } =
+  const { repoSlug, branch, healthStatus, lastScanAt, dataFreshness, activePrUrl, isScanning, runScan } =
     useWorkspaceTopbar(density);
   const lastScan = useRelativeTime(lastScanAt);
   const repoUrl = repoSlug.includes("/")
@@ -211,7 +212,14 @@ export default function Header({ modeLabel, profile, density, onOpenCommandPalet
         </button>
 
         <span style={{ color: "var(--text-muted)", fontSize: "0.75rem", whiteSpace: "nowrap" }}>
-          Last scan: {lastScan}
+          {dataFreshness ? (
+            <FreshnessBadge
+              freshness={dataFreshness as DataFreshness}
+              onScan={dataFreshness.status === "stale" ? () => void runScan() : undefined}
+            />
+          ) : (
+            <>Last scan: {lastScan}</>
+          )}
         </span>
       </div>
 

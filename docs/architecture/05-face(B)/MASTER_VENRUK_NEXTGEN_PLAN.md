@@ -223,7 +223,7 @@ flowchart LR
 # Part 1 — Venruk Face (Static Experience)
 
 **Reference:** [FINAL_VENRUK_FACE.md](./FINAL_VENRUK_FACE.md) · Session 1 of 3  
-**Outcome:** 65 React widgets · 9 static modes · `WorkspaceCompositionStrategy` · VDS · architecture CI  
+**Outcome:** 65 React widgets · 10 static modes · `WorkspaceCompositionStrategy` · VDS · architecture CI  
 **Does not touch:** Compute plane · ScanReport schema · existing BFF routes (add only with approval)
 
 ### Face — workflow moments (design north star)
@@ -258,7 +258,7 @@ flowchart LR
 | **S7**  | 3 wk     | Remaining 7 modes · widget batches B+C (~33 widgets)                                                                           | All modes routable                            |
 | **S8**  | 2 wk     | Widget batch D · 65/65 registered · ≥90% live data                                                                             | Registry complete                             |
 | **S9**  | 2 wk     | Decision Intelligence v1 · DecisionOption tradeoffs                                                                            | ≥2 options on real finding                    |
-| **S10** | 2 wk     | Face RC · laws audit · WCAG 2.2 · Lighthouse · update ARB §17                                                                  | **Face RC**                                   |
+| **S10** | 2 wk     | Face RC · laws audit · WCAG 2.2 · Lighthouse · update ARB §17                                                                  | **Face RC — complete 2026-06-29**             |
 
 
 **Face team allocation:** 4 frontend · 2 backend (projections/composition) · 1 QA · 1 architect · 1 product.

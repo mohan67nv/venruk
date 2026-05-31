@@ -179,6 +179,16 @@ def get_workspace(project_root: str | None = None) -> dict:
     return {"status": "ok", "workspace": bundle.workspace.to_dict(), "snapshot_id": bundle.snapshot.snapshot_id}
 
 
+def _unknown_view_kind_message(kind: str) -> str:
+    from venruk.platform.composition import FACE_MODE_IDS
+
+    supported = ", ".join(sorted(FACE_MODE_IDS))
+    return (
+        f"Unknown view kind: {kind}. Supported Face modes: {supported}. "
+        "Restart venruk dashboard if you recently upgraded."
+    )
+
+
 @app.get("/api/workspace/view/{kind}")
 def get_workspace_view(
     kind: str,
@@ -188,7 +198,9 @@ def get_workspace_view(
 ) -> dict:
     """Derived View DTO — projection plane only."""
     from venruk.projections.builder import Density
+    from venruk.projections.models import ViewKind
 
+    normalized_kind = kind.strip().lower()
     root = _project_root(project_root)
     bundle = FaceService().build(root, persist=False)
     effective_density = x_venruk_density or density
@@ -197,14 +209,18 @@ def get_workspace_view(
     except ValueError:
         return {"status": "error", "message": f"Unknown density: {effective_density}"}
     try:
+        target_kind = ViewKind(normalized_kind)
+    except ValueError:
+        return {"status": "error", "message": _unknown_view_kind_message(normalized_kind)}
+    try:
         view = FaceService().render_view(
             bundle.workspace,
-            kind,
+            target_kind,
             intelligence=bundle.intelligence,
             density=target_density,
         )
-    except ValueError:
-        return {"status": "error", "message": f"Unknown view kind: {kind}"}
+    except ValueError as exc:
+        return {"status": "error", "message": str(exc)}
     return {"status": "ok", "view": view, "meta": _collect_topbar_meta(root)}
 
 
@@ -380,6 +396,34 @@ def get_workspace_meta(project_root: str | None = None) -> dict:
     return {"status": "ok", **_collect_topbar_meta(root)}
 
 
+def _data_freshness(last_scan_at: str | None) -> dict[str, str | int] | None:
+    """Derive freshness badge payload from last scan timestamp."""
+    if not last_scan_at:
+        return None
+    try:
+        from datetime import datetime, timezone
+
+        ts = datetime.fromisoformat(last_scan_at.replace("Z", "+00:00"))
+        if ts.tzinfo is None:
+            ts = ts.replace(tzinfo=timezone.utc)
+        age_seconds = max(0, int((datetime.now(timezone.utc) - ts.astimezone(timezone.utc)).total_seconds()))
+    except Exception:
+        return None
+
+    if age_seconds < 3600:
+        status = "fresh"
+    elif age_seconds < 86_400:
+        status = "warn"
+    else:
+        status = "stale"
+
+    return {
+        "computed_at": last_scan_at,
+        "age_seconds": age_seconds,
+        "status": status,
+    }
+
+
 def _collect_topbar_meta(root: Path) -> dict[str, str | None]:
     """Lightweight topbar fields — git metadata + snapshot/store, no full scan."""
     import subprocess
@@ -462,6 +506,7 @@ def _collect_topbar_meta(root: Path) -> dict[str, str | None]:
         "health_status": health_status,
         "last_scan_at": last_scan_at,
         "active_pr_url": None,
+        "data_freshness": _data_freshness(last_scan_at),
     }
 
 

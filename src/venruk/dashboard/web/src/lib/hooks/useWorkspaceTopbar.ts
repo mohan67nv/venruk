@@ -5,11 +5,14 @@ import { fetchWorkspaceMeta } from "@/lib/bff-fetch";
 import { useWorkspaceView } from "@/lib/hooks/useWorkspaceQueries";
 import type { Density } from "@/lib/types";
 
+import FreshnessBadge, { type DataFreshness } from "@/vds/components/FreshnessBadge";
+
 export interface WorkspaceTopbarContext {
   repoSlug: string;
   branch: string;
   healthStatus: string;
   lastScanAt: string | null;
+  dataFreshness: DataFreshness | null;
   activePrUrl: string | null;
   isLoading: boolean;
   isScanning: boolean;
@@ -22,6 +25,7 @@ interface MetaResponse {
   health_status?: string;
   last_scan_at?: string | null;
   active_pr_url?: string | null;
+  data_freshness?: DataFreshness | null;
 }
 
 function widgetData(view: { widgets?: Array<Record<string, unknown>> } | null, id: string) {
@@ -69,6 +73,7 @@ export function useWorkspaceTopbar(density: Density): WorkspaceTopbarContext {
       branch,
       healthStatus,
       lastScanAt: meta?.last_scan_at ?? null,
+      dataFreshness: meta?.data_freshness ?? null,
       activePrUrl: meta?.active_pr_url ?? null,
     };
   }, [metaQuery.data, viewQuery.data]);

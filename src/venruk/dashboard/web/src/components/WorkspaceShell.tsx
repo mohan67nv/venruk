@@ -22,11 +22,11 @@ import {
 import { WorkspaceDensityProvider } from "@/lib/workspace-density-context";
 import {
   DEFAULT_FACE_MODE,
-  FACE_MODES,
   getFaceMode,
   isFaceModeId,
   type FaceModeId,
 } from "@/lib/workspace-modes";
+import { WorkspaceModeRegistry } from "@/lib/workspace-mode-registry";
 
 const CommandPalette = dynamic(() => import("@/components/CommandPalette"), { ssr: false });
 const ShortcutHelpSheet = dynamic(() => import("@/components/ShortcutHelpSheet"), { ssr: false });
@@ -281,7 +281,7 @@ export default function WorkspaceShell() {
         onMouseEnter={!sidebarPinned ? () => setSidebarCollapsed(false) : undefined}
       >
         <Sidebar
-          modes={FACE_MODES}
+          modes={WorkspaceModeRegistry.getSidebarModes()}
           activeModeId={activeModeId}
           profile={profile}
           density={density}

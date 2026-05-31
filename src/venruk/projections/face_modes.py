@@ -41,6 +41,8 @@ FACE_MODES: tuple[FaceModeRegistration, ...] = (
 
 
 def list_face_modes() -> tuple[FaceModeRegistration, ...]:
+    # TODO Foundation: filter available_modes from UserContext.available_modes
+    # after auth scopes are implemented. Currently returns all modes.
     return FACE_MODES
 
 

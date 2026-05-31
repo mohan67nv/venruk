@@ -70,3 +70,18 @@ def test_face_service_workflow_view_routable(small_repo) -> None:
     )
     assert view["kind"] == "workflow"
     assert len(view["widgets"]) == len(BATCH_WORKFLOW_ORDER)
+
+
+def test_workflow_view_http_endpoint(small_repo, monkeypatch) -> None:
+    from fastapi.testclient import TestClient
+
+    from venruk.dashboard import server as dashboard_server
+
+    monkeypatch.setattr(dashboard_server, "DEFAULT_PROJECT_ROOT", small_repo)
+    client = TestClient(dashboard_server.app)
+    resp = client.get("/api/workspace/view/workflow")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["status"] == "ok"
+    assert data["view"]["kind"] == "workflow"
+    assert len(data["view"]["widgets"]) == len(BATCH_WORKFLOW_ORDER)

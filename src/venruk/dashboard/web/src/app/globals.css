@@ -687,3 +687,79 @@ kbd {
   background: var(--bg-default);
   font-size: 0.75rem;
 }
+
+.sidebar-mode-icon {
+  display: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 6px;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.06);
+  flex-shrink: 0;
+}
+
+.sidebar-mode-label {
+  min-width: 0;
+}
+
+@media (max-width: 1280px) {
+  :root {
+    --sidebar-width: 72px;
+  }
+
+  .sidebar-brand-label,
+  .sidebar-mode-label,
+  .workspace-sidebar label.text-xs {
+    display: none;
+  }
+
+  .sidebar-mode-icon {
+    display: inline-flex;
+  }
+
+  .workspace-sidebar nav {
+    padding-left: 0.65rem;
+    padding-right: 0.65rem;
+  }
+
+  .sidebar-mode-link {
+    justify-content: center;
+    padding-left: 0.35rem;
+    padding-right: 0.35rem;
+  }
+
+  .workspace-topbar-center {
+    justify-content: flex-start !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .workspace-scroll {
+    padding: 1rem;
+  }
+
+  .container {
+    padding: 0 1rem;
+  }
+
+  .workspace-topbar {
+    flex-direction: column;
+    align-items: stretch !important;
+  }
+
+  .workspace-topbar-center {
+    order: 3;
+    width: 100%;
+  }
+
+  .workspace-sidebar {
+    width: min(280px, 88vw);
+  }
+
+  .workspace-sidebar--collapsed {
+    transform: translateX(calc(-1 * min(280px, 88vw)));
+  }
+}
