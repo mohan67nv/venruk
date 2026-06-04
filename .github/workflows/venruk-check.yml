@@ -19,5 +19,14 @@ jobs:
       - name: Install dependencies
         run: uv pip install -e ".[dev]"
 
+      - name: FND1 SLO definition validation
+        run: |
+          uv run python -c "
+          from venruk.platform.slo import VENRUK_SLOS, validate_slos
+          errors = validate_slos()
+          assert not errors, errors
+          print(f'OK: {len(VENRUK_SLOS)} SLOs validated')
+          "
+
       - name: Run check
         run: make check
