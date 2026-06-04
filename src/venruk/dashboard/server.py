@@ -1,5 +1,6 @@
 """Dashboard server — Intelligence Store + fleet + EngineeringWorkspace (Wave B)."""
 import os
+import time
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, Header
@@ -16,7 +17,14 @@ from venruk.dashboard.copilot_panel import build_copilot_panel
 from venruk.dashboard.models.db import DBFinding, get_db, init_db
 from venruk.dashboard.store_sync import sync_store_to_db
 from venruk.projections.face_modes import list_face_modes
-from venruk.platform.observability import diff_latency, measure_slo, pr_delivery_latency, workspace_latency
+from venruk.platform.observability import (
+    diff_latency,
+    fleet_portfolio_latency,
+    measure_slo,
+    pr_delivery_latency,
+    record_api_response,
+    record_workspace_view_duration,
+)
 from venruk.reports.scan_report_renderer import generate_from_scan_report
 from venruk.search import search_workspace
 from venruk.workspace import DashboardKind, list_dashboard_views, render_dashboard_view
@@ -35,6 +43,14 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def slo_api_observability_middleware(request, call_next):
+    response = await call_next(request)
+    record_api_response(route=request.url.path, status_code=response.status_code)
+    return response
+
 
 BASE_DIR = Path(__file__).parent
 FRONTEND_DIR = BASE_DIR / "frontend"
@@ -94,6 +110,7 @@ def sync_legacy_redirect(
 
 
 @app.get("/api/fleet")
+@measure_slo("fleet_portfolio_summary", fleet_portfolio_latency)
 def fleet_health(project_root: str | None = None) -> dict:
     """Fleet health from Gen2 public API (composition only)."""
     root = _project_root(project_root)
@@ -191,7 +208,6 @@ def _unknown_view_kind_message(kind: str) -> str:
 
 
 @app.get("/api/workspace/view/{kind}")
-@measure_slo("workspace_view_cold", workspace_latency)
 def get_workspace_view(
     kind: str,
     project_root: str | None = None,
@@ -214,8 +230,9 @@ def get_workspace_view(
         target_kind = ViewKind(normalized_kind)
     except ValueError:
         return {"status": "error", "message": _unknown_view_kind_message(normalized_kind)}
+    started = time.monotonic()
     try:
-        view = FaceService().render_view(
+        view, cache_hit = FaceService().render_view_with_cache_status(
             bundle.workspace,
             target_kind,
             intelligence=bundle.intelligence,
@@ -223,6 +240,7 @@ def get_workspace_view(
         )
     except ValueError as exc:
         return {"status": "error", "message": str(exc)}
+    record_workspace_view_duration((time.monotonic() - started) * 1000, cache_hit=cache_hit)
     return {"status": "ok", "view": view, "meta": _collect_topbar_meta(root)}
 
 

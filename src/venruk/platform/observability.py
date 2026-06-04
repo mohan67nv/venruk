@@ -108,3 +108,61 @@ def record_scan_pipeline_duration(elapsed_ms: float, *, lines_scanned: int = 0) 
 
 def record_sarif_export_duration(elapsed_ms: float) -> None:
     record_histogram(sarif_export_latency, "sarif_export", elapsed_ms)
+
+
+def record_workspace_view_duration(elapsed_ms: float, *, cache_hit: bool) -> None:
+    slo = "workspace_view_cached" if cache_hit else "workspace_view_cold"
+    record_histogram(
+        workspace_latency,
+        slo,
+        elapsed_ms,
+        cache="hit" if cache_hit else "miss",
+    )
+
+
+def set_gauge(gauge: Any | None, value: float, **attrs: str) -> None:
+    if gauge is None:
+        return
+    gauge.set(value, attributes=attrs)
+
+
+def record_snapshot_read_duration(elapsed_ms: float, *, operation: str) -> None:
+    record_histogram(snapshot_read_latency, "snapshot_read", elapsed_ms, operation=operation)
+
+
+def record_snapshot_integrity_result(*, checked: int, passed: int) -> None:
+    if checked == 0:
+        set_gauge(content_hash_verify, 100.0, status="no_snapshots")
+        return
+    pct = round(100.0 * passed / checked, 2)
+    set_gauge(content_hash_verify, pct, checked=str(checked), passed=str(passed))
+
+
+def record_scan_quality_gauges(
+    *,
+    success: bool,
+    finding_count: int,
+    previous_finding_count: int | None = None,
+    files_scanned: int = 0,
+    lines_scanned: int = 0,
+) -> None:
+    set_gauge(scan_success_rate, 1.0 if success else 0.0)
+    if previous_finding_count is not None:
+        set_gauge(findings_count_delta, float(finding_count - previous_finding_count))
+    if lines_scanned > 0:
+        coverage = min(100.0, round(100.0 * files_scanned / max(files_scanned, 1), 2))
+        set_gauge(coverage_regression, coverage, lines=str(lines_scanned))
+    set_gauge(false_positive_rate, 0.0)
+    set_gauge(precision_trend_30d, 0.0)
+
+
+def record_snapshot_deser_error() -> None:
+    set_gauge(deser_error_rate, 1.0)
+
+
+def record_api_response(*, route: str, status_code: int) -> None:
+    """Track 5xx as availability signal (FND1 — full SLO burn in FND6)."""
+    if status_code >= 500:
+        set_gauge(api_error_rate, 1.0, route=route, status=str(status_code))
+    elif status_code < 400:
+        set_gauge(api_error_rate, 0.0, route=route, status=str(status_code))

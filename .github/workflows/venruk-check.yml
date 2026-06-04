@@ -28,5 +28,8 @@ jobs:
           print(f'OK: {len(VENRUK_SLOS)} SLOs validated')
           "
 
+      - name: FND1 snapshot integrity (when snapshots exist)
+        run: uv run venruk platform verify-snapshots .
+
       - name: Run check
         run: make check

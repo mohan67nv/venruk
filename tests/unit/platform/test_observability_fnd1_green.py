@@ -2,7 +2,12 @@
 from __future__ import annotations
 
 import venruk.platform.observability as obs
-from venruk.platform.observability import measure_slo, record_scan_pipeline_duration, slo_timer
+from venruk.platform.observability import (
+    measure_slo,
+    record_scan_pipeline_duration,
+    record_workspace_view_duration,
+    slo_timer,
+)
 
 
 class _FakeHistogram:
@@ -33,6 +38,22 @@ def test_slo_timer_context_manager() -> None:
         pass
     assert hist.records[0][1]["slo"] == "diff_computation"
     assert hist.records[0][1]["route"] == "diff"
+
+
+def test_record_workspace_view_duration_tags_cache() -> None:
+    hist = _FakeHistogram()
+    import venruk.platform.observability as obs
+
+    original = obs.workspace_latency
+    obs.workspace_latency = hist
+    try:
+        record_workspace_view_duration(12.5, cache_hit=True)
+        record_workspace_view_duration(20.0, cache_hit=False)
+    finally:
+        obs.workspace_latency = original
+
+    assert hist.records[0][1]["slo"] == "workspace_view_cached"
+    assert hist.records[1][1]["slo"] == "workspace_view_cold"
 
 
 def test_record_scan_pipeline_duration_tiers() -> None:
