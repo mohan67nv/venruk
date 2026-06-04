@@ -84,7 +84,7 @@ function HealthChip({ status }: { status: string }) {
 }
 
 export default function Header({ modeLabel, profile, density, onOpenCommandPalette }: HeaderProps) {
-  const { repoSlug, branch, healthStatus, lastScanAt, dataFreshness, activePrUrl, isScanning, runScan } =
+  const { repoSlug, branch, gitCommit, healthStatus, lastScanAt, dataFreshness, activePrUrl, activePrLabel, isScanning, runScan } =
     useWorkspaceTopbar(density);
   const lastScan = useRelativeTime(lastScanAt);
   const repoUrl = repoSlug.includes("/")
@@ -171,6 +171,26 @@ export default function Header({ modeLabel, profile, density, onOpenCommandPalet
           {branch}
         </span>
 
+        {gitCommit ? (
+          <span
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              padding: "0.15rem 0.5rem",
+              borderRadius: "6px",
+              background: "var(--bg-surface)",
+              border: "1px solid var(--border-default)",
+              fontFamily: "monospace",
+              fontSize: "0.75rem",
+              color: "var(--text-muted)",
+              whiteSpace: "nowrap",
+            }}
+            title={`Commit ${gitCommit}`}
+          >
+            {gitCommit}
+          </span>
+        ) : null}
+
         {healthStatus && healthStatus !== "unknown" ? (
           <HealthChip status={healthStatus} />
         ) : null}
@@ -213,10 +233,7 @@ export default function Header({ modeLabel, profile, density, onOpenCommandPalet
 
         <span style={{ color: "var(--text-muted)", fontSize: "0.75rem", whiteSpace: "nowrap" }}>
           {dataFreshness ? (
-            <FreshnessBadge
-              freshness={dataFreshness as DataFreshness}
-              onScan={dataFreshness.status === "stale" ? () => void runScan() : undefined}
-            />
+            <FreshnessBadge freshness={dataFreshness as DataFreshness} />
           ) : (
             <>Last scan: {lastScan}</>
           )}
@@ -242,7 +259,7 @@ export default function Header({ modeLabel, profile, density, onOpenCommandPalet
             className="btn btn-secondary"
             style={{ fontSize: "0.75rem", textDecoration: "none" }}
           >
-            PR ↗
+            {activePrLabel ?? "PR ↗"}
           </a>
         ) : null}
 

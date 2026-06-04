@@ -4,16 +4,17 @@ import { useMemo, useState } from "react";
 import { fetchWorkspaceMeta } from "@/lib/bff-fetch";
 import { useWorkspaceView } from "@/lib/hooks/useWorkspaceQueries";
 import type { Density } from "@/lib/types";
-
-import FreshnessBadge, { type DataFreshness } from "@/vds/components/FreshnessBadge";
+import type { DataFreshness } from "@/vds/components/FreshnessBadge";
 
 export interface WorkspaceTopbarContext {
   repoSlug: string;
   branch: string;
+  gitCommit: string | null;
   healthStatus: string;
   lastScanAt: string | null;
   dataFreshness: DataFreshness | null;
   activePrUrl: string | null;
+  activePrLabel: string | null;
   isLoading: boolean;
   isScanning: boolean;
   runScan: () => Promise<void>;
@@ -22,9 +23,11 @@ export interface WorkspaceTopbarContext {
 interface MetaResponse {
   repo_slug?: string;
   branch?: string;
+  git_commit?: string | null;
   health_status?: string;
   last_scan_at?: string | null;
   active_pr_url?: string | null;
+  active_pr_label?: string | null;
   data_freshness?: DataFreshness | null;
 }
 
@@ -71,10 +74,12 @@ export function useWorkspaceTopbar(density: Density): WorkspaceTopbarContext {
     return {
       repoSlug,
       branch,
+      gitCommit: meta?.git_commit ?? null,
       healthStatus,
       lastScanAt: meta?.last_scan_at ?? null,
       dataFreshness: meta?.data_freshness ?? null,
       activePrUrl: meta?.active_pr_url ?? null,
+      activePrLabel: meta?.active_pr_label ?? null,
     };
   }, [metaQuery.data, viewQuery.data]);
 

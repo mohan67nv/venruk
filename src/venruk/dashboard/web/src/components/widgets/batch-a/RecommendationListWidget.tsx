@@ -2,12 +2,75 @@
 
 import React, { memo, useMemo, useState } from "react";
 
-import type { BatchAWidgetProps, RecommendationListDTO } from "@/lib/dtos/batch-a";
+import type { BatchAWidgetProps, RankedDecisionItem, RecommendationListDTO } from "@/lib/dtos/batch-a";
 import WidgetFrame from "@/vds/primitives/WidgetFrame";
 
-import { PanelList, displayEnum, displayTitle } from "./shared";
+import { PanelList, RECOMMENDATION_GROUP_LABELS, displayEnum, displayTitle } from "./shared";
 
 const PAGE_SIZE = 5;
+const GROUP_ORDER = ["quick_wins", "high_impact", "architecture", "security", "delivery"] as const;
+
+function FixCommandPanel({ command }: { command: string }) {
+  const [copied, setCopied] = useState(false);
+  const copy = () => {
+    void navigator.clipboard?.writeText(command);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+  return (
+    <div className="engineering-brief-command-row" style={{ marginTop: "0.45rem" }}>
+      <code className="engineering-brief-command">{command}</code>
+      <button type="button" className="engineering-brief-copy" onClick={copy}>
+        {copied ? "Copied" : "Copy"}
+      </button>
+    </div>
+  );
+}
+
+function RecommendationRow({
+  row,
+  scanId,
+}: {
+  row: RankedDecisionItem;
+  scanId?: string;
+}) {
+  const [showFix, setShowFix] = useState(false);
+  const command =
+    row.command ||
+    (row.finding_id ? `venruk fix${scanId ? ` --scan ${scanId}` : ""} --finding ${row.finding_id}` : "");
+
+  return (
+    <>
+      <div className="text-sm font-semibold vds-clamp-title">
+        [{row.rank ?? "—"}] {displayTitle(row.title)}
+      </div>
+      <div className="text-xs text-muted">
+        Expected savings: {row.expected_savings_hours ?? "—"} engineering hours · Confidence{" "}
+        {row.confidence ? `${Math.round(row.confidence * 100)}%` : "—"} · Effort{" "}
+        {displayEnum(row.effort_band)}
+      </div>
+      <div className="decision-action-row" style={{ marginTop: "0.45rem" }}>
+        <button
+          type="button"
+          className="decision-action-btn"
+          style={{ color: "var(--primary-default)", fontWeight: 600 }}
+          onClick={() => setShowFix((open) => !open)}
+        >
+          Fix now {showFix ? "▾" : "▶"}
+        </button>
+        <button type="button" className="decision-action-btn">
+          View evidence
+        </button>
+      </div>
+      {showFix && command ? <FixCommandPanel command={command} /> : null}
+      {showFix && !command ? (
+        <p className="text-xs text-muted" style={{ marginTop: "0.45rem" }}>
+          No fix command available for this recommendation yet.
+        </p>
+      ) : null}
+    </>
+  );
+}
 
 function RecommendationListWidget({ dto }: BatchAWidgetProps<RecommendationListDTO>) {
   const [page, setPage] = useState(0);
@@ -20,66 +83,54 @@ function RecommendationListWidget({ dto }: BatchAWidgetProps<RecommendationListD
     [items, visibleStart],
   );
 
+  const grouped = useMemo(() => {
+    const buckets = new Map<string, RankedDecisionItem[]>();
+    for (const item of visibleItems) {
+      const key = item.group ?? "high_impact";
+      const list = buckets.get(key) ?? [];
+      list.push(item);
+      buckets.set(key, list);
+    }
+    return GROUP_ORDER.filter((key) => buckets.has(key)).map((key) => ({
+      key,
+      label: RECOMMENDATION_GROUP_LABELS[key] ?? key,
+      items: buckets.get(key) ?? [],
+    }));
+  }, [visibleItems]);
+
   const subtitle =
     totalCount <= PAGE_SIZE
-      ? `${totalCount} total`
+      ? `${totalCount} ranked by ROI`
       : `${Math.min(PAGE_SIZE, totalCount - visibleStart)} of ${totalCount} recommendations`;
 
   return (
     <WidgetFrame title="Recommendations" subtitle={subtitle} className="recommendation-list-widget">
-      <PanelList
-        items={visibleItems}
-        emptyTitle="No recommendations"
-        renderItem={(item) => (
-          <>
-            <div className="text-sm font-semibold vds-clamp-title">{displayTitle(item.title)}</div>
-            <div className="text-xs text-muted">Priority {displayEnum(item.priority)}</div>
-          </>
-        )}
-      />
+      <div style={{ display: "grid", gap: "0.85rem" }}>
+        {grouped.map((group) => (
+          <section key={group.key}>
+            <div className="recommendation-group-label">{group.label}</div>
+            <PanelList
+              items={group.items}
+              emptyTitle="No recommendations"
+              renderItem={(item) => (
+                <RecommendationRow row={item as unknown as RankedDecisionItem} scanId={dto.scan_id} />
+              )}
+            />
+          </section>
+        ))}
+      </div>
       {pageCount > 1 ? (
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "0.75rem",
-            paddingTop: "0.5rem",
-            marginTop: "auto",
-          }}
-        >
-          <button
-            type="button"
-            disabled={page === 0}
-            onClick={() => setPage((current) => Math.max(0, current - 1))}
-            style={{
-              padding: "0.25rem 0.55rem",
-              fontSize: "0.72rem",
-              borderRadius: "6px",
-              border: "1px solid var(--border-default)",
-              background: "transparent",
-              color: page === 0 ? "var(--text-muted)" : "var(--text-default)",
-              cursor: page === 0 ? "not-allowed" : "pointer",
-            }}
-          >
+        <div className="recommendation-pagination">
+          <button type="button" disabled={page === 0} onClick={() => setPage((current) => Math.max(0, current - 1))}>
             ← Prev
           </button>
-          <span style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>
+          <span>
             Page {page + 1} of {pageCount}
           </span>
           <button
             type="button"
             disabled={page >= pageCount - 1}
             onClick={() => setPage((current) => Math.min(pageCount - 1, current + 1))}
-            style={{
-              padding: "0.25rem 0.55rem",
-              fontSize: "0.72rem",
-              borderRadius: "6px",
-              border: "1px solid var(--border-default)",
-              background: "transparent",
-              color: page >= pageCount - 1 ? "var(--text-muted)" : "var(--text-default)",
-              cursor: page >= pageCount - 1 ? "not-allowed" : "pointer",
-            }}
           >
             Next →
           </button>

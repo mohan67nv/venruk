@@ -21,21 +21,13 @@ const STATUS_STYLE: Record<DataFreshness["status"], { color: string; prefix: str
   stale: { color: "#E24B4A", prefix: "⛔ Very stale — " },
 };
 
-export default function FreshnessBadge({
-  freshness,
-  onScan,
-}: {
-  freshness: DataFreshness;
-  onScan?: () => void;
-}) {
+export default function FreshnessBadge({ freshness }: { freshness: DataFreshness }) {
   const age = formatAge(freshness.age_seconds);
   const cfg = STATUS_STYLE[freshness.status];
   const label =
-    freshness.status === "stale"
-      ? `${cfg.prefix}as of ${age}`
-      : freshness.status === "warn"
-        ? `${cfg.prefix}as of ${age}`
-        : `As of ${age}`;
+    freshness.status === "fresh"
+      ? `As of ${age}`
+      : `${cfg.prefix}as of ${age}`;
 
   return (
     <span
@@ -55,24 +47,6 @@ export default function FreshnessBadge({
       title={`Snapshot computed at ${freshness.computed_at}`}
     >
       {label}
-      {freshness.status === "stale" && onScan ? (
-        <button
-          type="button"
-          onClick={onScan}
-          style={{
-            border: "none",
-            background: "transparent",
-            color: cfg.color,
-            fontSize: "0.72rem",
-            fontWeight: 600,
-            cursor: "pointer",
-            padding: 0,
-            textDecoration: "underline",
-          }}
-        >
-          Scan now
-        </button>
-      ) : null}
     </span>
   );
 }
