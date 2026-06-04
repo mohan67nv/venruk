@@ -6,7 +6,9 @@ import time
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
+
+DataResidency = Literal["eu", "us", "apac", "other"]
 
 from venruk.platform import generate_id
 from venruk.platform.observability import record_snapshot_deser_error, record_snapshot_read_duration
@@ -35,6 +37,9 @@ class IntelligenceSnapshot:
     trend_metadata: dict[str, Any]
     decision_ids: tuple[str, ...] = ()
     capability_ids: tuple[str, ...] = ()
+    parent_snapshot_id: str | None = None
+    changed_paths: tuple[str, ...] | None = None
+    data_residency: DataResidency = "us"
     produced_at: datetime = field(default_factory=lambda: datetime.now(UTC))
 
     def to_dict(self) -> dict[str, Any]:
@@ -51,6 +56,9 @@ class IntelligenceSnapshot:
             "trend_metadata": self.trend_metadata,
             "decision_ids": list(self.decision_ids),
             "capability_ids": list(self.capability_ids),
+            "parent_snapshot_id": self.parent_snapshot_id,
+            "changed_paths": list(self.changed_paths) if self.changed_paths is not None else None,
+            "data_residency": self.data_residency,
             "produced_at": self.produced_at.isoformat(),
         }
 
@@ -61,6 +69,9 @@ class IntelligenceSnapshot:
         *,
         tenant_id: str = "default",
         trend_metadata: dict[str, Any] | None = None,
+        parent_snapshot_id: str | None = None,
+        changed_paths: tuple[str, ...] | None = None,
+        data_residency: DataResidency = "us",
     ) -> IntelligenceSnapshot:
         snapshot_id = generate_id("snapshot", workspace.workspace_id, workspace.content_hash)
         return cls(
@@ -80,6 +91,9 @@ class IntelligenceSnapshot:
                 "workspace_api_version": WORKSPACE_API_VERSION,
             },
             trend_metadata=trend_metadata or {},
+            parent_snapshot_id=parent_snapshot_id,
+            changed_paths=changed_paths,
+            data_residency=data_residency,
         )
 
     @classmethod
@@ -102,6 +116,13 @@ class IntelligenceSnapshot:
             trend_metadata=dict(data.get("trend_metadata", {})),
             decision_ids=tuple(str(x) for x in data.get("decision_ids", [])),
             capability_ids=tuple(str(x) for x in data.get("capability_ids", [])),
+            parent_snapshot_id=data.get("parent_snapshot_id"),
+            changed_paths=(
+                tuple(str(p) for p in data["changed_paths"])
+                if data.get("changed_paths") is not None
+                else None
+            ),
+            data_residency=str(data.get("data_residency", "us")),  # type: ignore[arg-type]
             produced_at=produced_at,
         )
 

@@ -149,6 +149,38 @@ def _finding_key(finding: Any) -> str:
     return f"{finding.rule_id}:{location.file_path}:{location.start_line}"
 
 
+def _finding_file_path(finding: Any) -> str:
+    if isinstance(finding, dict):
+        location = finding.get("location", {})
+        return str(location.get("file_path", "") or "")
+    return str(getattr(finding.location, "file_path", "") or "")
+
+
+def derive_changed_paths(
+    base: IntelligenceSnapshot | EngineeringWorkspace | None,
+    head: IntelligenceSnapshot | EngineeringWorkspace,
+) -> tuple[str, ...] | None:
+    """File paths with introduced or fixed findings vs parent snapshot."""
+    if base is None:
+        return None
+    before_findings = _findings_from_source(base)
+    after_findings = _findings_from_source(head)
+    base_map = {_finding_key(f): _finding_file_path(f) for f in before_findings}
+    head_map = {_finding_key(f): _finding_file_path(f) for f in after_findings}
+    base_keys = set(base_map)
+    head_keys = set(head_map)
+    changed: set[str] = set()
+    for key in head_keys - base_keys:
+        path = head_map[key]
+        if path:
+            changed.add(path)
+    for key in base_keys - head_keys:
+        path = base_map[key]
+        if path:
+            changed.add(path)
+    return tuple(sorted(changed)) if changed else ()
+
+
 def _finding_delta_from_findings(
     before_findings: tuple[Any, ...] | None,
     after_findings: tuple[Any, ...],
