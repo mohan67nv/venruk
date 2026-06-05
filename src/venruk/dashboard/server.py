@@ -17,8 +17,10 @@ from venruk.contracts.scan_report.v1 import ReportProfile
 from venruk.core.config import load_config
 from venruk.dashboard.copilot_panel import build_copilot_panel
 from venruk.dashboard.enterprise import install_enterprise_layer, register_admin_routes
+from venruk.dashboard.realtime import register_realtime_routes
 from venruk.dashboard.models.db import DBFinding, get_db, init_db
 from venruk.dashboard.store_sync import sync_store_to_db
+from venruk.platform.stale_data import compute_data_freshness
 from venruk.projections.face_modes import list_face_modes
 from venruk.platform.observability import (
     diff_latency,
@@ -63,6 +65,7 @@ FRONTEND_DIR.mkdir(parents=True, exist_ok=True)
 
 install_enterprise_layer(app, project_root=DEFAULT_PROJECT_ROOT)
 register_admin_routes(app, project_root=DEFAULT_PROJECT_ROOT)
+register_realtime_routes(app, default_project_root=DEFAULT_PROJECT_ROOT)
 
 
 def _project_root(project_root: str | None = None) -> Path:
@@ -247,7 +250,14 @@ def get_workspace_view(
     except ValueError as exc:
         return {"status": "error", "message": str(exc)}
     record_workspace_view_duration((time.monotonic() - started) * 1000, cache_hit=cache_hit)
-    return {"status": "ok", "view": view, "meta": _collect_topbar_meta(root)}
+    meta = _collect_topbar_meta(root)
+    freshness = meta.get("data_freshness") or compute_data_freshness(meta.get("last_scan_at"))
+    return {
+        "status": "ok",
+        "view": view,
+        "meta": meta,
+        "data_freshness": freshness,
+    }
 
 
 @app.get("/api/workspace/report")
@@ -330,12 +340,26 @@ def get_workspace_persona(persona: str, project_root: str | None = None) -> dict
 
 @app.get("/api/workspace/diff")
 @measure_slo("diff_computation", diff_latency)
-def get_workspace_diff(project_root: str | None = None) -> dict:
-    """DiffResult from latest persisted snapshot vs current workspace scan."""
+def get_workspace_diff(
+    project_root: str | None = None,
+    base: str | None = None,
+    head: str | None = None,
+) -> dict:
+    """DiffResult — latest vs current, or explicit base/head snapshot ids."""
     from venruk.contracts.snapshot import SnapshotStore
 
     root = _project_root(project_root)
     store = SnapshotStore(root)
+    if base or head:
+        previous = store.load(base) if base else None
+        current = store.load(head) if head else store.load_latest()
+        if current is None:
+            return {"status": "error", "message": "Head snapshot not found"}
+        bundle = FaceService().build(root, persist=False)
+        head_snap = current if head else bundle.snapshot
+        diff = DiffEngine.compute(previous, head_snap)
+        return {"status": "ok", "diff": diff.to_dict()}
+
     previous = store.load_latest()
     bundle = FaceService().build(root, persist=False)
     diff = DiffEngine.compute(previous, bundle.snapshot)
