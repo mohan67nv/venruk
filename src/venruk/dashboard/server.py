@@ -5,15 +5,18 @@ from pathlib import Path
 
 from fastapi import Depends, FastAPI, Header
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from venruk.app.face_service import FaceService
 from venruk.app.workspace_service import WorkspaceService
+from venruk.compliance.export import build_compliance_export, validate_compliance_export
 from venruk.contracts.scan_report.v1 import ReportProfile
 from venruk.core.config import load_config
 from venruk.dashboard.copilot_panel import build_copilot_panel
+from venruk.dashboard.enterprise import install_enterprise_layer, register_admin_routes
 from venruk.dashboard.models.db import DBFinding, get_db, init_db
 from venruk.dashboard.store_sync import sync_store_to_db
 from venruk.projections.face_modes import list_face_modes
@@ -57,6 +60,9 @@ FRONTEND_DIR = BASE_DIR / "frontend"
 DEFAULT_PROJECT_ROOT = Path(os.environ.get("VENRUK_PROJECT_ROOT", os.getcwd())).resolve()
 
 FRONTEND_DIR.mkdir(parents=True, exist_ok=True)
+
+install_enterprise_layer(app, project_root=DEFAULT_PROJECT_ROOT)
+register_admin_routes(app, project_root=DEFAULT_PROJECT_ROOT)
 
 
 def _project_root(project_root: str | None = None) -> Path:
@@ -249,16 +255,30 @@ def get_workspace_report(
     project_root: str | None = None,
     profile: str = "developer",
     x_venruk_profile: str | None = Header(default=None, alias="X-Venruk-Profile"),
-) -> dict:
+) -> JSONResponse:
     """ScanReport v1 — public contract for external surfaces."""
     root = _project_root(project_root)
     effective_profile = x_venruk_profile or profile
     try:
         prof = ReportProfile(effective_profile)
     except ValueError:
-        return {"status": "error", "message": f"Unknown profile: {effective_profile}"}
+        return JSONResponse({"status": "error", "message": f"Unknown profile: {effective_profile}"})
     bundle = FaceService().build(root, persist=False, report_profile=prof)
-    return {"status": "ok", "report": bundle.report.to_dict()}
+    report_dict = bundle.report.to_dict()
+    if prof == ReportProfile.COMPLIANCE:
+        report_dict = build_compliance_export(
+            bundle.report,
+            findings=list(bundle.workspace.findings),
+            workspace=bundle.workspace.to_dict(),
+        )
+        ok, errors = validate_compliance_export(report_dict)
+        if not ok:
+            return JSONResponse({"status": "error", "message": "; ".join(errors)})
+    headers = {
+        "Content-Type": "application/json; charset=utf-8",
+        "X-Content-Hash": f"sha256:{bundle.report.content_hash}",
+    }
+    return JSONResponse({"status": "ok", "report": report_dict}, headers=headers)
 
 
 @app.get("/api/workspace/trends")
