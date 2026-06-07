@@ -19,6 +19,7 @@ from venruk.dashboard.copilot_panel import build_copilot_panel
 from venruk.dashboard.enterprise import install_enterprise_layer, register_admin_routes
 from venruk.dashboard.notify_routes import register_notification_routes
 from venruk.dashboard.realtime import register_realtime_routes
+from venruk.platform.tier_gate import TenantConfig, Tier, TierFeatureGate
 from venruk.dashboard.models.db import DBFinding, get_db, init_db
 from venruk.dashboard.store_sync import sync_store_to_db
 from venruk.platform.stale_data import compute_data_freshness
@@ -224,8 +225,15 @@ def get_workspace_view(
     project_root: str | None = None,
     density: str = "standard",
     x_venruk_density: str | None = Header(default=None, alias="X-Venruk-Density"),
+    x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
+    x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
 ) -> dict:
-    """Derived View DTO — projection plane only."""
+    """Derived View DTO — projection plane only.
+
+    Y31: composition strategy is determined by TierFeatureGate via X-Venruk-Tier header.
+    Community/Free/Pro/Team → static (Face behaviour, unchanged).
+    Business/Enterprise     → adaptive (2031 experience layer).
+    """
     from venruk.projections.builder import Density
     from venruk.projections.models import ViewKind
 
@@ -241,6 +249,15 @@ def get_workspace_view(
         target_kind = ViewKind(normalized_kind)
     except ValueError:
         return {"status": "error", "message": _unknown_view_kind_message(normalized_kind)}
+
+    # Y31 — resolve tenant tier from header; default to COMMUNITY (static path).
+    try:
+        tier = Tier(x_venruk_tier.lower()) if x_venruk_tier else Tier.COMMUNITY
+    except ValueError:
+        tier = Tier.COMMUNITY
+    byok = (x_venruk_byok or "").lower() in {"1", "true", "yes"}
+    tenant_config = TenantConfig(tier=tier, byok_key_configured=byok)
+
     started = time.monotonic()
     try:
         view, cache_hit = FaceService().render_view_with_cache_status(
@@ -248,6 +265,7 @@ def get_workspace_view(
             target_kind,
             intelligence=bundle.intelligence,
             density=target_density,
+            tenant_config=tenant_config,
         )
     except ValueError as exc:
         return {"status": "error", "message": str(exc)}
@@ -259,6 +277,7 @@ def get_workspace_view(
         "view": view,
         "meta": meta,
         "data_freshness": freshness,
+        "composition_strategy": TierFeatureGate().is_adaptive_composition(tenant_config) and "adaptive" or "static",
     }
 
 
@@ -399,6 +418,34 @@ def get_copilot_panel(project_root: str | None = None) -> dict:
     root = _project_root(project_root)
     workspace = WorkspaceService().build(root, persist=False, notify_runtime=False)
     return {"status": "ok", "copilot": build_copilot_panel(workspace)}
+
+
+@app.get("/api/platform/tier")
+def get_tenant_tier(
+    x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
+    x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
+) -> dict:
+    """Y31 — TierFeatureGate introspection.
+
+    Returns composition strategy, available intelligence domains, and AI quota
+    for the requesting tenant. Frontend uses this to show/hide adaptive features.
+    """
+    try:
+        tier = Tier(x_venruk_tier.lower()) if x_venruk_tier else Tier.COMMUNITY
+    except ValueError:
+        tier = Tier.COMMUNITY
+    byok = (x_venruk_byok or "").lower() in {"1", "true", "yes"}
+    tenant_config = TenantConfig(tier=tier, byok_key_configured=byok)
+    gate = TierFeatureGate()
+    return {
+        "status": "ok",
+        "tier": tier.value,
+        "composition_strategy": "adaptive" if gate.is_adaptive_composition(tenant_config) else "static",
+        "available_domains": gate.get_available_domains(tenant_config),
+        "managed_ai_ops_monthly": gate.get_managed_ai_ops_quota(tenant_config),
+        "byok_enabled": gate.can_use_byok(tenant_config),
+        "byok_configured": byok,
+    }
 
 
 @app.get("/api/search")
