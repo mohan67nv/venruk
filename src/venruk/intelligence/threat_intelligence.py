@@ -6,12 +6,16 @@ SLO: CVE published → workspace alert < 60 seconds. Measured and logged.
 Cross-references dependency graph in current snapshot.
 Broadcasts CVEAlert via SSE on match.
 
-Today: stub that defines the contract.
+Today: stub that defines the contract + filesystem alert log.
 Gen5 upgrade: wire real NVD/OSV feed polling + dependency graph cross-reference.
 """
 from __future__ import annotations
 
+import json
+import threading
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 
 
@@ -40,17 +44,88 @@ class CVEAlert:
             "mitigation": self.mitigation,
         }
 
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> CVEAlert:
+        return cls(
+            cve_id=str(data["cve_id"]),
+            published_at=str(data.get("published_at", "")),
+            alert_delivered_at=str(data.get("alert_delivered_at", "")),
+            latency_seconds=float(data.get("latency_seconds", 0.0)),
+            cvss_score=float(data.get("cvss_score", 0.0)),
+            affected_packages=list(data.get("affected_packages", [])),
+            affected_findings=list(data.get("affected_findings", [])),
+            reachable_findings=list(data.get("reachable_findings", [])),
+            mitigation=data.get("mitigation"),
+        )
+
+
+class CVEAlertStore:
+    """
+    Filesystem-backed append-only CVE alert log.
+
+    Gen5: replace with pub/sub store feeding SSE broadcaster.
+    """
+
+    def __init__(self, project_root: Path | str) -> None:
+        self._path = Path(project_root).resolve() / ".venruk" / "store" / "cve_alerts.jsonl"
+        self._lock = threading.Lock()
+
+    def append(self, alert: CVEAlert) -> None:
+        self._path.parent.mkdir(parents=True, exist_ok=True)
+        with self._lock:
+            with open(self._path, "a", encoding="utf-8") as fh:
+                fh.write(json.dumps(alert.to_dict()) + "\n")
+
+    def list_recent(
+        self, *, limit: int = 20, cursor: str | None = None
+    ) -> tuple[list[CVEAlert], str | None]:
+        all_alerts = self._load_all()
+        if cursor:
+            try:
+                start = int(cursor)
+            except ValueError:
+                start = 0
+        else:
+            start = max(0, len(all_alerts) - limit)
+        page = all_alerts[start: start + limit]
+        next_cursor = str(start + limit) if start + limit < len(all_alerts) else None
+        return page, next_cursor
+
+    def _load_all(self) -> list[CVEAlert]:
+        if not self._path.exists():
+            return []
+        records: list[CVEAlert] = []
+        for line in self._path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            try:
+                records.append(CVEAlert.from_dict(json.loads(line)))
+            except (json.JSONDecodeError, KeyError):
+                continue
+        return records
+
 
 class ThreatIntelligenceMonitor:
     """
-    Threat intelligence monitor stub.
+    Threat intelligence monitor.
 
     Gen5 upgrade: implement NVD, GitHub Advisory, OSV feed subscription
     with < 60s SLO from CVE publication to workspace SSE broadcast.
     """
 
+    def __init__(self, project_root: Path | str | None = None) -> None:
+        self._store = CVEAlertStore(project_root) if project_root else None
+
     async def start_monitoring(self) -> None:
         pass  # Gen5: start background polling loop for CVE feeds
 
     async def ingest_cve(self, cve_data: dict[str, Any], feed: str) -> CVEAlert | None:
-        return None  # Gen5: cross-reference dependency graph + emit SSE
+        # Gen5: cross-reference dependency graph + emit SSE + measure latency
+        return None
+
+    async def list_alerts(
+        self, *, limit: int = 20, cursor: str | None = None
+    ) -> tuple[list[CVEAlert], str | None]:
+        if self._store is None:
+            return [], None
+        return self._store.list_recent(limit=limit, cursor=cursor)
