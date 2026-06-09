@@ -32,7 +32,7 @@ def test_dashboard_default_command_passes_custom_port() -> None:
     with patch("venruk.cli.commands.dashboard._run_dashboard") as run:
         result = runner.invoke(app, ["--port", "8002"])
     assert result.exit_code == 0
-    run.assert_called_once_with("127.0.0.1", 8002)
+    run.assert_called_once_with("127.0.0.1", 8002, reload=False)
 
 
 def test_dashboard_start_subcommand_passes_custom_port() -> None:
@@ -40,7 +40,7 @@ def test_dashboard_start_subcommand_passes_custom_port() -> None:
     with patch("venruk.cli.commands.dashboard._run_dashboard") as run:
         result = runner.invoke(app, ["start", "-p", "9000"])
     assert result.exit_code == 0
-    run.assert_called_once_with("127.0.0.1", 9000)
+    run.assert_called_once_with("127.0.0.1", 9000, reload=False)
 
 
 def test_dashboard_exits_when_port_in_use() -> None:

@@ -235,7 +235,8 @@ def test_conversation_assistant_stub_grounding() -> None:
     turn = asyncio.run(assistant.ask("What are the critical findings?", None))
     assert turn.role == "assistant"
     assert not turn.grounded
-    assert turn.confidence == "high"
+    # Y36: ungrounded answers return "low" confidence (correct behaviour)
+    assert turn.confidence == "low"
 
 
 def test_prediction_intelligence_forecast(tmp_path: Path) -> None:
@@ -278,7 +279,8 @@ def test_explainability_engine_explain() -> None:
     explanation = asyncio.run(engine.explain(conclusion))
     assert explanation.conclusion_id == "c-001"
     assert len(explanation.evidence) == 2
-    assert explanation.confidence == "high"
+    # Y35: confidence comes from AIConclusion.confidence_raw (default "medium")
+    assert explanation.confidence == "medium"
 
 
 def test_explainability_engine_evidence_trail(tmp_path: Path) -> None:
