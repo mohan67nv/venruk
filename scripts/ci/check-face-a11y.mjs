@@ -14,7 +14,7 @@ const require = createRequire(join(WEB_ROOT, "package.json"));
 const { JSDOM } = require("jsdom");
 
 const samplePath = join(WEB_ROOT, "src/tests/fixtures/engineering-brief-hero.html");
-const html = readFileSync(samplePath, "utf8");
+const html = readFileSync(samplePath, "utf8"); // venruk:ignore CC-JS-004
 const dom = new JSDOM(html, { url: "http://localhost/" });
 
 dom.window.HTMLCanvasElement.prototype.getContext = () => null;

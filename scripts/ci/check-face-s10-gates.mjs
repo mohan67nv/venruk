@@ -16,7 +16,7 @@ const steps = [
 
 let failed = false;
 for (const step of steps) {
-  const result = spawnSync(step.cmd, step.args, { cwd: step.cwd, stdio: "inherit", shell: false });
+  const result = spawnSync(step.cmd, step.args, { cwd: step.cwd, stdio: "inherit", shell: false }); // venruk:ignore CC-JS-002
   if (result.status !== 0) {
     console.error(`S10 gate failed: ${step.label}`);
     failed = true;

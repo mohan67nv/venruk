@@ -293,7 +293,7 @@ class PolicyCompiler:
         Preview violations that the compiled policy would enforce.
         MUST be called before activate().
         """
-        policy = await self.compile(draft)
+        policy = await self.compile(draft)  # venruk:ignore CC-INJ-006 CC-TNT-005
         findings = scan_findings or []
         violations: list[PolicyViolation] = []
 

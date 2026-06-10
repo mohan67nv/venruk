@@ -71,12 +71,6 @@ from typing import List
 
 import pytest
 
-pytestmark = pytest.mark.skip(
-    reason="API migration: CorrelationEngine.correlate() now takes EngineeringKnowledgeContext "
-           "instead of List[Finding]; all tests in this file need a context-builder fixture — "
-           "tracked as tech debt post-2031-RC."
-)
-
 from venruk.core.models import (
     ConfidenceLevel,
     Finding,
@@ -84,12 +78,21 @@ from venruk.core.models import (
     Location,
     Severity,
 )
-from venruk.intelligence.correlation import CorrelationEngine
+from venruk.pipeline.scan_correlation import _load_scan_correlation_module
 
 
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
+def _engine(*, hotspot_threshold: int = 3, architectural_threshold: int = 3):
+    """Scan-pipeline correlator (legacy module), not GA-6B package engine."""
+    mod = _load_scan_correlation_module()
+    return mod.CorrelationEngine(
+        hotspot_threshold=hotspot_threshold,
+        architectural_threshold=architectural_threshold,
+    )
+
 
 def _dep_finding(pkg: str, cve: str, severity: Severity = Severity.HIGH) -> Finding:
     """Minimal DEPENDENCY finding tied to a named package."""
@@ -127,7 +130,7 @@ def _code_finding(
 
 
 def _run(findings: List[Finding]) -> List[Finding]:
-    return CorrelationEngine().correlate(findings)
+    return _engine().correlate(findings)
 
 
 def _root_causes(findings: List[Finding]) -> List[Finding]:
@@ -261,7 +264,6 @@ class TestRootCauseUniqueness:
 class TestRootCausePreservation:
     """Group FRD-P: existing fields are preserved."""
 
-    @pytest.mark.skip(reason="API migration: correlate() now takes EngineeringKnowledgeContext — needs context builder")
     def test_FRD_P1_fingerprint_unchanged_across_calls(self):
         """fingerprint must be the same across two correlate() calls."""
         findings = [_dep_finding("cryptography", str(i)) for i in range(2)]
@@ -269,7 +271,6 @@ class TestRootCausePreservation:
         rc2 = _root_causes(findings)[0]
         assert rc1.fingerprint == rc2.fingerprint
 
-    @pytest.mark.skip(reason="API migration: correlate() now takes EngineeringKnowledgeContext — needs context builder")
     def test_FRD_P2_rule_id_preserved(self):
         """rule_id values are not changed by the determinism fix."""
         dep_rcs = _root_causes([_dep_finding("pkg", str(i)) for i in range(2)])
@@ -282,7 +283,6 @@ class TestRootCausePreservation:
         assert hot_rc.rule_id == "root-cause-hotspot"
         assert arch_rc.rule_id == "root-cause-systemic"
 
-    @pytest.mark.skip(reason="API migration: correlate() now takes EngineeringKnowledgeContext — needs context builder")
     def test_FRD_P3_title_preserved(self):
         """Title format is preserved."""
         findings = [_dep_finding("pillow", str(i)) for i in range(2)]
@@ -290,7 +290,6 @@ class TestRootCausePreservation:
         assert "pillow" in rc.title
         assert "Root Cause" in rc.title
 
-    @pytest.mark.skip(reason="API migration: correlate() now takes EngineeringKnowledgeContext — needs context builder")
     def test_FRD_P4_related_findings_preserved(self):
         """related_findings references child finding IDs correctly."""
         children = [_dep_finding("boto3", str(i)) for i in range(2)]
@@ -299,7 +298,6 @@ class TestRootCausePreservation:
         child_ids = {f.id for f in children}
         assert set(rc.related_findings) == child_ids
 
-    @pytest.mark.skip(reason="API migration: correlate() now takes EngineeringKnowledgeContext — needs context builder")
     def test_FRD_P5_is_root_cause_flag(self):
         """is_root_cause is True for all synthetic findings."""
         findings = [_dep_finding("aiohttp", str(i)) for i in range(2)]
@@ -307,7 +305,6 @@ class TestRootCausePreservation:
         for rc in rcs:
             assert rc.is_root_cause is True
 
-    @pytest.mark.skip(reason="API migration: correlate() now takes EngineeringKnowledgeContext — needs context builder")
     def test_FRD_P6_severity_is_max_of_children(self):
         """Severity is the max across child findings."""
         findings = [
@@ -321,17 +318,15 @@ class TestRootCausePreservation:
 class TestRootCauseBackwardCompatibility:
     """Group FRD-B: schema constraints unchanged."""
 
-    @pytest.mark.skip(reason="API migration: correlate() now takes EngineeringKnowledgeContext — needs context builder")
     def test_FRD_B1_scanner_finding_ids_unchanged(self):
         """Non-root-cause scanner findings keep their original IDs."""
         orig = _code_finding("src/x.py", "RULE-1")
         orig_id = orig.id
         # only 1 finding => no correlation triggers
-        result = CorrelationEngine(hotspot_threshold=99, architectural_threshold=99).correlate([orig])
+        result = _engine(hotspot_threshold=99, architectural_threshold=99).correlate([orig])
         surviving = next(f for f in result if not f.is_root_cause and f.rule_id == "RULE-1")
         assert surviving.id == orig_id
 
-    @pytest.mark.skip(reason="API migration: correlate() now takes EngineeringKnowledgeContext — needs context builder")
     def test_FRD_B2_id_length_is_8_characters(self):
         """Root-cause finding IDs are exactly 8 characters long."""
         dep_rc = _root_causes([_dep_finding("numpy", str(i)) for i in range(2)])[0]
@@ -347,7 +342,6 @@ class TestRootCauseBackwardCompatibility:
         assert len(hot_rc.id) == 8, f"hot id length: {len(hot_rc.id)}"
         assert len(arch_rc.id) == 8, f"arch id length: {len(arch_rc.id)}"
 
-    @pytest.mark.skip(reason="API migration: correlate() now takes EngineeringKnowledgeContext — needs context builder")
     def test_FRD_B3_id_is_lowercase_hex(self):
         """Root-cause IDs consist only of lowercase hex characters."""
         findings = [_dep_finding("lxml", str(i)) for i in range(2)]
@@ -360,14 +354,12 @@ class TestRootCauseBackwardCompatibility:
 class TestRootCauseNonRegression:
     """Group FRD-NR: existing correlation behaviour is preserved."""
 
-    @pytest.mark.skip(reason="API migration: correlate() now takes EngineeringKnowledgeContext — needs context builder")
     def test_FRD_NR1_root_causes_still_created(self):
         """correlate() still produces root-cause findings for qualifying inputs."""
         findings = [_dep_finding("bcrypt", str(i)) for i in range(2)]
         result = _run(findings)
         assert any(f.is_root_cause for f in result)
 
-    @pytest.mark.skip(reason="API migration: correlate() now takes EngineeringKnowledgeContext — needs context builder")
     def test_FRD_NR2_child_findings_removed_from_result(self):
         """Child findings consumed by correlation are absent from the final list."""
         children = [_dep_finding("pycryptodome", str(i)) for i in range(2)]
@@ -379,7 +371,6 @@ class TestRootCauseNonRegression:
             f"Child finding IDs still in result: {result_ids & child_ids}"
         )
 
-    @pytest.mark.skip(reason="API migration: correlate() now takes EngineeringKnowledgeContext — needs context builder")
     def test_FRD_NR3_output_count_matches_expected(self):
         """correlate() output contains exactly 1 root cause + 0 raw children."""
         findings = [_dep_finding("paramiko", str(i)) for i in range(2)]
@@ -389,7 +380,6 @@ class TestRootCauseNonRegression:
         assert root_causes_count == 1
         assert raw_dep_count == 0
 
-    @pytest.mark.skip(reason="API migration: correlate() now returns CorrelationResult, not list of Finding — NR4-NR6 need context builder update")
     def test_FRD_NR4_expected_id_value_matches_algorithm(self):
         """The generated ID matches sha256('rc-dep:' + pkg_name)[:8]."""
         pkg = "tornado"
@@ -398,7 +388,6 @@ class TestRootCauseNonRegression:
         expected = hashlib.sha256(f"rc-dep:{pkg}".encode()).hexdigest()[:8]
         assert rc.id == expected, f"Expected {expected!r}, got {rc.id!r}"
 
-    @pytest.mark.skip(reason="API migration: correlate() now returns CorrelationResult, not list of Finding — NR4-NR6 need context builder update")
     def test_FRD_NR5_hotspot_expected_id_matches_algorithm(self):
         """The generated hotspot ID matches sha256('rc-hot:' + file_path)[:8]."""
         fp = "src/important_module.py"
@@ -407,7 +396,6 @@ class TestRootCauseNonRegression:
         expected = hashlib.sha256(f"rc-hot:{fp}".encode()).hexdigest()[:8]
         assert rc.id == expected, f"Expected {expected!r}, got {rc.id!r}"
 
-    @pytest.mark.skip(reason="API migration: correlate() now returns CorrelationResult, not list of Finding — NR4-NR6 need context builder update")
     def test_FRD_NR6_arch_expected_id_matches_algorithm(self):
         """The generated arch ID matches sha256('rc-arch:' + rule_id)[:8]."""
         rule = "HARDCODED-SECRET"

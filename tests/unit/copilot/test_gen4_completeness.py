@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -119,8 +120,14 @@ def test_execution_store_get():
     assert store.get("e-rc1") is not None
 
 
-@pytest.mark.skip(reason="Requires network access (httpx connection to AI provider) — blocked in CI sandbox; pre-existing issue")
-def test_conversation_engine_receive():
+@patch("venruk.copilot.conversation.engine.CopilotKernel")
+def test_conversation_engine_receive(mock_kernel_cls):
+    mock_kernel = mock_kernel_cls.return_value
+    mock_kernel.start_session.return_value = "sess-1"
+    mock_response = MagicMock()
+    mock_response.response_id = "resp-001"
+    mock_kernel.ask.return_value = mock_response
+
     engine = ConversationEngine()
     sid = engine.start_session()
     resp = engine.receive("What are risks?", sid, None)

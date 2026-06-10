@@ -332,7 +332,14 @@ def get_workspace_trends(project_root: str | None = None) -> dict:
 @app.get("/api/workspace/dashboard/{kind}")
 def get_workspace_dashboard(kind: str, project_root: str | None = None) -> dict:
     """Legacy dashboard route — returns derived View DTO."""
-    result = get_workspace_view(kind, project_root=project_root)
+    result = get_workspace_view(
+        kind,
+        project_root=project_root,
+        density="standard",
+        x_venruk_density=None,
+        x_venruk_tier=None,
+        x_venruk_byok=None,
+    )
     if result.get("status") == "error":
         return result
     return {"status": "ok", "dashboard": result.get("view")}

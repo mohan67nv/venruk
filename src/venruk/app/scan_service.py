@@ -733,7 +733,8 @@ class ScanService:
                 from venruk.intelligence.context import IntelligenceContextProvider
                 from venruk.store import StoreFactory
 
-                load = IntelligenceContextProvider(StoreFactory.resolve(self.root_path)).load_latest()
+                store = StoreFactory.resolve(self.root_path)
+                load = IntelligenceContextProvider(store).load_latest()
                 if load.ok and load.context is not None and load.context.scan_result:
                     previous_count = len(load.context.scan_result.findings)
             except Exception:
@@ -742,7 +743,10 @@ class ScanService:
         else:
             previous_count = None
 
-        from venruk.platform.observability import record_scan_pipeline_duration, record_scan_quality_gauges
+        from venruk.platform.observability import (
+            record_scan_pipeline_duration,
+            record_scan_quality_gauges,
+        )
 
         record_scan_pipeline_duration(duration * 1000, lines_scanned=result.lines_scanned or 0)
         record_scan_quality_gauges(
