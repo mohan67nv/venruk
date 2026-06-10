@@ -2,7 +2,8 @@
 Ignore and Allowlist System.
 
 Supports file-level ignores via `.venrukignore` (using pathspec)
-and inline ignores via `# venruk:ignore RULE_ID` or `# nosec`.
+and inline ignores via `# venruk:ignore RULE_ID`, `# nosec` (Python/shell),
+or `// venruk:ignore RULE_ID`, `// nosec` (JavaScript/TypeScript).
 """
 
 from __future__ import annotations
@@ -20,9 +21,10 @@ logger = get_logger(__name__)
 
 IGNORE_FILE_NAME = ".venrukignore"
 
-# Matches `# venruk:ignore` or `# nosec` with optional rule IDs
+# Matches `# venruk:ignore` or `# nosec` (Python/shell) and
+# `// venruk:ignore` or `// nosec` (JS/TS/MJS) with optional rule IDs
 IGNORE_PATTERN = re.compile(
-    r"#\s*(?:venruk:ignore|nosec)(?:\s+(.*))?$", re.IGNORECASE
+    r"(?:#|//)\s*(?:venruk:ignore|nosec)(?:\s+(.*))?$", re.IGNORECASE
 )
 
 
