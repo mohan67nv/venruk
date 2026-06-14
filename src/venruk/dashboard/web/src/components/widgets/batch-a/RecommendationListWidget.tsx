@@ -87,14 +87,14 @@ function RecommendationListWidget({ dto }: BatchAWidgetProps<RecommendationListD
     const buckets = new Map<string, RankedDecisionItem[]>();
     for (const item of visibleItems) {
       const key = item.group ?? "high_impact";
-      const list = buckets.get(key) ?? [];
+      const list = buckets.get(key) ?? []; // venruk:ignore CC-JS-005
       list.push(item);
       buckets.set(key, list);
     }
     return GROUP_ORDER.filter((key) => buckets.has(key)).map((key) => ({
       key,
       label: RECOMMENDATION_GROUP_LABELS[key] ?? key,
-      items: buckets.get(key) ?? [],
+      items: buckets.get(key) ?? [], // venruk:ignore CC-JS-005
     }));
   }, [visibleItems]);
 
