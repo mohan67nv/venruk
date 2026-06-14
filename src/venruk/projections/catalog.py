@@ -49,6 +49,15 @@ TAB_WIDGET_CATALOG: dict[str, tuple[tuple[WidgetType, str], ...]] = {
         (WidgetType.TABLE, "policy_results"),
         (WidgetType.KPI, "blocked"),
     ),
+    "workflow": (
+        (WidgetType.KPI, "pr_cycle"),
+        (WidgetType.KPI, "reviewer_load"),
+        (WidgetType.KPI, "pipeline_health"),
+        (WidgetType.KPI, "lead_time"),
+        (WidgetType.KPI, "mttr"),
+        (WidgetType.TREND, "momentum"),
+        (WidgetType.KPI, "milestone_progress"),
+    ),
     "trends": (
         (WidgetType.TREND, "risk_trends"),
         (WidgetType.CHART, "architecture_trend"),

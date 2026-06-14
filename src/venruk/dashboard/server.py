@@ -1,21 +1,38 @@
 """Dashboard server — Intelligence Store + fleet + EngineeringWorkspace (Wave B)."""
 import os
+import time
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, Header
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from venruk.app.face_service import FaceService
 from venruk.app.workspace_service import WorkspaceService
+from venruk.compliance.export import build_compliance_export, validate_compliance_export
 from venruk.contracts.scan_report.v1 import ReportProfile
 from venruk.core.config import load_config
 from venruk.dashboard.copilot_panel import build_copilot_panel
+from venruk.dashboard.enterprise import install_enterprise_layer, register_admin_routes
+from venruk.dashboard.notify_routes import register_notification_routes
+from venruk.dashboard.v1_routes import register_v1_routes
+from venruk.dashboard.realtime import register_realtime_routes
+from venruk.platform.tier_gate import TenantConfig, Tier, TierFeatureGate
 from venruk.dashboard.models.db import DBFinding, get_db, init_db
 from venruk.dashboard.store_sync import sync_store_to_db
+from venruk.platform.stale_data import compute_data_freshness
 from venruk.projections.face_modes import list_face_modes
+from venruk.platform.observability import (
+    diff_latency,
+    fleet_portfolio_latency,
+    measure_slo,
+    pr_delivery_latency,
+    record_api_response,
+    record_workspace_view_duration,
+)
 from venruk.reports.scan_report_renderer import generate_from_scan_report
 from venruk.search import search_workspace
 from venruk.workspace import DashboardKind, list_dashboard_views, render_dashboard_view
@@ -35,11 +52,25 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+@app.middleware("http")
+async def slo_api_observability_middleware(request, call_next):
+    response = await call_next(request)
+    record_api_response(route=request.url.path, status_code=response.status_code)
+    return response
+
+
 BASE_DIR = Path(__file__).parent
 FRONTEND_DIR = BASE_DIR / "frontend"
 DEFAULT_PROJECT_ROOT = Path(os.environ.get("VENRUK_PROJECT_ROOT", os.getcwd())).resolve()
 
 FRONTEND_DIR.mkdir(parents=True, exist_ok=True)
+
+install_enterprise_layer(app, project_root=DEFAULT_PROJECT_ROOT)
+register_admin_routes(app, project_root=DEFAULT_PROJECT_ROOT)
+register_realtime_routes(app, default_project_root=DEFAULT_PROJECT_ROOT)
+register_notification_routes(app, project_root=DEFAULT_PROJECT_ROOT)
+register_v1_routes(app, project_root=DEFAULT_PROJECT_ROOT)
 
 
 def _project_root(project_root: str | None = None) -> Path:
@@ -93,6 +124,7 @@ def sync_legacy_redirect(
 
 
 @app.get("/api/fleet")
+@measure_slo("fleet_portfolio_summary", fleet_portfolio_latency)
 def fleet_health(project_root: str | None = None) -> dict:
     """Fleet health from Gen2 public API (composition only)."""
     root = _project_root(project_root)
@@ -179,16 +211,35 @@ def get_workspace(project_root: str | None = None) -> dict:
     return {"status": "ok", "workspace": bundle.workspace.to_dict(), "snapshot_id": bundle.snapshot.snapshot_id}
 
 
+def _unknown_view_kind_message(kind: str) -> str:
+    from venruk.platform.composition import FACE_MODE_IDS
+
+    supported = ", ".join(sorted(FACE_MODE_IDS))
+    return (
+        f"Unknown view kind: {kind}. Supported Face modes: {supported}. "
+        "Restart venruk dashboard if you recently upgraded."
+    )
+
+
 @app.get("/api/workspace/view/{kind}")
 def get_workspace_view(
     kind: str,
     project_root: str | None = None,
     density: str = "standard",
     x_venruk_density: str | None = Header(default=None, alias="X-Venruk-Density"),
+    x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
+    x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
 ) -> dict:
-    """Derived View DTO — projection plane only."""
-    from venruk.projections.builder import Density
+    """Derived View DTO — projection plane only.
 
+    Y31: composition strategy is determined by TierFeatureGate via X-Venruk-Tier header.
+    Community/Free/Pro/Team → static (Face behaviour, unchanged).
+    Business/Enterprise     → adaptive (2031 experience layer).
+    """
+    from venruk.projections.builder import Density
+    from venruk.projections.models import ViewKind
+
+    normalized_kind = kind.strip().lower()
     root = _project_root(project_root)
     bundle = FaceService().build(root, persist=False)
     effective_density = x_venruk_density or density
@@ -197,15 +248,39 @@ def get_workspace_view(
     except ValueError:
         return {"status": "error", "message": f"Unknown density: {effective_density}"}
     try:
-        view = FaceService().render_view(
+        target_kind = ViewKind(normalized_kind)
+    except ValueError:
+        return {"status": "error", "message": _unknown_view_kind_message(normalized_kind)}
+
+    # Y31 — resolve tenant tier from header; default to COMMUNITY (static path).
+    try:
+        tier = Tier(x_venruk_tier.lower()) if x_venruk_tier else Tier.COMMUNITY
+    except ValueError:
+        tier = Tier.COMMUNITY
+    byok = (x_venruk_byok or "").lower() in {"1", "true", "yes"}
+    tenant_config = TenantConfig(tier=tier, byok_key_configured=byok)
+
+    started = time.monotonic()
+    try:
+        view, cache_hit = FaceService().render_view_with_cache_status(
             bundle.workspace,
-            kind,
+            target_kind,
             intelligence=bundle.intelligence,
             density=target_density,
+            tenant_config=tenant_config,
         )
-    except ValueError:
-        return {"status": "error", "message": f"Unknown view kind: {kind}"}
-    return {"status": "ok", "view": view}
+    except ValueError as exc:
+        return {"status": "error", "message": str(exc)}
+    record_workspace_view_duration((time.monotonic() - started) * 1000, cache_hit=cache_hit)
+    meta = _collect_topbar_meta(root)
+    freshness = meta.get("data_freshness") or compute_data_freshness(meta.get("last_scan_at"))
+    return {
+        "status": "ok",
+        "view": view,
+        "meta": meta,
+        "data_freshness": freshness,
+        "composition_strategy": TierFeatureGate().is_adaptive_composition(tenant_config) and "adaptive" or "static",
+    }
 
 
 @app.get("/api/workspace/report")
@@ -213,16 +288,30 @@ def get_workspace_report(
     project_root: str | None = None,
     profile: str = "developer",
     x_venruk_profile: str | None = Header(default=None, alias="X-Venruk-Profile"),
-) -> dict:
+) -> JSONResponse:
     """ScanReport v1 — public contract for external surfaces."""
     root = _project_root(project_root)
     effective_profile = x_venruk_profile or profile
     try:
         prof = ReportProfile(effective_profile)
     except ValueError:
-        return {"status": "error", "message": f"Unknown profile: {effective_profile}"}
+        return JSONResponse({"status": "error", "message": f"Unknown profile: {effective_profile}"})
     bundle = FaceService().build(root, persist=False, report_profile=prof)
-    return {"status": "ok", "report": bundle.report.to_dict()}
+    report_dict = bundle.report.to_dict()
+    if prof == ReportProfile.COMPLIANCE:
+        report_dict = build_compliance_export(
+            bundle.report,
+            findings=list(bundle.workspace.findings),
+            workspace=bundle.workspace.to_dict(),
+        )
+        ok, errors = validate_compliance_export(report_dict)
+        if not ok:
+            return JSONResponse({"status": "error", "message": "; ".join(errors)})
+    headers = {
+        "Content-Type": "application/json; charset=utf-8",
+        "X-Content-Hash": f"sha256:{bundle.report.content_hash}",
+    }
+    return JSONResponse({"status": "ok", "report": report_dict}, headers=headers)
 
 
 @app.get("/api/workspace/trends")
@@ -243,7 +332,14 @@ def get_workspace_trends(project_root: str | None = None) -> dict:
 @app.get("/api/workspace/dashboard/{kind}")
 def get_workspace_dashboard(kind: str, project_root: str | None = None) -> dict:
     """Legacy dashboard route — returns derived View DTO."""
-    result = get_workspace_view(kind, project_root=project_root)
+    result = get_workspace_view(
+        kind,
+        project_root=project_root,
+        density="standard",
+        x_venruk_density=None,
+        x_venruk_tier=None,
+        x_venruk_byok=None,
+    )
     if result.get("status") == "error":
         return result
     return {"status": "ok", "dashboard": result.get("view")}
@@ -273,12 +369,27 @@ def get_workspace_persona(persona: str, project_root: str | None = None) -> dict
 
 
 @app.get("/api/workspace/diff")
-def get_workspace_diff(project_root: str | None = None) -> dict:
-    """DiffResult from latest persisted snapshot vs current workspace scan."""
+@measure_slo("diff_computation", diff_latency)
+def get_workspace_diff(
+    project_root: str | None = None,
+    base: str | None = None,
+    head: str | None = None,
+) -> dict:
+    """DiffResult — latest vs current, or explicit base/head snapshot ids."""
     from venruk.contracts.snapshot import SnapshotStore
 
     root = _project_root(project_root)
     store = SnapshotStore(root)
+    if base or head:
+        previous = store.load(base) if base else None
+        current = store.load(head) if head else store.load_latest()
+        if current is None:
+            return {"status": "error", "message": "Head snapshot not found"}
+        bundle = FaceService().build(root, persist=False)
+        head_snap = current if head else bundle.snapshot
+        diff = DiffEngine.compute(previous, head_snap)
+        return {"status": "ok", "diff": diff.to_dict()}
+
     previous = store.load_latest()
     bundle = FaceService().build(root, persist=False)
     diff = DiffEngine.compute(previous, bundle.snapshot)
@@ -286,6 +397,7 @@ def get_workspace_diff(project_root: str | None = None) -> dict:
 
 
 @app.get("/api/workspace/pr-comment")
+@measure_slo("pr_comment_delivery", pr_delivery_latency)
 def get_workspace_pr_comment(project_root: str | None = None) -> dict:
     """Stable PR markdown — delta-first, top-3 decisions, 60KB budget."""
     root = _project_root(project_root)
@@ -315,6 +427,34 @@ def get_copilot_panel(project_root: str | None = None) -> dict:
     root = _project_root(project_root)
     workspace = WorkspaceService().build(root, persist=False, notify_runtime=False)
     return {"status": "ok", "copilot": build_copilot_panel(workspace)}
+
+
+@app.get("/api/platform/tier")
+def get_tenant_tier(
+    x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
+    x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
+) -> dict:
+    """Y31 — TierFeatureGate introspection.
+
+    Returns composition strategy, available intelligence domains, and AI quota
+    for the requesting tenant. Frontend uses this to show/hide adaptive features.
+    """
+    try:
+        tier = Tier(x_venruk_tier.lower()) if x_venruk_tier else Tier.COMMUNITY
+    except ValueError:
+        tier = Tier.COMMUNITY
+    byok = (x_venruk_byok or "").lower() in {"1", "true", "yes"}
+    tenant_config = TenantConfig(tier=tier, byok_key_configured=byok)
+    gate = TierFeatureGate()
+    return {
+        "status": "ok",
+        "tier": tier.value,
+        "composition_strategy": "adaptive" if gate.is_adaptive_composition(tenant_config) else "static",
+        "available_domains": gate.get_available_domains(tenant_config),
+        "managed_ai_ops_monthly": gate.get_managed_ai_ops_quota(tenant_config),
+        "byok_enabled": gate.can_use_byok(tenant_config),
+        "byok_configured": byok,
+    }
 
 
 @app.get("/api/search")
@@ -371,6 +511,187 @@ def dora_export(project_root: str | None = None, fmt: str = "json") -> dict:
         return {"status": "ok", "format": "csv", "content": exporter.export_csv(root)}
     metrics = exporter.compute(root)
     return {"status": "ok", "metrics": metrics.to_dict()}
+
+
+@app.get("/api/workspace/meta")
+def get_workspace_meta(project_root: str | None = None) -> dict:
+    """Topbar context — repo id, branch, health status, scan age, active PR."""
+    root = _project_root(project_root)
+    return {"status": "ok", **_collect_topbar_meta(root)}
+
+
+def _data_freshness(last_scan_at: str | None) -> dict[str, str | int] | None:
+    """Derive freshness badge payload from last scan timestamp."""
+    if not last_scan_at:
+        return None
+    try:
+        from datetime import datetime, timezone
+
+        ts = datetime.fromisoformat(last_scan_at.replace("Z", "+00:00"))
+        if ts.tzinfo is None:
+            ts = ts.replace(tzinfo=timezone.utc)
+        age_seconds = max(0, int((datetime.now(timezone.utc) - ts.astimezone(timezone.utc)).total_seconds()))
+    except Exception:
+        return None
+
+    if age_seconds < 3600:
+        status = "fresh"
+    elif age_seconds < 86_400:
+        status = "warn"
+    else:
+        status = "stale"
+
+    return {
+        "computed_at": last_scan_at,
+        "age_seconds": age_seconds,
+        "status": status,
+    }
+
+
+def _resolve_active_pr(root: Path, repo_slug: str) -> tuple[str | None, str | None]:
+    """Best-effort PR URL and label for topbar (env, gh CLI, or branch heuristic)."""
+    import os
+
+    pr_number = os.environ.get("GITHUB_PR_NUMBER") or os.environ.get("CI_PULL_REQUEST")
+    if pr_number and "/" in repo_slug:
+        return f"https://github.com/{repo_slug}/pull/{pr_number}", f"PR #{pr_number}"
+
+    try:
+        import subprocess
+
+        result = subprocess.run(
+            ["gh", "pr", "view", "--json", "url,number"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            timeout=3,
+        )
+        if result.returncode == 0 and result.stdout.strip():
+            import json
+
+            payload = json.loads(result.stdout)
+            url = payload.get("url")
+            number = payload.get("number")
+            if url:
+                return str(url), f"PR #{number}" if number else "PR ↗"
+    except Exception:
+        pass
+
+    return None, None
+
+
+def _collect_topbar_meta(root: Path) -> dict[str, str | None]:
+    """Lightweight topbar fields — git metadata + snapshot/store, no full scan."""
+    import subprocess
+
+    branch = "main"
+    git_commit: str | None = None
+    try:
+        result = subprocess.run(
+            ["git", "rev-parse", "--abbrev-ref", "HEAD"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            timeout=2,
+        )
+        if result.returncode == 0:
+            branch = result.stdout.strip() or "main"
+    except Exception:
+        pass
+
+    try:
+        result = subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            timeout=2,
+        )
+        if result.returncode == 0:
+            git_commit = result.stdout.strip() or None
+    except Exception:
+        pass
+
+    if not git_commit:
+        try:
+            from venruk.core.git import get_current_commit
+
+            git_commit = get_current_commit(root)
+        except Exception:
+            pass
+
+    repo_slug = root.name
+    try:
+        result = subprocess.run(
+            ["git", "remote", "get-url", "origin"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            timeout=2,
+        )
+        if result.returncode == 0:
+            url = result.stdout.strip()
+            for prefix in ("git@github.com:", "https://github.com/"):
+                if url.startswith(prefix):
+                    repo_slug = url[len(prefix) :].rstrip(".git")
+                    break
+    except Exception:
+        pass
+
+    health_status = "unknown"
+    last_scan_at: str | None = None
+    try:
+        from venruk.contracts.snapshot import SnapshotStore
+
+        snapshot = SnapshotStore(root).load_latest()
+        if snapshot is not None:
+            ws_dict = snapshot.workspace or {}
+            health_status = (
+                ws_dict.get("health", {}).get("status", None)
+                or ws_dict.get("health_status", None)
+                or health_status
+            )
+            last_scan_at = snapshot.produced_at.isoformat()
+            if snapshot.repo_id and "/" not in repo_slug:
+                repo_slug = snapshot.repo_id
+    except Exception:
+        pass
+
+    if health_status == "unknown" or last_scan_at is None:
+        try:
+            from venruk.intelligence.context import IntelligenceContextProvider
+            from venruk.store import StoreFactory
+
+            store = StoreFactory.resolve(root)
+            load = IntelligenceContextProvider(store).load_latest()
+            if load.ok and load.context is not None:
+                result = load.context.scan_result
+                ts = result.timestamp
+                last_scan_at = ts.isoformat() if hasattr(ts, "isoformat") else str(ts)
+                if health_status == "unknown":
+                    critical = sum(
+                        1
+                        for f in result.findings
+                        if str(getattr(f.severity, "value", f.severity)).lower() == "critical"
+                    )
+                    health_status = "blocked" if critical else "healthy"
+        except Exception:
+            pass
+
+    active_pr_url, active_pr_label = _resolve_active_pr(root, repo_slug)
+
+    return {
+        "repo_slug": repo_slug,
+        "branch": branch,
+        "git_commit": git_commit,
+        "health_status": health_status,
+        "last_scan_at": last_scan_at,
+        "active_pr_url": active_pr_url,
+        "active_pr_label": active_pr_label,
+        "data_freshness": _data_freshness(last_scan_at),
+        "project_root": str(root),
+        "github_repo_url": f"https://github.com/{repo_slug}" if "/" in repo_slug else None,
+    }
 
 
 @app.get("/api/platform/capabilities")

@@ -9,24 +9,30 @@ import WidgetFrame from "@/vds/primitives/WidgetFrame";
 function IndicatorStripWidget({ dto }: BatchAWidgetProps<IndicatorStripDTO>) {
   return (
     <WidgetFrame title="Indicator Strip">
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
-          gap: "0.75rem",
-        }}
-      >
+      <div className="indicator-strip-grid">
         {dto.indicators.map((indicator) => (
-          <div key={indicator.name} className="glass-panel" style={{ padding: "0.75rem" }} title={indicator.explanation}>
-            <div className="text-xs text-muted">{indicator.name}</div>
+          <button
+            key={indicator.name}
+            type="button"
+            className="indicator-card vds-interactive-card"
+            title={indicator.explanation}
+          >
+            <div className="widget-label">{indicator.name}</div>
             <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginTop: "0.25rem" }}>
-              <span className="text-lg font-bold">{indicator.value}</span>
-              <span className="text-sm">{indicator.trend}</span>
+              <span className="indicator-card-value text-lg font-bold">{indicator.value}</span>
+              <span className="text-sm" style={{ color: "var(--text-muted)" }}>
+                {indicator.trend}
+              </span>
             </div>
+            {indicator.delta_label ? (
+              <div className="text-xs text-muted" style={{ marginTop: "0.25rem" }}>
+                {indicator.delta_label}
+              </div>
+            ) : null}
             <div style={{ marginTop: "0.35rem" }}>
               <SeverityBadge severity={indicator.severity} />
             </div>
-          </div>
+          </button>
         ))}
       </div>
     </WidgetFrame>
