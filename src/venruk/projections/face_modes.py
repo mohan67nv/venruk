@@ -1,4 +1,4 @@
-"""Face workspace mode registry — nine static sidebar modes (S1)."""
+"""Face workspace mode registry — ten static sidebar modes (S1)."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -34,12 +34,15 @@ FACE_MODES: tuple[FaceModeRegistration, ...] = (
     FaceModeRegistration("fleet", "Fleet", ViewKind.FLEET, "lead", "standard", 4),
     FaceModeRegistration("repository", "Repository", ViewKind.REPOSITORY, "developer", "standard", 5),
     FaceModeRegistration("compliance", "Compliance", ViewKind.COMPLIANCE, "compliance", "standard", 6),
-    FaceModeRegistration("trends", "Trends", ViewKind.TRENDS, "lead", "standard", 7),
-    FaceModeRegistration("benchmarks", "Benchmarks", ViewKind.BENCHMARKS, "developer", "standard", 8),
+    FaceModeRegistration("workflow", "Workflow", ViewKind.WORKFLOW, "lead", "standard", 7),
+    FaceModeRegistration("trends", "Trends", ViewKind.TRENDS, "lead", "standard", 8),
+    FaceModeRegistration("benchmarks", "Benchmarks", ViewKind.BENCHMARKS, "developer", "standard", 9),
 )
 
 
 def list_face_modes() -> tuple[FaceModeRegistration, ...]:
+    # TODO Foundation: filter available_modes from UserContext.available_modes
+    # after auth scopes are implemented. Currently returns all modes.
     return FACE_MODES
 
 

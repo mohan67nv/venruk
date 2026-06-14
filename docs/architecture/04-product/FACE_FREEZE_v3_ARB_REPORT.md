@@ -526,3 +526,26 @@ Repository → Compute Plane (frozen)
 | Docs sync | **Done** |
 
 **Face of Venruk is fully frozen and production-ready** for Phase 5 surface expansion. Wave B / MRP-05 intentionally not started.
+
+---
+
+## 18. Face S10 Release Candidate (2026-06-29)
+
+**Status:** Face static experience (Session 1 of 3) — **S10 complete on `dev`**.
+
+### Delivered in S10
+
+| Area | Outcome |
+|------|---------|
+| Modes | **10** static sidebar modes (Workflow amendment between Compliance and Trends) |
+| Engineering hero | 4-block IA: Brief · Queue \| Delta + Debt + Strip + Recommendations |
+| UX polish | Time-aware brief (scan-time) · density-aware Decision Queue · severity colours · ⌘K palette |
+| Quality gates | axe-core WCAG green · bundle ≤ 150 kB (~111 kB) · `npm run test:s10` |
+| Freshness | `data_freshness` on meta API + `FreshnessBadge` (fresh/warn/stale) |
+| Responsive | Icon sidebar < 1280px · mobile drawer layout < 768px |
+
+### Certification
+
+See [FACE_S10_RC.md](../05-face(B)/FACE_S10_RC.md) for laws audit, persona gates, and sign-off record.
+
+**Part 1 Face RC:** approved for tag. Foundation (Part 2) may proceed; 2031 (Part 3) remains blocked until Foundation RC.

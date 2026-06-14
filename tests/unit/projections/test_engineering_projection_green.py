@@ -55,7 +55,7 @@ def test_projection_builder_emits_engineering_projection(small_repo) -> None:
     view = builder.build(ws, intel, ViewKind.ENGINEERING)
 
     assert projection.to_dict()["repo_id"] == ws.repo_id
-    assert len(view.widgets) == 10
+    assert len(view.widgets) == 11
     assert view.widgets[0].id == "engineering-brief"
 
 

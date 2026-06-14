@@ -61,3 +61,10 @@ class StoreAccessDeniedError(StoreError):
 
     def __init__(self, message: str = "Store access denied") -> None:
         super().__init__(message)
+
+
+class DataResidencyViolationError(StoreError):
+    """Raised when snapshot residency violates org or store policy (FND2)."""
+
+    def __init__(self, message: str) -> None:
+        super().__init__(message)

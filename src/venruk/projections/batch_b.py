@@ -367,6 +367,14 @@ def fleet_catalog_widget(
     return _fleet_widget(catalog_name, projection, ws)
 
 
+def platform_catalog_widget(
+    catalog_name: str,
+    projection: EngineeringProjection,
+    ws: EngineeringWorkspace,
+) -> WidgetDTO | None:
+    return _platform_widget(catalog_name, projection, ws)
+
+
 def build_executive_batch_b_widgets_from_projection(
     projection: EngineeringProjection,
     ws: EngineeringWorkspace,

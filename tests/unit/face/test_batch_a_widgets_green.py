@@ -33,12 +33,12 @@ def small_repo(tmp_path):
     return root
 
 
-def test_batch_a_catalog_has_eighteen_widgets() -> None:
+def test_batch_a_catalog_has_nineteen_widgets() -> None:
     engineering = {CATALOG_WIDGET_SLUGS[name] for name in BATCH_A_ENGINEERING_ORDER}
     security = {CATALOG_WIDGET_SLUGS[name] for name in BATCH_A_SECURITY_ORDER}
-    assert len(engineering) == 10
+    assert len(engineering) == 11
     assert len(security) == 8
-    assert len(engineering | security) == 18
+    assert len(engineering | security) == 19
 
 
 def test_engineering_projection_emits_catalog_slugs(small_repo) -> None:
@@ -50,7 +50,7 @@ def test_engineering_projection_emits_catalog_slugs(small_repo) -> None:
     assert "decision-queue" in ids
     assert "risk-delta" in ids
     assert "indicator-strip" in ids
-    assert len(view.widgets) == 10
+    assert len(view.widgets) == 11
 
 
 def test_security_projection_emits_catalog_slugs(small_repo) -> None:
@@ -75,7 +75,7 @@ def test_composition_selects_all_batch_a_engineering_widgets(small_repo) -> None
         density=Density.FORENSIC,
     )
     selected = composition.compose(ctx)
-    assert len(selected) == 10
+    assert len(selected) == 11
     assert [w.id for w in selected] == [CATALOG_WIDGET_SLUGS[name] for name in BATCH_A_ENGINEERING_ORDER]
 
 

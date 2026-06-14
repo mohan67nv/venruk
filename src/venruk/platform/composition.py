@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol
 
 from venruk.contracts.scan_report.v1 import ReportProfile
 from venruk.intelligence.services.bundle import IntelligenceBundle
@@ -25,6 +25,7 @@ from venruk.projections.batch_c import (
     BATCH_C_COMPLIANCE_ORDER,
     BATCH_C_TRENDS_ORDER,
 )
+from venruk.projections.batch_workflow import BATCH_WORKFLOW_ORDER
 from venruk.projections.widget_catalog import BATCH_D_BENCHMARKS_ORDER
 
 # Engineering mode widget counts per density (Face S5 — agreement §profile/density).
@@ -92,6 +93,7 @@ MODE_TO_VIEW_KIND: dict[str, ViewKind] = {
     "fleet": ViewKind.FLEET,
     "repository": ViewKind.REPOSITORY,
     "compliance": ViewKind.COMPLIANCE,
+    "workflow": ViewKind.WORKFLOW,
     "trends": ViewKind.TRENDS,
     "benchmarks": ViewKind.BENCHMARKS,
 }
@@ -134,6 +136,7 @@ class StaticModeComposition:
         "fleet": BATCH_B_FLEET_ORDER,
         "repository": BATCH_B_REPOSITORY_ORDER,
         "compliance": BATCH_C_COMPLIANCE_ORDER,
+        "workflow": BATCH_WORKFLOW_ORDER,
         "trends": BATCH_C_TRENDS_ORDER,
         "benchmarks": BATCH_D_BENCHMARKS_ORDER,
     }
@@ -192,19 +195,98 @@ class StaticModeComposition:
         )
 
 
+class ExperienceEngine:
+    """
+    Y33 — Applies intent boosts + personalization to a baseline widget list.
+
+    Reordering contract:
+    1. Pinned widgets (from UserPreferences) → top, marked pinned=True
+    2. Intent-boosted widgets → promoted within the remaining list
+    3. Dismissed widgets → removed
+    4. Remaining widgets → original static order preserved
+
+    This ensures the adaptive composition remains within the mode contract
+    (same widget types, different priority) rather than hallucinating new widgets.
+    """
+
+    def apply(
+        self,
+        base: list[WidgetDTO],
+        context: WorkspaceContext,
+        intent_boost: list[str] | None = None,
+        pinned: list[str] | None = None,
+        dismissed: list[str] | None = None,
+    ) -> list[WidgetDTO]:
+        pinned_ids = set(pinned or [])
+        dismissed_ids = set(dismissed or [])
+        boost_ids = list(intent_boost or [])
+
+        # Collect widgets by priority bucket
+        pinned_widgets: list[WidgetDTO] = []
+        boosted_widgets: list[WidgetDTO] = []
+        normal_widgets: list[WidgetDTO] = []
+
+        for w in base:
+            if w.id in dismissed_ids:
+                continue
+            if w.id in pinned_ids:
+                pinned_widgets.append(
+                    WidgetDTO(type=w.type, id=w.id, data=w.data,
+                              trust_badge=w.trust_badge, evidence_badge=w.evidence_badge,
+                              pinned=True)
+                )
+            elif w.id in boost_ids:
+                boosted_widgets.append(w)
+            else:
+                normal_widgets.append(w)
+
+        # Sort boosted by boost_ids order (intent priority)
+        boost_order = {slug: i for i, slug in enumerate(boost_ids)}
+        boosted_widgets.sort(key=lambda w: boost_order.get(w.id, 999))
+
+        return pinned_widgets + boosted_widgets + normal_widgets
+
+
 class AdaptiveCompositionEngine:
     """
-    2031 Y31 — intent-aware workspace composition (Business / Enterprise only).
+    Y33 — Intent-aware workspace composition (Business / Enterprise tier only).
 
-    Placeholder delegates to StaticModeComposition until AdaptiveCompositionEngine
-    intent routing lands in Y31.
+    Composition pipeline:
+    1. StaticModeComposition produces the baseline widget list for the mode.
+    2. UserIntentClassifier classifies user intent from query + current mode.
+    3. PersonalizationEngine loads the actor's pinned/dismissed preferences.
+    4. ExperienceEngine applies intent boosts + personalization to reorder/filter widgets.
+
+    The result is a personalised, intent-driven widget list within the same mode contract.
     """
 
     def __init__(self, builder: ProjectionBuilder | None = None) -> None:
         self._static = StaticModeComposition(builder)
+        self._experience: ExperienceEngine | None = None  # injected after Y33 init
+
+    def with_experience(self, engine: ExperienceEngine) -> AdaptiveCompositionEngine:
+        self._experience = engine
+        return self
 
     def compose(self, context: WorkspaceContext) -> list[WidgetDTO]:
-        return self._static.compose(context)
+        base = self._static.compose(context)
+        if self._experience is not None:
+            return self._experience.apply(base, context)
+        return base
 
     def compose_view(self, context: WorkspaceContext) -> ViewDTO:
-        return self._static.compose_view(context)
+        widgets = tuple(self.compose(context))
+        mode_id = context.mode_id
+        view_kind = MODE_TO_VIEW_KIND.get(mode_id, ViewKind.ENGINEERING)
+        projection = self._static._builder.build(
+            context.workspace,
+            context.intelligence,
+            view_kind,
+            density=context.density,
+        )
+        return ViewDTO(
+            view_kind,
+            projection.title,
+            widgets,
+            context.density.value,
+        )

@@ -1,9 +1,9 @@
 """Projection models — typed View DTOs and widgets (derived only)."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any
+from typing import Any, Literal
 
 # ViewKind extends dashboard kinds + PR; DashboardKind remains alias for compat
 class ViewKind(str, Enum):
@@ -15,6 +15,7 @@ class ViewKind(str, Enum):
     REPOSITORY = "repository"
     TRENDS = "trends"
     COMPLIANCE = "compliance"
+    WORKFLOW = "workflow"
     BENCHMARKS = "benchmarks"
     POLICY = "policy"
     PULL_REQUEST = "pull_request"
@@ -36,15 +37,32 @@ class WidgetDTO:
     type: WidgetType
     id: str
     data: dict[str, Any]
+    # VDS Y33 — trust + evidence badges (optional; populated by AdaptiveCompositionEngine)
+    trust_badge: Literal[
+        "human_authored_reviewed",
+        "human_authored_unreviewed",
+        "ai_generated_reviewed",
+        "ai_generated_unreviewed",
+        "unknown",
+    ] | None = None
+    evidence_badge: Literal["high", "medium", "low", "none"] | None = None
+    pinned: bool = False
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        result: dict[str, Any] = {
             "type": self.id,
             "id": self.id,
             "widget_id": self.id,
             "widget_type": self.type.value,
             **self.data,
         }
+        if self.trust_badge is not None:
+            result["trust_badge"] = self.trust_badge
+        if self.evidence_badge is not None:
+            result["evidence_badge"] = self.evidence_badge
+        if self.pinned:
+            result["pinned"] = True
+        return result
 
 
 @dataclass(frozen=True)
