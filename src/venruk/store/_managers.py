@@ -169,6 +169,10 @@ class IndexManager:
         """
         import fcntl
 
+        self._path.parent.mkdir(parents=True, exist_ok=True)
+        if not self._path.exists():
+            StoreWriter.write_json(self._path, StoreIndex().to_dict())
+
         with open(self._path, "r+", encoding="utf-8") as fh:
             fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
             try:

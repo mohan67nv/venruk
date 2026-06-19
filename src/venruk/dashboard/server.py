@@ -10,6 +10,7 @@ from pathlib import Path
 from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
@@ -25,6 +26,8 @@ from venruk.dashboard.enterprise import install_enterprise_layer, register_admin
 from venruk.dashboard.notify_routes import register_notification_routes
 from venruk.dashboard.v1_routes import register_v1_routes
 from venruk.dashboard.realtime import register_realtime_routes
+from venruk.platform.health import liveness_payload, readiness_payload
+from venruk.platform.http_middleware import install_observability_middleware, metrics_response
 from venruk.platform.tier_gate import TenantConfig, Tier, TierFeatureGate
 from venruk.dashboard.models.db import DBFinding, get_db, init_db
 from venruk.dashboard.store_sync import sync_store_to_db
@@ -62,6 +65,32 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 
 
 app = FastAPI(title="Venruk Enterprise Dashboard", version="1.5.0", lifespan=lifespan)
+install_observability_middleware(app)
+
+
+@app.get("/health")
+def dashboard_health() -> dict[str, str]:
+    return liveness_payload(service="venruk-dashboard")
+
+
+@app.get("/health/live")
+def dashboard_health_live() -> dict[str, str]:
+    return liveness_payload(service="venruk-dashboard")
+
+
+@app.get("/health/ready")
+def dashboard_health_ready() -> JSONResponse:
+    status_code, body = readiness_payload(
+        service="venruk-dashboard",
+        project_root=Path(os.environ.get("VENRUK_PROJECT_ROOT", os.getcwd())),
+        require_database=True,
+    )
+    return JSONResponse(content=body, status_code=status_code)
+
+
+@app.get("/metrics")
+def dashboard_prometheus_metrics():
+    return metrics_response()
 
 
 def _resolve_identity(request: Request) -> IdentityContext:

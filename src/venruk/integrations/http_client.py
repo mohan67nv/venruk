@@ -85,3 +85,7 @@ class HttpPublisherClient:
                 if attempt < self.max_retries - 1:
                     time.sleep(self.base_backoff_s * (2 ** attempt))
         return HttpResponse(ok=False, status_code=0, error=last_error or "request failed")
+
+
+# Semantic alias for non-publish integrations (Sourcegraph, etc.)
+ExternalApiClient = HttpPublisherClient

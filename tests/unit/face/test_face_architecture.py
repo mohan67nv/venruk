@@ -36,7 +36,7 @@ def test_workspace_has_no_dashboards_field(small_repo) -> None:
     ws = create_workspace(small_repo, persist=False, notify_runtime=False)
     assert not hasattr(ws, "dashboards") or "dashboards" not in ws.to_dict()
     assert ws.snapshot_id
-    assert ws.platform_version.platform_api_version == "workspace/2.0"
+    assert ws.platform_version.platform_api_version == "workspace/2.1"
 
 
 def test_intelligence_snapshot_persist_roundtrip(small_repo) -> None:
