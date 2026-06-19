@@ -137,6 +137,25 @@ class StoreReader:
         return StoreIndex.from_dict(data)
 
     @staticmethod
+    def read_store_index_from_file(fh) -> "StoreIndex | None":
+        """Read a StoreIndex from an already-open (and locked) file handle.
+
+        Returns None if the file is empty or not yet initialised.
+        """
+        import json
+
+        content = fh.read()
+        if not content.strip():
+            return None
+        data = json.loads(content)
+        sv = data.get("schema_version", "")
+        if sv and sv not in SUPPORTED_STORE_INDEX_VERSIONS:
+            raise UnsupportedStoreVersionError(sv, SUPPORTED_STORE_INDEX_VERSIONS)
+        from venruk.store._models import StoreIndex
+
+        return StoreIndex.from_dict(data)
+
+    @staticmethod
     def read_scan_artifact(path: Path) -> "ScanResult":
         """
         Read and deserialise a full scan artifact at *path*.
