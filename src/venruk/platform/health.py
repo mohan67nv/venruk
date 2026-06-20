@@ -34,16 +34,42 @@ def check_database_ready() -> tuple[bool, dict[str, Any]]:
 
 
 def check_store_ready(project_root: Path | None = None) -> tuple[bool, dict[str, Any]]:
-    """Verify intelligence store is reachable on the configured backend."""
+    """Verify intelligence store backend is reachable (not that scans exist)."""
     root = project_root or Path(os.environ.get("VENRUK_PROJECT_ROOT", os.getcwd()))
+    backend = os.environ.get("VENRUK_STORE_BACKEND", "filesystem")
     try:
-        from venruk.store import StoreFactory
+        if backend == "postgresql":
+            url = _database_url()
+            if not url:
+                return False, {
+                    "store": "unavailable",
+                    "backend": backend,
+                    "error": "DATABASE_URL required for postgresql backend",
+                }
+            db_ok, db_info = check_database_ready()
+            if not db_ok:
+                return False, {"store": "unavailable", "backend": backend, **db_info}
+            return True, {"store": "ok", "backend": backend}
 
-        store = StoreFactory.resolve(root)
+        from venruk.store import StoreFactory
+        from venruk.store.exceptions import StoreNotInitializedError
+
+        try:
+            store = StoreFactory.resolve(root)
+        except StoreNotInitializedError:
+            # No scans persisted yet — service is still ready to accept traffic.
+            if not os.access(root, os.W_OK):
+                return False, {
+                    "store": "unavailable",
+                    "backend": "filesystem",
+                    "error": "project root not writable",
+                }
+            return True, {"store": "uninitialized", "backend": "filesystem"}
+
         if hasattr(store, "has_scan"):
             store.has_scan("__health_probe__")
         elif hasattr(store, "list_scans"):
-            store.list_scans(limit=1)
+            store.list_scans()
         return True, {"store": "ok", "backend": type(store).__name__}
     except Exception as exc:
         return False, {"store": "unavailable", "error": str(exc)[:200]}
