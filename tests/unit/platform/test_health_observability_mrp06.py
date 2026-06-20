@@ -59,3 +59,13 @@ def test_store_ready_without_initialized_store(tmp_path) -> None:
     assert ok is True
     assert info["store"] == "uninitialized"
     assert info["backend"] == "filesystem"
+
+
+def test_readiness_fails_when_database_unreachable(monkeypatch) -> None:
+    monkeypatch.setenv("DATABASE_URL", "postgresql://invalid:5432/venruk")
+    monkeypatch.delenv("SUPABASE_DB_URL", raising=False)
+    from venruk.platform.health import readiness_payload
+
+    status_code, body = readiness_payload(service="test-api", require_database=True)
+    assert status_code == 503
+    assert body["database"] == "unavailable"

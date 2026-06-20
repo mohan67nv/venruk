@@ -31,6 +31,11 @@ tests/unit/platform/test_tier_gate_green.py
 tests/unit/platform/test_slo_definitions_green.py
 tests/unit/platform/test_observability_fnd1_green.py
 tests/unit/platform/test_health_observability_mrp06.py
+tests/unit/store/test_postgres_rls.py
+tests/unit/store/test_store_indexes_mrp07.py
+tests/unit/integrations/test_runtime_cache.py
+tests/unit/integrations/test_runtime_k8s_correlation.py
+tests/unit/scanners/test_sarif_normalizer_mrp07.py
 tests/unit/workflow/test_publish_rate_limit.py
 tests/unit/platform/test_snapshot_integrity_green.py
 tests/unit/platform/test_face_cache_telemetry_green.py

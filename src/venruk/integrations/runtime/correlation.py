@@ -122,9 +122,22 @@ def _extract_needles(source: str, payload: dict[str, Any]) -> list[str]:
         val = issue.get(key)
         if val:
             needles.append(str(val).lower())
+    if source.startswith("kubernetes"):
+        workloads = payload.get("workloads") or payload.get("deployments") or []
+        for item in workloads:
+            if isinstance(item, str):
+                needles.append(item.lower())
+            elif isinstance(item, dict):
+                for key in ("name", "service", "deployment"):
+                    val = item.get(key)
+                    if val:
+                        needles.append(str(val).lower())
+        for key, val in payload.items():
+            if key.startswith("k8s.needle.") and val:
+                needles.append(str(val).lower())
     if source:
         needles.append(source.lower())
-    return needles
+    return list(dict.fromkeys(needles))
 
 
 def _finding_dict(finding: Any) -> dict[str, Any]:
