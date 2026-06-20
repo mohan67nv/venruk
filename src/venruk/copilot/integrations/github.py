@@ -1,7 +1,6 @@
 """GitHub PR copilot integration — PR_COMMENT renderer (GA-10)."""
 from __future__ import annotations
 
-import os
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -9,6 +8,8 @@ from typing import Any
 from venruk.copilot.compose.renderers import render
 from venruk.copilot.kernel import CopilotKernel
 from venruk.copilot.models import OutputFormat
+from venruk.integrations.github_auth import resolve_github_token
+from venruk.integrations.http_client import HttpPublisherClient
 from venruk.intelligence.context import IntelligenceContextProvider
 from venruk.intelligence.platform.platform import EngineeringIntelligencePlatform
 from venruk.store import StoreFactory
@@ -24,10 +25,20 @@ class PRCommentResult:
 
 
 class GitHubPRIntegration:
-    """Generate and optionally post Venruk copilot PR review comments."""
+    """Generate and optionally post Venruk copilot PR review comments.
 
-    def __init__(self, project_root: str | Path = ".") -> None:
+    Copilot publishes PR comments only — no GitHub Checks API. Canonical
+    check-run publishing lives in ``workflow.publish.github.GitHubReviewPublisher``.
+    """
+
+    def __init__(
+        self,
+        project_root: str | Path = ".",
+        *,
+        client: HttpPublisherClient | None = None,
+    ) -> None:
         self._root = Path(project_root)
+        self._http = client or HttpPublisherClient()
 
     def generate_comment(self, query: str, *, session_id: str | None = None) -> PRCommentResult:
         store = StoreFactory.resolve(self._root)
@@ -65,8 +76,8 @@ class GitHubPRIntegration:
         *,
         token: str | None = None,
     ) -> PRCommentResult:
-        """Post PR comment via GitHub REST API when token is configured."""
-        api_token = token or os.getenv("GITHUB_TOKEN", os.getenv("GH_TOKEN", ""))
+        """Post PR comment via shared HTTP client — comments only, no Checks API."""
+        api_token = resolve_github_token(token)
         if not api_token:
             return PRCommentResult(
                 body=body,
@@ -75,33 +86,25 @@ class GitHubPRIntegration:
                 posted=False,
                 post_error="GITHUB_TOKEN not set",
             )
-        try:
-            import urllib.error
-            import urllib.request
-
-            url = f"https://api.github.com/repos/{owner}/{repo}/issues/{pr_number}/comments"
-            payload = __import__("json").dumps({"body": body}).encode()
-            req = urllib.request.Request(
-                url,
-                data=payload,
-                headers={
-                    "Authorization": f"Bearer {api_token}",
-                    "Accept": "application/vnd.github+json",
-                    "Content-Type": "application/json",
-                },
-                method="POST",
-            )
-            with urllib.request.urlopen(req, timeout=30) as resp:
-                resp.read()
+        url = f"https://api.github.com/repos/{owner}/{repo}/issues/{pr_number}/comments"
+        resp = self._http.request(
+            "POST",
+            url,
+            headers={
+                "Authorization": f"Bearer {api_token}",
+                "Accept": "application/vnd.github+json",
+            },
+            json_body={"body": body},
+        )
+        if resp.ok:
             return PRCommentResult(body=body, has_evidence=True, citations=(), posted=True)
-        except Exception as exc:
-            return PRCommentResult(
-                body=body,
-                has_evidence=True,
-                citations=(),
-                posted=False,
-                post_error=str(exc),
-            )
+        return PRCommentResult(
+            body=body,
+            has_evidence=True,
+            citations=(),
+            posted=False,
+            post_error=resp.error or f"HTTP {resp.status_code}",
+        )
 
     def review_pr(
         self,

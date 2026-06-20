@@ -28,6 +28,8 @@ from venruk.workspace.models import (
     LearningSnapshot,
     RepositorySummary,
     RuntimeStatus,
+    WorkspaceSubdocument,
+    WorkspaceSubdocuments,
     build_workspace_id,
 )
 from venruk.workflow.models import Review
@@ -212,6 +214,49 @@ class WorkspaceBuilder:
         except Exception:
             rule_pack_count = 0
 
+        subdocuments = WorkspaceSubdocuments(
+            review=WorkspaceSubdocument(
+                schema_id="review.v1",
+                payload={
+                    "review_id": review.review_id if review else None,
+                    "status": review.status.value if review else None,
+                    "risk_classification": risk_class,
+                },
+            )
+            if review
+            else None,
+            runtime=WorkspaceSubdocument(
+                schema_id="runtime.v1",
+                payload=runtime.to_dict(),
+            ),
+            dashboard=WorkspaceSubdocument(
+                schema_id="dashboard.v1",
+                payload={
+                    "finding_count": len(findings),
+                    "recommendation_count": len(recommendations),
+                    "health": health.to_dict(),
+                },
+            ),
+            ide=WorkspaceSubdocument(
+                schema_id="ide.v1",
+                payload={
+                    "scan_id": scan.scan_id or "",
+                    "citation_count": len(citations),
+                    "has_review": review is not None,
+                },
+            ),
+            fleet=WorkspaceSubdocument(
+                schema_id="fleet.v1",
+                payload=fleet.to_dict() if fleet else {},
+            )
+            if fleet
+            else None,
+            capabilities=WorkspaceSubdocument(
+                schema_id="capabilities.v1",
+                payload={"rule_pack_count": rule_pack_count},
+            ),
+        )
+
         if fleet is not None:
             fleet = type(fleet)(
                 repository_count=fleet.repository_count,
@@ -241,6 +286,7 @@ class WorkspaceBuilder:
             learning=learning,
             copilot_context=copilot,
             runtime_status=runtime,
+            subdocuments=subdocuments,
             platform_version=PlatformVersion(
                 platform_api_version=WORKSPACE_API_VERSION,
                 engine_version=WORKSPACE_API_VERSION,

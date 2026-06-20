@@ -164,12 +164,26 @@ class IndexManager:
         """
         Add *manifest* to the index and update the ``latest`` pointer.
 
-        The index is reloaded from disk before writing to pick up any
-        concurrent additions.
+        The index is read-modify-written under a file lock to prevent
+        concurrent ``save_scan`` calls from racing on the index.
         """
-        index = self.load()
-        index.add(manifest)
-        self.save(index)
+        import fcntl
+
+        self._path.parent.mkdir(parents=True, exist_ok=True)
+        if not self._path.exists():
+            StoreWriter.write_json(self._path, StoreIndex().to_dict())
+
+        with open(self._path, "r+", encoding="utf-8") as fh:
+            fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
+            try:
+                fh.seek(0)
+                index = StoreReader.read_store_index_from_file(fh) or StoreIndex()
+                index.add(manifest)
+                fh.seek(0)
+                fh.truncate()
+                StoreWriter._write_json_to_file(fh, index.to_dict())
+            finally:
+                fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
         self._update_latest(manifest.scan_id)
 
     def remove(self, scan_id: str) -> bool:

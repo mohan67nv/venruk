@@ -10,6 +10,9 @@ from pathlib import Path
 from typing import Any
 
 from venruk.store import StoreFactory
+from venruk.utils.logger import get_logger
+
+logger = get_logger(__name__)
 
 
 @dataclass(frozen=True)
@@ -29,7 +32,7 @@ class DORAMetrics:
             "mttr_hours_median": self.mttr_hours_median,
             "scan_count": self.scan_count,
             "window_days": self.window_days,
-            "schema": "dora.proxy.v1",
+            "schema": "dora.proxy.v1.0.0",
             "note": "Proxy estimates derived from scan cadence and severity; not measured deployment telemetry.",
             "generated_at": datetime.now(UTC).isoformat(),
         }
@@ -56,8 +59,13 @@ class DORAExporter:
             latest = store.load_scan(scans[0].scan_id)
             if latest and latest.critical_count > 0:
                 failure_rate = min(latest.critical_count / max(len(latest.findings), 1), 1.0)
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.warning(
+                "dora_load_scan_failed",
+                scan_id=getattr(scans[0], "scan_id", "unknown"),
+                error=str(exc),
+            )
+            # Keep failure_rate at 0 — we log but don't crash
         mttr = 4.0 if failure_rate > 0 else 1.0
         return DORAMetrics(freq, lead_time, failure_rate, mttr, count, window_days)
 

@@ -10,7 +10,7 @@ def test_orchestrator_workspace_includes_platform_fields(small_repo) -> None:
     (small_repo / "app.py").write_text("password = 'secret'\n")
     ws = WorkspaceService().build(small_repo, persist=False, notify_runtime=False)
     assert ws.scan_id
-    assert ws.platform_version.platform_api_version == "workspace/2.0"
+    assert ws.platform_version.platform_api_version == "workspace/2.1"
     assert ws.content_hash
 
 

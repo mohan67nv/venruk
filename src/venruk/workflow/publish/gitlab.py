@@ -12,8 +12,8 @@ from venruk.workflow.renderers.gitlab import GitLabMRRenderer
 class GitLabReviewPublisher:
     """Publish canonical Review objects to GitLab merge requests."""
 
-    def __init__(self) -> None:
-        self._http = HttpPublisherClient()
+    def __init__(self, *, client: HttpPublisherClient | None = None) -> None:
+        self._http = client or HttpPublisherClient()
 
     def publish_mr_comment(
         self,
