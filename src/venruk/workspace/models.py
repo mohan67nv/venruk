@@ -15,7 +15,44 @@ from venruk.platform import (
 )
 from venruk.workflow.models import Review
 
-WORKSPACE_API_VERSION = "workspace/2.0"
+WORKSPACE_API_VERSION = "workspace/2.1"
+SUBDOCUMENT_SCHEMA_VERSION = "1"
+
+
+@dataclass(frozen=True)
+class WorkspaceSubdocument:
+    """Typed sub-payload within an EngineeringWorkspace aggregate."""
+
+    schema_id: str
+    payload: dict[str, Any]
+    version: str = SUBDOCUMENT_SCHEMA_VERSION
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "schema_id": self.schema_id,
+            "version": self.version,
+            "payload": self.payload,
+        }
+
+
+@dataclass(frozen=True)
+class WorkspaceSubdocuments:
+    """Versioned subdocuments — downstream consumers use Gen1 APIs, not raw scan fields."""
+
+    review: WorkspaceSubdocument | None = None
+    runtime: WorkspaceSubdocument | None = None
+    dashboard: WorkspaceSubdocument | None = None
+    ide: WorkspaceSubdocument | None = None
+    fleet: WorkspaceSubdocument | None = None
+    capabilities: WorkspaceSubdocument | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        for name in ("review", "runtime", "dashboard", "ide", "fleet", "capabilities"):
+            doc = getattr(self, name)
+            if doc is not None:
+                out[name] = doc.to_dict()
+        return out
 
 
 @dataclass(frozen=True)
@@ -176,6 +213,7 @@ class EngineeringWorkspace:
     lifecycle: PlatformLifecycle
     scope: PlatformScope
     content_hash: str
+    subdocuments: WorkspaceSubdocuments | None = None
     produced_at: datetime = field(default_factory=lambda: datetime.now(UTC))
 
     def to_dict(self) -> dict[str, Any]:
@@ -195,6 +233,7 @@ class EngineeringWorkspace:
             "learning": self.learning.to_dict() if self.learning else None,
             "copilot_context": self.copilot_context.to_dict(),
             "runtime_status": self.runtime_status.to_dict(),
+            "subdocuments": self.subdocuments.to_dict() if self.subdocuments else {},
             "platform_version": self.platform_version.to_dict(),
             "provenance": {
                 "engine_name": self.provenance.engine_name,

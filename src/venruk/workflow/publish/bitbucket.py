@@ -10,8 +10,8 @@ from venruk.workflow.renderers.markdown import MarkdownRenderer
 class BitbucketReviewPublisher:
     """Bitbucket PR comment / build status via REST."""
 
-    def __init__(self) -> None:
-        self._http = HttpPublisherClient()
+    def __init__(self, *, client: HttpPublisherClient | None = None) -> None:
+        self._http = client or HttpPublisherClient()
 
     def build_pr_comment(self, review: Review) -> dict:
         md = MarkdownRenderer().render(review)

@@ -4,7 +4,7 @@ from __future__ import annotations
 import os
 from typing import Any
 
-from venruk.integrations.http_client import HttpPublisherClient
+from venruk.integrations.http_client import ExternalApiClient
 
 
 class SourcegraphConnector:
@@ -18,7 +18,7 @@ class SourcegraphConnector:
     ) -> None:
         self._base_url = (base_url or os.getenv("SOURCEGRAPH_URL", "")).rstrip("/")
         self._token = token or os.getenv("SOURCEGRAPH_TOKEN", "")
-        self._client = HttpPublisherClient()
+        self._client = ExternalApiClient()
 
     @property
     def configured(self) -> bool:
@@ -32,7 +32,8 @@ class SourcegraphConnector:
                 "results": [],
                 "message": "SOURCEGRAPH_URL and SOURCEGRAPH_TOKEN required",
             }
-        url = f"{self._base_url}/.api/search/stream"
+        # Non-streaming endpoint returns structured JSON with resultCount
+        url = f"{self._base_url}/.api/search"
         resp = self._client.request(
             "POST",
             url,
@@ -45,9 +46,14 @@ class SourcegraphConnector:
         if not resp.ok:
             return {"configured": True, "query": query, "results": [], "error": resp.error}
         results = resp.body if isinstance(resp.body, list) else [resp.body]
+        # Use actual resultCount from the API response when available
+        match_count = (
+            resp.body.get("resultCount") if isinstance(resp.body, dict)
+            else len(results)
+        )
         return {
             "configured": True,
             "query": query,
             "results": results,
-            "result_count": len(results),
+            "result_count": match_count,
         }

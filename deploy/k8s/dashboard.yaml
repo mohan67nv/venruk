@@ -1,0 +1,71 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: venruk-dashboard
+  namespace: venruk
+spec:
+  type: ClusterIP
+  ports:
+    - port: 8000
+      targetPort: 8000
+      name: http
+  selector:
+    app: venruk-dashboard
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: venruk-dashboard
+  namespace: venruk
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: venruk-dashboard
+  template:
+    metadata:
+      labels:
+        app: venruk-dashboard
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: dashboard
+          image: venruk:rc1
+          imagePullPolicy: IfNotPresent
+          command:
+            - uvicorn
+            - venruk.dashboard.server:app
+            - --host
+            - "0.0.0.0"
+            - --port
+            - "8000"
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: venruk-config
+            - secretRef:
+                name: venruk-secrets
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8000
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          lifecycle:
+            preStop:
+              exec:
+                command: ["/bin/sh", "-c", "sleep 5"]
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi

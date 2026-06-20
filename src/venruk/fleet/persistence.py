@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import json
+import os
+import fcntl
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
@@ -15,7 +17,7 @@ def default_registry_path(project_root: Path) -> Path:
 
 
 def save_fleet_registry(fabric: EngineeringIntelligenceFabric, path: Path) -> None:
-    """Persist registered repositories to JSON."""
+    """Persist registered repositories to JSON with file locking."""
     path.parent.mkdir(parents=True, exist_ok=True)
     repos = []
     for desc in fabric.repositories():
@@ -28,7 +30,18 @@ def save_fleet_registry(fabric: EngineeringIntelligenceFabric, path: Path) -> No
         ),
         "repositories": repos,
     }
-    path.write_text(json.dumps(payload, indent=2, default=str))
+    content = json.dumps(payload, indent=2, default=str)
+    # Atomic write with lock
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    with open(tmp, "w", encoding="utf-8") as fh:
+        fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
+        try:
+            fh.write(content)
+            fh.flush()
+            os.fsync(fh.fileno())
+        finally:
+            fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+    os.replace(tmp, path)
 
 
 def load_fleet_registry(path: Path) -> EngineeringIntelligenceFabric:

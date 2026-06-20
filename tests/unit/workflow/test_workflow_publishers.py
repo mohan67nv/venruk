@@ -127,6 +127,8 @@ def test_gitlab_publish_pipeline_status_url(review, monkeypatch) -> None:
     )
     assert "/approvals" not in captured["url"]
     assert captured["json_body"]["name"] == "venruk-review"
+    assert "description" in captured["json_body"]
+    assert captured["json_body"]["state"] in ("success", "failed", "running", "pending")
 
 
 def test_github_merge_status(review) -> None:

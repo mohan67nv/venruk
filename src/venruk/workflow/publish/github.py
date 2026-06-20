@@ -2,9 +2,9 @@
 from __future__ import annotations
 
 import json
-import os
 from typing import Any
 
+from venruk.integrations.github_auth import resolve_github_token
 from venruk.integrations.http_client import HttpPublisherClient
 from venruk.workflow.models import Review
 from venruk.workflow.publish.base import PublishResult
@@ -14,8 +14,8 @@ from venruk.workflow.renderers.github import GitHubCheckRenderer, GitHubPRRender
 class GitHubReviewPublisher:
     """Publish canonical Review objects to GitHub PR comments and checks."""
 
-    def __init__(self) -> None:
-        self._http = HttpPublisherClient()
+    def __init__(self, *, client: HttpPublisherClient | None = None) -> None:
+        self._http = client or HttpPublisherClient()
 
     def publish_pr_comment(
         self,
@@ -27,7 +27,7 @@ class GitHubReviewPublisher:
         token: str | None = None,
     ) -> PublishResult:
         body = GitHubPRRenderer().render(review)
-        api_token = token or os.getenv("GITHUB_TOKEN", os.getenv("GH_TOKEN", ""))
+        api_token = resolve_github_token(token)
         if not api_token:
             return PublishResult(
                 target="github_pr",
@@ -65,7 +65,7 @@ class GitHubReviewPublisher:
         check_payload = GitHubCheckRenderer().render(
             review, head_sha=head_sha, name=name
         )
-        api_token = token or os.getenv("GITHUB_TOKEN", os.getenv("GH_TOKEN", ""))
+        api_token = resolve_github_token(token)
         if not api_token:
             return PublishResult(
                 target="github_check",

@@ -48,8 +48,11 @@ def test_workspace_aggregates_pipeline(small_repo) -> None:
     assert ws.repository_summary.repo_id
     assert ws.review is not None
     assert ws.content_hash
-    assert ws.platform_version.platform_api_version == "workspace/2.0"
+    assert ws.platform_version.platform_api_version == "workspace/2.1"
     assert ws.snapshot_id
+    assert ws.subdocuments is not None
+    assert ws.subdocuments.review is not None
+    assert ws.subdocuments.review.schema_id == "review.v1"
 
 
 def test_all_view_kinds_render(small_repo) -> None:

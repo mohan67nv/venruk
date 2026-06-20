@@ -1,4 +1,4 @@
-"""PostgreSQL Intelligence Store pilot (TF-5 / Phase 3E.2)."""
+"""PostgreSQL Intelligence Store (Wave B / IF IS1 — engine pooling, list_scans, indexes)."""
 from __future__ import annotations
 
 import json
@@ -6,23 +6,34 @@ import os
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from sqlalchemy import Engine, create_engine, text
+from sqlalchemy.pool import QueuePool
+
 from venruk.store._base import IntelligenceStore
 from venruk.store._filesystem import FilesystemStore
 from venruk.store._models import ScanManifest, StoreIndex, StoreManifest
-from venruk.store.exceptions import ScanNotFoundError, StoreAccessDeniedError, StoreNotInitializedError
+from venruk.store.exceptions import (
+    ScanAlreadyExistsError,
+    ScanNotFoundError,
+    StoreAccessDeniedError,
+    StoreNotInitializedError,
+)
 from venruk.trust.identity import IdentityContext, Permission, RBACContext
 from venruk.trust.tenant import TenantContext, TenantIsolationGuard
+from venruk.utils.logger import get_logger
 
 if TYPE_CHECKING:
     from venruk.core.models import ScanResult
 
+logger = get_logger(__name__)
+
+_POOL_SIZE = int(os.environ.get("VENRUK_DB_POOL_SIZE", "5"))
+_MAX_OVERFLOW = int(os.environ.get("VENRUK_DB_MAX_OVERFLOW", "10"))
+_POOL_RECYCLE = int(os.environ.get("VENRUK_DB_POOL_RECYCLE", "3600"))
+
 
 class PostgreSQLStore(IntelligenceStore):
-    """
-    PostgreSQL-backed store with tenant RLS.
-
-    Falls back to filesystem when DATABASE_URL is unset (local dev).
-    """
+    """PostgreSQL-backed store with shared engine pool, list_scans, and created_at index."""
 
     def __init__(
         self,
@@ -37,9 +48,32 @@ class PostgreSQLStore(IntelligenceStore):
         self._guard = TenantIsolationGuard()
         self._fs_fallback = FilesystemStore.from_project(project_root)
         self._read_identity: IdentityContext | None = None
+        self._engine: Engine | None = None
+
+    def _get_engine(self) -> Engine:
+        if self._engine is None:
+            self._engine = create_engine(
+                self._database_url,
+                poolclass=QueuePool,
+                pool_size=_POOL_SIZE,
+                max_overflow=_MAX_OVERFLOW,
+                pool_recycle=_POOL_RECYCLE,
+                pool_pre_ping=True,
+            )
+        return self._engine
+
+    def dispose(self) -> None:
+        if self._engine is not None:
+            self._engine.dispose()
+            self._engine = None
+
+    def __enter__(self) -> "PostgreSQLStore":
+        return self
+
+    def __exit__(self, *args: Any) -> None:
+        self.dispose()
 
     def bind_identity(self, identity: IdentityContext | None) -> None:
-        """Bind TF-3 identity for read operations (W-E6)."""
         self._read_identity = identity
         if hasattr(self._fs_fallback, "bind_identity"):
             self._fs_fallback.bind_identity(identity)
@@ -65,9 +99,7 @@ class PostgreSQLStore(IntelligenceStore):
         return store
 
     def _ensure_schema(self) -> None:
-        from sqlalchemy import create_engine, text
-
-        engine = create_engine(self._database_url)
+        engine = self._get_engine()
         with engine.begin() as conn:
             conn.execute(
                 text(
@@ -79,6 +111,8 @@ class PostgreSQLStore(IntelligenceStore):
                         created_at TIMESTAMPTZ DEFAULT NOW(),
                         PRIMARY KEY (tenant_id, scan_id)
                     );
+                    CREATE INDEX IF NOT EXISTS idx_venruk_scans_created_at
+                        ON venruk_scans (tenant_id, created_at DESC);
                     ALTER TABLE venruk_scans ENABLE ROW LEVEL SECURITY;
                     """
                 )
@@ -88,25 +122,30 @@ class PostgreSQLStore(IntelligenceStore):
         if not self._database_url:
             return self._fs_fallback.save_scan(result, overwrite=overwrite)
 
-        from sqlalchemy import create_engine, text
-
         from venruk.store._models import ScanManifest as SM
 
-        payload = result.to_dict()
-        engine = create_engine(self._database_url)
+        engine = self._get_engine()
+        payload_json = json.dumps(result.to_dict())
         with engine.begin() as conn:
+            if not overwrite:
+                existing = conn.execute(
+                    text("SELECT 1 FROM venruk_scans WHERE tenant_id = :t AND scan_id = :s"),
+                    {"t": self._tenant.tenant_id, "s": result.scan_id},
+                ).fetchone()
+                if existing:
+                    raise ScanAlreadyExistsError(result.scan_id)
+
             conn.execute(
                 text(
                     """
                     INSERT INTO venruk_scans (tenant_id, scan_id, payload)
                     VALUES (:tenant_id, :scan_id, CAST(:payload AS jsonb))
-                    ON CONFLICT (tenant_id, scan_id) DO NOTHING
                     """
                 ),
                 {
                     "tenant_id": self._tenant.tenant_id,
                     "scan_id": result.scan_id,
-                    "payload": json.dumps(payload),
+                    "payload": payload_json,
                 },
             )
         return SM.from_scan_result(result)
@@ -116,10 +155,9 @@ class PostgreSQLStore(IntelligenceStore):
         if not self._database_url:
             return self._fs_fallback.load_scan(scan_id)
 
-        from sqlalchemy import create_engine, text
         from venruk.core.models import ScanResult
 
-        engine = create_engine(self._database_url)
+        engine = self._get_engine()
         with engine.connect() as conn:
             row = conn.execute(
                 text(
@@ -129,23 +167,24 @@ class PostgreSQLStore(IntelligenceStore):
             ).fetchone()
         if not row:
             raise ScanNotFoundError(scan_id)
-        return ScanResult.from_dict(row[0] if isinstance(row[0], dict) else json.loads(row[0]))
+        payload = row[0]
+        return ScanResult.from_dict(payload if isinstance(payload, dict) else json.loads(payload))
 
     def has_scan(self, scan_id: str) -> bool:
         if not self._database_url:
             return self._fs_fallback.has_scan(scan_id)
-        try:
-            self.load_scan(scan_id)
-            return True
-        except ScanNotFoundError:
-            return False
+        engine = self._get_engine()
+        with engine.connect() as conn:
+            row = conn.execute(
+                text("SELECT 1 FROM venruk_scans WHERE tenant_id = :t AND scan_id = :s"),
+                {"t": self._tenant.tenant_id, "s": scan_id},
+            ).fetchone()
+        return row is not None
 
     def delete_scan(self, scan_id: str) -> bool:
         if not self._database_url:
             return self._fs_fallback.delete_scan(scan_id)
-        from sqlalchemy import create_engine, text
-
-        engine = create_engine(self._database_url)
+        engine = self._get_engine()
         with engine.begin() as conn:
             result = conn.execute(
                 text("DELETE FROM venruk_scans WHERE tenant_id = :t AND scan_id = :s"),
@@ -166,7 +205,30 @@ class PostgreSQLStore(IntelligenceStore):
         self._enforce_read_access()
         if not self._database_url:
             return self._fs_fallback.list_scans()
-        return []
+        engine = self._get_engine()
+        with engine.connect() as conn:
+            rows = conn.execute(
+                text(
+                    """
+                    SELECT tenant_id, scan_id, payload
+                    FROM venruk_scans
+                    WHERE tenant_id = :t
+                    ORDER BY created_at DESC
+                    """
+                ),
+                {"t": self._tenant.tenant_id},
+            ).fetchall()
+        manifests: list[ScanManifest] = []
+        for row in rows:
+            payload = row[2]
+            data = payload if isinstance(payload, dict) else json.loads(payload)
+            try:
+                from venruk.core.models import ScanResult
+                result = ScanResult.from_dict(data)
+                manifests.append(ScanManifest.from_scan_result(result))
+            except Exception:
+                logger.warning("list_scans_skip_row", scan_id=row[1], error=str(Exception))
+        return manifests
 
     def write_manifest(self, manifest: StoreManifest) -> None:
         if not self._database_url:
