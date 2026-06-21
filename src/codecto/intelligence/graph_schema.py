@@ -1,7 +1,9 @@
 """
 Knowledge Graph schema contracts, version constant, and optional property definitions.
 
-Phase A of the Knowledge Graph Hardening Roadmap.
+Phase A  — schema versioning, legacy ID freeze, optional metadata contract.
+Phase C2.6 — callable identity contract: CallableKind, canonical callable ID prefix,
+              CALLABLE_METADATA_PROPERTIES tuple.
 
 Purpose
 -------
@@ -17,7 +19,8 @@ Increment it only when making backward-incompatible changes.
 
   kg.v1  — Phase A (current).
            Legacy node/edge IDs frozen.  Optional metadata properties introduced.
-           No canonical IDs yet.  No required source/confidence enforcement.
+           Callable identity metadata added in Phase C2.6 (non-breaking: additive).
+           Canonical callable IDs carried as aliases alongside legacy func IDs.
 
 Optional Properties (Phase A)
 ------------------------------
@@ -42,6 +45,41 @@ Required Properties (enforced by GraphValidator)
   node:  type   (NodeType enum value)
   edge:  type   (EdgeType enum value)
 
+Callable Identity Contract (Phase C2.6)
+----------------------------------------
+FUNCTION and API nodes SHOULD carry these additional metadata properties.
+PythonGraphBuilder emits them starting from Phase C2.6.
+Legacy/manual nodes may omit them; GraphValidator reports INFO for missing fields.
+
+  language        (str)   — language identifier, e.g. "python".  See CallableKind.
+  qualified_name  (str)   — fully-qualified callable name within the file.
+                            Examples:
+                              "create_user"              (module-level function)
+                              "UserService.validate"     (class method)
+                              "UserService.create.<locals>.normalize"  (nested)
+  callable_kind   (str)   — kind of callable.  See CallableKind.
+  start_line      (int)   — first line of the callable definition (1-based).
+  end_line        (int)   — last line of the callable definition (1-based).
+
+Canonical Callable ID (Phase C2.6 — stored in aliases, NOT as primary node ID)
+--------------------------------------------------------------------------------
+The canonical callable ID is:
+
+    callable:<language>:<repo_relative_path>:<qualified_name>:<start_line>-<end_line>
+
+Examples:
+    callable:python:src/api/users.py:create_user:10-25
+    callable:python:src/services/user.py:UserService.validate:40-58
+    callable:python:src/tasks/report.py:generate.<locals>.format_row:88-94
+
+This canonical ID is stored in the node's ``aliases`` list alongside the
+legacy ``func:<path>:<name>`` ID.  The PRIMARY node ID remains ``func:<path>:<name>``
+to preserve all existing CLI commands, graph queries, and test contracts.
+
+``GraphIdResolver.resolve()`` finds nodes by canonical alias transparently.
+``GraphIdResolver.format_callable_id()`` constructs the canonical form.
+``GraphIdResolver.resolve_callable()`` looks up by canonical form.
+
 Legacy Node ID Prefixes (Phase A — frozen)
 ------------------------------------------
 These prefixes match the IDs currently in the codebase.  They must not be
@@ -49,9 +87,8 @@ changed without also updating every consumer and adding aliases.
 GraphIdResolver uses these prefixes to build and resolve IDs.
 
   "file:<posix-path>"                — source/config/manifest file
-  "func:<posix-path>:<func-name>"    — function or method (may collide across
-                                       files that share a function name — known
-                                       issue scheduled for Phase B canonical IDs)
+  "func:<posix-path>:<func-name>"    — function or method (legacy primary ID;
+                                       canonical alias is callable:python:...)
   "class:<posix-path>:<class-name>"  — class definition
   "team:<name>"                      — engineering team (set by OwnershipEngine)
   "<finding.id>"                     — scanner finding (UUID, unformatted)
@@ -198,3 +235,85 @@ FINDING_NODE_HAS_NO_PREFIX: str = (
     "Finding nodes use finding.id (UUID) directly as their graph node ID. "
     "No prefix.  GraphIdResolver resolves them via exact match or rule_id search."
 )
+
+
+# ── Callable kind values (Phase C2.6) ─────────────────────────────────────────
+
+class CallableKind:
+    """
+    Well-known values for the ``callable_kind`` property on FUNCTION and API nodes.
+
+    Phase C2.6 — callable identity contract.
+
+    ``PythonGraphBuilder`` emits one of these values on every FUNCTION/API node
+    it creates.  Consumers (``EntrypointDetector``, future ``ReachabilityAnalyzer``)
+    use this to understand how the callable can be reached.
+    """
+
+    MODULE_FUNCTION = "module_function"
+    """
+    Top-level function defined directly in a module (not inside a class or
+    another function).  Can be imported and called from any module that imports
+    this file.
+    """
+
+    METHOD = "method"
+    """
+    Instance method, class method, or static method defined inside a class body.
+    Reachability requires knowing the class instance or type.
+    """
+
+    API_HANDLER = "api_handler"
+    """
+    HTTP route handler detected via a framework decorator
+    (``@app.get``, ``@router.post``, etc.).  Classified as ``NodeType.API``
+    in the graph.  Directly reachable from external HTTP traffic.
+    """
+
+    NESTED_FUNCTION = "nested_function"
+    """
+    Function defined inside another function's body (closure).  Its
+    ``qualified_name`` contains the ``<locals>`` marker:
+    ``outer_func.<locals>.inner_func``.
+
+    Nested functions are generally NOT directly reachable from outside their
+    enclosing callable unless they escape through return values or closures.
+    """
+
+
+# ── Callable identity metadata properties (Phase C2.6) ───────────────────────
+
+CALLABLE_METADATA_PROPERTIES: tuple[str, ...] = (
+    "language",
+    "qualified_name",
+    "callable_kind",
+    "start_line",
+    "end_line",
+)
+"""
+Properties that FUNCTION and API nodes SHOULD carry starting from Phase C2.6.
+
+These are checked by ``GraphValidator`` at INFO level; missing values do not
+invalidate the graph but indicate that the node predates callable identity
+hardening.
+
+  language       (str)  — language tag, e.g. "python".
+  qualified_name (str)  — class/scope-qualified name, e.g. "UserService.validate".
+  callable_kind  (str)  — one of the ``CallableKind`` constants.
+  start_line     (int)  — first line of the callable definition (1-based).
+  end_line       (int)  — last line of the callable definition (1-based).
+"""
+
+CALLABLE_ID_PREFIX: str = "callable"
+"""
+Prefix for canonical callable IDs introduced in Phase C2.6.
+
+Canonical callable IDs are stored in the node's ``aliases`` list alongside
+the legacy ``func:<path>:<name>`` primary ID:
+
+    callable:<language>:<repo_relative_path>:<qualified_name>:<start_line>-<end_line>
+
+Examples:
+    callable:python:src/api/users.py:create_user:10-25
+    callable:python:src/services/user.py:UserService.validate:40-58
+"""

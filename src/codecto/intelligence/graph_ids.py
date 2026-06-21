@@ -41,7 +41,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from codecto.intelligence.graph_schema import LEGACY_ID_PREFIXES
+from codecto.intelligence.graph_schema import CALLABLE_ID_PREFIX, LEGACY_ID_PREFIXES
 
 if TYPE_CHECKING:
     from codecto.intelligence.graph import KnowledgeGraph, NodeType
@@ -115,6 +115,87 @@ class GraphIdResolver:
         → ``"team:@security-team"``
         """
         return f"team:{name}"
+
+    @staticmethod
+    def format_callable_id(
+        language: str,
+        path: str,
+        qualified_name: str,
+        start_line: int,
+        end_line: int,
+    ) -> str:
+        """
+        Return the canonical callable ID for a FUNCTION or API node.
+
+        Phase C2.6 — this ID is stored in the node's ``aliases`` list alongside
+        the legacy ``func:<path>:<name>`` primary node ID.  It is NOT the
+        primary graph node ID; use ``format_func_id()`` to get the primary ID.
+
+        The canonical form is:
+
+            ``callable:<language>:<path>:<qualified_name>:<start_line>-<end_line>``
+
+        It encodes:
+          - ``language``       — e.g. ``"python"``
+          - ``path``           — repo-relative POSIX path (same as ``format_func_id``)
+          - ``qualified_name`` — class/scope-qualified name, e.g.
+                                 ``"UserService.validate"`` or
+                                 ``"generate.<locals>.format_row"``
+          - ``start_line``     — first line of the callable definition (1-based)
+          - ``end_line``       — last line of the callable definition (1-based)
+
+        Examples::
+
+            GraphIdResolver.format_callable_id(
+                "python", "src/api/users.py", "create_user", 10, 25
+            )
+            → "callable:python:src/api/users.py:create_user:10-25"
+
+            GraphIdResolver.format_callable_id(
+                "python", "src/services/user.py", "UserService.validate", 40, 58
+            )
+            → "callable:python:src/services/user.py:UserService.validate:40-58"
+
+        Args:
+            language:       Language identifier string (e.g. ``"python"``).
+            path:           Repo-relative POSIX file path.
+            qualified_name: Class- and scope-qualified callable name.
+            start_line:     First line number of the callable definition (1-based).
+            end_line:       Last line number of the callable definition (1-based).
+
+        Returns:
+            The canonical callable ID string.
+        """
+        return f"{CALLABLE_ID_PREFIX}:{language}:{path}:{qualified_name}:{start_line}-{end_line}"
+
+    def resolve_callable(
+        self,
+        language: str,
+        path: str,
+        qualified_name: str,
+        start_line: int,
+        end_line: int,
+    ) -> str | None:
+        """
+        Resolve a canonical callable identity to its primary graph node ID.
+
+        Phase C2.6 — the canonical callable ID is stored in the ``aliases`` list
+        of FUNCTION/API nodes.  This method constructs the canonical form and
+        delegates to ``resolve()``, which searches aliases transparently.
+
+        Args:
+            language:       Language identifier string (e.g. ``"python"``).
+            path:           Repo-relative POSIX file path.
+            qualified_name: Class- and scope-qualified callable name.
+            start_line:     First line number of the callable definition (1-based).
+            end_line:       Last line number of the callable definition (1-based).
+
+        Returns:
+            The primary graph node ID (e.g. ``"func:src/api/users.py:create_user"``)
+            if found via alias, or ``None`` if no node carries this canonical ID.
+        """
+        canonical = self.format_callable_id(language, path, qualified_name, start_line, end_line)
+        return self.resolve(canonical)
 
     @staticmethod
     def canonicalize_file_path(

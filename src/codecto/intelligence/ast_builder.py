@@ -5,6 +5,7 @@ from typing import Optional
 
 from codecto.intelligence.graph import KnowledgeGraph, NodeType, EdgeType
 from codecto.intelligence.graph_ids import GraphIdResolver
+from codecto.intelligence.graph_schema import CallableKind
 from codecto.utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -78,18 +79,66 @@ class ASTVisitor(ast.NodeVisitor):
         self.graph = graph
         self.file_node_id = file_node_id
         self.file_path = file_path
-        self.current_class: Optional[str] = None
-        self.current_function: Optional[str] = None
+        self.current_class: Optional[str] = None          # class node ID
+        self.current_class_name: Optional[str] = None     # class name string (for qualified_name)
+        self.current_function: Optional[str] = None       # function node ID (legacy)
+        self.current_function_qname: Optional[str] = None # qualified name of enclosing function
+
+    # ── Qualified name / kind helpers (Phase C2.6) ───────────────────────────
+
+    def _compute_qualified_name(self, func_name: str) -> str:
+        """
+        Compute the qualified name of a callable, mirroring Python's
+        ``func.__qualname__`` conventions.
+
+        Examples:
+            module-level    → ``"create_user"``
+            class method    → ``"UserService.validate"``
+            nested function → ``"create_user.<locals>.normalize"``
+            nested in method→ ``"UserService.create.<locals>.helper"``
+        """
+        if self.current_function_qname:
+            # Inside another callable → nested function
+            return f"{self.current_function_qname}.<locals>.{func_name}"
+        elif self.current_class_name:
+            # Inside a class body → class method
+            return f"{self.current_class_name}.{func_name}"
+        else:
+            # Module-level function
+            return func_name
+
+    def _compute_callable_kind(self, is_api: bool) -> str:
+        """
+        Return the appropriate ``CallableKind`` value for this callable.
+
+        Priority:
+          1. API decorator → API_HANDLER (regardless of scope)
+          2. Inside another function → NESTED_FUNCTION
+          3. Inside a class → METHOD
+          4. Otherwise → MODULE_FUNCTION
+        """
+        if is_api:
+            return CallableKind.API_HANDLER
+        if self.current_function_qname:
+            return CallableKind.NESTED_FUNCTION
+        if self.current_class_name:
+            return CallableKind.METHOD
+        return CallableKind.MODULE_FUNCTION
+
+    # ── AST visitor methods ───────────────────────────────────────────────────
 
     def visit_ClassDef(self, node: ast.ClassDef):
         class_id = GraphIdResolver.format_class_id(self.file_path, node.name)
         self.graph.add_node(class_id, NodeType.CLASS, {"name": node.name, "path": self.file_path})
         self.graph.add_edge(self.file_node_id, class_id, EdgeType.CONTAINS)
-        
+
         prev_class = self.current_class
+        prev_class_name = self.current_class_name
         self.current_class = class_id
+        self.current_class_name = node.name
         self.generic_visit(node)
         self.current_class = prev_class
+        self.current_class_name = prev_class_name
 
     def visit_FunctionDef(self, node: ast.FunctionDef):
         return self._handle_function(node)
@@ -99,12 +148,12 @@ class ASTVisitor(ast.NodeVisitor):
 
     def _handle_function(self, node):
         func_name = node.name
-        
-        # Check if it's an API route based on decorators
+
+        # ── Detect API route decorator ────────────────────────────────────────
         is_api = False
         api_method = "UNKNOWN"
         api_path = "UNKNOWN"
-        
+
         for dec in node.decorator_list:
             if isinstance(dec, ast.Call):
                 # e.g., @app.get('/route') or @router.post()
@@ -114,28 +163,57 @@ class ASTVisitor(ast.NodeVisitor):
                         api_method = dec.func.attr.upper()
                         if dec.args and isinstance(dec.args[0], ast.Constant):
                             api_path = str(dec.args[0].value)
-        
+
         node_type = NodeType.API if is_api else NodeType.FUNCTION
+
+        # ── Legacy primary node ID (Phase B1 contract — unchanged) ───────────
         func_id = GraphIdResolver.format_func_id(self.file_path, func_name)
-        
-        props = {"name": func_name, "path": self.file_path}
+
+        # ── Phase C2.6: callable identity metadata ────────────────────────────
+        qualified_name = self._compute_qualified_name(func_name)
+        callable_kind = self._compute_callable_kind(is_api)
+        start_line: int = node.lineno
+        end_line: int = getattr(node, "end_lineno", node.lineno)
+
+        # Canonical callable ID stored as alias for future resolution
+        canonical_id = GraphIdResolver.format_callable_id(
+            "python", self.file_path, qualified_name, start_line, end_line
+        )
+
+        # ── Build node properties ─────────────────────────────────────────────
+        props: dict = {
+            "name": func_name,
+            "path": self.file_path,
+            # Phase C2.6 callable identity fields
+            "language": "python",
+            "qualified_name": qualified_name,
+            "callable_kind": callable_kind,
+            "start_line": start_line,
+            "end_line": end_line,
+            # Canonical ID discoverable via GraphIdResolver.resolve() alias lookup
+            "aliases": [canonical_id],
+        }
         if is_api:
             props["api_method"] = api_method
             props["api_route"] = api_path
             props["title"] = f"{api_method} {api_path}"
         else:
             props["title"] = func_name
-            
+
         self.graph.add_node(func_id, node_type, props)
-        
+
         # Link to parent (class or file)
         parent_id = self.current_class if self.current_class else self.file_node_id
         self.graph.add_edge(parent_id, func_id, EdgeType.CONTAINS)
-        
+
+        # Push enclosing callable context for nested function tracking
         prev_func = self.current_function
+        prev_func_qname = self.current_function_qname
         self.current_function = func_id
+        self.current_function_qname = qualified_name
         self.generic_visit(node)
         self.current_function = prev_func
+        self.current_function_qname = prev_func_qname
 
     def visit_Call(self, node: ast.Call):
         # We try to extract what function is being called
@@ -145,19 +223,19 @@ class ASTVisitor(ast.NodeVisitor):
                 callee_name = node.func.id
             elif isinstance(node.func, ast.Attribute):
                 callee_name = node.func.attr
-                
+
             if callee_name:
                 # We do not know the exact file path of the callee without deep import resolution
                 # For this MVP, we create a generic 'call' edge to a pseudo-node,
                 # or if the node is already known in the file, link it.
                 # A full reachability engine would resolve `callee_name` to `func:path:name`.
                 # Here we just tag the current function as calling `callee_name`.
-                
+
                 # Instead of creating fake nodes, we will store calls in the function's properties for later resolution
                 func_props = self.graph.graph.nodes[self.current_function]
                 if "calls" not in func_props:
                     func_props["calls"] = []
                 if callee_name not in func_props["calls"]:
                     func_props["calls"].append(callee_name)
-                
+
         self.generic_visit(node)
