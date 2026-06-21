@@ -1,4 +1,3 @@
-from typing import List
 
 from codecto.core.models import (
     ConfidenceLevel,
@@ -12,20 +11,20 @@ from codecto.parsers.base import AstNode, ParserProtocol
 
 def check_complexity(
     parser: ParserProtocol, root: AstNode, file_path: str, scanner_name: str, threshold: int = 10
-) -> List[Finding]:
+) -> list[Finding]:
     """
     Checks the cyclomatic complexity of all functions in the file.
     Returns findings for functions that exceed the threshold.
     """
     findings = []
-    
+
     # Python AST specific decision nodes
     # For tree-sitter, we map equivalents
     decision_node_types = {
         # Native Python AST
         "If", "For", "While", "And", "Or", "ExceptHandler", "With", "IfExp",
         # Tree-sitter Python
-        "if_statement", "for_statement", "while_statement", "boolean_operator", 
+        "if_statement", "for_statement", "while_statement", "boolean_operator",
         "except_clause", "with_statement", "conditional_expression"
     }
 
@@ -33,7 +32,7 @@ def check_complexity(
     for func in functions:
         # Base complexity is 1
         complexity = 1
-        
+
         # Find all decision nodes within this function
         decision_nodes = parser.find_nodes(func, list(decision_node_types))
         complexity += len(decision_nodes)

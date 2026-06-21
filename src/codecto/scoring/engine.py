@@ -9,12 +9,10 @@ from __future__ import annotations
 
 from codecto.core.constants import SCORE_WEIGHTS
 from codecto.core.models import (
-    ConfidenceLevel,
     Finding,
     FindingCategory,
     Grade,
     ScoreCard,
-    Severity,
 )
 from codecto.utils.logger import get_logger
 

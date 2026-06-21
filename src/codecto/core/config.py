@@ -17,7 +17,6 @@ from pydantic import BaseModel, Field
 from codecto.core.constants import (
     CONFIG_FILE_NAME,
     DEFAULT_EXCLUDES,
-    QUICK_SCAN_MODULES,
     SCAN_PROFILES,
 )
 from codecto.core.exceptions import ConfigError

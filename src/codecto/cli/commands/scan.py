@@ -7,7 +7,6 @@ Supports module selection, profiles, incremental scanning, and CI gates.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Optional
 
 import typer
 
@@ -18,7 +17,6 @@ from codecto.cli.output.console import (
     print_findings,
     print_scores,
     print_summary,
-    print_warning,
 )
 from codecto.core.exceptions import CodeCTOError, GateFailure
 from codecto.core.models import ScanMode
@@ -49,7 +47,7 @@ def scan(
     terraform: bool = typer.Option(False, "--terraform", "--tf", help="Run Terraform/IaC scanner only."),
     all_scanners: bool = typer.Option(False, "--all", help="Run all available scanners."),
     # ── Profile ──
-    profile: Optional[str] = typer.Option(
+    profile: str | None = typer.Option(
         None,
         "--profile", "-p",
         help="Scan profile: developer, security, devops, compliance, enterprise.",
@@ -59,12 +57,12 @@ def scan(
     block_critical: bool = typer.Option(False, "--block-critical", help="Exit non-zero if critical findings exist."),
     auto_fix: bool = typer.Option(False, "--auto-fix", help="Apply safe automatic fixes."),
     # ── Output ──
-    output_format: Optional[str] = typer.Option(
+    output_format: str | None = typer.Option(
         None,
         "--format", "-f",
         help="Output format: console, json, sarif, html, markdown.",
     ),
-    output_file: Optional[Path] = typer.Option(
+    output_file: Path | None = typer.Option(
         None,
         "--output", "-o",
         help="Write report to file.",
@@ -150,18 +148,28 @@ def scan(
             print_summary(result)
 
         # ── Handle output format ──
-        if output_format == "json" or output_file:
-            import json
-            json_output_str = json.dumps(result.to_dict(), indent=2, default=str)
+        if output_format or output_file:
+            from codecto.reports.generator import generate_report, infer_format_from_path
+
+            # Determine format
+            if output_format:
+                fmt = output_format.lower()
+            elif output_file:
+                fmt = infer_format_from_path(output_file)
+            else:
+                fmt = "json"
+
+            report_content = generate_report(result, format=fmt, output_path=output_file)
 
             if output_file:
-                output_file.write_text(json_output_str)
                 if not quiet:
                     from codecto.cli.output.console import print_success
-                    print_success(f"Report saved to {output_file}")
+                    print_success(f"Report saved to {output_file} ({fmt} format)")
             else:
+                # Print to stdout for piping
                 from codecto.cli.output.console import output_console
-                output_console.print(json_output_str)
+                output_console.print(report_content)
+
 
         # ── CI Gate ──
         if block_critical and result.has_critical():

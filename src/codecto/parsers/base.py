@@ -2,23 +2,24 @@
 Parser Protocol and related data structures.
 """
 from dataclasses import dataclass
-from typing import Any, List, Optional, Protocol
+from typing import Any, Protocol
+
 
 @dataclass
 class AstNode:
     """A unified representation of an AST node."""
     type: str
-    name: Optional[str]
+    name: str | None
     start_line: int
     end_line: int
-    start_col: Optional[int]
-    end_col: Optional[int]
+    start_col: int | None
+    end_col: int | None
     raw_node: Any  # The underlying ast node or tree-sitter node
-    
+
     @property
     def is_function(self) -> bool:
         return self.type in ("function_definition", "FunctionDef", "AsyncFunctionDef")
-        
+
     @property
     def is_class(self) -> bool:
         return self.type in ("class_definition", "ClassDef")
@@ -32,18 +33,18 @@ class ParserProtocol(Protocol):
         """Parse file content into a unified AstNode representing the root."""
         ...
 
-    def get_functions(self, root: AstNode) -> List[AstNode]:
+    def get_functions(self, root: AstNode) -> list[AstNode]:
         """Get all function definitions."""
         ...
 
-    def get_classes(self, root: AstNode) -> List[AstNode]:
+    def get_classes(self, root: AstNode) -> list[AstNode]:
         """Get all class definitions."""
         ...
 
-    def get_imports(self, root: AstNode) -> List[AstNode]:
+    def get_imports(self, root: AstNode) -> list[AstNode]:
         """Get all import statements."""
         ...
 
-    def find_nodes(self, root: AstNode, node_types: List[str]) -> List[AstNode]:
+    def find_nodes(self, root: AstNode, node_types: list[str]) -> list[AstNode]:
         """Find nodes by their types."""
         ...

@@ -9,10 +9,9 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
 from typing import Any
-
 
 # ─── Enums ────────────────────────────────────────────────────────────────────
 
@@ -191,7 +190,7 @@ class Finding:
     fingerprint: str | None = None  # Content hash for dedup
 
     # ── Timestamps ──
-    timestamp: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    timestamp: datetime = field(default_factory=lambda: datetime.now(UTC))
 
     def __post_init__(self) -> None:
         """Generate fingerprint if not provided."""
@@ -290,7 +289,7 @@ class ScanResult:
     project_name: str = ""
 
     # ── Timing ──
-    timestamp: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    timestamp: datetime = field(default_factory=lambda: datetime.now(UTC))
     duration_seconds: float = 0.0
 
     # ── Results ──

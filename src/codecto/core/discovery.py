@@ -10,7 +10,6 @@ from __future__ import annotations
 import os
 from collections import Counter
 from pathlib import Path
-from typing import Any
 
 from codecto.core.constants import (
     CONFIG_EXTENSIONS,
@@ -192,7 +191,7 @@ def _should_exclude(rel_path: str, excludes: list[str]) -> bool:
 def _looks_like_k8s(file_path: str) -> bool:
     """Quick check if a YAML file looks like a Kubernetes manifest."""
     try:
-        with open(file_path, "r", errors="ignore") as f:
+        with open(file_path, errors="ignore") as f:
             head = f.read(500)
             return any(api in head for api in K8S_API_VERSIONS)
     except OSError:

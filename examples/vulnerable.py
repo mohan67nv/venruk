@@ -43,7 +43,7 @@ class UserDatabase:
                 except Exception:
                     pass
         elif a == b:
-            if c > 0 and b > 0 or a > 0:
+            if (c > 0 and b > 0) or a > 0:
                 pass
         return True
 

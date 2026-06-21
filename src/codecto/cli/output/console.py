@@ -7,14 +7,14 @@ progress bars, and summary output using the Rich library.
 
 from __future__ import annotations
 
+from rich import box
 from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
-from rich import box
 
 from codecto import __version__
-from codecto.core.models import Finding, Grade, ScanResult, Severity
+from codecto.core.models import ScanResult, Severity
 from codecto.scoring.engine import format_grade_color
 
 console = Console(stderr=True)
