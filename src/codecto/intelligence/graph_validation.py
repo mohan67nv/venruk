@@ -48,6 +48,8 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 from codecto.intelligence.graph_schema import (
+    CALLABLE_COLLISION_KEY,
+    CALLABLE_ID_PREFIX,
     CALLABLE_METADATA_PROPERTIES,
     OPTIONAL_EDGE_PROPERTIES,
     OPTIONAL_NODE_PROPERTIES,
@@ -193,7 +195,8 @@ class GraphValidator:
         self._check_isolated_nodes(graph, report)
         self._check_schema_version(graph, report)
         self._check_callable_metadata(graph, report)
-
+        self._check_callable_collisions(graph, report)
+        self._check_canonical_alias_uniqueness(graph, report)
         return report
 
     # ── Node checks ───────────────────────────────────────────────────────────
@@ -370,3 +373,47 @@ class GraphValidator:
                         ),
                         node_id=node_id,
                     ))
+
+    def _check_callable_collisions(self, graph: "KnowledgeGraph", report: GraphValidationReport) -> None:
+        """WARNING: node absorbed 2+ distinct callables due to legacy func-ID collision."""
+        from codecto.intelligence.graph import NodeType
+        callable_types = (NodeType.FUNCTION, NodeType.API)
+        for node_id, data in graph.graph.nodes(data=True):
+            if data.get("type") not in callable_types:
+                continue
+            collisions: list[dict] = data.get(CALLABLE_COLLISION_KEY, [])
+            if not collisions:
+                continue
+            qualified_names = [c.get("qualified_name", "?") for c in collisions]
+            spans = [f"{c.get('start_line','?')}-{c.get('end_line','?')}" for c in collisions]
+            report.issues.append(ValidationIssue(
+                severity="WARNING",
+                category="callable_node_collision",
+                message=(
+                    f"Node '{node_id}' absorbed {len(collisions)} distinct callable(s) "
+                    f"due to legacy func-ID collision: "
+                    f"{', '.join(f'{qn} (lines {sp})' for qn, sp in zip(qualified_names, spans))}. "
+                    "Canonical aliases are preserved in 'aliases'. "
+                    "Promote canonical callable IDs to primary to resolve ambiguity."
+                ),
+                node_id=node_id,
+            ))
+
+    def _check_canonical_alias_uniqueness(self, graph: "KnowledgeGraph", report: GraphValidationReport) -> None:
+        """ERROR: same canonical callable alias on more than one graph node."""
+        alias_to_node_ids: dict[str, list[str]] = {}
+        for node_id, data in graph.graph.nodes(data=True):
+            for alias in data.get("aliases", []):
+                if alias.startswith(CALLABLE_ID_PREFIX + ":"):
+                    alias_to_node_ids.setdefault(alias, []).append(node_id)
+        for alias, node_ids in alias_to_node_ids.items():
+            if len(node_ids) > 1:
+                report.issues.append(ValidationIssue(
+                    severity="ERROR",
+                    category="duplicate_canonical_callable_alias",
+                    message=(
+                        f"Canonical callable alias '{alias}' appears on {len(node_ids)} "
+                        f"nodes: {node_ids}. "
+                        "Canonical aliases must be unique per node."
+                    ),
+                ))

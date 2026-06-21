@@ -414,3 +414,55 @@ class GraphIdResolver:
         if node_id is None:
             return None
         return dict(self._graph.graph.nodes[node_id])
+
+    # ── Phase C2.7: ambiguity and collision APIs ──────────────────────────────
+
+    def resolve_all(self, raw_id: str) -> list[str]:
+        """Return ALL node IDs matching the given identifier (exact, rule_id, or alias)."""
+        if raw_id in self._graph.graph:
+            return [raw_id]
+        results: list[str] = []
+        for node_id, data in self._graph.graph.nodes(data=True):
+            if data.get("rule_id") == raw_id:
+                results.append(node_id)
+        if results:
+            return results
+        for node_id, data in self._graph.graph.nodes(data=True):
+            aliases = data.get("aliases")
+            if aliases and raw_id in aliases:
+                results.append(node_id)
+        return results
+
+    def find_callables_by_name(self, name: str) -> list[str]:
+        """Return all FUNCTION/API node IDs whose simple ``name`` property equals ``name``."""
+        from codecto.intelligence.graph import NodeType
+        callable_types = (NodeType.FUNCTION, NodeType.API)
+        return [
+            node_id
+            for node_id, data in self._graph.graph.nodes(data=True)
+            if data.get("type") in callable_types and data.get("name") == name
+        ]
+
+    def find_ambiguous_callables(self) -> dict[str, list[str]]:
+        """Return a mapping of name → [node_ids] for names that map to more than one node."""
+        from codecto.intelligence.graph import NodeType
+        from collections import defaultdict
+        callable_types = (NodeType.FUNCTION, NodeType.API)
+        name_to_nodes: dict[str, list[str]] = defaultdict(list)
+        for node_id, data in self._graph.graph.nodes(data=True):
+            if data.get("type") in callable_types:
+                name = data.get("name")
+                if name:
+                    name_to_nodes[name].append(node_id)
+        return {name: nodes for name, nodes in name_to_nodes.items() if len(nodes) > 1}
+
+    def find_colliding_callable_nodes(self) -> list[str]:
+        """Return sorted node IDs of callable nodes carrying ``callable_collisions`` metadata."""
+        from codecto.intelligence.graph import NodeType
+        from codecto.intelligence.graph_schema import CALLABLE_COLLISION_KEY as _KEY
+        callable_types = (NodeType.FUNCTION, NodeType.API)
+        return sorted(
+            node_id
+            for node_id, data in self._graph.graph.nodes(data=True)
+            if data.get("type") in callable_types and data.get(_KEY)
+        )
