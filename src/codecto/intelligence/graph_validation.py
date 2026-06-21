@@ -1,7 +1,8 @@
 """
 GraphValidator — reports schema violations without failing scans.
 
-Phase A of the Knowledge Graph Hardening Roadmap.
+Phase A  — required/optional property checks, schema version, isolated nodes.
+Phase C2.6 — callable identity metadata checks (INFO level) for FUNCTION/API nodes.
 
 Purpose
 -------
@@ -31,7 +32,8 @@ Issue severities
   INFO    — An optional property is missing, or a structural observation
             is worth noting.
             Example: node missing ``source`` or ``confidence`` metadata;
-            isolated nodes with no edges.
+            isolated nodes with no edges;
+            FUNCTION/API node missing Phase C2.6 callable identity fields.
 
 Future checks (deferred to Phase B+)
 --------------------------------------
@@ -46,6 +48,9 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 from codecto.intelligence.graph_schema import (
+    CALLABLE_COLLISION_KEY,
+    CALLABLE_ID_PREFIX,
+    CALLABLE_METADATA_PROPERTIES,
     OPTIONAL_EDGE_PROPERTIES,
     OPTIONAL_NODE_PROPERTIES,
     REQUIRED_EDGE_PROPERTIES,
@@ -53,7 +58,7 @@ from codecto.intelligence.graph_schema import (
 )
 
 if TYPE_CHECKING:
-    from codecto.intelligence.graph import KnowledgeGraph
+    from codecto.intelligence.graph import KnowledgeGraph, NodeType
 
 
 # ── Issue data model ──────────────────────────────────────────────────────────
@@ -172,7 +177,12 @@ class GraphValidator:
 
     def validate(self, graph: "KnowledgeGraph") -> GraphValidationReport:
         """
-        Run all Phase A checks against ``graph``.
+        Run all schema checks against ``graph``.
+
+        Checks:
+          - Phase A: required/optional node and edge properties, isolated nodes,
+            schema version.
+          - Phase C2.6: callable identity metadata on FUNCTION and API nodes.
 
         Returns:
             A ``GraphValidationReport`` containing all discovered issues.
@@ -184,7 +194,9 @@ class GraphValidator:
         self._check_edges(graph, report)
         self._check_isolated_nodes(graph, report)
         self._check_schema_version(graph, report)
-
+        self._check_callable_metadata(graph, report)
+        self._check_callable_collisions(graph, report)
+        self._check_canonical_alias_uniqueness(graph, report)
         return report
 
     # ── Node checks ───────────────────────────────────────────────────────────
@@ -325,3 +337,83 @@ class GraphValidator:
                     "This graph may have been deserialized from a pre-Phase-A snapshot."
                 ),
             ))
+
+    # ── Phase C2.6: callable identity metadata checks ────────────────────────
+
+    def _check_callable_metadata(
+        self, graph: "KnowledgeGraph", report: GraphValidationReport
+    ) -> None:
+        """
+        Report INFO for FUNCTION and API nodes that are missing Phase C2.6
+        callable identity metadata.
+
+        Advisory only — missing fields do not invalidate the graph.  They
+        indicate the node was created before callable identity hardening
+        (Phase C2.6) and should be updated to include:
+          ``language``, ``qualified_name``, ``callable_kind``,
+          ``start_line``, ``end_line``.
+
+        These checks ONLY apply to FUNCTION and API node types.  All other
+        node types are silently skipped.
+        """
+        from codecto.intelligence.graph import NodeType  # avoid circular import at module level
+
+        for node_id, data in graph.graph.nodes(data=True):
+            node_type = data.get("type")
+            if node_type not in (NodeType.FUNCTION, NodeType.API):
+                continue
+            for prop in CALLABLE_METADATA_PROPERTIES:
+                if prop not in data:
+                    report.issues.append(ValidationIssue(
+                        severity="INFO",
+                        category="missing_callable_metadata",
+                        message=(
+                            f"Callable node missing '{prop}' (Phase C2.6 identity field). "
+                            "Update the producer to emit canonical callable metadata."
+                        ),
+                        node_id=node_id,
+                    ))
+
+    def _check_callable_collisions(self, graph: "KnowledgeGraph", report: GraphValidationReport) -> None:
+        """WARNING: node absorbed 2+ distinct callables due to legacy func-ID collision."""
+        from codecto.intelligence.graph import NodeType
+        callable_types = (NodeType.FUNCTION, NodeType.API)
+        for node_id, data in graph.graph.nodes(data=True):
+            if data.get("type") not in callable_types:
+                continue
+            collisions: list[dict] = data.get(CALLABLE_COLLISION_KEY, [])
+            if not collisions:
+                continue
+            qualified_names = [c.get("qualified_name", "?") for c in collisions]
+            spans = [f"{c.get('start_line','?')}-{c.get('end_line','?')}" for c in collisions]
+            report.issues.append(ValidationIssue(
+                severity="WARNING",
+                category="callable_node_collision",
+                message=(
+                    f"Node '{node_id}' absorbed {len(collisions)} distinct callable(s) "
+                    f"due to legacy func-ID collision: "
+                    f"{', '.join(f'{qn} (lines {sp})' for qn, sp in zip(qualified_names, spans))}. "
+                    "Canonical aliases are preserved in 'aliases'. "
+                    "Promote canonical callable IDs to primary to resolve ambiguity."
+                ),
+                node_id=node_id,
+            ))
+
+    def _check_canonical_alias_uniqueness(self, graph: "KnowledgeGraph", report: GraphValidationReport) -> None:
+        """ERROR: same canonical callable alias on more than one graph node."""
+        alias_to_node_ids: dict[str, list[str]] = {}
+        for node_id, data in graph.graph.nodes(data=True):
+            for alias in data.get("aliases", []):
+                if alias.startswith(CALLABLE_ID_PREFIX + ":"):
+                    alias_to_node_ids.setdefault(alias, []).append(node_id)
+        for alias, node_ids in alias_to_node_ids.items():
+            if len(node_ids) > 1:
+                report.issues.append(ValidationIssue(
+                    severity="ERROR",
+                    category="duplicate_canonical_callable_alias",
+                    message=(
+                        f"Canonical callable alias '{alias}' appears on {len(node_ids)} "
+                        f"nodes: {node_ids}. "
+                        "Canonical aliases must be unique per node."
+                    ),
+                ))
