@@ -1,3 +1,4 @@
+from typing import Any
 
 from codecto.core.models import (
     ConfidenceLevel,
