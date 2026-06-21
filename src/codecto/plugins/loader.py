@@ -147,7 +147,7 @@ def load_builtin_plugins(registry: PluginRegistry | None = None) -> PluginRegist
         ("codecto.scanners.sast", "SASTScanner"),
         ("codecto.scanners.dependencies", "DependencyScanner"),
         ("codecto.scanners.architecture", "ArchitectureScanner"),
-        ("codecto.scanners.config_audit", "ConfigAuditScanner"),
+        ("codecto.scanners.configuration", "ConfigurationScanner"),
     ]
 
     for module_path, class_name in builtin_scanners:
