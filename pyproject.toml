@@ -66,6 +66,10 @@ dependencies = [
 
     # Async support
     "anyio>=4.7.0",
+
+    # Parsing
+    "tree-sitter>=0.24.0",
+    "tree-sitter-python>=0.24.0",
 ]
 
 [project.optional-dependencies]
