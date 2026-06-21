@@ -106,3 +106,29 @@ def test_scan_caching_layer(tmp_path: Path):
     # The cache JSON is modified on second run as well (saving identical state)
     data = json.loads(cache_file.read_text())
     assert "src/app.py" in data["files"]
+
+def test_scan_command_explain_flag(tmp_path: Path):
+    """Test 'codecto scan --explain' execution."""
+    # Write a vulnerable python file to trigger a high finding
+    vuln_code = "import os\naws_key = 'AKIAIOSFODNN7EXAMPLE'\n"
+    (tmp_path / "app.py").write_text(vuln_code)
+    
+    # We shouldn't actually call OpenAI in a unit test without mocking,
+    # but we can test that the flag doesn't crash the orchestrator
+    # if we don't have keys, LocalProvider will be used, which will likely fail to connect
+    # but the error is caught and appended gracefully.
+    result = runner.invoke(app, ["scan", str(tmp_path), "--secrets", "--explain"])
+    assert result.exit_code == 0
+    # Because there are no keys and no ollama server, it should print the banner
+    assert "Generating AI explanations" in result.output
+
+
+def test_review_pr_command(tmp_path: Path):
+    """Test 'codecto review-pr' command."""
+    # Write a safe python file
+    (tmp_path / "app.py").write_text("def hello():\n    pass\n")
+    
+    result = runner.invoke(app, ["review-pr", str(tmp_path), "--ai"])
+    assert result.exit_code == 0
+    # The output should show the PR review banner
+    assert "PR Review Gate" in result.output

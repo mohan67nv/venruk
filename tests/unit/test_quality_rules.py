@@ -61,12 +61,12 @@ class TestComplexityCheck:
 
     def test_simple_func_not_flagged(self):
         root = self.parser.parse(SIMPLE_FUNC, "test.py")
-        findings = check_complexity(self.parser, root, "test.py", "quality", threshold=10)
+        findings = check_complexity(self.parser, root, "test.py", "quality", {"complexity_threshold": 10})
         assert len(findings) == 0
 
     def test_complex_func_flagged(self):
         root = self.parser.parse(COMPLEX_FUNC, "test.py")
-        findings = check_complexity(self.parser, root, "test.py", "quality", threshold=5)
+        findings = check_complexity(self.parser, root, "test.py", "quality", {"complexity_threshold": 5, "cognitive_complexity_threshold": 100})
         assert len(findings) == 1
         assert findings[0].rule_id == "QUAL-COMPLEX-001"
         assert "complex_func" in findings[0].description
@@ -74,12 +74,12 @@ class TestComplexityCheck:
     def test_threshold_respected(self):
         root = self.parser.parse(COMPLEX_FUNC, "test.py")
         # With a very high threshold, nothing should be flagged
-        findings = check_complexity(self.parser, root, "test.py", "quality", threshold=50)
+        findings = check_complexity(self.parser, root, "test.py", "quality", {"complexity_threshold": 50, "cognitive_complexity_threshold": 100})
         assert len(findings) == 0
 
     def test_finding_has_correct_location(self):
         root = self.parser.parse(COMPLEX_FUNC, "test.py")
-        findings = check_complexity(self.parser, root, "test.py", "quality", threshold=5)
+        findings = check_complexity(self.parser, root, "test.py", "quality", {"complexity_threshold": 5, "cognitive_complexity_threshold": 100})
         assert len(findings) > 0
         assert findings[0].location.file_path == "test.py"
         assert findings[0].location.start_line > 0
@@ -117,7 +117,7 @@ class TestDuplicationCheck:
         code_a = f"def func_a():\n{self.BLOCK_A}\n"
         code_b = f"def func_b():\n{self.BLOCK_B}\n"
         file_contents = {"a.py": code_a, "b.py": code_b}
-        findings = check_duplication(file_contents, "quality", min_lines=15)
+        findings = check_duplication(file_contents, "quality", {"min_lines": 15})
         assert len(findings) > 0
         assert findings[0].rule_id == "QUAL-DUP-001"
 
@@ -125,5 +125,5 @@ class TestDuplicationCheck:
         code_a = "def func_a():\n    return 42\n"
         code_b = "def func_b():\n    return 'hello'\n"
         file_contents = {"a.py": code_a, "b.py": code_b}
-        findings = check_duplication(file_contents, "quality", min_lines=5)
+        findings = check_duplication(file_contents, "quality", {"min_lines": 5})
         assert len(findings) == 0
