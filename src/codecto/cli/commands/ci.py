@@ -1,0 +1,80 @@
+import os
+from pathlib import Path
+
+import typer
+from rich.console import Console
+
+from codecto.cli.output.console import print_banner, print_error, print_scores, print_summary, print_findings
+from codecto.core.models import Grade, ScanMode, Severity
+from codecto.core.orchestrator import Orchestrator
+
+app = typer.Typer(help="CI/CD Integration Gates")
+console = Console(stderr=True)
+
+
+@app.command("review-pr")
+def review_pr(
+    path: Path = typer.Argument(Path("."), help="Project directory to scan."),
+    fail_on_high: bool = typer.Option(True, "--fail-on-high", help="Block PR on HIGH findings in addition to CRITICAL."),
+):
+    """
+    Run a strict scan optimized for Pull Requests.
+    Exits with code 1 if critical (or high) findings are introduced.
+    """
+    print_banner()
+    console.print("🚀 [bold cyan]Running PR Review Gate...[/bold cyan]")
+    
+    orchestrator = Orchestrator(root_path=path.resolve())
+    
+    # We use CHANGED mode if possible, but fallback to QUICK if not in git diff
+    # For now, just run QUICK
+    result = orchestrator.run(scan_mode=ScanMode.QUICK)
+
+    print_scores(result)
+    print_findings(result)
+    print_summary(result)
+
+    has_critical = result.critical_count > 0
+    has_high = result.high_count > 0
+
+    if has_critical:
+        console.print(f"\n[bold red]❌ PR BLOCKED:[/bold red] Found {result.critical_count} CRITICAL findings.")
+        raise typer.Exit(code=1)
+    
+    if fail_on_high and has_high:
+        console.print(f"\n[bold red]❌ PR BLOCKED:[/bold red] Found {result.high_count} HIGH findings.")
+        raise typer.Exit(code=1)
+
+    console.print("\n[bold green]✅ PR REVIEW PASSED:[/bold green] No blocking findings detected.")
+
+
+@app.command("release-check")
+def release_check(
+    path: Path = typer.Argument(Path("."), help="Project directory to scan."),
+):
+    """
+    Strict release gate for production deployments.
+    Requires an A or A+ grade, and 0 security findings.
+    """
+    print_banner()
+    console.print("🛡️ [bold magenta]Running Release Check...[/bold magenta]")
+    
+    orchestrator = Orchestrator(root_path=path.resolve())
+    result = orchestrator.run(scan_mode=ScanMode.FULL)
+
+    print_scores(result)
+    print_summary(result)
+
+    # Criteria 1: Grade A or A+
+    valid_grades = [Grade.A_PLUS, Grade.A]
+    if result.scores.grade not in valid_grades:
+        console.print(f"\n[bold red]❌ RELEASE BLOCKED:[/bold red] Overall grade is {result.scores.grade.value}. Must be A or A+.")
+        raise typer.Exit(code=1)
+
+    # Criteria 2: Zero Security Findings (of any severity)
+    security_findings = [f for f in result.findings if f.category.value == "security"]
+    if security_findings:
+        console.print(f"\n[bold red]❌ RELEASE BLOCKED:[/bold red] Found {len(security_findings)} Security findings.")
+        raise typer.Exit(code=1)
+
+    console.print("\n[bold green]✅ RELEASE APPROVED:[/bold green] Security and Quality standards met.")

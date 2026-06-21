@@ -1,0 +1,29 @@
+stages:
+  - security-audit
+
+codecto-scan:
+  stage: security-audit
+  image: python:3.11-slim
+  
+  before_script:
+    - pip install codecto
+  
+  script:
+    # Run PR gate if this is a merge request
+    - |
+      if [ "$CI_PIPELINE_SOURCE" == "merge_request_event" ]; then
+        codecto review-pr --fail-on-high
+      else
+        codecto release-check
+      fi
+  
+  after_script:
+    # Generate JSON report for GitLab's generic artifact system
+    - codecto report --format json --output gl-code-quality-report.json
+  
+  artifacts:
+    when: always
+    reports:
+      codequality: gl-code-quality-report.json
+    paths:
+      - gl-code-quality-report.json
