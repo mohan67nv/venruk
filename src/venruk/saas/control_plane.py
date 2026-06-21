@@ -1,40 +1,12 @@
 """GA-11 SaaS control plane — multi-tenant provisioning (Phase 4G)."""
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from datetime import UTC, datetime
 from typing import Any
 
+from venruk.saas.models import BenchmarkMetric, SSOSession, Tenant
+from venruk.saas.oidc import OIDCVerificationError, verify_oidc_token
+from venruk.saas.persistence import TenantPersistence, default_persistence_path
 from venruk.trust.tenant import TenantContext, TenantIsolationGuard
-
-
-@dataclass
-class Tenant:
-    tenant_id: str
-    name: str
-    region: str = "us-east-1"
-    sso_provider: str = ""
-    sso_configured: bool = False
-    data_residency: str = "us"
-    created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
-    metadata: dict[str, Any] = field(default_factory=dict)
-
-
-@dataclass(frozen=True)
-class BenchmarkMetric:
-    metric: str
-    value: float
-    percentile: int
-    sample_size: int
-
-
-@dataclass
-class SSOSession:
-    tenant_id: str
-    subject: str
-    provider: str
-    id_token_hash: str
-    authenticated_at: datetime = field(default_factory=lambda: datetime.now(UTC))
 
 
 class SaaSControlPlane:
@@ -43,10 +15,29 @@ class SaaSControlPlane:
     SUPPORTED_REGIONS = ("us-east-1", "eu-west-1", "ap-southeast-1")
     SSO_PROVIDERS = ("oidc", "saml")
 
-    def __init__(self) -> None:
+    def __init__(self, *, persistence: TenantPersistence | None = None) -> None:
         self._tenants: dict[str, Tenant] = {}
         self._guard = TenantIsolationGuard()
         self._sso_sessions: dict[str, SSOSession] = {}
+        self._persistence = persistence or self._load_persistence()
+        if self._persistence is not None:
+            for tenant in self._persistence.list_tenants():
+                self._tenants[tenant.tenant_id] = tenant
+            for session in self._persistence.list_sso_sessions():
+                self._sso_sessions[session.subject] = session
+
+    @staticmethod
+    def _load_persistence() -> TenantPersistence | None:
+        path = default_persistence_path()
+        return TenantPersistence(path) if path else None
+
+    def _persist_tenant(self, tenant: Tenant) -> None:
+        if self._persistence is not None:
+            self._persistence.upsert_tenant(tenant)
+
+    def _persist_session(self, session: SSOSession) -> None:
+        if self._persistence is not None:
+            self._persistence.save_sso_session(session)
 
     def validate_oidc_login(
         self,
@@ -60,20 +51,23 @@ class SaaSControlPlane:
         tenant = self._require(tenant_id)
         if not tenant.sso_configured or tenant.sso_provider != "oidc":
             raise PermissionError(f"OIDC SSO not configured for tenant '{tenant_id}'")
-        if not id_token or len(id_token) < 10:
-            raise ValueError("Invalid id_token")
-        expected_issuer = tenant.metadata.get("sso", {}).get("issuer")
-        if expected_issuer and issuer and issuer != expected_issuer:
-            raise PermissionError("OIDC issuer mismatch")
-        import hashlib
-
+        sso_meta = tenant.metadata.get("sso", {})
+        try:
+            claims = verify_oidc_token(
+                id_token,
+                expected_issuer=str(sso_meta.get("issuer", issuer or "")),
+                expected_audience=str(sso_meta.get("audience", "venruk-api")),
+            )
+        except OIDCVerificationError as exc:
+            raise ValueError(str(exc)) from exc
         session = SSOSession(
             tenant_id=tenant_id,
-            subject=subject,
+            subject=claims.subject or subject,
             provider="oidc",
-            id_token_hash=hashlib.sha256(id_token.encode()).hexdigest()[:16],
+            id_token_hash=claims.token_hash,
         )
-        self._sso_sessions[subject] = session
+        self._sso_sessions[session.subject] = session
+        self._persist_session(session)
         return session
 
     def get_sso_session(self, subject: str) -> SSOSession | None:
@@ -96,6 +90,7 @@ class SaaSControlPlane:
             data_residency=data_residency,
         )
         self._tenants[tenant_id] = tenant
+        self._persist_tenant(tenant)
         return tenant
 
     def configure_sso(self, tenant_id: str, provider: str, config: dict[str, Any]) -> Tenant:
@@ -105,6 +100,7 @@ class SaaSControlPlane:
         tenant.sso_provider = provider
         tenant.sso_configured = True
         tenant.metadata["sso"] = {k: v for k, v in config.items() if k != "client_secret"}
+        self._persist_tenant(tenant)
         return tenant
 
     def get(self, tenant_id: str) -> Tenant | None:
@@ -152,3 +148,6 @@ class SaaSControlPlane:
             "scheduled": True,
             "job_type": "learning.snapshot",
         }
+
+
+__all__ = ["BenchmarkMetric", "SSOSession", "SaaSControlPlane", "Tenant"]
