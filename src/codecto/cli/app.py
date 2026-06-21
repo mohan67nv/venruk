@@ -18,6 +18,7 @@ from codecto.cli.commands.dashboard import app as dashboard_app
 from codecto.cli.commands.report import app as report_app
 from codecto.cli.commands.ci import app as ci_app
 from codecto.cli.commands.fix import app as fix_app
+from codecto.cli.commands.watch import watch_app
 
 console = Console(stderr=True)
 
@@ -43,6 +44,7 @@ app.add_typer(config_app, name="config")
 app.registered_commands += ask_app.registered_commands # `codecto ask`
 app.add_typer(dashboard_app, name="dashboard") # `codecto dashboard`
 app.add_typer(report_app, name="report") # `codecto report`
+app.add_typer(watch_app, name="watch") # `codecto watch`
 app.registered_commands += ci_app.registered_commands # `codecto review-pr` and `codecto release-check`
 app.registered_commands += fix_app.registered_commands # `codecto fix`
 
