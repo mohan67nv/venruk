@@ -5,15 +5,17 @@ import typer
 from rich.console import Console
 
 from codecto.core.cache import CacheManager
-from codecto.reports.generator import ReportGenerator, ReportFormat
+from codecto.reports.generator import generate_report
 from codecto.scoring.engine import calculate_scores
+from codecto.core.models import ScanResult
+from datetime import datetime
 
 app = typer.Typer(help="Report generation commands")
 console = Console(stderr=True)
 
 
 @app.command("generate")
-def generate_report(
+def generate_report_cmd(
     format: str = typer.Option("html", "--format", "-f", help="Output format (json, sarif, markdown, html)"),
     output: str = typer.Option("codecto_report", "--output", "-o", help="Output file prefix/path (extension added automatically if missing)"),
 ):
@@ -45,25 +47,40 @@ def generate_report(
     # Calculate scores
     score_card = calculate_scores(all_findings)
 
-    try:
-        fmt_enum = ReportFormat(format.lower())
-    except ValueError:
+    valid_formats = ["json", "sarif", "markdown", "md", "html"]
+    fmt_str = format.lower()
+    if fmt_str not in valid_formats:
         console.print(f"[bold red]Invalid format '{format}'.[/bold red] Choose from json, sarif, markdown, html.")
         raise typer.Exit(code=1)
 
-    # Generate Report
-    generator = ReportGenerator(output_dir=root_path)
-    output_path = generator.generate(
+    # Construct a dummy ScanResult
+    result = ScanResult(
+        project_name=root_path.name,
+        scan_id="report-gen",
+        timestamp=datetime.utcnow(),
+        duration_seconds=0.0,
         findings=all_findings,
-        score_card=score_card,
-        format=fmt_enum,
-        output_prefix=output
+        scores=score_card,
+        scanners_run=[],
+        files_scanned=len(files_data),
+        lines_scanned=0,
+        languages_detected=[],
+        frameworks_detected=[],
     )
 
-    console.print(f"\n[bold green]Report generated successfully at:[/bold green] {output_path}")
+    # Generate Report
+    ext = fmt_str if fmt_str != "markdown" else "md"
+    out_path = Path(output) if "." in output else Path(f"{output}.{ext}")
+    generate_report(
+        result=result,
+        format=fmt_str,
+        output_path=out_path
+    )
+
+    console.print(f"\n[bold green]Report generated successfully at:[/bold green] {out_path}")
 
 # Expose a default callback so `codecto report` runs generate
 @app.callback(invoke_without_command=True)
 def main(ctx: typer.Context, format: str = "html", output: str = "codecto_report"):
     if ctx.invoked_subcommand is None:
-        generate_report(format=format, output=output)
+        generate_report_cmd(format=format, output=output)
