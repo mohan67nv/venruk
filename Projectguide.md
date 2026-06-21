@@ -31,14 +31,17 @@ codecto config generate
 ```
 
 ### 4. `codecto scan`
-**Description**: The core engine command. Orchestrates all enabled scanners (Secrets, SAST, Quality, Dependencies, Architecture, IaC, etc.) and analyzes your project in parallel.
+**Description**: The primary entrypoint for scanning your project. It automatically detects the language/framework, discovers files, and runs all configured scanners (SAST, secrets, architecture, quality, dependencies).
 **Usage**:
 ```bash
-# Standard scan on current directory
+# Scan the current directory
 codecto scan
 
+# Scan and automatically apply safe fixes to vulnerable files
+codecto scan --auto-fix
+
 # Scan a specific directory
-codecto scan /path/to/source
+codecto scan /path/to/project
 
 # Scan with Git History traversal (to find deeply buried secrets)
 codecto scan --git-history
@@ -101,6 +104,17 @@ codecto dashboard start
 codecto dashboard
 ```
 
+### 10. `codecto fix`
+**Description**: A dedicated command that scans your codebase, locally applies all deterministic safe fixes (e.g. patching hardcoded secrets, repairing insecure configurations), and optionally automatically creates a GitHub Pull Request with the fixes.
+**Usage**:
+```bash
+# Apply fixes locally
+codecto fix
+
+# Apply fixes locally and create a GitHub Pull Request (requires GITHUB_TOKEN)
+codecto fix --create-pr --repo owner/repo
+```
+
 ---
 
 ## 🛠️ Implemented Scanner Capabilities
@@ -132,3 +146,19 @@ Create a `.codectoignore` file in your project root using standard glob patterns
 tests/fixtures/**
 **/*.min.js
 ```
+
+## 🔄 Continuous & Dashboard Features
+
+### Real-Time Watch Mode
+Watch your project directory for file changes and trigger fast, incremental scans instantly:
+```bash
+codecto watch
+```
+
+### Enterprise Dashboard
+Launch the standalone Enterprise Dashboard to visualize your CTO score, view findings by severity, and monitor metrics:
+```bash
+codecto dashboard start --port 8000
+```
+This boots a FastAPI server backed by a SQLite database mapped locally.
+
