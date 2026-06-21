@@ -14,6 +14,7 @@ from codecto.cli.commands.init import init_app
 from codecto.cli.commands.scan import scan_app
 from codecto.cli.commands.config import config_app
 from codecto.cli.commands.ask import app as ask_app
+from codecto.cli.commands.dashboard import app as dashboard_app
 
 console = Console(stderr=True)
 
@@ -35,8 +36,9 @@ app = typer.Typer(
 
 # Register sub-commands
 app.registered_commands += scan_app.registered_commands  # `codecto scan`
-app.add_typer(config_app)
+app.add_typer(config_app, name="config")
 app.registered_commands += ask_app.registered_commands # `codecto ask`
+app.add_typer(dashboard_app, name="dashboard") # `codecto dashboard`
 
 # Make `scan` available as the default by also registering scan_app's callback
 app.command(name="scan", help="Scan your project for issues.")(scan_app.registered_callback.callback)

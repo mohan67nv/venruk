@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeCTO Enterprise Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --glass-bg: rgba(30, 41, 59, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --accent-blue: #38bdf8;
+            --accent-red: #f43f5e;
+            --accent-orange: #fb923c;
+            --accent-yellow: #facc15;
+            --accent-green: #4ade80;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', system-ui, sans-serif;
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(56, 189, 248, 0.15), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(244, 63, 94, 0.15), transparent 25%);
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0;
+            background: linear-gradient(to right, var(--accent-blue), #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .metric-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            text-align: center;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .metric-value {
+            font-size: 3rem;
+            font-weight: 800;
+            margin: 0.5rem 0;
+        }
+
+        .metric-label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .value-critical { color: var(--accent-red); }
+        .value-high { color: var(--accent-orange); }
+        .value-medium { color: var(--accent-yellow); }
+        .value-low { color: var(--accent-blue); }
+
+        .charts-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .chart-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            height: 400px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .chart-card h3 {
+            margin-top: 0;
+            margin-bottom: 1rem;
+            color: var(--text-muted);
+            align-self: flex-start;
+        }
+
+        .findings-list {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .finding-item {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .finding-item:last-child {
+            border-bottom: none;
+        }
+
+        .finding-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .finding-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .finding-meta {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-family: monospace;
+        }
+
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .badge-CRITICAL { background: rgba(244, 63, 94, 0.2); color: var(--accent-red); }
+        .badge-HIGH { background: rgba(251, 146, 60, 0.2); color: var(--accent-orange); }
+        .badge-MEDIUM { background: rgba(250, 204, 21, 0.2); color: var(--accent-yellow); }
+        .badge-LOW { background: rgba(56, 189, 248, 0.2); color: var(--accent-blue); }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.3); }
+
+        @media (max-width: 768px) {
+            .charts-container { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>CodeCTO Dashboard</h1>
+            <div id="statusIndicator" style="color: var(--text-muted);">Loading data...</div>
+        </header>
+
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-label">Total Findings</div>
+                <div class="metric-value" id="totalFindings">-</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Critical</div>
+                <div class="metric-value value-critical" id="criticalFindings">-</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">High</div>
+                <div class="metric-value value-high" id="highFindings">-</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Medium</div>
+                <div class="metric-value value-medium" id="mediumFindings">-</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Low</div>
+                <div class="metric-value value-low" id="lowFindings">-</div>
+            </div>
+        </div>
+
+        <div class="charts-container">
+            <div class="chart-card">
+                <h3>Severity Distribution</h3>
+                <canvas id="severityChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h3>Category Distribution</h3>
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+
+        <div class="findings-list">
+            <h3 style="margin-top: 0; color: var(--text-muted); margin-bottom: 1rem;">Recent Findings</h3>
+            <div id="findingsContainer">
+                <div style="text-align: center; color: var(--text-muted); padding: 2rem;">Loading findings...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Chart Global Configuration
+        Chart.defaults.color = '#94a3b8';
+        Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+
+        async function fetchDashboardData() {
+            try {
+                const [metricsRes, findingsRes] = await Promise.all([
+                    fetch('/api/metrics'),
+                    fetch('/api/findings')
+                ]);
+
+                const metrics = await metricsRes.json();
+                const findingsData = await findingsRes.json();
+
+                document.getElementById('statusIndicator').innerText = 'Live';
+                document.getElementById('statusIndicator').style.color = 'var(--accent-green)';
+
+                updateMetrics(metrics);
+                renderCharts(metrics);
+                renderFindings(findingsData.findings || []);
+
+            } catch (err) {
+                console.error("Failed to load dashboard data:", err);
+                document.getElementById('statusIndicator').innerText = 'Error loading data';
+                document.getElementById('statusIndicator').style.color = 'var(--accent-red)';
+            }
+        }
+
+        function updateMetrics(metrics) {
+            document.getElementById('totalFindings').innerText = metrics.total || 0;
+            document.getElementById('criticalFindings').innerText = metrics.critical || 0;
+            document.getElementById('highFindings').innerText = metrics.high || 0;
+            document.getElementById('mediumFindings').innerText = metrics.medium || 0;
+            document.getElementById('lowFindings').innerText = metrics.low || 0;
+        }
+
+        function renderCharts(metrics) {
+            // Severity Donut Chart
+            const ctxSev = document.getElementById('severityChart').getContext('2d');
+            new Chart(ctxSev, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Critical', 'High', 'Medium', 'Low'],
+                    datasets: [{
+                        data: [metrics.critical, metrics.high, metrics.medium, metrics.low],
+                        backgroundColor: ['#f43f5e', '#fb923c', '#facc15', '#38bdf8'],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    },
+                    cutout: '70%'
+                }
+            });
+
+            // Category Bar Chart
+            const ctxCat = document.getElementById('categoryChart').getContext('2d');
+            new Chart(ctxCat, {
+                type: 'bar',
+                data: {
+                    labels: ['Security', 'Quality', 'Architecture', 'Config'],
+                    datasets: [{
+                        label: 'Findings Count',
+                        data: [metrics.security || 0, metrics.quality || 0, 0, 0], // Extrapolate if needed
+                        backgroundColor: 'rgba(129, 140, 248, 0.8)',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderFindings(findings) {
+            const container = document.getElementById('findingsContainer');
+            if (!findings || findings.length === 0) {
+                container.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 2rem;">No findings to display! Great job. 🎉</div>';
+                return;
+            }
+
+            container.innerHTML = '';
+            
+            // Sort by severity (Critical -> Low)
+            const sevWeight = { 'CRITICAL': 4, 'HIGH': 3, 'MEDIUM': 2, 'LOW': 1 };
+            findings.sort((a, b) => sevWeight[b.severity] - sevWeight[a.severity]);
+
+            findings.slice(0, 50).forEach(f => {
+                const el = document.createElement('div');
+                el.className = 'finding-item';
+                
+                const fileStr = f.location ? `${f.location.file_path}${f.location.start_line ? ':' + f.location.start_line : ''}` : 'Unknown location';
+                
+                el.innerHTML = `
+                    <div class="finding-header">
+                        <div class="finding-title">${f.title} <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: normal; margin-left: 0.5rem;">[${f.rule_id}]</span></div>
+                        <div class="badge badge-${f.severity}">${f.severity}</div>
+                    </div>
+                    <div style="margin-bottom: 0.5rem; font-size: 0.95rem;">${f.description}</div>
+                    <div class="finding-meta">📄 ${fileStr}</div>
+                `;
+                container.appendChild(el);
+            });
+        }
+
+        // Initialize
+        fetchDashboardData();
+    </script>
+</body>
+</html>
