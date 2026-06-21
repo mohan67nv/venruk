@@ -16,6 +16,7 @@ console = Console(stderr=True)
 def review_pr(
     path: Path = typer.Argument(Path("."), help="Project directory to scan."),
     fail_on_high: bool = typer.Option(True, "--fail-on-high", help="Block PR on HIGH findings in addition to CRITICAL."),
+    ai: bool = typer.Option(False, "--ai", help="Generate an AI-powered code review summary for the PR."),
 ):
     """
     Run a strict scan optimized for Pull Requests.
@@ -33,6 +34,27 @@ def review_pr(
     print_scores(result)
     print_findings(result)
     print_summary(result)
+
+    if ai:
+        console.print("\n[bold magenta]🤖 Generating AI PR Review...[/bold magenta]")
+        import os
+        from codecto.ai.providers import DeepSeekProvider, GLMProvider, LocalProvider
+        from codecto.ai.reviewer import AIReviewer
+        from rich.markdown import Markdown
+        
+        if os.getenv("DEEPSEEK_API_KEY"):
+            provider = DeepSeekProvider()
+        elif os.getenv("GLM_API_KEY"):
+            provider = GLMProvider()
+        else:
+            provider = LocalProvider()
+            
+        reviewer = AIReviewer(provider)
+        try:
+            review_md = reviewer.review_pr(result.findings)
+            console.print(Markdown(review_md))
+        except Exception as e:
+            console.print(f"[red]Failed to generate AI review: {e}[/red]")
 
     has_critical = result.critical_count > 0
     has_high = result.high_count > 0

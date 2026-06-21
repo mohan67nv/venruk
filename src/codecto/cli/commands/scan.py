@@ -58,6 +58,7 @@ def scan(
     auto_fix: bool = typer.Option(False, "--auto-fix", help="Apply safe automatic fixes."),
     git_history: bool = typer.Option(False, "--git-history", help="Scan git history for secrets."),
     verify_secrets: bool = typer.Option(False, "--verify-secrets", help="Verify live secrets via API pings."),
+    explain: bool = typer.Option(False, "--explain", help="Use AI to automatically explain high/critical findings."),
     # ── Output ──
     output_format: str | None = typer.Option(
         None,
@@ -146,6 +147,34 @@ def scan(
             from codecto.fixes.engine import FixEngine
             fix_engine = FixEngine(path.resolve())
             fix_engine.process(result, auto_fix=True)
+
+        # ── Step 10: AI Explanations ──
+        if explain:
+            import os
+            from codecto.ai.providers import DeepSeekProvider, GLMProvider, LocalProvider
+            from codecto.ai.reviewer import AIReviewer
+            from rich.console import Console
+
+            explain_console = Console()
+            explain_console.print("\n[bold magenta]🤖 Generating AI explanations for HIGH/CRITICAL findings...[/bold magenta]")
+            
+            if os.getenv("DEEPSEEK_API_KEY"):
+                provider = DeepSeekProvider()
+            elif os.getenv("GLM_API_KEY"):
+                provider = GLMProvider()
+            else:
+                provider = LocalProvider()
+                
+            reviewer = AIReviewer(provider)
+            
+            for finding in result.findings:
+                if finding.severity.value in ["HIGH", "CRITICAL"]:
+                    try:
+                        explanation = reviewer.explain_finding(finding)
+                        # Append the explanation to the finding description so it renders in print_findings
+                        finding.description += f"\n\n**🤖 AI Explanation:**\n{explanation}"
+                    except Exception as e:
+                        finding.description += f"\n\n**🤖 AI Explanation Failed:** {e}"
 
         # ── Display results ──
         if not quiet:
