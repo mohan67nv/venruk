@@ -19,6 +19,15 @@ from codecto.cli.commands.report import app as report_app
 from codecto.cli.commands.ci import app as ci_app
 from codecto.cli.commands.fix import app as fix_app
 from codecto.cli.commands.watch import watch_app
+from codecto.cli.commands.graph import run_graph, run_merge_graphs
+from codecto.cli.commands.sbom import run_sbom
+from codecto.cli.commands.ingest import run_ingest
+from codecto.cli.commands.simulate import run_blast_radius
+from codecto.cli.commands.copilot import run_copilot
+from codecto.cli.commands.attack_path import run_attack_path
+from codecto.cli.commands.tech_debt import tech_debt
+from codecto.cli.commands.owner import main as owner_cmd
+from codecto.cli.commands.owner import ownership as ownership_cmd
 
 console = Console(stderr=True)
 
@@ -47,6 +56,16 @@ app.add_typer(report_app, name="report") # `codecto report`
 app.add_typer(watch_app, name="watch") # `codecto watch`
 app.registered_commands += ci_app.registered_commands # `codecto review-pr` and `codecto release-check`
 app.registered_commands += fix_app.registered_commands # `codecto fix`
+app.command(name="graph", help="Generate a project graph.")(run_graph)
+app.command(name="merge-graphs", help="Merge multiple JSON graphs into an Organization Graph.")(run_merge_graphs)
+app.command(name="sbom", help="Generate a CycloneDX SBOM.")(run_sbom)
+app.command(name="ingest", help="Ingest external security reports.")(run_ingest)
+app.command(name="blast-radius", help="Run an Attack Simulation to determine Blast Radius.")(run_blast_radius)
+app.command(name="attack-path", help="Calculate the attack path to a vulnerability.")(run_attack_path)
+app.command(name="tech-debt", help="Predict architectural decay and technical debt.")(tech_debt)
+app.command(name="copilot", help="Launch the interactive CodeCTO Engineering Copilot.")(run_copilot)
+app.command(name="owner", help="Inspect ownership for a specific finding.")(owner_cmd)
+app.command(name="ownership", help="Alias for 'owner'.")(ownership_cmd)
 
 # Make `scan` available as the default by also registering scan_app's callback
 app.command(name="scan", help="Scan your project for issues.")(scan_app.registered_callback.callback)

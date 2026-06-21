@@ -1,0 +1,455 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "serialNumber": "urn:uuid:2c8da178-7967-4271-b9cb-39ee9673fcdc",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-06-21T13:42:28.728028Z",
+    "tools": [
+      {
+        "vendor": "CodeCTO",
+        "name": "codecto",
+        "version": "1.0.0"
+      }
+    ],
+    "component": {
+      "type": "application",
+      "name": "codeCTO",
+      "version": "latest"
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "typer",
+      "version": "0.15.0",
+      "purl": "pkg:pypi/typer@>=0.15.0",
+      "properties": [
+        {
+          "name": "codecto:is_dev",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "rich",
+      "version": "13.9.0",
+      "purl": "pkg:pypi/rich@>=13.9.0",
+      "properties": [
+        {
+          "name": "codecto:is_dev",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "rich-click",
+      "version": "1.8.0",
+      "purl": "pkg:pypi/rich-click@>=1.8.0",
+      "properties": [
+        {
+          "name": "codecto:is_dev",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "pyyaml",
+      "version": "6.0",
+      "purl": "pkg:pypi/pyyaml@>=6.0",
+      "properties": [
+        {
+          "name": "codecto:is_dev",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "pydantic",
+      "version": "2.10.0",
+      "purl": "pkg:pypi/pydantic@>=2.10.0",
+      "properties": [
+        {
+          "name": "codecto:is_dev",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "pydantic-settings",
+      "version": "2.6.0",
+      "purl": "pkg:pypi/pydantic-settings@>=2.6.0",
+      "properties": [
+        {
+          "name": "codecto:is_dev",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "structlog",
+      "version": "24.4.0",
+      "purl": "pkg:pypi/structlog@>=24.4.0",
+      "properties": [
+        {
+          "name": "codecto:is_dev",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "gitpython",
+      "version": "3.1.0",
+      "purl": "pkg:pypi/gitpython@>=3.1.0",
+      "properties": [
+        {
+          "name": "codecto:is_dev",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "watchdog",
+      "version": "6.0.0",
+      "purl": "pkg:pypi/watchdog@>=6.0.0",
+      "properties": [
+        {
+          "name": "codecto:is_dev",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "httpx",
+      "version": "0.28.0",
+      "purl": "pkg:pypi/httpx@>=0.28.0",
+      "properties": [
+        {
+          "name": "codecto:is_dev",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "xxhash",
+      "version": "3.5.0",
+      "purl": "pkg:pypi/xxhash@>=3.5.0",
+      "properties": [
+        {
+          "name": "codecto:is_dev",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "sarif-om",
+      "version": "1.0.4",
+      "purl": "pkg:pypi/sarif-om@>=1.0.4",
+      "properties": [
+        {
+          "name": "codecto:is_dev",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "jschema-to-python",
+      "version": "1.2.3",
+      "purl": "pkg:pypi/jschema-to-python@>=1.2.3",
+      "properties": [
+        {
+          "name": "codecto:is_dev",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "anyio",
+      "version": "4.7.0",
+      "purl": "pkg:pypi/anyio@>=4.7.0",
+      "properties": [
+        {
+          "name": "codecto:is_dev",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "tree-sitter",
+      "version": "0.24.0",
+      "purl": "pkg:pypi/tree-sitter@>=0.24.0",
+      "properties": [
+        {
+          "name": "codecto:is_dev",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "tree-sitter-python",
+      "version": "0.24.0",
+      "purl": "pkg:pypi/tree-sitter-python@>=0.24.0",
+      "properties": [
+        {
+          "name": "codecto:is_dev",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "pygithub",
+      "version": "2.9.1",
+      "purl": "pkg:pypi/pygithub@>=2.9.1",
+      "properties": [
+        {
+          "name": "codecto:is_dev",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "tree-sitter-javascript",
+      "version": "0.25.0",
+      "purl": "pkg:pypi/tree-sitter-javascript@>=0.25.0",
+      "properties": [
+        {
+          "name": "codecto:is_dev",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "psycopg2-binary",
+      "version": "2.9.12",
+      "purl": "pkg:pypi/psycopg2-binary@>=2.9.12",
+      "properties": [
+        {
+          "name": "codecto:is_dev",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "python-dotenv",
+      "version": "1.2.2",
+      "purl": "pkg:pypi/python-dotenv@>=1.2.2",
+      "properties": [
+        {
+          "name": "codecto:is_dev",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "openai",
+      "version": "2.43.0",
+      "purl": "pkg:pypi/openai@>=2.43.0",
+      "properties": [
+        {
+          "name": "codecto:is_dev",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "fastapi",
+      "version": "0.115.0",
+      "purl": "pkg:pypi/fastapi@>=0.115.0",
+      "properties": [
+        {
+          "name": "codecto:is_dev",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "uvicorn",
+      "version": "0.34.0",
+      "purl": "pkg:pypi/uvicorn@>=0.34.0",
+      "properties": [
+        {
+          "name": "codecto:is_dev",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "sqlalchemy",
+      "version": "2.0.0",
+      "purl": "pkg:pypi/sqlalchemy@>=2.0.0",
+      "properties": [
+        {
+          "name": "codecto:is_dev",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "alembic",
+      "version": "1.14.0",
+      "purl": "pkg:pypi/alembic@>=1.14.0",
+      "properties": [
+        {
+          "name": "codecto:is_dev",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "networkx",
+      "version": "3.6.1",
+      "purl": "pkg:pypi/networkx@>=3.6.1",
+      "properties": [
+        {
+          "name": "codecto:is_dev",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "anthropic",
+      "version": "0.40.0",
+      "purl": "pkg:pypi/anthropic@>=0.40.0",
+      "properties": [
+        {
+          "name": "codecto:is_dev",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "ollama",
+      "version": "0.4.0",
+      "purl": "pkg:pypi/ollama@>=0.4.0",
+      "properties": [
+        {
+          "name": "codecto:is_dev",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "tree-sitter-languages",
+      "version": "1.10.0",
+      "purl": "pkg:pypi/tree-sitter-languages@>=1.10.0",
+      "properties": [
+        {
+          "name": "codecto:is_dev",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "pytest",
+      "version": "8.3.0",
+      "purl": "pkg:pypi/pytest@>=8.3.0",
+      "properties": [
+        {
+          "name": "codecto:is_dev",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "pytest-cov",
+      "version": "6.0.0",
+      "purl": "pkg:pypi/pytest-cov@>=6.0.0",
+      "properties": [
+        {
+          "name": "codecto:is_dev",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "pytest-asyncio",
+      "version": "0.25.0",
+      "purl": "pkg:pypi/pytest-asyncio@>=0.25.0",
+      "properties": [
+        {
+          "name": "codecto:is_dev",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "pytest-xdist",
+      "version": "3.5.0",
+      "purl": "pkg:pypi/pytest-xdist@>=3.5.0",
+      "properties": [
+        {
+          "name": "codecto:is_dev",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "ruff",
+      "version": "0.8.0",
+      "purl": "pkg:pypi/ruff@>=0.8.0",
+      "properties": [
+        {
+          "name": "codecto:is_dev",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "mypy",
+      "version": "1.13.0",
+      "purl": "pkg:pypi/mypy@>=1.13.0",
+      "properties": [
+        {
+          "name": "codecto:is_dev",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "pre-commit",
+      "version": "4.0.0",
+      "purl": "pkg:pypi/pre-commit@>=4.0.0",
+      "properties": [
+        {
+          "name": "codecto:is_dev",
+          "value": "true"
+        }
+      ]
+    }
+  ]
+}
