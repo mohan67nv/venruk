@@ -9,12 +9,16 @@ from codecto.core.models import (
 
 
 def check_duplication(
-    file_contents: dict[str, str], scanner_name: str, min_lines: int = 15
+    file_contents: dict[str, str], scanner_name: str, config: dict[str, Any] = None
 ) -> list[Finding]:
     """
-    Checks for code duplication across all provided files using a sliding window approach.
+    Finds duplicated code blocks across all files.
     """
+    if config is None:
+        config = {}
+
     findings = []
+    min_lines = config.get("min_lines", 15)
 
     # Map of hash -> (file_path, start_line)
     seen_blocks: dict[int, tuple[str, int]] = {}

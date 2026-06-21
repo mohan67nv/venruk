@@ -58,8 +58,14 @@ class QualityScanner(BaseScannerPlugin):
                 file_contents[str(file_path)] = content
                 root_node = parser.parse(content, str(file_path))
 
-                # Run complexity checks
-                findings.extend(check_complexity(parser, root_node, str(file_path), self._name))
+                config = context.config.get("quality", {})
+                
+                # Run length checks
+                from .length import check_length
+                findings.extend(check_length(parser, root_node, str(file_path), self._name, config))
+
+                # Run complexity checks (which will include Cognitive Complexity and MI)
+                findings.extend(check_complexity(parser, root_node, str(file_path), self._name, config))
 
                 # Run dead code checks
                 findings.extend(check_dead_code(parser, root_node, str(file_path), self._name))
@@ -68,7 +74,7 @@ class QualityScanner(BaseScannerPlugin):
                 logger.warning(f"Error scanning {file_path} for quality: {e}")
 
         # Run duplication detection across all read files
-        findings.extend(check_duplication(file_contents, self._name))
+        findings.extend(check_duplication(file_contents, self._name, context.config.get("quality", {})))
 
         logger.debug(f"quality_scan_complete found={len(findings)}")
         return findings
