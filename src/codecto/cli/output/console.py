@@ -149,10 +149,24 @@ def print_findings(result: ScanResult) -> None:
 
         for finding in findings[:10]:  # Show max 10 per severity
             loc = finding.location.short
+            
+            ai_tag = ""
+            style_open = ""
+            style_close = ""
+            
+            if finding.ai_status and finding.ai_status.value in ["FALSE_POSITIVE", "LIKELY_FALSE"]:
+                ai_tag = f" [dim]\\[AI DISMISSED] ({finding.ai_confidence}% - {finding.ai_reasoning})[/dim]"
+                style_open = "[strike dim]"
+                style_close = "[/strike dim]"
+            elif finding.ai_status:
+                ai_tag = f" [green]\\[{finding.ai_status.value}][/green] [dim]({finding.ai_confidence}%)[/dim]"
+                
+            owner_tag = f" [cyan]Owner: {finding.owner}[/cyan]" if finding.owner else ""
+
             console.print(
-                f"  [{severity.color}]{finding.id}[/{severity.color}]"
+                f"  {style_open}[{severity.color}]{finding.id}[/{severity.color}]"
                 f"  {finding.title}"
-                f"  [dim]{loc}[/dim]"
+                f"  [dim]{loc}[/dim]{owner_tag}{style_close}{ai_tag}"
             )
 
         remaining = len(findings) - 10

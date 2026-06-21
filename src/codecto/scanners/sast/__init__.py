@@ -32,12 +32,7 @@ class SASTScanner(BaseScannerPlugin):
 
     def _get_parser(self, file_path: str) -> ParserProtocol | None:
         if file_path.endswith(".py"):
-            try:
-                # Try tree-sitter first
-                return TreeSitterParser("python")
-            except Exception as e:
-                logger.debug(f"Failed to load tree-sitter for {file_path}, falling back to ast: {e}")
-                return PythonAstParser()
+            return PythonAstParser()
         elif file_path.endswith(".js") or file_path.endswith(".jsx"):
             try:
                 return TreeSitterParser("javascript")
