@@ -141,6 +141,12 @@ def scan(
             changed_only=changed,
         )
 
+        # ── Step 8.5: Apply Auto-Fixes ──
+        if auto_fix:
+            from codecto.fixes.engine import FixEngine
+            fix_engine = FixEngine(path.resolve())
+            fix_engine.process(result, auto_fix=True)
+
         # ── Display results ──
         if not quiet:
             print_discovery(
