@@ -1,17 +1,17 @@
-from typing import List
 import ast
 
-from codecto.core.models import Finding, Severity, FindingCategory, ConfidenceLevel, Location
-from codecto.parsers.base import ParserProtocol, AstNode
+from codecto.core.models import ConfidenceLevel, Finding, FindingCategory, Location, Severity
+from codecto.parsers.base import AstNode, ParserProtocol
 
-def check_sql_injection(parser: ParserProtocol, root: AstNode, file_path: str, scanner_name: str) -> List[Finding]:
+
+def check_sql_injection(parser: ParserProtocol, root: AstNode, file_path: str, scanner_name: str) -> list[Finding]:
     """
     Detects simple SQL injection patterns.
     E.g. cursor.execute(f"SELECT * FROM users WHERE id = {user_id}")
     For MVP, we look for 'execute' calls where the argument is an f-string or formatting.
     """
     findings = []
-    
+
     # We only have native Python AST for this level of detail right now.
     # tree-sitter would need equivalent queries.
     if not root.raw_node:
@@ -26,13 +26,9 @@ def check_sql_injection(parser: ParserProtocol, root: AstNode, file_path: str, s
                     first_arg = node.args[0]
                     # If the first argument is a JoinedStr (f-string) or BinOp (%) or Call (.format)
                     is_vulnerable = False
-                    if isinstance(first_arg, ast.JoinedStr):
+                    if isinstance(first_arg, ast.JoinedStr) or (isinstance(first_arg, ast.BinOp) and isinstance(first_arg.op, ast.Mod)) or (isinstance(first_arg, ast.Call) and isinstance(first_arg.func, ast.Attribute) and first_arg.func.attr == "format"):
                         is_vulnerable = True
-                    elif isinstance(first_arg, ast.BinOp) and isinstance(first_arg.op, ast.Mod):
-                        is_vulnerable = True
-                    elif isinstance(first_arg, ast.Call) and isinstance(first_arg.func, ast.Attribute) and first_arg.func.attr == "format":
-                        is_vulnerable = True
-                        
+
                     if is_vulnerable:
                         findings.append(
                             Finding(
@@ -58,12 +54,12 @@ def check_sql_injection(parser: ParserProtocol, root: AstNode, file_path: str, s
                         )
     return findings
 
-def check_command_injection(parser: ParserProtocol, root: AstNode, file_path: str, scanner_name: str) -> List[Finding]:
+def check_command_injection(parser: ParserProtocol, root: AstNode, file_path: str, scanner_name: str) -> list[Finding]:
     """
     Detects dangerous command injection sinks like os.system, subprocess.Popen, eval, exec.
     """
     findings = []
-    
+
     if not root.raw_node:
         return findings
 
@@ -76,13 +72,13 @@ def check_command_injection(parser: ParserProtocol, root: AstNode, file_path: st
                 func_name = node.func.id
             elif isinstance(node.func, ast.Attribute):
                 func_name = node.func.attr
-                
+
             if func_name in dangerous_funcs:
                 # Basic check: if the first arg is not a constant string, flag it
                 is_dynamic = True
                 if node.args and isinstance(node.args[0], ast.Constant):
                     is_dynamic = False
-                    
+
                 if is_dynamic:
                     findings.append(
                         Finding(

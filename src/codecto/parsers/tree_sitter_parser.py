@@ -1,4 +1,3 @@
-from typing import List, Optional
 
 import tree_sitter
 import tree_sitter_python
@@ -24,31 +23,31 @@ class TreeSitterParser(ParserProtocol):
         tree = self.parser.parse(bytes(file_content, "utf8"))
         return self._to_ast_node(tree.root_node)
 
-    def get_functions(self, root: AstNode) -> List[AstNode]:
+    def get_functions(self, root: AstNode) -> list[AstNode]:
         if not root.raw_node:
             return []
-        
+
         # In tree-sitter python, function definitions are "function_definition"
         return self.find_nodes(root, ["function_definition"])
 
-    def get_classes(self, root: AstNode) -> List[AstNode]:
+    def get_classes(self, root: AstNode) -> list[AstNode]:
         if not root.raw_node:
             return []
-        
+
         return self.find_nodes(root, ["class_definition"])
 
-    def get_imports(self, root: AstNode) -> List[AstNode]:
+    def get_imports(self, root: AstNode) -> list[AstNode]:
         if not root.raw_node:
             return []
-        
+
         return self.find_nodes(root, ["import_statement", "import_from_statement"])
 
-    def find_nodes(self, root: AstNode, node_types: List[str]) -> List[AstNode]:
+    def find_nodes(self, root: AstNode, node_types: list[str]) -> list[AstNode]:
         if not root.raw_node:
             return []
-            
+
         nodes = []
-        
+
         def traverse(node):
             if node.type in node_types:
                 nodes.append(self._to_ast_node(node))
@@ -66,7 +65,7 @@ class TreeSitterParser(ParserProtocol):
             name_node = node.child_by_field_name("name")
             if name_node:
                 name = name_node.text.decode("utf8")
-                
+
         # tree-sitter lines are 0-indexed, let's make them 1-indexed for consistency
         start_line = node.start_point[0] + 1
         end_line = node.end_point[0] + 1

@@ -1,0 +1,151 @@
+---
+# CodeCTO GitHub Actions Workflow
+#
+# Runs CodeCTO on every push and pull request.
+# Posts SARIF results to GitHub Code Scanning (Advanced Security).
+# Optionally posts a Markdown summary as a PR comment.
+#
+# Usage:
+#   Copy this file to .github/workflows/codecto.yml in your repository.
+#   No secrets or tokens required for basic scanning.
+#
+# For SARIF upload, your repository needs:
+#   - GitHub Advanced Security (free for public repos, paid for private)
+#   - Actions permission to write security-events
+
+name: CodeCTO Security & Quality Scan
+
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+    branches: [main, master, develop]
+  schedule:
+    # Run a full scan weekly on Monday at 08:00 UTC
+    - cron: '0 8 * * 1'
+
+permissions:
+  contents: read
+  security-events: write       # Required for SARIF upload
+  pull-requests: write         # Required for PR comments
+
+jobs:
+  codecto-scan:
+    name: CodeCTO Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      # ── 1. Checkout ─────────────────────────────────────────────────────────
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Full history for git-aware incremental scans
+
+      # ── 2. Setup Python ─────────────────────────────────────────────────────
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # ── 3. Install uv & CodeCTO ─────────────────────────────────────────────
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+        with:
+          version: "latest"
+
+      - name: Install CodeCTO
+        run: |
+          uv pip install --system codecto
+          # Or from source (for development):
+          # uv pip install --system -e ".[dev]"
+
+      # ── 4. Run CodeCTO scan ─────────────────────────────────────────────────
+      - name: Run CodeCTO scan
+        id: scan
+        run: |
+          # Run full scan, output SARIF for GitHub and JSON for artifacts
+          codecto scan . \
+            --all \
+            --format sarif \
+            --output codecto-results.sarif \
+            --block-critical
+        continue-on-error: true  # Allow workflow to continue even if gate fails
+
+      # ── 5. Generate Markdown report for PR comment ──────────────────────────
+      - name: Generate Markdown report
+        if: github.event_name == 'pull_request'
+        run: |
+          codecto scan . \
+            --format markdown \
+            --output codecto-report.md \
+            --quiet
+
+      # ── 6. Post PR comment ───────────────────────────────────────────────────
+      - name: Comment on PR
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const report = fs.readFileSync('codecto-report.md', 'utf8');
+            // Truncate if too large for GitHub API (max 65536 bytes)
+            const body = report.length > 60000
+              ? report.substring(0, 60000) + '\n\n... (truncated, see artifacts for full report)'
+              : report;
+
+            // Find existing CodeCTO comment to update instead of spamming
+            const comments = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+            });
+
+            const existing = comments.data.find(c =>
+              c.user.login === 'github-actions[bot]' &&
+              c.body.includes('CodeCTO Scan Report')
+            );
+
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body,
+              });
+            }
+
+      # ── 7. Upload SARIF to GitHub Code Scanning ─────────────────────────────
+      - name: Upload SARIF to GitHub Code Scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: codecto-results.sarif
+          category: codecto
+        continue-on-error: true  # Don't fail if SARIF upload fails (e.g. private repo without GHAS)
+
+      # ── 8. Upload reports as artifacts ───────────────────────────────────────
+      - name: Upload scan reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: codecto-reports
+          path: |
+            codecto-results.sarif
+            codecto-report.md
+          retention-days: 30
+
+      # ── 9. Enforce CI gate ───────────────────────────────────────────────────
+      - name: Enforce CI gate
+        if: steps.scan.outcome == 'failure'
+        run: |
+          echo "❌ CodeCTO gate failed: critical findings detected."
+          echo "View the scan results in the GitHub Security tab or PR comment."
+          exit 1

@@ -1,4 +1,3 @@
-from typing import List, Set
 
 from codecto.core.models import (
     ConfidenceLevel,
@@ -12,18 +11,18 @@ from codecto.parsers.base import AstNode, ParserProtocol
 
 def check_dead_code(
     parser: ParserProtocol, root: AstNode, file_path: str, scanner_name: str
-) -> List[Finding]:
+) -> list[Finding]:
     """
     Checks for dead code: functions and classes that are defined but never used
     within the same file. Note: This is a file-scoped check for MVP. Cross-file
     requires a global symbol table.
     """
     findings = []
-    
+
     # 1. Get all definitions
     functions = parser.get_functions(root)
     classes = parser.get_classes(root)
-    
+
     # Skip if no definitions
     if not functions and not classes:
         return findings
@@ -33,9 +32,9 @@ def check_dead_code(
     # Native AST: 'Name', 'Attribute'
     # Tree-sitter: 'identifier'
     references = parser.find_nodes(root, ["Name", "Attribute", "identifier"])
-    
+
     # Create a set of all used names
-    used_names: Set[str] = set()
+    used_names: set[str] = set()
     for ref in references:
         if ref.type == "Name" and hasattr(ref.raw_node, "id"):
             used_names.add(ref.raw_node.id)
@@ -56,8 +55,8 @@ def check_dead_code(
         # If it's a script entry point or common framework hook, skip
         if func.name in ("main", "run"):
             continue
-            
-        # We only check for completely unused within the file for MVP, 
+
+        # We only check for completely unused within the file for MVP,
         # usually this is safe for private methods. Let's only flag if it starts with '_'
         # to avoid false positives for public API.
         if func.name and func.name.startswith("_") and func.name not in used_names:

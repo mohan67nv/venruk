@@ -9,15 +9,14 @@ from __future__ import annotations
 import os
 
 from codecto.core.models import Finding, ScanContext
-from codecto.plugins.base import BaseScannerPlugin
-from codecto.utils.logger import get_logger
-
 from codecto.parsers.base import ParserProtocol
 from codecto.parsers.python_ast import PythonAstParser
 from codecto.parsers.tree_sitter_parser import TreeSitterParser
+from codecto.plugins.base import BaseScannerPlugin
+from codecto.utils.logger import get_logger
 
-from .rules.injection import check_sql_injection, check_command_injection
 from .rules.hardcoded import check_hardcoded_credentials
+from .rules.injection import check_command_injection, check_sql_injection
 
 logger = get_logger(__name__)
 
@@ -52,7 +51,7 @@ class SASTScanner(BaseScannerPlugin):
                 continue
 
             try:
-                with open(full_path, "r", encoding="utf-8") as f:
+                with open(full_path, encoding="utf-8") as f:
                     content = f.read()
 
                 root_node = parser.parse(content, str(file_path))

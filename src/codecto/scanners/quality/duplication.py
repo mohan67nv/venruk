@@ -1,4 +1,3 @@
-from typing import Dict, List, Tuple
 
 from codecto.core.models import (
     ConfidenceLevel,
@@ -10,18 +9,18 @@ from codecto.core.models import (
 
 
 def check_duplication(
-    file_contents: Dict[str, str], scanner_name: str, min_lines: int = 15
-) -> List[Finding]:
+    file_contents: dict[str, str], scanner_name: str, min_lines: int = 15
+) -> list[Finding]:
     """
     Checks for code duplication across all provided files using a sliding window approach.
     """
     findings = []
-    
+
     # Map of hash -> (file_path, start_line)
-    seen_blocks: Dict[int, Tuple[str, int]] = {}
-    
+    seen_blocks: dict[int, tuple[str, int]] = {}
+
     # To prevent reporting overlapping duplicate lines for the same chunk
-    reported_intervals: Dict[str, List[Tuple[int, int]]] = {}
+    reported_intervals: dict[str, list[tuple[int, int]]] = {}
 
     for file_path, content in file_contents.items():
         lines = content.splitlines()
@@ -31,19 +30,19 @@ def check_duplication(
             # We want to ignore leading/trailing whitespace for comparison
             # to catch duplication with different indentation
             block_lines = [line.strip() for line in lines[i : i + min_lines]]
-            
+
             # Reconstruct the block
             block = "\n".join(block_lines)
-            
+
             # Ignore blocks that are too small or mostly empty (e.g. just braces)
             if len(block) < min_lines * 5:
                 continue
-                
+
             block_hash = hash(block)
-            
+
             if block_hash in seen_blocks:
                 orig_file, orig_line = seen_blocks[block_hash]
-                
+
                 # Check if we already reported an overlap for this file to reduce noise
                 overlap = False
                 for r_start, r_end in reported_intervals[file_path]:
@@ -52,7 +51,7 @@ def check_duplication(
                         # Extend the reported interval
                         reported_intervals[file_path].append((r_start, max(r_end, i + min_lines)))
                         break
-                        
+
                 if not overlap:
                     reported_intervals[file_path].append((i + 1, i + min_lines))
                     findings.append(

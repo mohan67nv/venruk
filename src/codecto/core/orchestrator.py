@@ -15,12 +15,10 @@ from __future__ import annotations
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
-from typing import Any
 
 from codecto.core.config import CodeCTOConfig, get_profile_modules, load_config
 from codecto.core.constants import QUICK_SCAN_MODULES
 from codecto.core.discovery import discover_project
-from codecto.core.exceptions import ScanError
 from codecto.core.git import get_changed_files, get_repo_name, is_git_repo
 from codecto.core.models import (
     Finding,
@@ -29,7 +27,6 @@ from codecto.core.models import (
     ScanMode,
     ScanResult,
 )
-from codecto.plugins.base import ScannerPlugin
 from codecto.plugins.loader import load_builtin_plugins, load_plugins
 from codecto.plugins.registry import PluginRegistry, get_registry
 from codecto.scoring.engine import calculate_scores

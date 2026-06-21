@@ -3,7 +3,6 @@ Unit tests for Phase 2 Secrets Scanner:
 - Regex pattern matching (AWS, GitHub, etc.)
 - Shannon Entropy analysis
 """
-import pytest
 
 from codecto.scanners.secrets.entropy import calculate_shannon_entropy, is_high_entropy
 from codecto.scanners.secrets.patterns import PATTERNS
