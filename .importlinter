@@ -1,7 +1,7 @@
 # Import-linter contracts — MRP-06 / IR-E8 (package hygiene)
 #
 # Progressive hardening: MRP-06 adds tooling + baseline contracts.
-# Full layer enforcement expands in MRP-08 (GATE-B1).
+# MRP-08 (GATE-B1) expands composition-boundary enforcement.
 
 [importlinter]
 root_package = venruk
@@ -21,3 +21,12 @@ source_modules =
     venruk.copilot.integrations.github
 forbidden_modules =
     venruk.workflow.renderers.github
+
+[importlinter:contract:03_copilot_no_gen1_scanners]
+name = Copilot must not import frozen Gen1 scanner pipeline
+type = forbidden
+source_modules =
+    venruk.copilot
+forbidden_modules =
+    venruk.scanners
+    venruk.pipeline

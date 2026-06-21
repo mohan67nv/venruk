@@ -109,7 +109,7 @@ def _resolve_identity(request: Request) -> IdentityContext:
         token = auth_header[len("Bearer "):]
         try:
             config = JWTConfig.from_env()
-            return verify_token(token, config)
+            return verify_token(token, config=config)
         except JWTAuthError as exc:
             raise HTTPException(status_code=401, detail=str(exc))
 

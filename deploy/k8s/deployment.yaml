@@ -86,7 +86,8 @@ spec:
     kind: Deployment
     name: venruk-api
   minReplicas: 1
-  maxReplicas: 3
+  # IF-CR-4 / MRP-08: scale to 1 until shared Postgres store multi-replica proven
+  maxReplicas: 1
   metrics:
     - type: Resource
       resource:
