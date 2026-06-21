@@ -1,0 +1,32 @@
+graph TD
+    SAST-HARDCODED-001["Hardcoded Credential Assignment (NodeType.VULNERABILITY)"]
+    file:src/codecto/core/models.py["src/codecto/core/models.py (NodeType.FILE)"]
+    file:src/codecto/intelligence/graph.py["src/codecto/intelligence/graph.py (NodeType.FILE)"]
+    QUAL-LEN-002["Function Too Long (NodeType.VULNERABILITY)"]
+    file:src/codecto/cli/commands/scan.py["src/codecto/cli/commands/scan.py (NodeType.FILE)"]
+    file:src/codecto/core/orchestrator.py["src/codecto/core/orchestrator.py (NodeType.FILE)"]
+    DEP-CVE-GHSA-2mqj-m65w-jghx["Vulnerable dependency: gitpython (NodeType.DEPENDENCY)"]
+    file:pyproject.toml["pyproject.toml (NodeType.FILE)"]
+    DEP-LIC-UNK["License issue: typer (UNKNOWN) (NodeType.DEPENDENCY)"]
+    SEC-ENTROPY-001["High Entropy String Detected (NodeType.VULNERABILITY)"]
+    file:tests/unit/test_secrets_rules.py["tests/unit/test_secrets_rules.py (NodeType.FILE)"]
+    SEC-AWS-001["Leaked AWS Access Key ID (NodeType.VULNERABILITY)"]
+    SEC-RSA-001["Leaked RSA Private Key (NodeType.VULNERABILITY)"]
+    file:tests/unit/scanners/test_configuration.py["tests/unit/scanners/test_configuration.py (NodeType.FILE)"]
+    file:src/codecto/scanners/secrets/patterns.py["src/codecto/scanners/secrets/patterns.py (NodeType.FILE)"]
+    file:examples/vulnerable.py["examples/vulnerable.py (NodeType.FILE)"]
+    4d7e2677["Root Cause: Architectural Flaw 'QUAL-COMPLEX-003' (NodeType.VULNERABILITY)"]
+    file:Multiple Files["Multiple Files (NodeType.FILE)"]
+    file:src/codecto/core/models.py -->|EdgeType.CONTAINS| SAST-HARDCODED-001
+    file:src/codecto/intelligence/graph.py -->|EdgeType.CONTAINS| SAST-HARDCODED-001
+    file:src/codecto/cli/commands/scan.py -->|EdgeType.CONTAINS| QUAL-LEN-002
+    file:src/codecto/core/orchestrator.py -->|EdgeType.CONTAINS| QUAL-LEN-002
+    file:pyproject.toml -->|EdgeType.CONTAINS| DEP-CVE-GHSA-2mqj-m65w-jghx
+    file:pyproject.toml -->|EdgeType.CONTAINS| DEP-LIC-UNK
+    file:tests/unit/test_secrets_rules.py -->|EdgeType.CONTAINS| SEC-ENTROPY-001
+    file:tests/unit/test_secrets_rules.py -->|EdgeType.CONTAINS| SEC-AWS-001
+    file:tests/unit/test_secrets_rules.py -->|EdgeType.CONTAINS| SEC-RSA-001
+    file:tests/unit/scanners/test_configuration.py -->|EdgeType.CONTAINS| SEC-AWS-001
+    file:src/codecto/scanners/secrets/patterns.py -->|EdgeType.CONTAINS| SEC-RSA-001
+    file:examples/vulnerable.py -->|EdgeType.CONTAINS| SEC-AWS-001
+    file:Multiple Files -->|EdgeType.CONTAINS| 4d7e2677
