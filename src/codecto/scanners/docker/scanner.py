@@ -6,32 +6,40 @@ from codecto.core.models import (
     Finding,
     FindingCategory,
     Location,
+    ScanContext,
     Severity,
 )
-from codecto.plugins.base import BasePlugin
+from codecto.plugins.base import BaseScannerPlugin
 
 
-class DockerScanner(BasePlugin):
+class DockerScanner(BaseScannerPlugin):
     """
     Scans Dockerfiles for security and best practice issues.
     """
 
-    name: ClassVar[str] = "docker"
-    version: ClassVar[str] = "1.0.0"
-    description: ClassVar[str] = "Scans Dockerfiles for security issues"
+    _name = "docker"
+    _version = "1.0.0"
+    _description = "Scans Dockerfiles for security issues"
+    _categories = ["security", "configuration"]
+    _supported_languages = ["dockerfile"]
 
-    def run(self, files: dict[str, str], config: dict[str, Any]) -> list[Finding]:
+    def scan(self, context: ScanContext) -> list[Finding]:
         findings = []
 
         # Find all Dockerfiles (typically named Dockerfile or ending in .Dockerfile)
-        dockerfiles = {
-            path: content
-            for path, content in files.items()
+        dockerfiles = [
+            path
+            for path in context.manifest.source_files
             if path.endswith("Dockerfile") or "Dockerfile" in path.split("/")[-1]
-        }
+        ]
 
-        for file_path, content in dockerfiles.items():
-            findings.extend(self._scan_dockerfile(file_path, content))
+        for file_path in dockerfiles:
+            try:
+                with open(file_path, "r", encoding="utf-8") as f:
+                    content = f.read()
+                findings.extend(self._scan_dockerfile(file_path, content))
+            except Exception:
+                pass
 
         return findings
 

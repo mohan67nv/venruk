@@ -6,31 +6,39 @@ from codecto.core.models import (
     Finding,
     FindingCategory,
     Location,
+    ScanContext,
     Severity,
 )
-from codecto.plugins.base import BasePlugin
+from codecto.plugins.base import BaseScannerPlugin
 
 
-class KubernetesScanner(BasePlugin):
+class KubernetesScanner(BaseScannerPlugin):
     """
     Scans Kubernetes YAML manifests for security misconfigurations.
     """
 
-    name: ClassVar[str] = "kubernetes"
-    version: ClassVar[str] = "1.0.0"
-    description: ClassVar[str] = "Scans k8s manifests for security misconfigurations"
+    _name = "kubernetes"
+    _version = "1.0.0"
+    _description = "Scans k8s manifests for security misconfigurations"
+    _categories = ["security", "configuration"]
+    _supported_languages = ["yaml"]
 
-    def run(self, files: dict[str, str], config: dict[str, Any]) -> list[Finding]:
+    def scan(self, context: ScanContext) -> list[Finding]:
         findings = []
 
-        k8s_files = {
-            path: content
-            for path, content in files.items()
+        k8s_files = [
+            path
+            for path in context.manifest.source_files
             if path.endswith(".yaml") or path.endswith(".yml")
-        }
+        ]
 
-        for file_path, content in k8s_files.items():
-            findings.extend(self._scan_manifest(file_path, content))
+        for file_path in k8s_files:
+            try:
+                with open(file_path, "r", encoding="utf-8") as f:
+                    content = f.read()
+                findings.extend(self._scan_manifest(file_path, content))
+            except Exception:
+                pass
 
         return findings
 

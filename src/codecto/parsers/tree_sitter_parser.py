@@ -1,6 +1,5 @@
 
 import tree_sitter
-import tree_sitter_python
 
 from .base import AstNode, ParserProtocol
 
@@ -14,7 +13,12 @@ class TreeSitterParser(ParserProtocol):
     def __init__(self, language: str = "python"):
         self.language = language
         if language == "python":
+            import tree_sitter_python
             lang = tree_sitter.Language(tree_sitter_python.language())
+            self.parser = tree_sitter.Parser(lang)
+        elif language == "javascript":
+            import tree_sitter_javascript
+            lang = tree_sitter.Language(tree_sitter_javascript.language())
             self.parser = tree_sitter.Parser(lang)
         else:
             raise ValueError(f"Unsupported tree-sitter language: {language}")
