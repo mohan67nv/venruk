@@ -5,7 +5,8 @@ from typing import Optional
 
 from codecto.intelligence.graph import KnowledgeGraph, NodeType, EdgeType
 from codecto.intelligence.graph_ids import GraphIdResolver
-from codecto.intelligence.graph_schema import CallableKind
+from codecto.intelligence.graph_schema import CALLABLE_COLLISION_KEY, CALLABLE_ID_PREFIX, CallableKind
+from codecto.intelligence.callable_collision import CallableCollision, CollisionReport
 from codecto.utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -14,11 +15,36 @@ class PythonGraphBuilder:
     """
     Parses Python source files to extract functions, classes, and API routes.
     Builds the AST-powered layer of the Knowledge Graph.
+
+    Callable collision detection (Phase C2.7)
+    -----------------------------------------
+    When two callables in the same file share the same legacy
+    ``func:<path>:<name>`` node ID (e.g. ``UserService.validate`` and
+    ``AdminService.validate`` both → ``func:src/a.py:validate``), the builder:
+
+      1. Records the event in ``self.collision_report``.
+      2. Merges both canonical aliases into the node's ``aliases`` list so
+         both remain resolvable via ``GraphIdResolver.resolve()``.
+      3. Attaches a ``callable_collisions`` list to the node for downstream
+         inspection by ``GraphValidator`` and ``GraphIdResolver``.
+
+    Inspect ``collision_report`` after ``build()`` to see all collision sites.
     """
 
     def __init__(self, graph: KnowledgeGraph, root_dir: Path):
         self.graph = graph
         self.root_dir = root_dir
+        self._collision_report: CollisionReport = CollisionReport()
+
+    @property
+    def collision_report(self) -> CollisionReport:
+        """
+        Collision report accumulated during ``build()``.
+
+        Contains one ``CallableCollision`` entry per collision event.
+        Empty when no collisions were detected.
+        """
+        return self._collision_report
 
     def build(self) -> None:
         """Walks the directory and parses all Python files."""
@@ -73,6 +99,8 @@ class PythonGraphBuilder:
         # Track current class to link methods to classes
         visitor = ASTVisitor(self.graph, file_node_id, rel_path)
         visitor.visit(tree)
+        # Collect any collision events recorded by this file's visitor
+        self._collision_report.collisions.extend(visitor.collisions)
 
 class ASTVisitor(ast.NodeVisitor):
     def __init__(self, graph: KnowledgeGraph, file_node_id: str, file_path: str):
@@ -83,6 +111,8 @@ class ASTVisitor(ast.NodeVisitor):
         self.current_class_name: Optional[str] = None     # class name string (for qualified_name)
         self.current_function: Optional[str] = None       # function node ID (legacy)
         self.current_function_qname: Optional[str] = None # qualified name of enclosing function
+        # Phase C2.7: collision events accumulated for this file
+        self.collisions: list[CallableCollision] = []
 
     # ── Qualified name / kind helpers (Phase C2.6) ───────────────────────────
 
@@ -199,6 +229,55 @@ class ASTVisitor(ast.NodeVisitor):
             props["title"] = f"{api_method} {api_path}"
         else:
             props["title"] = func_name
+
+        # ── Phase C2.7: detect callable collision before add_node ─────────────
+        if func_id in self.graph.graph:
+            existing_data: dict = dict(self.graph.graph.nodes[func_id])
+            existing_qname: str = existing_data.get("qualified_name", "<unknown>")
+            existing_start: int = existing_data.get("start_line", 0)
+            existing_end: int = existing_data.get("end_line", 0)
+            existing_canonical_id: str | None = next(
+                (a for a in existing_data.get("aliases", []) if a.startswith(CALLABLE_ID_PREFIX + ":")),
+                None,
+            )
+            self.collisions.append(CallableCollision(
+                func_id=func_id,
+                file_path=self.file_path,
+                func_name=func_name,
+                existing_qualified_name=existing_qname,
+                incoming_qualified_name=qualified_name,
+                existing_start_line=existing_start,
+                incoming_start_line=start_line,
+                existing_end_line=existing_end,
+                incoming_end_line=end_line,
+                existing_canonical_id=existing_canonical_id,
+                incoming_canonical_id=canonical_id,
+            ))
+            merged_aliases: list[str] = list(existing_data.get("aliases", []))
+            if canonical_id not in merged_aliases:
+                merged_aliases.append(canonical_id)
+            props["aliases"] = merged_aliases
+            existing_node_collisions: list[dict] = list(existing_data.get(CALLABLE_COLLISION_KEY, []))
+            if not existing_node_collisions:
+                existing_node_collisions.append({
+                    "qualified_name": existing_qname,
+                    "start_line": existing_start,
+                    "end_line": existing_end,
+                    "canonical_id": existing_canonical_id,
+                })
+            existing_node_collisions.append({
+                "qualified_name": qualified_name,
+                "start_line": start_line,
+                "end_line": end_line,
+                "canonical_id": canonical_id,
+            })
+            props[CALLABLE_COLLISION_KEY] = existing_node_collisions
+            logger.warning(
+                "Callable collision at '%s': existing='%s' (lines %d-%d), "
+                "incoming='%s' (lines %d-%d). Both canonical aliases preserved.",
+                func_id, existing_qname, existing_start, existing_end,
+                qualified_name, start_line, end_line,
+            )
 
         self.graph.add_node(func_id, node_type, props)
 
