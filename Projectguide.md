@@ -4,7 +4,34 @@ Welcome to the **CodeCTO** Project Guide! This document lists all the implemente
 
 ---
 
-## 🚀 Available Commands
+## 🚀 Installation & Quick Start
+
+CodeCTO is built for speed and ease of use. You can install it globally via our installation script.
+
+### 1. Fast Installation (Recommended)
+This method installs CodeCTO and sets up a global alias using `uv` (the fast python package installer).
+```bash
+# Download and run the install script
+curl -sL https://install.codecto.ai | bash
+# Or run the local script if cloned
+./install.sh
+
+# Reload your shell profile
+source ~/.bashrc
+```
+
+### 2. Manual Installation
+```bash
+git clone https://github.com/mohan67nv/codeCTO.git
+cd codeCTO
+uv venv
+source .venv/bin/activate
+uv pip install -e .
+```
+
+---
+
+## 🛠️ Available Commands
 
 CodeCTO is operated via a unified Typer CLI interface. Below is the list of fully implemented commands.
 
@@ -37,31 +64,44 @@ codecto config generate
 # Scan the current directory
 codecto scan
 
-# Scan and automatically apply safe fixes to vulnerable files
-codecto scan --auto-fix
+# Run ONLY specific engines
+codecto scan --secrets
+codecto scan --sast
+codecto scan --quality
+codecto scan --dependencies (or --deps)
+codecto scan --docker
+codecto scan --k8s
+codecto scan --terraform (or --tf)
+codecto scan --architecture (or --arch)
 
-# Scan a specific directory
-codecto scan /path/to/project
+# Advanced scanning options
+codecto scan --explain               # Ask AI to explain high/critical findings
+codecto scan --block-critical        # Exit with a non-zero code if critical findings exist (CI/CD)
+codecto scan --git-history           # Scan deep into git history for buried secrets
+codecto scan --verify-secrets        # Ping APIs to check if secrets are active
+codecto scan --auto-fix              # Apply deterministic safe patches
+codecto scan --changed -c            # Fast-path: Only scan files modified in git
 
-# Scan with Git History traversal (to find deeply buried secrets)
-codecto scan --git-history
-
-# Enable live verification (API pings) for found credentials
-codecto scan --verify-secrets
-
-# Output findings to a specific format (json, sarif, etc.)
+# Formatting Output
 codecto scan --format json --output results.json
+codecto scan --format sarif --output report.sarif
 ```
 
 ### 5. `codecto ask` (AI Layer)
 **Description**: Queries the CodeCTO AI Layer. It communicates with local LLMs (via Ollama) to answer codebase queries, explain security findings, or suggest automated patches.
 **Usage**:
 ```bash
-# Ask a question using the default local model (deepseek-r1)
+# Ask a question using the auto-detected provider
 codecto ask "How do I mitigate a SQL injection in this project?"
 
-# Specify a custom model
-codecto ask "Explain Cognitive Complexity" --model llama3
+# Generate a Compliance Audit (Maps findings to SOC2/GDPR)
+codecto ask "Are we SOC2 compliant?" --compliance
+
+# Force a specific Provider (deepseek, glm, or local)
+codecto ask "Explain this code" --provider deepseek
+
+# Specify a custom Ollama model for local air-gapped instances
+codecto ask "Explain Cognitive Complexity" --provider local --model llama3
 ```
 
 ### 6. `codecto report`
@@ -79,11 +119,14 @@ codecto report --format sarif --output gl_report.sarif
 **Description**: A strict scan tailored for Pull Requests. Automatically exits with code `1` (failing the CI build) if any `CRITICAL` or `HIGH` findings are detected.
 **Usage**:
 ```bash
-# Block PR if any critical or high issues are found (default)
-codecto review-pr
+# Block PR if any CRITICAL or HIGH issues are found (default CI gate)
+codecto review-pr .
 
-# Block PR only on critical issues
-codecto review-pr --no-fail-on-high
+# Block PR ONLY on CRITICAL issues (ignore HIGH issues)
+codecto review-pr . --no-fail-on-high
+
+# Enable AI-powered PR review (Generates human-readable feedback on the PR)
+codecto review-pr . --ai
 ```
 
 ### 8. `codecto release-check`
