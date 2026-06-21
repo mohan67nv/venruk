@@ -1,12 +1,25 @@
 import os
 import json
 from pathlib import Path
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends, BackgroundTasks
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+from sqlalchemy.orm import Session
+from sqlalchemy import func
+
+from codecto.dashboard.models.db import init_db, get_db, DBFinding, DBScan, DBScore
 
 app = FastAPI(title="CodeCTO Enterprise Dashboard", version="1.0.0")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # Define the paths
 BASE_DIR = Path(__file__).parent
@@ -16,51 +29,98 @@ CACHE_PATH = Path(os.getcwd()) / ".codecto" / "cache.json"
 # Make sure frontend dir exists
 FRONTEND_DIR.mkdir(parents=True, exist_ok=True)
 
+@app.on_event("startup")
+def startup_event():
+    init_db()
+
 class DashboardData(BaseModel):
     findings: list[dict]
     metrics: dict
 
-@app.get("/api/findings")
-def get_findings() -> dict:
-    """
-    Serve the latest scan findings from the cache.
-    """
+@app.get("/api/sync")
+def sync_cache_to_db(db: Session = Depends(get_db)) -> dict:
+    """Sync the latest cache.json into the SQLite database."""
     if not CACHE_PATH.exists():
-        return {"findings": [], "error": "No scan cache found. Run `codecto scan` first."}
-    
+        return {"status": "error", "message": "No cache found."}
+        
     try:
         with open(CACHE_PATH, "r", encoding="utf-8") as f:
             cache_data = json.load(f)
             
-        findings = cache_data.get("findings", [])
-        return {"findings": findings, "status": "ok"}
+        # We just insert findings. For a real app, we'd manage scan_id and deduplicate.
+        db.query(DBFinding).delete()
+        
+        findings = []
+        for file_data in cache_data.get("files", {}).values():
+            findings.extend(file_data.get("findings", []))
+            
+        for f in findings:
+            loc = f.get("location", {})
+            db_finding = DBFinding(
+                id=f.get("id"),
+                scan_id="latest",
+                finding_id=f.get("id"),
+                title=f.get("title"),
+                description=f.get("description"),
+                severity=f.get("severity"),
+                category=f.get("category"),
+                confidence=f.get("confidence"),
+                file_path=loc.get("file_path"),
+                start_line=loc.get("start_line"),
+                rule_id=f.get("rule_id"),
+                scanner=f.get("scanner")
+            )
+            db.merge(db_finding)
+            
+        db.commit()
+        return {"status": "ok", "synced": len(findings)}
+    except Exception as e:
+        return {"status": "error", "message": str(e)}
+
+@app.get("/api/findings")
+def get_findings(db: Session = Depends(get_db)) -> dict:
+    """Serve the latest scan findings from DB."""
+    try:
+        findings = db.query(DBFinding).all()
+        # Format for frontend
+        formatted = []
+        for f in findings:
+            formatted.append({
+                "id": f.id,
+                "title": f.title,
+                "description": f.description,
+                "severity": f.severity,
+                "category": f.category,
+                "location": {
+                    "file_path": f.file_path,
+                    "start_line": f.start_line
+                }
+            })
+        return {"findings": formatted, "status": "ok"}
     except Exception as e:
         return {"findings": [], "error": str(e)}
 
 @app.get("/api/metrics")
-def get_metrics() -> dict:
-    """
-    Calculate summary metrics for the dashboard.
-    """
-    if not CACHE_PATH.exists():
-        return {"total": 0, "critical": 0, "high": 0, "medium": 0, "low": 0}
-        
+def get_metrics(db: Session = Depends(get_db)) -> dict:
+    """Calculate summary metrics for the dashboard from DB."""
     try:
-        with open(CACHE_PATH, "r", encoding="utf-8") as f:
-            cache_data = json.load(f)
-            
-        findings = cache_data.get("findings", [])
+        total = db.query(DBFinding).count()
+        critical = db.query(DBFinding).filter(DBFinding.severity == "CRITICAL").count()
+        high = db.query(DBFinding).filter(DBFinding.severity == "HIGH").count()
+        medium = db.query(DBFinding).filter(DBFinding.severity == "MEDIUM").count()
+        low = db.query(DBFinding).filter(DBFinding.severity == "LOW").count()
+        quality = db.query(DBFinding).filter(DBFinding.category == "QUALITY").count()
+        security = db.query(DBFinding).filter(DBFinding.category == "SECURITY").count()
         
-        metrics = {
-            "total": len(findings),
-            "critical": sum(1 for f in findings if f.get("severity") == "CRITICAL"),
-            "high": sum(1 for f in findings if f.get("severity") == "HIGH"),
-            "medium": sum(1 for f in findings if f.get("severity") == "MEDIUM"),
-            "low": sum(1 for f in findings if f.get("severity") == "LOW"),
-            "quality": sum(1 for f in findings if f.get("category") == "QUALITY"),
-            "security": sum(1 for f in findings if f.get("category") == "SECURITY"),
+        return {
+            "total": total,
+            "critical": critical,
+            "high": high,
+            "medium": medium,
+            "low": low,
+            "quality": quality,
+            "security": security,
         }
-        return metrics
     except Exception:
         return {"total": 0, "critical": 0, "high": 0, "medium": 0, "low": 0}
 
