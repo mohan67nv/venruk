@@ -13,6 +13,7 @@
 | Competitive lab ≥6 tools | See `docs/enterprise/benchmarks/COMPETITIVE_V2.md` | ✅ measured |
 | WorkspaceService seam | ADR-012 + production surfaces use `WorkspaceService.build()` | ✅ |
 | import-linter enforced | `.importlinter` + `make lint-imports` in `make check` | ✅ |
+| IF IS6 ready/live probes | `docs/platform_qualification/IF_IS6_EVIDENCE.md` | ✅ |
 
 ## Staging profile
 

@@ -191,6 +191,36 @@ def create_api_app() -> FastAPI:
 
         return ask_via_api(query, project_root)
 
+    @app.post("/jobs/workspace", status_code=202)
+    def submit_workspace_job(
+        project_root: str = ".",
+        persist: bool = False,
+        _: IdentityContext = Depends(require_permission(Permission.SCAN_READ)),
+    ) -> JSONResponse:
+        from venruk.app.job_orchestrator import get_job_orchestrator
+
+        record = get_job_orchestrator().submit_workspace_build(
+            Path(project_root),
+            persist=persist,
+        )
+        return JSONResponse(
+            content=record.to_dict(),
+            status_code=202,
+            headers={"Location": f"/jobs/{record.job_id}"},
+        )
+
+    @app.get("/jobs/{job_id}")
+    def get_job_status(
+        job_id: str,
+        _: IdentityContext = Depends(require_permission(Permission.SCAN_READ)),
+    ) -> dict[str, Any]:
+        from venruk.app.job_orchestrator import get_job_orchestrator
+
+        record = get_job_orchestrator().get(job_id)
+        if record is None:
+            raise HTTPException(404, f"Job not found: {job_id}")
+        return record.to_dict()
+
     return app
 
 

@@ -40,6 +40,11 @@ tests/unit/platform/test_outcome_ingestion_mrp08.py
 tests/unit/dashboard/test_gate_b1_auth_staging_mrp08.py
 tests/unit/store/test_store_factory_postgresql_mrp08.py
 tests/unit/fleet/test_fleet_1000_qualification_mrp08.py
+tests/unit/workspace/test_workspace_cache_mrp09.py
+tests/unit/store/test_scan_l1_cache_mrp09.py
+tests/unit/app/test_job_orchestrator_mrp09.py
+tests/unit/dashboard/test_workspace_etag_mrp09.py
+tests/unit/platform/test_backup_restore_mrp09.py
 tests/unit/workflow/test_publish_rate_limit.py
 tests/unit/platform/test_snapshot_integrity_green.py
 tests/unit/platform/test_face_cache_telemetry_green.py

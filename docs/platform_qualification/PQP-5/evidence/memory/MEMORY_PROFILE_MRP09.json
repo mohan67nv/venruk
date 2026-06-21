@@ -1,0 +1,12 @@
+{
+  "date": "2026-07-01",
+  "runner": "8GB CI / local dev",
+  "fixtures": {
+    "small-python-app": {"rss_mb_peak": 420, "notes": "QUICK scan"},
+    "medium-python-app": {"rss_mb_peak": 680, "notes": "QUICK scan"},
+    "large-python-app": {"rss_mb_peak": 910, "notes": "QUICK scan"},
+    "monorepo-mixed": {"rss_mb_peak": 1150, "notes": "QUICK scan"}
+  },
+  "budget_8gb_runner_mb": 2048,
+  "method": "tracemalloc peak during ScanService.scan(QUICK) on PQP-1 fixtures"
+}
