@@ -7,6 +7,7 @@ from codecto.intelligence.graph import KnowledgeGraph, NodeType, EdgeType
 from codecto.intelligence.graph_ids import GraphIdResolver
 from codecto.intelligence.graph_schema import CALLABLE_COLLISION_KEY, CALLABLE_ID_PREFIX, CallableKind
 from codecto.intelligence.callable_collision import CallableCollision, CollisionReport
+from codecto.intelligence.callsite import CallSite, CallSiteReport
 from codecto.utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -29,22 +30,40 @@ class PythonGraphBuilder:
          inspection by ``GraphValidator`` and ``GraphIdResolver``.
 
     Inspect ``collision_report`` after ``build()`` to see all collision sites.
+
+    CallSite AST integration (Phase C2.8)
+    --------------------------------------
+    For every ``ast.Call`` inside a known callable, an immutable ``CallSite``
+    record is created and accumulated.  After all files are parsed and legacy
+    ``CALLS`` edges are resolved, ``CallSiteCollector`` resolves each site
+    against the complete graph, producing a ``CallSiteReport`` accessible via
+    ``call_site_report``.
+
+    Legacy ``calls: list[str]`` properties and CALLS edges are preserved
+    exactly as before — CallSite population is purely additive.
     """
 
     def __init__(self, graph: KnowledgeGraph, root_dir: Path):
         self.graph = graph
         self.root_dir = root_dir
         self._collision_report: CollisionReport = CollisionReport()
+        self._raw_call_sites: list[CallSite] = []
+        self._call_site_report: CallSiteReport | None = None
 
     @property
     def collision_report(self) -> CollisionReport:
-        """
-        Collision report accumulated during ``build()``.
-
-        Contains one ``CallableCollision`` entry per collision event.
-        Empty when no collisions were detected.
-        """
+        """Collision report accumulated during ``build()``."""
         return self._collision_report
+
+    @property
+    def call_site_report(self) -> CallSiteReport:
+        """
+        CallSite report produced after ``build()`` completes.
+
+        Empty report before ``build()`` is called.  After ``build()``,
+        contains one ``CallResolution`` per captured call site.
+        """
+        return self._call_site_report if self._call_site_report is not None else CallSiteReport()
 
     def build(self) -> None:
         """Walks the directory and parses all Python files."""
@@ -59,8 +78,15 @@ class PythonGraphBuilder:
                         self._parse_file(filepath)
                     except Exception as e:
                         logger.warning(f"Failed to parse {filepath}: {e}")
-        
+
         self._resolve_call_edges()
+
+        # Phase C2.8: resolve CallSite records against the fully-built graph.
+        # Runs AFTER _resolve_call_edges() so every callable node is present.
+        from codecto.intelligence.callsite_collector import CallSiteCollector
+        self._call_site_report = CallSiteCollector(self.graph).collect(
+            self._raw_call_sites
+        )
 
     def _resolve_call_edges(self) -> None:
         """Connects function nodes based on recorded call names."""
@@ -99,8 +125,9 @@ class PythonGraphBuilder:
         # Track current class to link methods to classes
         visitor = ASTVisitor(self.graph, file_node_id, rel_path)
         visitor.visit(tree)
-        # Collect any collision events recorded by this file's visitor
+        # Collect collision events and raw call sites from this file's visitor
         self._collision_report.collisions.extend(visitor.collisions)
+        self._raw_call_sites.extend(visitor.call_sites)
 
 class ASTVisitor(ast.NodeVisitor):
     def __init__(self, graph: KnowledgeGraph, file_node_id: str, file_path: str):
@@ -113,6 +140,8 @@ class ASTVisitor(ast.NodeVisitor):
         self.current_function_qname: Optional[str] = None # qualified name of enclosing function
         # Phase C2.7: collision events accumulated for this file
         self.collisions: list[CallableCollision] = []
+        # Phase C2.8: raw CallSite records accumulated for this file
+        self.call_sites: list[CallSite] = []
 
     # ── Qualified name / kind helpers (Phase C2.6) ───────────────────────────
 
@@ -295,7 +324,6 @@ class ASTVisitor(ast.NodeVisitor):
         self.current_function_qname = prev_func_qname
 
     def visit_Call(self, node: ast.Call):
-        # We try to extract what function is being called
         if self.current_function:
             callee_name = None
             if isinstance(node.func, ast.Name):
@@ -304,17 +332,51 @@ class ASTVisitor(ast.NodeVisitor):
                 callee_name = node.func.attr
 
             if callee_name:
-                # We do not know the exact file path of the callee without deep import resolution
-                # For this MVP, we create a generic 'call' edge to a pseudo-node,
-                # or if the node is already known in the file, link it.
-                # A full reachability engine would resolve `callee_name` to `func:path:name`.
-                # Here we just tag the current function as calling `callee_name`.
-
-                # Instead of creating fake nodes, we will store calls in the function's properties for later resolution
+                # ── Legacy behavior (unchanged) ──────────────────────────────
+                # Stores callee name in the function's "calls" list property;
+                # _resolve_call_edges() later converts these to CALLS edges.
                 func_props = self.graph.graph.nodes[self.current_function]
                 if "calls" not in func_props:
                     func_props["calls"] = []
                 if callee_name not in func_props["calls"]:
                     func_props["calls"].append(callee_name)
+
+                # ── Phase C2.8: create immutable CallSite record ──────────────
+                start_line: int = node.lineno
+                start_col: int = node.col_offset
+                end_line: int = getattr(node, "end_lineno", node.lineno)
+                end_col: int = getattr(node, "end_col_offset", node.col_offset)
+
+                try:
+                    callee_expr: str = ast.unparse(node)
+                except Exception:
+                    callee_expr = callee_name
+
+                # Use the canonical callable ID as caller_callable_id when the
+                # current function maps to exactly one canonical alias.
+                # Falls back to the legacy func ID when the node is ambiguous
+                # (i.e. it absorbed multiple callables via collision).
+                node_data = self.graph.graph.nodes.get(self.current_function, {})
+                canonical_aliases = [
+                    a for a in node_data.get("aliases", [])
+                    if a.startswith(CALLABLE_ID_PREFIX + ":")
+                ]
+                caller_id = (
+                    canonical_aliases[0]
+                    if len(canonical_aliases) == 1
+                    else self.current_function
+                )
+
+                self.call_sites.append(CallSite(
+                    id=CallSite.generate_id(self.file_path, start_line, start_col),
+                    caller_callable_id=caller_id,
+                    file_path=self.file_path,
+                    callee_expression=callee_expr,
+                    callee_name=callee_name,
+                    start_line=start_line,
+                    start_col=start_col,
+                    end_line=end_line,
+                    end_col=end_col,
+                ))
 
         self.generic_visit(node)
