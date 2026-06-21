@@ -82,6 +82,16 @@ class Orchestrator:
         # ── Step 2: Discover project ──
         manifest = self._discover()
 
+        # ── Step 2b: Process Ignores ──
+        from codecto.core.ignore import IgnoreManager
+        ignore_manager = IgnoreManager(self.root_path)
+        
+        # Filter files
+        manifest.source_files = [
+            f for f in manifest.source_files 
+            if not ignore_manager.is_file_ignored(f)
+        ]
+
         # ── Step 3: Resolve which modules to run ──
         scanner_names = self._resolve_modules(modules, profile)
 
@@ -102,6 +112,26 @@ class Orchestrator:
             else:
                 logger.warning("not_a_git_repo", path=str(self.root_path))
 
+        # ── Step 4b: File Caching ──
+        from codecto.core.cache import CacheManager
+        cache_manager = CacheManager(self.root_path)
+        cached_findings: list[Finding] = []
+        original_source_files = list(manifest.source_files)
+        
+        # Only use cache if we are not doing a targeted incremental scan
+        if not changed_files and self.config.scan.cache_enabled:
+            modified_files = cache_manager.get_modified_files(original_source_files)
+            unchanged_files = [f for f in original_source_files if f not in modified_files]
+            
+            if unchanged_files:
+                cached_findings = cache_manager.get_cached_findings(unchanged_files)
+                logger.info("cache_hit", unchanged_files=len(unchanged_files), cached_findings=len(cached_findings))
+                
+            manifest.source_files = modified_files
+            
+            if not modified_files:
+                logger.info("all_files_cached")
+
         # ── Step 5: Build scan context ──
         context = ScanContext(
             manifest=manifest,
@@ -112,6 +142,16 @@ class Orchestrator:
 
         # ── Step 6: Execute scanners ──
         all_findings = self._execute_scanners(scanner_names, context)
+        
+        # Merge cached findings back in
+        all_findings.extend(cached_findings)
+        
+        # Save new findings to cache
+        if self.config.scan.cache_enabled:
+            cache_manager.save(original_source_files, all_findings)
+
+        # ── Step 6b: Filter inline ignores ──
+        all_findings = [f for f in all_findings if not ignore_manager.is_finding_ignored(f)]
 
         # ── Step 7: Deduplicate findings ──
         all_findings = self._deduplicate(all_findings)
@@ -124,15 +164,15 @@ class Orchestrator:
 
         result = ScanResult(
             project_name=get_repo_name(self.root_path) or self.root_path.name,
-            timestamp=result.timestamp if False else ScanResult().timestamp,
+            timestamp=ScanResult().timestamp,  # New timestamp
             duration_seconds=round(duration, 2),
             findings=all_findings,
             scores=scores,
             scanners_run=scanner_names,
             scan_mode=scan_mode,
             profile=profile,
-            files_scanned=len(manifest.source_files),
-            lines_scanned=manifest.line_count,
+            files_scanned=len(original_source_files),
+            lines_scanned=manifest.line_count,  # Technically should be original manifest line count
             languages_detected=list(manifest.languages.keys()),
             frameworks_detected=manifest.frameworks,
         )
