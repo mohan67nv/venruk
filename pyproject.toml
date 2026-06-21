@@ -1,0 +1,185 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "codecto"
+version = "0.1.0"
+description = "CodeCTO — CTO-in-a-Box: A unified, modular, developer-first code auditing platform."
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.12"
+authors = [
+    {name = "CodeCTO Team"},
+]
+keywords = [
+    "security", "sast", "code-quality", "devops", "devsecops",
+    "vulnerability-scanner", "secrets-detection", "dependency-scanner",
+    "code-audit", "compliance", "architecture-analysis",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: Software Development :: Testing",
+    "Typing :: Typed",
+]
+
+dependencies = [
+    # CLI & Output
+    "typer>=0.15.0",
+    "rich>=13.9.0",
+    "rich-click>=1.8.0",
+
+    # Configuration
+    "pyyaml>=6.0",
+    "pydantic>=2.10.0",
+    "pydantic-settings>=2.6.0",
+
+    # Logging
+    "structlog>=24.4.0",
+
+    # Git integration
+    "gitpython>=3.1.0",
+
+    # File watching
+    "watchdog>=6.0.0",
+
+    # HTTP (for CVE lookups, AI providers)
+    "httpx>=0.28.0",
+
+    # Hashing & fingerprinting
+    "xxhash>=3.5.0",
+
+    # SARIF output
+    "sarif-om>=1.0.4",
+    "jschema-to-python>=1.2.3",
+
+    # SBOM generation
+    # "cyclonedx-bom>=5.0.0",  # Added in Phase 4
+
+    # Async support
+    "anyio>=4.7.0",
+]
+
+[project.optional-dependencies]
+# AI features (v2+)
+ai = [
+    "openai>=1.57.0",
+    "anthropic>=0.40.0",
+    "ollama>=0.4.0",
+]
+
+# Enterprise dashboard
+dashboard = [
+    "fastapi>=0.115.0",
+    "uvicorn>=0.34.0",
+    "sqlalchemy>=2.0.0",
+    "alembic>=1.14.0",
+    "psycopg2-binary>=2.9.0",
+]
+
+# Multi-language parsing (v3+)
+treesitter = [
+    "tree-sitter>=0.24.0",
+    "tree-sitter-languages>=1.10.0",
+]
+
+# Development
+dev = [
+    "pytest>=8.3.0",
+    "pytest-cov>=6.0.0",
+    "pytest-asyncio>=0.25.0",
+    "pytest-xdist>=3.5.0",
+    "ruff>=0.8.0",
+    "mypy>=1.13.0",
+    "pre-commit>=4.0.0",
+]
+
+# All extras
+all = [
+    "codecto[ai,dashboard,treesitter,dev]",
+]
+
+[project.scripts]
+codecto = "codecto.cli.app:main"
+
+[project.entry-points."codecto.plugins"]
+# Built-in scanners registered as plugins
+secrets = "codecto.scanners.secrets:SecretsScanner"
+quality = "codecto.scanners.quality:QualityScanner"
+sast = "codecto.scanners.sast:SASTScanner"
+dependencies = "codecto.scanners.dependencies:DependencyScanner"
+architecture = "codecto.scanners.architecture:ArchitectureScanner"
+config_audit = "codecto.scanners.config_audit:ConfigAuditScanner"
+
+[project.urls]
+Homepage = "https://github.com/codecto/codecto"
+Documentation = "https://codecto.dev/docs"
+Repository = "https://github.com/codecto/codecto"
+Issues = "https://github.com/codecto/codecto/issues"
+
+# ─── Tool Configuration ────────────────────────────────────────
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/codecto"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes
+    "I",    # isort
+    "N",    # pep8-naming
+    "UP",   # pyupgrade
+    "B",    # flake8-bugbear
+    "SIM",  # flake8-simplify
+    "TCH",  # type-checking imports
+    "RUF",  # ruff-specific
+]
+ignore = ["E501"]  # line length handled by formatter
+
+[tool.ruff.lint.isort]
+known-first-party = ["codecto"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "auto"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra -q --strict-markers"
+markers = [
+    "slow: marks tests as slow",
+    "integration: marks integration tests",
+]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+packages = ["codecto"]
+mypy_path = "src"
+
+[tool.coverage.run]
+source = ["src/codecto"]
+omit = ["tests/*"]
+
+[tool.coverage.report]
+show_missing = true
+skip_empty = true
+fail_under = 80
