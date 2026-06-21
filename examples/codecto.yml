@@ -1,0 +1,74 @@
+# Example CodeCTO configuration
+# Place this file as .codecto.yml in your project root
+
+version: "1"
+
+scan:
+  default_profile: developer
+  exclude:
+    - "node_modules/"
+    - ".venv/"
+    - "venv/"
+    - "__pycache__/"
+    - "*.min.js"
+    - "dist/"
+    - "build/"
+  max_file_size_kb: 1024
+  parallel_workers: 4
+  cache_enabled: true
+
+secrets:
+  enabled: true
+  scan_git_history: false
+  allow_patterns:
+    - "EXAMPLE_*"
+    - "PLACEHOLDER_*"
+  entropy_threshold: 4.5
+
+quality:
+  enabled: true
+  complexity_threshold: 15
+  cognitive_complexity_threshold: 20
+  max_function_length: 50
+  max_file_length: 500
+  check_dead_code: true
+  check_duplication: true
+
+sast:
+  enabled: true
+  severity_threshold: medium
+  enable_taint_tracking: true
+  owasp_top_10: true
+
+dependencies:
+  enabled: true
+  check_licenses: true
+  allowed_licenses:
+    - MIT
+    - Apache-2.0
+    - BSD-2-Clause
+    - BSD-3-Clause
+    - ISC
+  check_abandoned: true
+
+architecture:
+  enabled: true
+  detect_circular_deps: true
+  detect_god_objects: true
+  god_object_threshold: 20
+
+report:
+  format: console
+  include_snippets: true
+  max_snippet_lines: 5
+
+gate:
+  block_on_critical: true
+  block_on_high: false
+
+# AI features (uncomment to enable)
+# ai:
+#   enabled: true
+#   provider: ollama
+#   model: deepseek-r1
+#   ollama_host: http://localhost:11434
