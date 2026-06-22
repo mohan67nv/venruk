@@ -80,6 +80,11 @@ class ScanService:
         last_manifest: The ProjectManifest produced by the last scan.
         last_graph:    The KnowledgeGraph produced by the last scan.
                        Exposed for backward-compat with Orchestrator callers.
+        last_context:  The full PipelineContext produced by the last scan.
+                       Exposes all stage outputs — attack_paths,
+                       reachability_report, entrypoints, ownership_build_result,
+                       risk_attribution_report — for callers that need richer
+                       data than ScanResult alone provides (e.g. CLI commands).
     """
 
     def __init__(
@@ -96,6 +101,11 @@ class ScanService:
         # its backward-compat attributes without re-running discovery.
         self.last_manifest: ProjectManifest | None = None
         self.last_graph = None  # type: ignore[assignment]
+        # Full PipelineContext after the last scan().  Exposes all stage outputs
+        # (attack_paths, reachability_report, entrypoints, etc.) to callers
+        # that need richer data than ScanResult alone provides.
+        # None until the first scan() call completes.
+        self.last_context: PipelineContext | None = None
 
     def scan(
         self,
@@ -149,6 +159,7 @@ class ScanService:
         manifest = context.manifest
         self.last_manifest = manifest
         self.last_graph = context.graph
+        self.last_context = context
         graph = context.graph
 
         # Working findings list — starts from the correlated canonical set.
