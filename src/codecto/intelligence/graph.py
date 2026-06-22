@@ -69,6 +69,8 @@ class EdgeType(str, enum.Enum):
     EXPLOITS = "EXPLOITS"
     OWNS = "OWNS"
     EXPOSES = "EXPOSES"
+    # Phase D1: connects a TEAM or OWNER node to a FILE it is accountable for.
+    RESPONSIBLE_FOR = "RESPONSIBLE_FOR"
 
 
 class KnowledgeGraph:
