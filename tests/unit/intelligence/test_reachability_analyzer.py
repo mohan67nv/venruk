@@ -1438,8 +1438,8 @@ class TestUnknownVerdicts:
         meta = analyzer.analyze(finding)
         assert meta.finding_id == "GHOST-99"
 
-    def test_ambiguous_in_visited_node_does_not_block_unreachable(self):
-        """AMBIGUOUS calls in visited nodes are NOT gap nodes — can still be UNREACHABLE."""
+    def test_ambiguous_in_visited_node_blocks_unreachable(self):
+        """C3.2: AMBIGUOUS calls in visited nodes block negative proofs → UNKNOWN."""
         g = KnowledgeGraph()
         ep_id = _add_func(g, "src/api.py", "ep", 1, 10, api=True)
         cand1_id = _add_func(g, "src/b.py", "bar", 1, 5)
@@ -1455,12 +1455,7 @@ class TestUnknownVerdicts:
 
         analyzer = _make_analyzer(g, report, [ep])
         meta = analyzer.analyze(finding)
-        # iso is not reachable from ep (through cand1 or cand2)
-        # ep has no UNRESOLVED/DYNAMIC gap → UNREACHABLE (or UNKNOWN depending on whether
-        # cand1/cand2 have any gaps)
-        # Since cand1/cand2 have no callsite data, they use legacy edges (none) → no gaps
-        # → UNREACHABLE
-        assert meta.status == ReachabilityStatus.UNREACHABLE
+        assert meta.status == ReachabilityStatus.UNKNOWN
 
 
 # ══════════════════════════════════════════════════════════════════════════════
