@@ -223,7 +223,13 @@ class ScanService:
         logger.info("Running Ownership Engine (post-pipeline pass)...")
         OwnershipEngine(str(self.root_path)).enrich_findings(all_findings, graph=None)
 
-        # ── 5. Risk Attribution (future: RiskStage) ───────────────────────────
+        # ── 5. Risk Attribution ───────────────────────────────────────────────
+        # context.risk_attribution_report (Phase D2) contains the enriched
+        # RiskAttributionReport covering context.findings + reachability.
+        # The legacy call below is kept for all_findings (which includes
+        # tech-debt findings appended in step 2 above).  ScanResult consumers
+        # that read scan_metadata["risk_attribution"] continue to receive the
+        # exact same dict structure — backward compatibility is guaranteed.
         from codecto.intelligence.risk_attribution import RiskAttributionEngine
 
         logger.info("Running Risk Attribution Engine...")

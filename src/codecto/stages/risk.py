@@ -1,15 +1,17 @@
 """
-RiskStage — canonical home for reachability analysis and attack-path
-materialization.
+RiskStage — canonical home for reachability analysis, attack-path
+materialization, and graph-backed risk attribution.
 
 Phase C5: architectural extraction only.
+Phase D2: risk attribution added.
 
 PipelineContext fields owned
 -----------------------------
-  entrypoints          — list[Entrypoint] detected by EntrypointDetector
-  reachability_report  — ReachabilityReport from ReachabilityAnalyzer
-  attack_paths         — list[AttackPath] from AttackPathBuilder (sorted)
-  attack_path_summary  — BuildSummary from AttackPathBuilder
+  entrypoints              — list[Entrypoint] detected by EntrypointDetector
+  reachability_report      — ReachabilityReport from ReachabilityAnalyzer
+  attack_paths             — list[AttackPath] from AttackPathBuilder (sorted)
+  attack_path_summary      — BuildSummary from AttackPathBuilder
+  risk_attribution_report  — RiskAttributionReport (Phase D2)
 
 This stage is STRICTLY READ-ONLY with respect to the graph.  It NEVER:
   - adds or removes graph nodes or edges
@@ -123,6 +125,26 @@ class RiskStage:
             "risk_stage_attack_paths",
             total_paths=build_result.summary.total_paths,
             reachable_findings=build_result.summary.reachable_findings,
+        )
+
+        # ── 4. Graph-backed risk attribution (Phase D2) ───────────────────────
+        # EnrichmentStage has already set finding.owner on context.findings.
+        # We now build the enriched RiskAttributionReport that consumers
+        # (RiskAttributionEngine callers, query helpers, Copilot) can use.
+        # NOTE: this covers context.findings only — the ScanService legacy
+        # step covers all_findings (including tech-debt findings added later).
+        from codecto.intelligence.risk_attribution import RiskAttributionEngine
+
+        attribution_report = RiskAttributionEngine(graph).calculate_risk_report(
+            findings=findings,
+            reachability_report=report,
+            attack_paths=list(build_result.attack_paths),
+        )
+        context.risk_attribution_report = attribution_report
+        logger.info(
+            "risk_stage_attribution",
+            owners=len(attribution_report.owner_summaries),
+            records=len(attribution_report.records),
         )
 
         return context

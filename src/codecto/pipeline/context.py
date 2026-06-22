@@ -19,8 +19,9 @@ Field ownership per stage (each stage only writes fields it owns):
   EnrichmentStage (Phase D1):
     ownership_build_result
 
-  RiskStage (Phase C5):
-    entrypoints, reachability_report, attack_paths, attack_path_summary
+  RiskStage (Phase C5 / D2):
+    entrypoints, reachability_report, attack_paths, attack_path_summary,
+    risk_attribution_report
 
 Construction-time fields (set once by ScanService, treated as read-only
 by stages):
@@ -124,6 +125,14 @@ class PipelineContext:
     # BuildSummary from AttackPathBuilder.build().
     # Runtime type is codecto.intelligence.attack_path_builder.BuildSummary.
     attack_path_summary: Any = None
+
+    # ── Populated by RiskStage (Phase D2) ────────────────────────────────────
+    # RiskAttributionReport from RiskAttributionEngine.calculate_risk_report().
+    # Runtime type: codecto.intelligence.risk_attribution_models.RiskAttributionReport.
+    # None until RiskStage runs or if the graph is unavailable.
+    # NOTE: this report covers context.findings only (scanner findings).
+    # ScanResult.metadata["risk_attribution"] covers all_findings (incl tech-debt).
+    risk_attribution_report: Any = None
 
     # ── Diagnostics (any stage may write) ────────────────────────────────────
     # Stage name → wall-clock seconds
