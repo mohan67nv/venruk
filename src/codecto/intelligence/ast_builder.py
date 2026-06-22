@@ -65,19 +65,53 @@ class PythonGraphBuilder:
         """
         return self._call_site_report if self._call_site_report is not None else CallSiteReport()
 
-    def build(self) -> None:
-        """Walks the directory and parses all Python files."""
-        for root, _, files in os.walk(self.root_dir):
-            for file in files:
-                if file.endswith(".py"):
-                    filepath = Path(root) / file
-                    # Skip common virtualenv/test directories for speed in MVP
-                    if "venv" in str(filepath) or ".venv" in str(filepath) or "site-packages" in str(filepath):
-                        continue
-                    try:
-                        self._parse_file(filepath)
-                    except Exception as e:
-                        logger.warning(f"Failed to parse {filepath}: {e}")
+    def build(self, source_files: list[str] | None = None) -> None:
+        """Parse Python source files and populate the graph.
+
+        Parameters
+        ----------
+        source_files:
+            Optional list of repo-relative POSIX paths to parse (e.g. from
+            ``PipelineContext.original_source_files``).  Only ``.py`` entries
+            are processed; non-Python entries are silently skipped.  Files
+            that do not exist on disk are silently skipped.
+
+            When ``None`` (default), falls back to a full ``os.walk()`` of
+            ``self.root_dir`` — preserving backward compatibility for
+            standalone callers and all pre-P0.7 tests.
+
+        P0.7 scope-correction
+        ---------------------
+        Passing ``source_files`` constrains AST parsing to the manifest scope
+        determined by ``DiscoveryStage``.  This prevents vendor, build, dist,
+        .tox, and generated Python files from entering the graph and being
+        consumed by ``EntrypointDetector`` and ``ReachabilityAnalyzer``.
+        """
+        if source_files is not None:
+            # Scope-constrained path: parse only the provided file list.
+            for rel_path in source_files:
+                if not rel_path.endswith(".py"):
+                    continue
+                filepath = self.root_dir / rel_path
+                if not filepath.exists():
+                    continue
+                try:
+                    self._parse_file(filepath)
+                except Exception as e:
+                    logger.warning(f"Failed to parse {filepath}: {e}")
+        else:
+            # Legacy fallback: full os.walk() — backward compat for standalone callers.
+            for root, _, files in os.walk(self.root_dir):
+                for file in files:
+                    if file.endswith(".py"):
+                        filepath = Path(root) / file
+                        # Skip common virtualenv/test directories for speed in MVP
+                        if "venv" in str(filepath) or ".venv" in str(filepath) or "site-packages" in str(filepath):
+                            continue
+                        try:
+                            self._parse_file(filepath)
+                        except Exception as e:
+                            logger.warning(f"Failed to parse {filepath}: {e}")
 
         self._resolve_call_edges()
 
