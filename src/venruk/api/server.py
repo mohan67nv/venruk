@@ -82,8 +82,11 @@ class FleetScanRequest(BaseModel):
 
 
 def create_api_app() -> FastAPI:
+    from venruk.api.middleware import install_api_rate_limit_middleware
+
     app = FastAPI(title="Venruk Intelligence API", version="1.1.0")
     install_observability_middleware(app)
+    install_api_rate_limit_middleware(app)
 
     @app.get("/health")
     def health() -> dict[str, str]:
