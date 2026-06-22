@@ -4,6 +4,7 @@ materialization, and graph-backed risk attribution.
 
 Phase C5: architectural extraction only.
 Phase D2: risk attribution added.
+P0.1:     sole reachability authority — legacy ScanService block removed.
 
 PipelineContext fields owned
 -----------------------------
@@ -37,15 +38,7 @@ Graceful degradation
 
 Pipeline position
 -----------------
-  Discovery → Scanner → Correlation → Graph → **Risk** → (future: Reporting)
-
-Backward compatibility
-----------------------
-The legacy ad-hoc reachability block in ScanService (graph.find_attack_paths)
-is preserved unchanged.  The new RiskStage output is additive:
-``context.reachability_report``, ``context.attack_paths``, and
-``context.attack_path_summary`` are new fields; no existing fields are
-modified.
+  Discovery → Scanner → Correlation → Graph → Enrichment → **Risk** → (future: Reporting)
 """
 
 from __future__ import annotations
