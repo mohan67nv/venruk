@@ -14,13 +14,13 @@ Field ownership per stage (each stage only writes fields it owns):
     findings, correlation_stats
 
   GraphStage (Phase 3):
-    graph, graph_stats
+    graph, graph_stats, call_site_report
 
   EnrichmentStage (Phase 3):
     enrichments
 
-  RiskStage (Phase 3):
-    risk_assessments
+  RiskStage (Phase C5):
+    entrypoints, reachability_report, attack_paths, attack_path_summary
 
 Construction-time fields (set once by ScanService, treated as read-only
 by stages):
@@ -102,6 +102,22 @@ class PipelineContext:
     # Diagnostic counters set by GraphStage.
     # Keys: nodes, edges, ast_files_parsed, findings_injected
     graph_stats: dict[str, int] = field(default_factory=dict)
+    # CallSiteReport produced by PythonGraphBuilder during the AST pass.
+    # Runtime type is codecto.intelligence.callsite.CallSiteReport.
+    # Typed as Any to avoid heavy intelligence sub-package imports here.
+    call_site_report: Any = None
+
+    # ── Populated by RiskStage (Phase C5) ────────────────────────────────────
+    # Entrypoint records detected from the graph (list[Entrypoint]).
+    entrypoints: Any = None
+    # Full ReachabilityReport produced by ReachabilityAnalyzer.
+    # Runtime type is codecto.intelligence.reachability_models.ReachabilityReport.
+    reachability_report: Any = None
+    # Deterministically-ordered list[AttackPath] from AttackPathBuilder.
+    attack_paths: Any = None
+    # BuildSummary from AttackPathBuilder.build().
+    # Runtime type is codecto.intelligence.attack_path_builder.BuildSummary.
+    attack_path_summary: Any = None
 
     # ── Diagnostics (any stage may write) ────────────────────────────────────
     # Stage name → wall-clock seconds
