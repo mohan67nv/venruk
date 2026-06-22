@@ -4,9 +4,23 @@ Ownership Engine.
 Resolves the true enterprise owner for a finding using a 5-tier priority system:
 1. CODEOWNERS
 2. Service Ownership Metadata (e.g. catalog-info.yaml)
-3. Team Metadata
+3. Team Metadata  ← documented, NOT YET IMPLEMENTED (placeholder only)
 4. Git History (last commit to modify the file)
 5. Git Blame (who wrote the exact line - Absolute fallback)
+
+Resolution method strings (canonical, must not change without a migration):
+  "CODEOWNERS"        — matched via CODEOWNERS file
+  "Service Metadata"  — matched via catalog-info.yaml spec.owner
+  "Git History"       — matched via git log -1 author name
+  "Git Blame"         — matched via git blame line author name
+  "Fallback"          — no source matched, returns "Unknown"
+
+D1.0 note (Phase D1):
+  ``get_owner(file_path)`` is a backward-compatible shim that wraps
+  ``resolve_owner()`` for callers that predate ``enrich_findings()``.
+  It returns ``{"team": owner, "author": owner}`` so that
+  ``AttackSimulationEngine`` and ``copilot._build_context()`` continue
+  to work without modification.
 """
 
 import os
@@ -148,6 +162,27 @@ class OwnershipEngine:
             return owner, "Git Blame"
             
         return "Unknown", "Fallback"
+
+    def get_owner(self, file_path: str, line_number: int = 1) -> dict[str, str]:
+        """
+        Backward-compatible shim for callers that predate ``enrich_findings()``.
+
+        ``AttackSimulationEngine`` and ``copilot._build_context()`` call this
+        method and use the returned dict's ``"team"`` key.  Both callers pass
+        only a file path with no line number, so ``line_number`` defaults to 1.
+
+        Returns a dict with the same structure both callers expect::
+
+            {"team": "<owner>", "author": "<owner>"}
+
+        The ``"author"`` value is identical to ``"team"``; it reflects the
+        resolved owner string from ``resolve_owner()``.
+
+        D1.0: This method must not be removed or renamed before a migration that
+        updates all callers.
+        """
+        owner, _method = self.resolve_owner(file_path, line_number)
+        return {"team": owner, "author": owner}
 
     def enrich_findings(self, findings: list[Finding], graph: KnowledgeGraph | None = None) -> None:
         """Enrich findings with their calculated owners and update the graph."""
