@@ -8,7 +8,7 @@ from codecto.core.cache import CacheManager
 from codecto.reports.generator import generate_report
 from codecto.scoring.engine import calculate_scores
 from codecto.core.models import ScanResult
-from datetime import datetime
+from datetime import UTC, datetime
 
 app = typer.Typer(help="Report generation commands")
 console = Console(stderr=True)
@@ -57,7 +57,7 @@ def generate_report_cmd(
     result = ScanResult(
         project_name=root_path.name,
         scan_id="report-gen",
-        timestamp=datetime.utcnow(),
+        timestamp=datetime.now(UTC),
         duration_seconds=0.0,
         findings=all_findings,
         scores=score_card,
