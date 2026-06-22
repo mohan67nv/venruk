@@ -129,6 +129,14 @@ class GateConfig(BaseModel):
     block_reachable_critical: bool = True
 
 
+class ReachabilityConfig(BaseModel):
+    """GA-3A reachability guardrails (configurable for large monorepos)."""
+
+    max_total_attack_paths: int = 10_000
+    max_paths_per_finding: int = 20
+    max_entrypoints_bfs: int = 200
+
+
 class DeploymentConfig(BaseModel):
     """Deployment profile and orchestration settings (ADR-003)."""
 
@@ -163,6 +171,7 @@ class VenrukConfig(BaseModel):
     report: ReportConfig = Field(default_factory=ReportConfig)
     ai: AIConfig = Field(default_factory=AIConfig)
     gate: GateConfig = Field(default_factory=GateConfig)
+    reachability: ReachabilityConfig = Field(default_factory=ReachabilityConfig)
     deployment: DeploymentConfig = Field(default_factory=DeploymentConfig)
 
     @property

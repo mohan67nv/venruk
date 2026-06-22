@@ -1,4 +1,5 @@
 """Unified SARIF normalizer for external scanner ingestion (MRP-07 / ES5)."""
+
 from __future__ import annotations
 
 import uuid
