@@ -85,10 +85,19 @@ class ScanPipeline:
             elapsed = time.perf_counter() - stage_start
             elapsed_ms = elapsed * 1000
             context.timings[stage.name] = round(elapsed, 4)
-            context.stage_diagnostics[stage.name] = {
-                "duration_ms": round(elapsed_ms, 2),
-                "status": "success",
-            }
+            # P1.4a: if the stage already wrote its own diagnostic (e.g.
+            # "skipped" or "failed" from an internally-swallowed path),
+            # honour that status and only update duration_ms.  Otherwise
+            # record "success" as before.
+            if stage.name in context.stage_diagnostics:
+                context.stage_diagnostics[stage.name]["duration_ms"] = round(
+                    elapsed_ms, 2
+                )
+            else:
+                context.stage_diagnostics[stage.name] = {
+                    "duration_ms": round(elapsed_ms, 2),
+                    "status": "success",
+                }
             logger.debug(
                 "pipeline_stage_complete",
                 stage=stage.name,

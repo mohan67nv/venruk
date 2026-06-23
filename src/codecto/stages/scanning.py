@@ -86,8 +86,12 @@ class ScannerStage:
         if context.registry.count == 0:
             try:
                 load_plugins(context.registry)
-            except Exception:
-                pass
+            except Exception as e:  # noqa: BLE001
+                logger.warning(
+                    "plugin_load_failed_entrypoints",
+                    error=str(e),
+                    hint="Falling back to built-in plugins",
+                )
 
             if context.registry.count == 0:
                 load_builtin_plugins(context.registry)
