@@ -15,6 +15,7 @@ from codecto.cli.commands.scan import scan_app
 from codecto.cli.commands.config import config_app
 from codecto.cli.commands.ask import app as ask_app
 from codecto.cli.commands.dashboard import app as dashboard_app
+from codecto.cli.commands.db import app as db_app
 from codecto.cli.commands.report import app as report_app
 from codecto.cli.commands.ci import app as ci_app
 from codecto.cli.commands.fix import app as fix_app
@@ -28,7 +29,6 @@ from codecto.cli.commands.attack_path import run_attack_path
 from codecto.cli.commands.tech_debt import tech_debt
 from codecto.cli.commands.owner import main as owner_cmd
 from codecto.cli.commands.owner import ownership as ownership_cmd
-
 console = Console(stderr=True)
 
 # ─── Main App ────────────────────────────────────────────────────────────────
@@ -52,6 +52,7 @@ app.registered_commands += scan_app.registered_commands  # `codecto scan`
 app.add_typer(config_app, name="config")
 app.registered_commands += ask_app.registered_commands # `codecto ask`
 app.add_typer(dashboard_app, name="dashboard") # `codecto dashboard`
+app.add_typer(db_app, name="db")               # `codecto db upgrade/status/…`
 app.add_typer(report_app, name="report") # `codecto report`
 app.add_typer(watch_app, name="watch") # `codecto watch`
 app.registered_commands += ci_app.registered_commands # `codecto review-pr` and `codecto release-check`
