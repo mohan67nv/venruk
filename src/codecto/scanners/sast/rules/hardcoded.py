@@ -1,7 +1,7 @@
 """
 Hardcoded credential and weak cryptography rules.
 
-Rule IDs follow the pattern SAST-<CATEGORY>-<NNN>.
+Rule IDs follow the CodeCTO pattern CC-<CATEGORY>-<NNN> (e.g. CC-CRY-001).
 """
 
 from __future__ import annotations
@@ -99,7 +99,7 @@ def check_hardcoded_credentials(
                         val = kw.value.value.lower()
                         if len(kw.value.value) > 3 and val not in _PLACEHOLDER_VALUES:
                             findings.append(Finding(
-                                id="SAST-HARDCODED-002",
+                                id="CC-CRY-002",
                                 title=f"Hardcoded Credential — keyword argument `{kw.arg}`",
                                 description=(
                                     f"Keyword argument `{kw.arg}` is a hardcoded string literal. "
@@ -109,7 +109,7 @@ def check_hardcoded_credentials(
                                 category=FindingCategory.SECURITY,
                                 confidence=ConfidenceLevel.HIGH,
                                 location=_location(node, file_path),
-                                rule_id="SAST-HARDCODED-002",
+                                rule_id="CC-CRY-002",
                                 scanner=scanner_name,
                                 cwe_id="CWE-798",
                                 owasp_id="A07:2021",
@@ -142,7 +142,7 @@ def _check_credential_assign(
         return
 
     findings.append(Finding(
-        id="SAST-HARDCODED-001",
+        id="CC-CRY-001",
         title=f"Hardcoded Credential — variable `{var_name}`",
         description=(
             f"Variable `{var_name}` is assigned a hardcoded string literal. "
@@ -152,7 +152,7 @@ def _check_credential_assign(
         category=FindingCategory.SECURITY,
         confidence=ConfidenceLevel.HIGH,
         location=_location(stmt_node, file_path),
-        rule_id="SAST-HARDCODED-001",
+        rule_id="CC-CRY-001",
         scanner=scanner_name,
         cwe_id="CWE-798",
         owasp_id="A07:2021",
@@ -221,7 +221,7 @@ def check_weak_cryptography(
             # Only flag hashlib calls (not unrelated .md5 methods)
             if "hashlib" in imported or full.startswith("hashlib."):
                 findings.append(Finding(
-                    id="SAST-CRYPTO-001",
+                    id="CC-CRY-003",
                     title=f"Weak Hash — `{full or name}()`",
                     description=(
                         f"`{full or name}()` uses a cryptographically broken hash algorithm. "
@@ -232,7 +232,7 @@ def check_weak_cryptography(
                     category=FindingCategory.SECURITY,
                     confidence=ConfidenceLevel.HIGH,
                     location=_location(node, file_path),
-                    rule_id="SAST-CRYPTO-001",
+                    rule_id="CC-CRY-003",
                     scanner=scanner_name,
                     cwe_id="CWE-327",
                     owasp_id="A02:2021",
@@ -247,7 +247,7 @@ def check_weak_cryptography(
             if full.startswith(mod) or mod in imported:
                 if name == "new":   # Cipher.DES.new(key, mode)
                     findings.append(Finding(
-                        id="SAST-CRYPTO-002",
+                        id="CC-CRY-004",
                         title=f"Weak Cipher — `{mod}`",
                         description=(
                             f"`{mod}` is a deprecated or broken symmetric cipher. "
@@ -257,7 +257,7 @@ def check_weak_cryptography(
                         category=FindingCategory.SECURITY,
                         confidence=ConfidenceLevel.HIGH,
                         location=_location(node, file_path),
-                        rule_id="SAST-CRYPTO-002",
+                        rule_id="CC-CRY-004",
                         scanner=scanner_name,
                         cwe_id="CWE-327",
                         owasp_id="A02:2021",
@@ -275,7 +275,7 @@ def check_weak_cryptography(
                     size = kw.value.value
                     if isinstance(size, int) and size < _RSA_MIN_BITS:
                         findings.append(Finding(
-                            id="SAST-CRYPTO-003",
+                            id="CC-CRY-005",
                             title=f"Weak RSA Key Size — {size} bits",
                             description=(
                                 f"RSA key generated with {size} bits. "
@@ -285,7 +285,7 @@ def check_weak_cryptography(
                             category=FindingCategory.SECURITY,
                             confidence=ConfidenceLevel.HIGH,
                             location=_location(node, file_path),
-                            rule_id="SAST-CRYPTO-003",
+                            rule_id="CC-CRY-005",
                             scanner=scanner_name,
                             cwe_id="CWE-326",
                             owasp_id="A02:2021",
@@ -302,7 +302,7 @@ def check_weak_cryptography(
                 iv_val = iv_arg.value if isinstance(iv_arg.value, bytes) else iv_arg.value.encode()
                 if len(iv_val) > 0 and all(b == 0 for b in iv_val):
                     findings.append(Finding(
-                        id="SAST-CRYPTO-004",
+                        id="CC-CRY-006",
                         title="Weak Cryptography — hardcoded zero IV/nonce",
                         description=(
                             "A hardcoded all-zero IV or nonce is passed to a cipher. "
@@ -312,7 +312,7 @@ def check_weak_cryptography(
                         category=FindingCategory.SECURITY,
                         confidence=ConfidenceLevel.HIGH,
                         location=_location(node, file_path),
-                        rule_id="SAST-CRYPTO-004",
+                        rule_id="CC-CRY-006",
                         scanner=scanner_name,
                         cwe_id="CWE-329",
                         owasp_id="A02:2021",

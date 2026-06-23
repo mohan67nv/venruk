@@ -89,7 +89,7 @@ class TestSQLInjection:
         root = self.parser.parse(SQL_INJECTION_CODE, "test.py")
         findings = check_sql_injection(self.parser, root, "test.py", "sast")
         rule_ids = [f.rule_id for f in findings]
-        assert "SAST-SQLI-001" in rule_ids
+        assert "CC-INJ-001" in rule_ids
 
     def test_format_execute_flagged(self):
         root = self.parser.parse(SQL_INJECTION_CODE, "test.py")
@@ -114,7 +114,7 @@ class TestCommandInjection:
         root = self.parser.parse(CMD_INJECTION_CODE, "test.py")
         findings = check_command_injection(self.parser, root, "test.py", "sast")
         rule_ids = [f.rule_id for f in findings]
-        assert "SAST-CMD-001" in rule_ids
+        assert "CC-INJ-004" in rule_ids
 
     def test_eval_flagged(self):
         root = self.parser.parse(CMD_INJECTION_CODE, "test.py")

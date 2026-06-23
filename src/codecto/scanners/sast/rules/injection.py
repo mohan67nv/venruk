@@ -1,7 +1,7 @@
 """
 Injection rules — SQL, Command, Path Traversal, SSRF, XXE, Open Redirect.
 
-Rule IDs follow the pattern SAST-<CATEGORY>-<NNN>.
+Rule IDs follow the CodeCTO pattern CC-<CATEGORY>-<NNN> (e.g. CC-INJ-001).
 Every rule emits at most one Finding per call site.
 """
 
@@ -105,7 +105,7 @@ def check_sql_injection(
                 if line not in seen:
                     seen.add(line)
                     findings.append(Finding(
-                        id="SAST-SQLI-001",
+                        id="CC-INJ-001",
                         title="SQL Injection — dynamic SQL string",
                         description=(
                             f"Dynamic string passed to `{name}()`. "
@@ -115,7 +115,7 @@ def check_sql_injection(
                         category=FindingCategory.SECURITY,
                         confidence=ConfidenceLevel.HIGH,
                         location=_location(node, file_path),
-                        rule_id="SAST-SQLI-001",
+                        rule_id="CC-INJ-001",
                         scanner=scanner_name,
                         cwe_id="CWE-89",
                         owasp_id="A03:2021",
@@ -132,7 +132,7 @@ def check_sql_injection(
                 if line not in seen:
                     seen.add(line)
                     findings.append(Finding(
-                        id="SAST-SQLI-002",
+                        id="CC-INJ-002",
                         title="SQL Injection — SQLAlchemy text() with dynamic SQL",
                         description=(
                             "Dynamic string passed to `sqlalchemy.text()`. "
@@ -142,7 +142,7 @@ def check_sql_injection(
                         category=FindingCategory.SECURITY,
                         confidence=ConfidenceLevel.HIGH,
                         location=_location(node, file_path),
-                        rule_id="SAST-SQLI-002",
+                        rule_id="CC-INJ-002",
                         scanner=scanner_name,
                         cwe_id="CWE-89",
                         owasp_id="A03:2021",
@@ -159,7 +159,7 @@ def check_sql_injection(
                 if line not in seen:
                     seen.add(line)
                     findings.append(Finding(
-                        id="SAST-SQLI-003",
+                        id="CC-INJ-003",
                         title="SQL Injection — Django ORM raw query with dynamic SQL",
                         description=(
                             f"Dynamic string passed to Django ORM `.{name}()`. "
@@ -169,7 +169,7 @@ def check_sql_injection(
                         category=FindingCategory.SECURITY,
                         confidence=ConfidenceLevel.HIGH,
                         location=_location(node, file_path),
-                        rule_id="SAST-SQLI-003",
+                        rule_id="CC-INJ-003",
                         scanner=scanner_name,
                         cwe_id="CWE-89",
                         owasp_id="A03:2021",
@@ -243,7 +243,7 @@ def check_command_injection(
                     first_arg_dynamic = node.args and _is_dynamic(node.args[0])
                     conf = ConfidenceLevel.HIGH if first_arg_dynamic else ConfidenceLevel.MEDIUM
                     findings.append(Finding(
-                        id="SAST-CMD-002",
+                        id="CC-INJ-005",
                         title=f"Command Injection — `{full}` with shell=True",
                         description=(
                             f"`{full}` called with `shell=True`. "
@@ -253,7 +253,7 @@ def check_command_injection(
                         category=FindingCategory.SECURITY,
                         confidence=conf,
                         location=_location(node, file_path),
-                        rule_id="SAST-CMD-002",
+                        rule_id="CC-INJ-005",
                         scanner=scanner_name,
                         cwe_id="CWE-78",
                         owasp_id="A03:2021",
@@ -264,7 +264,7 @@ def check_command_injection(
                     ))
                 elif node.args and _is_dynamic(node.args[0]):
                     findings.append(Finding(
-                        id="SAST-CMD-001",
+                        id="CC-INJ-004",
                         title=f"Command Injection — `{full}` with dynamic argument",
                         description=(
                             f"Dynamic argument passed to `{full}`. "
@@ -274,7 +274,7 @@ def check_command_injection(
                         category=FindingCategory.SECURITY,
                         confidence=ConfidenceLevel.MEDIUM,
                         location=_location(node, file_path),
-                        rule_id="SAST-CMD-001",
+                        rule_id="CC-INJ-004",
                         scanner=scanner_name,
                         cwe_id="CWE-78",
                         owasp_id="A03:2021",
@@ -288,7 +288,7 @@ def check_command_injection(
         # Pattern 2 — eval / exec with dynamic expression
         if name in _CODE_EXEC_NAMES and node.args and _is_dynamic(node.args[0]):
             findings.append(Finding(
-                id="SAST-CMD-003",
+                id="CC-INJ-006",
                 title=f"Code Injection — `{name}()` with dynamic expression",
                 description=(
                     f"`{name}()` called with a non-constant argument. "
@@ -298,7 +298,7 @@ def check_command_injection(
                 category=FindingCategory.SECURITY,
                 confidence=ConfidenceLevel.HIGH,
                 location=_location(node, file_path),
-                rule_id="SAST-CMD-003",
+                rule_id="CC-INJ-006",
                 scanner=scanner_name,
                 cwe_id="CWE-95",
                 owasp_id="A03:2021",
@@ -347,7 +347,7 @@ def check_path_traversal(
             arg = node.args[0]
             if isinstance(arg, ast.Name):  # open(user_path) — clearly dynamic variable
                 findings.append(Finding(
-                    id="SAST-PATH-001",
+                    id="CC-INJ-007",
                     title="Path Traversal — dynamic path in file open",
                     description=(
                         f"`{name}()` called with a variable path. "
@@ -357,7 +357,7 @@ def check_path_traversal(
                     category=FindingCategory.SECURITY,
                     confidence=ConfidenceLevel.MEDIUM,
                     location=_location(node, file_path),
-                    rule_id="SAST-PATH-001",
+                    rule_id="CC-INJ-007",
                     scanner=scanner_name,
                     cwe_id="CWE-22",
                     owasp_id="A01:2021",
@@ -373,7 +373,7 @@ def check_path_traversal(
                 first = node.args[0]
                 if isinstance(first, ast.Name):
                     findings.append(Finding(
-                        id="SAST-PATH-002",
+                        id="CC-INJ-008",
                         title=f"Path Traversal — dynamic path in `{full}`",
                         description=(
                             f"`{full}` called with a dynamic first argument. "
@@ -383,7 +383,7 @@ def check_path_traversal(
                         category=FindingCategory.SECURITY,
                         confidence=ConfidenceLevel.MEDIUM,
                         location=_location(node, file_path),
-                        rule_id="SAST-PATH-002",
+                        rule_id="CC-INJ-008",
                         scanner=scanner_name,
                         cwe_id="CWE-22",
                         owasp_id="A01:2021",
@@ -429,7 +429,7 @@ def check_ssrf(
             # Flag when URL is not a plain string constant
             if _is_dynamic(url_arg) and isinstance(url_arg, (ast.Name, ast.JoinedStr, ast.BinOp)):
                 findings.append(Finding(
-                    id="SAST-SSRF-001",
+                    id="CC-INJ-009",
                     title=f"SSRF — dynamic URL in `{full or name}()`",
                     description=(
                         f"A dynamic URL is passed to `{full or name}()`. "
@@ -440,7 +440,7 @@ def check_ssrf(
                     category=FindingCategory.SECURITY,
                     confidence=ConfidenceLevel.MEDIUM,
                     location=_location(node, file_path),
-                    rule_id="SAST-SSRF-001",
+                    rule_id="CC-INJ-009",
                     scanner=scanner_name,
                     cwe_id="CWE-918",
                     owasp_id="A10:2021",
@@ -487,7 +487,7 @@ def check_insecure_deserialization(
         # pickle.loads / pickle.load — always unsafe with untrusted input
         if full in {"pickle.loads", "pickle.load", "marshal.loads", "marshal.load"}:
             findings.append(Finding(
-                id="SAST-DESER-001",
+                id="CC-INJ-011",
                 title=f"Insecure Deserialization — `{full}`",
                 description=(
                     f"`{full}` deserializes arbitrary Python objects. "
@@ -497,7 +497,7 @@ def check_insecure_deserialization(
                 category=FindingCategory.SECURITY,
                 confidence=ConfidenceLevel.HIGH,
                 location=_location(node, file_path),
-                rule_id="SAST-DESER-001",
+                rule_id="CC-INJ-011",
                 scanner=scanner_name,
                 cwe_id="CWE-502",
                 owasp_id="A08:2021",
@@ -520,7 +520,7 @@ def check_insecure_deserialization(
                         loader_safe = True
             if not loader_safe:
                 findings.append(Finding(
-                    id="SAST-DESER-002",
+                    id="CC-INJ-012",
                     title="Insecure Deserialization — yaml.load() without SafeLoader",
                     description=(
                         "`yaml.load()` without `Loader=yaml.SafeLoader` can deserialize "
@@ -530,7 +530,7 @@ def check_insecure_deserialization(
                     category=FindingCategory.SECURITY,
                     confidence=ConfidenceLevel.HIGH,
                     location=_location(node, file_path),
-                    rule_id="SAST-DESER-002",
+                    rule_id="CC-INJ-012",
                     scanner=scanner_name,
                     cwe_id="CWE-502",
                     owasp_id="A08:2021",
@@ -598,7 +598,7 @@ def check_xxe(
             full = _full_attr(node)
             if name in _XML_PARSE_FUNCS and node.args and _is_dynamic(node.args[0]):
                 findings.append(Finding(
-                    id="SAST-XXE-001",
+                    id="CC-INJ-010",
                     title=f"XXE — `{full or name}()` with stdlib XML parser",
                     description=(
                         f"`{full or name}()` is called with a dynamic argument using a stdlib XML parser. "
@@ -609,7 +609,7 @@ def check_xxe(
                     category=FindingCategory.SECURITY,
                     confidence=ConfidenceLevel.MEDIUM,
                     location=_location(node, file_path),
-                    rule_id="SAST-XXE-001",
+                    rule_id="CC-INJ-010",
                     scanner=scanner_name,
                     cwe_id="CWE-611",
                     owasp_id="A05:2021",
@@ -648,7 +648,7 @@ def check_open_redirect(
             # Match direct variable OR string concatenation / f-string
             if isinstance(url_arg, (ast.Name, ast.JoinedStr, ast.BinOp)):
                 findings.append(Finding(
-                    id="SAST-REDIR-001",
+                    id="CC-INJ-013",
                     title=f"Open Redirect — `{name}()` with dynamic URL",
                     description=(
                         f"`{name}()` is called with a dynamic URL variable. "
@@ -658,7 +658,7 @@ def check_open_redirect(
                     category=FindingCategory.SECURITY,
                     confidence=ConfidenceLevel.MEDIUM,
                     location=_location(node, file_path),
-                    rule_id="SAST-REDIR-001",
+                    rule_id="CC-INJ-013",
                     scanner=scanner_name,
                     cwe_id="CWE-601",
                     owasp_id="A01:2021",

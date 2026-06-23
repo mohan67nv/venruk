@@ -37,7 +37,7 @@ def _loc(node: ast.AST, file_path: str) -> Location:
 _DANGEROUS_MODULES: dict[str, tuple[str, Severity, str, str, str, str]] = {
     # Network protocols — unencrypted/legacy
     "telnetlib": (
-        "SAST-IMPORT-B401",
+        "CC-IMP-001",
         Severity.HIGH,
         "`telnetlib` implements the Telnet protocol which transmits data including "
         "credentials in plaintext. Use SSH (paramiko) instead.",
@@ -45,7 +45,7 @@ _DANGEROUS_MODULES: dict[str, tuple[str, Severity, str, str, str, str]] = {
         "CWE-319", "A02:2021",
     ),
     "ftplib": (
-        "SAST-IMPORT-B402",
+        "CC-IMP-002",
         Severity.MEDIUM,
         "`ftplib` uses FTP which transmits credentials and data in plaintext. "
         "Use SFTP/FTPS or SCP instead.",
@@ -53,7 +53,7 @@ _DANGEROUS_MODULES: dict[str, tuple[str, Severity, str, str, str, str]] = {
         "CWE-319", "A02:2021",
     ),
     "imaplib": (
-        "SAST-IMPORT-B403",
+        "CC-IMP-003",
         Severity.MEDIUM,
         "`imaplib` may connect without TLS if not explicitly configured. "
         "Ensure IMAP_SSL is used.",
@@ -61,14 +61,14 @@ _DANGEROUS_MODULES: dict[str, tuple[str, Severity, str, str, str, str]] = {
         "CWE-319", "A02:2021",
     ),
     "poplib": (
-        "SAST-IMPORT-B404",
+        "CC-IMP-004",
         Severity.MEDIUM,
         "`poplib` may connect without TLS. Use `poplib.POP3_SSL` explicitly.",
         "Use: `poplib.POP3_SSL(host)` instead of `poplib.POP3(host)`.",
         "CWE-319", "A02:2021",
     ),
     "smtplib": (
-        "SAST-IMPORT-B405",
+        "CC-IMP-005",
         Severity.MEDIUM,
         "`smtplib` requires explicit TLS configuration. Plaintext SMTP transmits "
         "email content and credentials without encryption.",
@@ -77,7 +77,7 @@ _DANGEROUS_MODULES: dict[str, tuple[str, Severity, str, str, str, str]] = {
     ),
     # Insecure XML parsers — XXE vulnerable by default
     "xml.etree.cElementTree": (
-        "SAST-IMPORT-B406",
+        "CC-IMP-006",
         Severity.HIGH,
         "`xml.etree.cElementTree` is vulnerable to XXE (XML External Entity) attacks. "
         "Use `defusedxml` as a drop-in replacement.",
@@ -85,21 +85,21 @@ _DANGEROUS_MODULES: dict[str, tuple[str, Severity, str, str, str, str]] = {
         "CWE-611", "A05:2021",
     ),
     "xml.dom.expatbuilder": (
-        "SAST-IMPORT-B407",
+        "CC-IMP-007",
         Severity.HIGH,
         "`xml.dom.expatbuilder` is vulnerable to XXE and Billion Laughs attacks.",
         "Replace with: `import defusedxml.minidom`",
         "CWE-611", "A05:2021",
     ),
     "xml.sax": (
-        "SAST-IMPORT-B408",
+        "CC-IMP-008",
         Severity.HIGH,
         "`xml.sax` parser is vulnerable to XXE attacks by default.",
         "Replace with: `import defusedxml.sax`",
         "CWE-611", "A05:2021",
     ),
     "xml.dom.pulldom": (
-        "SAST-IMPORT-B409",
+        "CC-IMP-009",
         Severity.HIGH,
         "`xml.dom.pulldom` is vulnerable to XXE attacks by default.",
         "Replace with: `import defusedxml.pulldom`",
@@ -107,7 +107,7 @@ _DANGEROUS_MODULES: dict[str, tuple[str, Severity, str, str, str, str]] = {
     ),
     # Unsafe serialisation
     "shelve": (
-        "SAST-IMPORT-B410",
+        "CC-IMP-010",
         Severity.HIGH,
         "`shelve` is backed by `pickle` and is vulnerable to arbitrary code execution "
         "when deserialising untrusted data.",
@@ -115,7 +115,7 @@ _DANGEROUS_MODULES: dict[str, tuple[str, Severity, str, str, str, str]] = {
         "CWE-502", "A08:2021",
     ),
     "marshal": (
-        "SAST-IMPORT-B411",
+        "CC-IMP-011",
         Severity.HIGH,
         "`marshal` deserialises arbitrary Python objects and must never be used "
         "with untrusted data.",
@@ -124,14 +124,14 @@ _DANGEROUS_MODULES: dict[str, tuple[str, Severity, str, str, str, str]] = {
     ),
     # Cryptographic vulnerabilities
     "md5": (
-        "SAST-IMPORT-B412",
+        "CC-IMP-012",
         Severity.MEDIUM,
         "Direct import of `md5` module uses a cryptographically broken hash algorithm.",
         "Use `hashlib.sha256` instead.",
         "CWE-327", "A02:2021",
     ),
     "sha": (
-        "SAST-IMPORT-B413",
+        "CC-IMP-013",
         Severity.MEDIUM,
         "Direct import of `sha` module uses SHA-1, a collision-vulnerable algorithm.",
         "Use `hashlib.sha256` or `hashlib.sha3_256` instead.",
@@ -139,7 +139,7 @@ _DANGEROUS_MODULES: dict[str, tuple[str, Severity, str, str, str, str]] = {
     ),
     # Additional dangerous modules not in Bandit but high-value
     "cgi": (
-        "SAST-IMPORT-EXT001",
+        "CC-IMP-014",
         Severity.MEDIUM,
         "`cgi` module is deprecated and prone to security issues. "
         "Python 3.13 removed it.",
@@ -147,7 +147,7 @@ _DANGEROUS_MODULES: dict[str, tuple[str, Severity, str, str, str, str]] = {
         "CWE-16", "A06:2021",
     ),
     "cgitb": (
-        "SAST-IMPORT-EXT002",
+        "CC-IMP-015",
         Severity.HIGH,
         "`cgitb` enables HTML tracebacks that expose internal application state. "
         "Never use in production.",
@@ -155,7 +155,7 @@ _DANGEROUS_MODULES: dict[str, tuple[str, Severity, str, str, str, str]] = {
         "CWE-209", "A05:2021",
     ),
     "xmlrpc.server": (
-        "SAST-IMPORT-EXT003",
+        "CC-IMP-016",
         Severity.MEDIUM,
         "`xmlrpc.server` exposes a remote execution interface. Ensure it is "
         "protected by authentication and not exposed to untrusted networks.",
@@ -163,7 +163,7 @@ _DANGEROUS_MODULES: dict[str, tuple[str, Severity, str, str, str, str]] = {
         "CWE-306", "A07:2021",
     ),
     "SimpleHTTPServer": (
-        "SAST-IMPORT-EXT004",
+        "CC-IMP-017",
         Severity.MEDIUM,
         "`SimpleHTTPServer` serves files without authentication. "
         "Never use in production.",
