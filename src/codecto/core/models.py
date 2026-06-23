@@ -13,6 +13,12 @@ from datetime import UTC, datetime
 from enum import Enum
 from typing import Any
 
+# Canonical schema version for the top-level ScanResult serialization contract.
+# Increment the minor segment (v1 → v2) on any backward-incompatible change to
+# to_dict() or the JSON report envelope.  Additive changes (new keys only) do
+# not require a version bump.
+SCAN_RESULT_SCHEMA_VERSION: str = "scan_result.v1"
+
 # ─── Enums ────────────────────────────────────────────────────────────────────
 
 
@@ -417,6 +423,7 @@ class ScanResult:
     def to_dict(self) -> dict[str, Any]:
         """Serialize the complete scan result for JSON export."""
         return {
+            "schema_version": SCAN_RESULT_SCHEMA_VERSION,
             "scan_id": self.scan_id,
             "project_name": self.project_name,
             "timestamp": self.timestamp.isoformat(),
@@ -440,4 +447,5 @@ class ScanResult:
                 "info": self.info_count,
             },
             "findings": [f.to_dict() for f in self.findings],
+            "metadata": self.metadata,
         }
