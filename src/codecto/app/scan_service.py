@@ -117,6 +117,62 @@ def _build_reachability_summary(
     }
 
 
+def _build_risk_attribution_v2_summary(
+    risk_attribution_report: Any,
+) -> dict[str, Any] | None:
+    """
+    Derive the V1 risk_attribution_v2 summary dict from the RiskAttributionReport
+    that RiskStage stored on PipelineContext.
+
+    Returns None when the report is None (RiskStage was skipped or failed).
+    The caller must check for None and omit the key rather than writing None.
+
+    Scope note
+    ----------
+    context.risk_attribution_report covers scanner findings only
+    (context.findings at the time RiskStage ran).  Tech-debt findings appended
+    after the pipeline are NOT included.  This is explicit in findings_scope.
+
+    Exposed per-owner fields (approved V1 whitelist)
+    ------------------------------------------------
+    reachable_findings      — confirmed reachable from at least one entrypoint
+    unreachable_findings    — confirmed unreachable (absence proven)
+    unknown_findings        — reachability could not be determined
+    not_analyzed_findings   — no reachability report was available
+    attack_path_count       — total attack paths leading to this owner's findings
+    total_findings          — total findings owned
+    risk_score              — cumulative severity-weighted score
+
+    Excluded fields (banned from V1)
+    ---------------------------------
+    owner_node_id           — graph implementation detail
+    evidence                — internal provenance
+    blast_radius_services   — already in legacy metadata["risk_attribution"]
+    critical/high/medium/low/info breakdown — already in legacy key
+    RiskRecord records      — per-finding, already in finding.metadata["reachability"]
+    """
+    if risk_attribution_report is None:
+        return None
+
+    owners: dict[str, Any] = {}
+    for owner_name, summary in risk_attribution_report.owner_summaries.items():
+        owners[owner_name] = {
+            "reachable_findings": summary.reachable_findings,
+            "unreachable_findings": summary.unreachable_findings,
+            "unknown_findings": summary.unknown_findings,
+            "not_analyzed_findings": summary.not_analyzed_findings,
+            "attack_path_count": summary.attack_path_count,
+            "total_findings": summary.total_findings,
+            "risk_score": summary.risk_score,
+        }
+
+    return {
+        "schema_version": "risk_attribution_v2.v1",
+        "findings_scope": "scanner_findings_only",
+        "owners": owners,
+    }
+
+
 def _build_ownership_summary(findings: list[Any]) -> dict[str, Any]:
     """
     Derive the V1 ownership summary dict from a list of Finding objects.
@@ -351,6 +407,17 @@ class ScanService:
             scan_metadata["reachability"] = reachability_summary
 
         scan_metadata["ownership"] = _build_ownership_summary(all_findings)
+
+        # ── P1.1c: D2 Risk Attribution V2 summary ────────────────────────────
+        # context.risk_attribution_report is the RiskAttributionReport produced
+        # by RiskStage (Phase D2), covering scanner findings only.
+        # We project only the approved V1 whitelist; graph internals are hidden.
+        # The key is omitted entirely when the report is None.
+        risk_v2_summary = _build_risk_attribution_v2_summary(
+            context.risk_attribution_report,
+        )
+        if risk_v2_summary is not None:
+            scan_metadata["risk_attribution_v2"] = risk_v2_summary
 
         # ── 6. Graph telemetry ────────────────────────────────────────────────
         # Reachability, attack paths, and risk attribution are produced by
