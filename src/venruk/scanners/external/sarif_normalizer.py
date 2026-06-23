@@ -27,7 +27,7 @@ def detect_sarif_tool(data: dict[str, Any]) -> str:
     for run in data.get("runs", []):
         name = run.get("tool", {}).get("driver", {}).get("name", "")
         if name:
-            return name
+            return str(name)
     return "sarif-tool"
 
 
@@ -35,7 +35,7 @@ def normalize_sarif_document(data: dict[str, Any]) -> list[Finding]:
     """Parse SARIF 2.1 runs into canonical Finding objects."""
     findings: list[Finding] = []
     for run in data.get("runs", []):
-        tool_name = run.get("tool", {}).get("driver", {}).get("name", "sarif-tool")
+        tool_name = str(run.get("tool", {}).get("driver", {}).get("name", "sarif-tool"))
         scanner = _scanner_name(tool_name)
         for result in run.get("results", []):
             findings.append(_result_to_finding(result, scanner=scanner, tool_name=tool_name))
@@ -67,7 +67,11 @@ def _scanner_name(tool_name: str) -> str:
 def _result_to_finding(result: dict[str, Any], *, scanner: str, tool_name: str) -> Finding:
     rule_id = result.get("ruleId") or result.get("rule_id") or str(uuid.uuid4())[:8]
     message = result.get("message", {})
-    text = message.get("text") if isinstance(message, dict) else str(message or "No message")
+    if isinstance(message, dict):
+        raw_text = message.get("text")
+        text = str(raw_text) if raw_text is not None else "No message"
+    else:
+        text = str(message or "No message")
     level = str(result.get("level", "warning")).lower()
     severity = _SEVERITY_MAP.get(level, Severity.MEDIUM)
 
@@ -77,7 +81,7 @@ def _result_to_finding(result: dict[str, Any], *, scanner: str, tool_name: str) 
     locations = result.get("locations") or []
     if locations:
         phys = locations[0].get("physicalLocation") or {}
-        file_path = phys.get("artifactLocation", {}).get("uri", "unknown")
+        file_path = str(phys.get("artifactLocation", {}).get("uri", "unknown"))
         region = phys.get("region") or {}
         start_line = int(region.get("startLine") or 1)
         end_line = int(region.get("endLine") or start_line)
