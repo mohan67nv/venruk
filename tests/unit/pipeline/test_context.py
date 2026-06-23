@@ -11,17 +11,17 @@ from pathlib import Path
 
 import pytest
 
-from codecto.core.config import CodeCTOConfig
-from codecto.core.models import ScanMode
-from codecto.pipeline.context import PipelineContext
-from codecto.plugins.registry import PluginRegistry
+from venruk.core.config import VenrukConfig
+from venruk.core.models import ScanMode
+from venruk.pipeline.context import PipelineContext
+from venruk.plugins.registry import PluginRegistry
 
 
 @pytest.fixture
 def minimal_context(tmp_path: Path) -> PipelineContext:
     return PipelineContext(
         root_path=tmp_path,
-        config=CodeCTOConfig(),
+        config=VenrukConfig(),
         registry=PluginRegistry(),
     )
 
@@ -96,7 +96,7 @@ class TestPipelineContextConstruction:
     def test_explicit_modules(self, tmp_path: Path) -> None:
         ctx = PipelineContext(
             root_path=tmp_path,
-            config=CodeCTOConfig(),
+            config=VenrukConfig(),
             registry=PluginRegistry(),
             modules=["secrets", "quality"],
         )
@@ -105,7 +105,7 @@ class TestPipelineContextConstruction:
     def test_explicit_profile(self, tmp_path: Path) -> None:
         ctx = PipelineContext(
             root_path=tmp_path,
-            config=CodeCTOConfig(),
+            config=VenrukConfig(),
             registry=PluginRegistry(),
             profile="security",
         )
@@ -114,7 +114,7 @@ class TestPipelineContextConstruction:
     def test_changed_only_flag(self, tmp_path: Path) -> None:
         ctx = PipelineContext(
             root_path=tmp_path,
-            config=CodeCTOConfig(),
+            config=VenrukConfig(),
             registry=PluginRegistry(),
             changed_only=True,
         )
@@ -123,7 +123,7 @@ class TestPipelineContextConstruction:
     def test_ai_filter_flag(self, tmp_path: Path) -> None:
         ctx = PipelineContext(
             root_path=tmp_path,
-            config=CodeCTOConfig(),
+            config=VenrukConfig(),
             registry=PluginRegistry(),
             ai_filter=True,
         )

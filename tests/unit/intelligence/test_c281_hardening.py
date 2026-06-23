@@ -31,16 +31,16 @@ from pathlib import Path
 
 import pytest
 
-from codecto.intelligence.ast_builder import ASTVisitor, PythonGraphBuilder
-from codecto.intelligence.callsite import (
+from venruk.intelligence.ast_builder import ASTVisitor, PythonGraphBuilder
+from venruk.intelligence.callsite import (
     CallResolution,
     CallResolutionState,
     CallSite,
     CallSiteReport,
 )
-from codecto.intelligence.callsite_collector import CallSiteCollector
-from codecto.intelligence.graph import EdgeType, KnowledgeGraph, NodeType
-from codecto.intelligence.graph_ids import GraphIdResolver
+from venruk.intelligence.callsite_collector import CallSiteCollector
+from venruk.intelligence.graph import EdgeType, KnowledgeGraph, NodeType
+from venruk.intelligence.graph_ids import GraphIdResolver
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────

@@ -34,10 +34,10 @@ import json
 
 import pytest
 
-from codecto.intelligence.entrypoints import EntrypointDetector, _build_api_evidence
-from codecto.intelligence.graph import EdgeType, KnowledgeGraph, NodeType
-from codecto.intelligence.graph_ids import GraphIdResolver
-from codecto.intelligence.reachability_models import (
+from venruk.intelligence.entrypoints import EntrypointDetector, _build_api_evidence
+from venruk.intelligence.graph import EdgeType, KnowledgeGraph, NodeType
+from venruk.intelligence.graph_ids import GraphIdResolver
+from venruk.intelligence.reachability_models import (
     EntrypointKind,
     EntrypointSource,
     ReachabilityConfidence,
@@ -450,7 +450,7 @@ class TestKind:
 
 class TestSerializationCompatibility:
     def test_to_dict_round_trip_via_from_dict(self) -> None:
-        from codecto.intelligence.reachability_models import Entrypoint as EntrypointModel
+        from venruk.intelligence.reachability_models import Entrypoint as EntrypointModel
         graph = _fresh_graph()
         node_id = _canonical_api_node_id("src/api/routes.py", "get_users")
         _add_api_node(graph, node_id, api_method="GET", api_route="/users")

@@ -5,9 +5,9 @@ Unit tests for Phase 2 SAST Scanner rules:
 - Hardcoded Credentials detection
 """
 
-from codecto.parsers.python_ast import PythonAstParser
-from codecto.scanners.sast.rules.hardcoded import check_hardcoded_credentials
-from codecto.scanners.sast.rules.injection import check_command_injection, check_sql_injection
+from venruk.parsers.python_ast import PythonAstParser
+from venruk.scanners.sast.rules.hardcoded import check_hardcoded_credentials
+from venruk.scanners.sast.rules.injection import check_command_injection, check_sql_injection
 
 SQL_INJECTION_CODE = '''
 import sqlite3

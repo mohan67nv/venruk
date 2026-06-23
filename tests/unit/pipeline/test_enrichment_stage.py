@@ -22,20 +22,20 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from codecto.core.config import CodeCTOConfig
-from codecto.core.models import (
+from venruk.core.config import VenrukConfig
+from venruk.core.models import (
     ConfidenceLevel,
     Finding,
     FindingCategory,
     Location,
     Severity,
 )
-from codecto.intelligence.graph import EdgeType, KnowledgeGraph, NodeType
-from codecto.intelligence.graph_ids import GraphIdResolver
-from codecto.intelligence.ownership_graph import OwnershipBuildResult
-from codecto.pipeline.context import PipelineContext
-from codecto.plugins.registry import PluginRegistry
-from codecto.stages.enrichment import EnrichmentStage
+from venruk.intelligence.graph import EdgeType, KnowledgeGraph, NodeType
+from venruk.intelligence.graph_ids import GraphIdResolver
+from venruk.intelligence.ownership_graph import OwnershipBuildResult
+from venruk.pipeline.context import PipelineContext
+from venruk.plugins.registry import PluginRegistry
+from venruk.stages.enrichment import EnrichmentStage
 
 
 # ── helpers ───────────────────────────────────────────────────────────────────
@@ -65,7 +65,7 @@ def _make_context(
 ) -> PipelineContext:
     ctx = PipelineContext(
         root_path=tmp_path or Path("/tmp/test_enrichment"),
-        config=CodeCTOConfig(),
+        config=VenrukConfig(),
         registry=PluginRegistry(),
     )
     ctx.findings = findings or []
@@ -155,8 +155,8 @@ class TestFindingEnrichment:
     def test_fallback_when_no_codeowners(self, tmp_path):
         finding = _make_finding()
         ctx = _make_context(findings=[finding], tmp_path=tmp_path)
-        with patch("codecto.intelligence.ownership.OwnershipEngine._get_git_history_owner", return_value=None), \
-             patch("codecto.intelligence.ownership.OwnershipEngine._get_git_blame_owner", return_value=None):
+        with patch("venruk.intelligence.ownership.OwnershipEngine._get_git_history_owner", return_value=None), \
+             patch("venruk.intelligence.ownership.OwnershipEngine._get_git_blame_owner", return_value=None):
             EnrichmentStage().run(ctx)
         assert finding.owner == "Unknown"
         assert finding.metadata.get("ownership_resolution_method") == "Fallback"
@@ -179,8 +179,8 @@ class TestOwnershipBuildResultPopulated:
         graph = KnowledgeGraph()
         graph.add_node(finding.id, NodeType.VULNERABILITY, {})
         ctx = _make_context(findings=[finding], graph=graph, tmp_path=tmp_path)
-        with patch("codecto.intelligence.ownership.OwnershipEngine._get_git_history_owner", return_value=None), \
-             patch("codecto.intelligence.ownership.OwnershipEngine._get_git_blame_owner", return_value=None):
+        with patch("venruk.intelligence.ownership.OwnershipEngine._get_git_history_owner", return_value=None), \
+             patch("venruk.intelligence.ownership.OwnershipEngine._get_git_blame_owner", return_value=None):
             EnrichmentStage().run(ctx)
         assert ctx.ownership_build_result is not None
 
@@ -189,16 +189,16 @@ class TestOwnershipBuildResultPopulated:
         graph = KnowledgeGraph()
         graph.add_node(finding.id, NodeType.VULNERABILITY, {})
         ctx = _make_context(findings=[finding], graph=graph, tmp_path=tmp_path)
-        with patch("codecto.intelligence.ownership.OwnershipEngine._get_git_history_owner", return_value=None), \
-             patch("codecto.intelligence.ownership.OwnershipEngine._get_git_blame_owner", return_value=None):
+        with patch("venruk.intelligence.ownership.OwnershipEngine._get_git_history_owner", return_value=None), \
+             patch("venruk.intelligence.ownership.OwnershipEngine._get_git_blame_owner", return_value=None):
             EnrichmentStage().run(ctx)
         assert isinstance(ctx.ownership_build_result, OwnershipBuildResult)
 
     def test_ownership_build_result_none_without_graph(self, tmp_path):
         finding = _make_finding()
         ctx = _make_context(findings=[finding], graph=None, tmp_path=tmp_path)
-        with patch("codecto.intelligence.ownership.OwnershipEngine._get_git_history_owner", return_value=None), \
-             patch("codecto.intelligence.ownership.OwnershipEngine._get_git_blame_owner", return_value=None):
+        with patch("venruk.intelligence.ownership.OwnershipEngine._get_git_history_owner", return_value=None), \
+             patch("venruk.intelligence.ownership.OwnershipEngine._get_git_blame_owner", return_value=None):
             EnrichmentStage().run(ctx)
         assert ctx.ownership_build_result is None
 
@@ -208,8 +208,8 @@ class TestOwnershipBuildResultPopulated:
         for f in findings:
             graph.add_node(f.id, NodeType.VULNERABILITY, {})
         ctx = _make_context(findings=findings, graph=graph, tmp_path=tmp_path)
-        with patch("codecto.intelligence.ownership.OwnershipEngine._get_git_history_owner", return_value=None), \
-             patch("codecto.intelligence.ownership.OwnershipEngine._get_git_blame_owner", return_value=None):
+        with patch("venruk.intelligence.ownership.OwnershipEngine._get_git_history_owner", return_value=None), \
+             patch("venruk.intelligence.ownership.OwnershipEngine._get_git_blame_owner", return_value=None):
             EnrichmentStage().run(ctx)
         assert ctx.ownership_build_result.findings_processed == 3
 
@@ -218,8 +218,8 @@ class TestOwnershipBuildResultPopulated:
         graph = KnowledgeGraph()
         graph.add_node(finding.id, NodeType.VULNERABILITY, {})
         ctx = _make_context(findings=[finding], graph=graph, tmp_path=tmp_path)
-        with patch("codecto.intelligence.ownership.OwnershipEngine._get_git_history_owner", return_value=None), \
-             patch("codecto.intelligence.ownership.OwnershipEngine._get_git_blame_owner", return_value=None):
+        with patch("venruk.intelligence.ownership.OwnershipEngine._get_git_history_owner", return_value=None), \
+             patch("venruk.intelligence.ownership.OwnershipEngine._get_git_blame_owner", return_value=None):
             EnrichmentStage().run(ctx)
         assert ctx.ownership_build_result.owns_edge_count == 1
 
@@ -235,7 +235,7 @@ class TestGraphNodesCreated:
         graph.add_node(finding.id, NodeType.VULNERABILITY, {})
         ctx = _make_context(findings=[finding], graph=graph, tmp_path=tmp_path)
         with patch.object(
-            __import__("codecto.intelligence.ownership", fromlist=["OwnershipEngine"]).OwnershipEngine,
+            __import__("venruk.intelligence.ownership", fromlist=["OwnershipEngine"]).OwnershipEngine,
             "enrich_findings",
             side_effect=lambda findings, graph=None: [
                 (setattr(f, "owner", owner) or
@@ -306,8 +306,8 @@ class TestGraphNodesCreated:
         graph = KnowledgeGraph()
         graph.add_node(finding.id, NodeType.VULNERABILITY, {})
         ctx = _make_context(findings=[finding], graph=graph, tmp_path=tmp_path)
-        with patch("codecto.intelligence.ownership.OwnershipEngine._get_git_history_owner", return_value=None), \
-             patch("codecto.intelligence.ownership.OwnershipEngine._get_git_blame_owner", return_value=None):
+        with patch("venruk.intelligence.ownership.OwnershipEngine._get_git_history_owner", return_value=None), \
+             patch("venruk.intelligence.ownership.OwnershipEngine._get_git_blame_owner", return_value=None):
             EnrichmentStage().run(ctx)
         assert "team:Unknown" in graph.graph
 
@@ -320,8 +320,8 @@ class TestGracefulDegradation:
     def test_no_graph_does_not_raise(self, tmp_path):
         finding = _make_finding()
         ctx = _make_context(findings=[finding], graph=None, tmp_path=tmp_path)
-        with patch("codecto.intelligence.ownership.OwnershipEngine._get_git_history_owner", return_value=None), \
-             patch("codecto.intelligence.ownership.OwnershipEngine._get_git_blame_owner", return_value=None):
+        with patch("venruk.intelligence.ownership.OwnershipEngine._get_git_history_owner", return_value=None), \
+             patch("venruk.intelligence.ownership.OwnershipEngine._get_git_blame_owner", return_value=None):
             EnrichmentStage().run(ctx)  # must not raise
 
     def test_no_graph_still_enriches_findings(self, tmp_path):
@@ -334,16 +334,16 @@ class TestGracefulDegradation:
     def test_no_graph_ownership_build_result_none(self, tmp_path):
         finding = _make_finding()
         ctx = _make_context(findings=[finding], graph=None, tmp_path=tmp_path)
-        with patch("codecto.intelligence.ownership.OwnershipEngine._get_git_history_owner", return_value=None), \
-             patch("codecto.intelligence.ownership.OwnershipEngine._get_git_blame_owner", return_value=None):
+        with patch("venruk.intelligence.ownership.OwnershipEngine._get_git_history_owner", return_value=None), \
+             patch("venruk.intelligence.ownership.OwnershipEngine._get_git_blame_owner", return_value=None):
             EnrichmentStage().run(ctx)
         assert ctx.ownership_build_result is None
 
     def test_no_graph_no_errors_appended(self, tmp_path):
         finding = _make_finding()
         ctx = _make_context(findings=[finding], graph=None, tmp_path=tmp_path)
-        with patch("codecto.intelligence.ownership.OwnershipEngine._get_git_history_owner", return_value=None), \
-             patch("codecto.intelligence.ownership.OwnershipEngine._get_git_blame_owner", return_value=None):
+        with patch("venruk.intelligence.ownership.OwnershipEngine._get_git_history_owner", return_value=None), \
+             patch("venruk.intelligence.ownership.OwnershipEngine._get_git_blame_owner", return_value=None):
             EnrichmentStage().run(ctx)
         assert ctx.errors == []
 
@@ -351,7 +351,7 @@ class TestGracefulDegradation:
         finding = _make_finding()
         ctx = _make_context(findings=[finding], tmp_path=tmp_path)
         with patch(
-            "codecto.intelligence.ownership.OwnershipEngine",
+            "venruk.intelligence.ownership.OwnershipEngine",
             side_effect=RuntimeError("boom"),
         ):
             EnrichmentStage().run(ctx)
@@ -364,11 +364,11 @@ class TestGracefulDegradation:
 
 class TestPipelineOrder:
     def test_enrichment_stage_exported_from_stages(self):
-        from codecto.stages import EnrichmentStage as ES
+        from venruk.stages import EnrichmentStage as ES
         assert ES is EnrichmentStage
 
     def test_enrichment_stage_in_stages_all(self):
-        import codecto.stages as stages
+        import venruk.stages as stages
         assert "EnrichmentStage" in stages.__all__
 
     def test_pipeline_context_has_ownership_build_result_field(self, tmp_path):
@@ -378,7 +378,7 @@ class TestPipelineOrder:
 
     def test_enrichment_stage_runs_before_risk_in_scan_service(self):
         import inspect
-        import codecto.app.scan_service as svc_module
+        import venruk.app.scan_service as svc_module
         source = inspect.getsource(svc_module)
         enrichment_idx = source.find("EnrichmentStage()")
         risk_idx = source.find("RiskStage()")
@@ -402,8 +402,8 @@ class TestD10PrecedencePreserved:
     def test_fallback_used_when_no_sources(self, tmp_path):
         finding = _make_finding()
         ctx = _make_context(findings=[finding], tmp_path=tmp_path)
-        with patch("codecto.intelligence.ownership.OwnershipEngine._get_git_history_owner", return_value=None), \
-             patch("codecto.intelligence.ownership.OwnershipEngine._get_git_blame_owner", return_value=None):
+        with patch("venruk.intelligence.ownership.OwnershipEngine._get_git_history_owner", return_value=None), \
+             patch("venruk.intelligence.ownership.OwnershipEngine._get_git_blame_owner", return_value=None):
             EnrichmentStage().run(ctx)
         assert finding.owner == "Unknown"
         assert finding.metadata.get("ownership_resolution_method") == "Fallback"
@@ -411,7 +411,7 @@ class TestD10PrecedencePreserved:
     def test_git_history_fills_when_no_codeowners(self, tmp_path):
         finding = _make_finding()
         ctx = _make_context(findings=[finding], tmp_path=tmp_path)
-        with patch("codecto.intelligence.ownership.OwnershipEngine._get_git_history_owner", return_value="Alice"):
+        with patch("venruk.intelligence.ownership.OwnershipEngine._get_git_history_owner", return_value="Alice"):
             EnrichmentStage().run(ctx)
         assert finding.owner == "Alice"
         assert finding.metadata.get("ownership_resolution_method") == "Git History"
@@ -435,7 +435,7 @@ class TestD10PrecedencePreserved:
 
     def test_no_team_metadata_implementation(self, tmp_path):
         """Team Metadata remains a placeholder; precedence is unchanged."""
-        from codecto.intelligence.ownership import OwnershipEngine
+        from venruk.intelligence.ownership import OwnershipEngine
         engine = OwnershipEngine(str(tmp_path))
         assert not hasattr(engine, "_match_team_metadata")
 
@@ -451,8 +451,8 @@ class TestNonMutation:
         graph.add_node("pre-existing", NodeType.FILE, {"path": "existing.py"})
         graph.add_node(finding.id, NodeType.VULNERABILITY, {})
         ctx = _make_context(findings=[finding], graph=graph, tmp_path=tmp_path)
-        with patch("codecto.intelligence.ownership.OwnershipEngine._get_git_history_owner", return_value=None), \
-             patch("codecto.intelligence.ownership.OwnershipEngine._get_git_blame_owner", return_value=None):
+        with patch("venruk.intelligence.ownership.OwnershipEngine._get_git_history_owner", return_value=None), \
+             patch("venruk.intelligence.ownership.OwnershipEngine._get_git_blame_owner", return_value=None):
             EnrichmentStage().run(ctx)
         assert "pre-existing" in graph.graph
 
@@ -460,8 +460,8 @@ class TestNonMutation:
         finding = _make_finding()
         ctx = _make_context(findings=[finding], tmp_path=tmp_path)
         ctx.reachability_report = "sentinel"
-        with patch("codecto.intelligence.ownership.OwnershipEngine._get_git_history_owner", return_value=None), \
-             patch("codecto.intelligence.ownership.OwnershipEngine._get_git_blame_owner", return_value=None):
+        with patch("venruk.intelligence.ownership.OwnershipEngine._get_git_history_owner", return_value=None), \
+             patch("venruk.intelligence.ownership.OwnershipEngine._get_git_blame_owner", return_value=None):
             EnrichmentStage().run(ctx)
         assert ctx.reachability_report == "sentinel"
 
@@ -469,8 +469,8 @@ class TestNonMutation:
         finding = _make_finding()
         ctx = _make_context(findings=[finding], tmp_path=tmp_path)
         ctx.attack_paths = ["sentinel"]
-        with patch("codecto.intelligence.ownership.OwnershipEngine._get_git_history_owner", return_value=None), \
-             patch("codecto.intelligence.ownership.OwnershipEngine._get_git_blame_owner", return_value=None):
+        with patch("venruk.intelligence.ownership.OwnershipEngine._get_git_history_owner", return_value=None), \
+             patch("venruk.intelligence.ownership.OwnershipEngine._get_git_blame_owner", return_value=None):
             EnrichmentStage().run(ctx)
         assert ctx.attack_paths == ["sentinel"]
 
@@ -478,8 +478,8 @@ class TestNonMutation:
         finding = _make_finding()
         ctx = _make_context(findings=[finding], tmp_path=tmp_path)
         ctx.call_site_report = "sentinel"
-        with patch("codecto.intelligence.ownership.OwnershipEngine._get_git_history_owner", return_value=None), \
-             patch("codecto.intelligence.ownership.OwnershipEngine._get_git_blame_owner", return_value=None):
+        with patch("venruk.intelligence.ownership.OwnershipEngine._get_git_history_owner", return_value=None), \
+             patch("venruk.intelligence.ownership.OwnershipEngine._get_git_blame_owner", return_value=None):
             EnrichmentStage().run(ctx)
         assert ctx.call_site_report == "sentinel"
 
@@ -493,7 +493,7 @@ class TestErrorResilience:
         finding = _make_finding()
         ctx = _make_context(findings=[finding], tmp_path=tmp_path)
         with patch(
-            "codecto.intelligence.ownership.OwnershipEngine",
+            "venruk.intelligence.ownership.OwnershipEngine",
             side_effect=Exception("fatal"),
         ):
             result = EnrichmentStage().run(ctx)
@@ -503,7 +503,7 @@ class TestErrorResilience:
         finding = _make_finding()
         ctx = _make_context(findings=[finding], tmp_path=tmp_path)
         with patch(
-            "codecto.intelligence.ownership.OwnershipEngine",
+            "venruk.intelligence.ownership.OwnershipEngine",
             side_effect=Exception("fatal"),
         ):
             EnrichmentStage().run(ctx)
@@ -515,7 +515,7 @@ class TestErrorResilience:
         ctx = _make_context(findings=[finding], tmp_path=tmp_path)
         ctx.reachability_report = "intact"
         with patch(
-            "codecto.intelligence.ownership.OwnershipEngine",
+            "venruk.intelligence.ownership.OwnershipEngine",
             side_effect=Exception("fatal"),
         ):
             EnrichmentStage().run(ctx)

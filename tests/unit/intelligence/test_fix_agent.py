@@ -32,15 +32,15 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from codecto.core.models import (
+from venruk.core.models import (
     ConfidenceLevel,
     Finding,
     FindingCategory,
     Location,
     Severity,
 )
-from codecto.intelligence.analysis_provenance import EvidenceKind
-from codecto.intelligence.fix_agent import (
+from venruk.intelligence.analysis_provenance import EvidenceKind
+from venruk.intelligence.fix_agent import (
     FixAgentBuilder,
     FixCandidate,
     FixContext,
@@ -50,7 +50,7 @@ from codecto.intelligence.fix_agent import (
     _compute_priority_score,
     _score_to_priority,
 )
-from codecto.intelligence.reachability_models import (
+from venruk.intelligence.reachability_models import (
     ReachabilityConfidence,
     ReachabilityMeta,
     ReachabilityReport,
@@ -766,7 +766,7 @@ class TestBuildContext:
         assert isinstance(fc, FixContext)
 
     def test_with_copilot_builder_questions_populated(self):
-        from codecto.intelligence.copilot_context import CopilotContextBuilder
+        from venruk.intelligence.copilot_context import CopilotContextBuilder
 
         f = _finding("F-001", severity=Severity.HIGH)
         copilot = CopilotContextBuilder(findings=[f])

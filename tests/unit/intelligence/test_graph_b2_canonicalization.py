@@ -56,16 +56,16 @@ from pathlib import Path
 
 import pytest
 
-from codecto.core.models import (
+from venruk.core.models import (
     ConfidenceLevel,
     Finding,
     FindingCategory,
     Location,
     Severity,
 )
-from codecto.intelligence.graph import EdgeType, KnowledgeGraph, NodeType
-from codecto.intelligence.graph_ids import GraphIdResolver
-from codecto.stages.graph import _discriminate_node_type
+from venruk.intelligence.graph import EdgeType, KnowledgeGraph, NodeType
+from venruk.intelligence.graph_ids import GraphIdResolver
+from venruk.stages.graph import _discriminate_node_type
 
 
 # ── Shared helpers ─────────────────────────────────────────────────────────────
@@ -94,14 +94,14 @@ def _run_graph_stage(
     findings: list[Finding],
 ) -> "KnowledgeGraph":
     """Return the graph produced by GraphStage for the given findings."""
-    from codecto.core.config import CodeCTOConfig
-    from codecto.pipeline.context import PipelineContext
-    from codecto.plugins.registry import PluginRegistry
-    from codecto.stages.graph import GraphStage
+    from venruk.core.config import VenrukConfig
+    from venruk.pipeline.context import PipelineContext
+    from venruk.plugins.registry import PluginRegistry
+    from venruk.stages.graph import GraphStage
 
     ctx = PipelineContext(
         root_path=tmp_path,
-        config=CodeCTOConfig(),
+        config=VenrukConfig(),
         registry=PluginRegistry(),
     )
     ctx.findings = findings
@@ -437,10 +437,10 @@ class TestGraphStageDeterminism:
         assert aliases1 == aliases2
 
     def test_aliases_added_stat_is_deterministic(self, tmp_path: Path) -> None:
-        from codecto.core.config import CodeCTOConfig
-        from codecto.pipeline.context import PipelineContext
-        from codecto.plugins.registry import PluginRegistry
-        from codecto.stages.graph import GraphStage
+        from venruk.core.config import VenrukConfig
+        from venruk.pipeline.context import PipelineContext
+        from venruk.plugins.registry import PluginRegistry
+        from venruk.stages.graph import GraphStage
 
         abs_path = str(tmp_path / "src" / "mod.py")
         findings = [_make_finding(file_path=abs_path)]
@@ -448,7 +448,7 @@ class TestGraphStageDeterminism:
         def _run_and_get_stat() -> int:
             ctx = PipelineContext(
                 root_path=tmp_path,
-                config=CodeCTOConfig(),
+                config=VenrukConfig(),
                 registry=PluginRegistry(),
             )
             ctx.findings = findings
@@ -530,14 +530,14 @@ class TestGraphStageResponsibility:
     def test_aliases_added_stat_zero_for_relative_findings(
         self, tmp_path: Path
     ) -> None:
-        from codecto.core.config import CodeCTOConfig
-        from codecto.pipeline.context import PipelineContext
-        from codecto.plugins.registry import PluginRegistry
-        from codecto.stages.graph import GraphStage
+        from venruk.core.config import VenrukConfig
+        from venruk.pipeline.context import PipelineContext
+        from venruk.plugins.registry import PluginRegistry
+        from venruk.stages.graph import GraphStage
 
         ctx = PipelineContext(
             root_path=tmp_path,
-            config=CodeCTOConfig(),
+            config=VenrukConfig(),
             registry=PluginRegistry(),
         )
         ctx.findings = [_make_finding(file_path="src/app.py")]
@@ -547,15 +547,15 @@ class TestGraphStageResponsibility:
     def test_aliases_added_stat_nonzero_for_absolute_findings(
         self, tmp_path: Path
     ) -> None:
-        from codecto.core.config import CodeCTOConfig
-        from codecto.pipeline.context import PipelineContext
-        from codecto.plugins.registry import PluginRegistry
-        from codecto.stages.graph import GraphStage
+        from venruk.core.config import VenrukConfig
+        from venruk.pipeline.context import PipelineContext
+        from venruk.plugins.registry import PluginRegistry
+        from venruk.stages.graph import GraphStage
 
         abs_path = str(tmp_path / "src" / "app.py")
         ctx = PipelineContext(
             root_path=tmp_path,
-            config=CodeCTOConfig(),
+            config=VenrukConfig(),
             registry=PluginRegistry(),
         )
         ctx.findings = [_make_finding(file_path=abs_path)]
@@ -563,7 +563,7 @@ class TestGraphStageResponsibility:
         assert ctx.graph_stats["aliases_added"] >= 1
 
     def test_graph_validator_no_errors_after_b2(self, tmp_path: Path) -> None:
-        from codecto.intelligence.graph_validation import GraphValidator
+        from venruk.intelligence.graph_validation import GraphValidator
 
         abs_path = str(tmp_path / "src" / "app.py")
         graph = _run_graph_stage(
@@ -575,7 +575,7 @@ class TestGraphStageResponsibility:
     def test_graph_validator_no_errors_for_mixed_findings(
         self, tmp_path: Path
     ) -> None:
-        from codecto.intelligence.graph_validation import GraphValidator
+        from venruk.intelligence.graph_validation import GraphValidator
 
         abs_path = str(tmp_path / "src" / "svc.py")
         graph = _run_graph_stage(tmp_path, [

@@ -22,13 +22,13 @@ import sys
 
 import pytest
 
-from codecto.intelligence.callsite import (
+from venruk.intelligence.callsite import (
     CallResolutionState,
     CallSite,
     CallResolution,
     CallSiteReport,
 )
-from codecto.intelligence.graph_schema import CALLSITE_ID_PREFIX
+from venruk.intelligence.graph_schema import CALLSITE_ID_PREFIX
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
@@ -637,45 +637,45 @@ class TestModuleIsolation:
     """Verify callsite.py has no imports from graph or pipeline layers."""
 
     def test_no_graph_import(self):
-        import codecto.intelligence.callsite as mod
+        import venruk.intelligence.callsite as mod
         source_file = mod.__file__
         with open(source_file) as f:
             source = f.read()
         # Must not import from intelligence.graph (the networkx layer)
-        assert "from codecto.intelligence.graph import" not in source
-        assert "import codecto.intelligence.graph" not in source
+        assert "from venruk.intelligence.graph import" not in source
+        assert "import venruk.intelligence.graph" not in source
 
     def test_no_graph_ids_import(self):
-        import codecto.intelligence.callsite as mod
+        import venruk.intelligence.callsite as mod
         source_file = mod.__file__
         with open(source_file) as f:
             source = f.read()
-        assert "from codecto.intelligence.graph_ids" not in source
-        assert "import codecto.intelligence.graph_ids" not in source
+        assert "from venruk.intelligence.graph_ids" not in source
+        assert "import venruk.intelligence.graph_ids" not in source
 
     def test_no_pipeline_import(self):
-        import codecto.intelligence.callsite as mod
+        import venruk.intelligence.callsite as mod
         source_file = mod.__file__
         with open(source_file) as f:
             source = f.read()
-        assert "from codecto.pipeline" not in source
-        assert "from codecto.stages" not in source
-        assert "from codecto.app" not in source
+        assert "from venruk.pipeline" not in source
+        assert "from venruk.stages" not in source
+        assert "from venruk.app" not in source
 
     def test_no_ast_builder_import(self):
-        import codecto.intelligence.callsite as mod
+        import venruk.intelligence.callsite as mod
         source_file = mod.__file__
         with open(source_file) as f:
             source = f.read()
         assert "ast_builder" not in source
 
     def test_no_reachability_import(self):
-        import codecto.intelligence.callsite as mod
+        import venruk.intelligence.callsite as mod
         source_file = mod.__file__
         with open(source_file) as f:
             source = f.read()
-        assert "from codecto.intelligence.reachability" not in source
-        assert "import codecto.intelligence.reachability" not in source
+        assert "from venruk.intelligence.reachability" not in source
+        assert "import venruk.intelligence.reachability" not in source
 
 
 # ── 6. CALLSITE_ID_PREFIX constant ────────────────────────────────────────────
@@ -689,7 +689,7 @@ class TestCallsiteIdPrefixConstant:
         assert cid.startswith("callsite:")
 
     def test_prefix_in_graph_schema(self):
-        from codecto.intelligence.graph_schema import CALLSITE_ID_PREFIX as p
+        from venruk.intelligence.graph_schema import CALLSITE_ID_PREFIX as p
         assert p == "callsite"
 
 

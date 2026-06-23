@@ -28,24 +28,24 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from codecto.core.models import (
+from venruk.core.models import (
     ConfidenceLevel,
     Finding,
     FindingCategory,
     Location,
     Severity,
 )
-from codecto.intelligence.analysis_provenance import AnalysisEvidence, EvidenceKind
-from codecto.intelligence.graph import EdgeType, KnowledgeGraph, NodeType
-from codecto.intelligence.graph_ids import GraphIdResolver
-from codecto.intelligence.reachability_models import (
+from venruk.intelligence.analysis_provenance import AnalysisEvidence, EvidenceKind
+from venruk.intelligence.graph import EdgeType, KnowledgeGraph, NodeType
+from venruk.intelligence.graph_ids import GraphIdResolver
+from venruk.intelligence.reachability_models import (
     ReachabilityConfidence,
     ReachabilityMeta,
     ReachabilityReport,
     ReachabilityStatus,
 )
-from codecto.intelligence.risk_attribution import RiskAttributionEngine
-from codecto.intelligence.risk_attribution_models import (
+from venruk.intelligence.risk_attribution import RiskAttributionEngine
+from venruk.intelligence.risk_attribution_models import (
     NOT_ANALYZED,
     OwnerRiskSummary,
     RiskAttributionReport,

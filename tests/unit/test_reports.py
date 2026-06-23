@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from codecto.core.models import (
+from venruk.core.models import (
     ConfidenceLevel,
     Finding,
     FindingCategory,
@@ -26,11 +26,11 @@ from codecto.core.models import (
     ScoreCard,
     Severity,
 )
-from codecto.reports.generator import generate_report, infer_format_from_path
-from codecto.reports.html import generate_html_report
-from codecto.reports.json_report import generate_json_report
-from codecto.reports.markdown import generate_markdown_report
-from codecto.reports.sarif import generate_sarif_report
+from venruk.reports.generator import generate_report, infer_format_from_path
+from venruk.reports.html import generate_html_report
+from venruk.reports.json_report import generate_json_report
+from venruk.reports.markdown import generate_markdown_report
+from venruk.reports.sarif import generate_sarif_report
 
 # ── Test fixtures ──────────────────────────────────────────────────────────────
 
@@ -137,11 +137,11 @@ class TestSarifReport:
         assert data["version"] == "2.1.0"
         assert "$schema" in data
 
-    def test_tool_name_is_codecto(self):
+    def test_tool_name_is_venruk(self):
         result = _make_result([_make_finding()])
         data = json.loads(generate_sarif_report(result))
         driver = data["runs"][0]["tool"]["driver"]
-        assert driver["name"] == "CodeCTO"
+        assert driver["name"] == "Venruk"
 
     def test_rules_populated(self):
         result = _make_result([_make_finding()])

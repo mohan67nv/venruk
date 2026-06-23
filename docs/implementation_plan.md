@@ -1,4 +1,4 @@
-# CodeCTO — Master Implementation Plan
+# Venruk — Master Implementation Plan
 
 > **CTO-in-a-Box**: A unified, lightweight, modular, developer-first code auditing platform.
 
@@ -8,7 +8,7 @@
 
 1. [Competitive Analysis & Gap Analysis](#1-competitive-analysis--gap-analysis)
 2. [Developer Pain Points](#2-developer-pain-points)
-3. [CodeCTO Vision & Architecture](#3-codecto-vision--architecture)
+3. [Venruk Vision & Architecture](#3-venruk-vision--architecture)
 4. [Project Structure](#4-project-structure)
 5. [Development Phases & Roadmap](#5-development-phases--roadmap)
 6. [Module Breakdown](#6-module-breakdown)
@@ -28,7 +28,7 @@
 
 ### Competitive Matrix
 
-| Category | Tool | Strengths | Weaknesses | CodeCTO Opportunity |
+| Category | Tool | Strengths | Weaknesses | Venruk Opportunity |
 |:---|:---|:---|:---|:---|
 | **SAST** | SonarQube | 6,500+ rules, quality gates, tech debt | Slow (minutes), heavy Java plugins, expensive enterprise | Fast Python-native, unified CLI |
 | | Semgrep | Fast pattern matching, YAML rules, dev-friendly | No code quality, limited deep data-flow | Combine speed + quality + security |
@@ -53,14 +53,14 @@
 
 ### Critical Gap Analysis
 
-| Gap | Who Has It | Who Doesn't | CodeCTO Fills It |
+| Gap | Who Has It | Who Doesn't | Venruk Fills It |
 |:---|:---|:---|:---|
-| **Unified CLI** covering SAST+SCA+Secrets+IaC+Quality | Nobody fully | All (each is a point solution) | ✅ Single `codecto` command |
+| **Unified CLI** covering SAST+SCA+Secrets+IaC+Quality | Nobody fully | All (each is a point solution) | ✅ Single `venruk` command |
 | **Architecture analysis** (SOLID, coupling, god objects) | None | All | ✅ Native architecture scanner |
 | **CTO Score** (unified risk metric) | None | All | ✅ Weighted multi-dimensional score |
 | **AI remediation** with PR generation | Snyk (partial) | Most | ✅ AI-powered fix + PR engine |
 | **Incremental scanning** (git diff-aware) | Semgrep (partial) | Most | ✅ First-class `--changed` mode |
-| **Watch mode** (real-time feedback) | None in security | All | ✅ `codecto watch` |
+| **Watch mode** (real-time feedback) | None in security | All | ✅ `venruk watch` |
 | **Developer profiles** (dev/devops/security) | None | All | ✅ Profile-based scan bundling |
 | **Offline-first** with optional cloud sync | DeepSource, Snyk | Both are SaaS-first | ✅ CLI-first, optional dashboard |
 
@@ -71,7 +71,7 @@
 Based on research across GitHub, Reddit, HackerNews, and security communities:
 
 ### Security Teams
-| Pain Point | Severity | CodeCTO Solution |
+| Pain Point | Severity | Venruk Solution |
 |:---|:---|:---|
 | False positive rates >40% | 🔴 Critical | AI-assisted triage, confidence scoring, reachability analysis |
 | Slow scans blocking CI | 🔴 Critical | Incremental scanning, parallel execution, caching |
@@ -79,7 +79,7 @@ Based on research across GitHub, Reddit, HackerNews, and security communities:
 | Poor prioritization | 🟡 High | EPSS, KEV, business context scoring |
 
 ### Developers
-| Pain Point | Severity | CodeCTO Solution |
+| Pain Point | Severity | Venruk Solution |
 |:---|:---|:---|
 | Tool fatigue (20+ scanners) | 🔴 Critical | One CLI, one config, one report |
 | Context-switching between dashboards | 🔴 Critical | Unified terminal output + optional dashboard |
@@ -87,14 +87,14 @@ Based on research across GitHub, Reddit, HackerNews, and security communities:
 | Different output formats per tool | 🟡 High | Standardized SARIF + custom JSON output |
 
 ### Management
-| Pain Point | Severity | CodeCTO Solution |
+| Pain Point | Severity | Venruk Solution |
 |:---|:---|:---|
 | No single risk metric | 🔴 Critical | CTO Score (0–100) with letter grades |
 | Hard to understand reports | 🟡 High | Executive dashboards, trend charts |
 | No team benchmarking | 🟡 High | Team vs team comparison |
 
 ### Platform Teams
-| Pain Point | Severity | CodeCTO Solution |
+| Pain Point | Severity | Venruk Solution |
 |:---|:---|:---|
 | Maintaining 10+ scanner integrations | 🔴 Critical | Single integration point |
 | Different CI configs per tool | 🟡 High | One GitHub Action / GitLab CI template |
@@ -102,14 +102,14 @@ Based on research across GitHub, Reddit, HackerNews, and security communities:
 
 ---
 
-## 3. CodeCTO Vision & Architecture
+## 3. Venruk Vision & Architecture
 
 ### High-Level Architecture
 
 ```mermaid
 graph TB
     subgraph "Developer Layer"
-        CLI["codecto CLI"]
+        CLI["venruk CLI"]
         IDE["IDE Extensions"]
         HOOKS["Git Hooks"]
     end
@@ -220,7 +220,7 @@ graph TB
 ## 4. Project Structure
 
 ```
-codeCTO/
+venruk/
 ├── .gitignore
 ├── .env.example
 ├── LICENSE                          # Apache 2.0
@@ -251,23 +251,23 @@ codeCTO/
 │       └── rest-api.md
 │
 ├── src/
-│   └── codecto/                     # Main package
+│   └── venruk/                     # Main package
 │       ├── __init__.py
-│       ├── __main__.py              # `python -m codecto`
+│       ├── __main__.py              # `python -m venruk`
 │       │
 │       ├── cli/                     # CLI Layer (Typer + Rich)
 │       │   ├── __init__.py
 │       │   ├── app.py               # Main CLI app
 │       │   ├── commands/
 │       │   │   ├── __init__.py
-│       │   │   ├── scan.py           # `codecto scan`
-│       │   │   ├── review.py         # `codecto review-pr`
-│       │   │   ├── release.py        # `codecto release-check`
-│       │   │   ├── watch.py          # `codecto watch`
-│       │   │   ├── init.py           # `codecto init`
-│       │   │   ├── report.py         # `codecto report`
-│       │   │   ├── ask.py            # `codecto ask` (AI)
-│       │   │   └── config.py         # `codecto config`
+│       │   │   ├── scan.py           # `venruk scan`
+│       │   │   ├── review.py         # `venruk review-pr`
+│       │   │   ├── release.py        # `venruk release-check`
+│       │   │   ├── watch.py          # `venruk watch`
+│       │   │   ├── init.py           # `venruk init`
+│       │   │   ├── report.py         # `venruk report`
+│       │   │   ├── ask.py            # `venruk ask` (AI)
+│       │   │   └── config.py         # `venruk config`
 │       │   ├── output/
 │       │   │   ├── __init__.py
 │       │   │   ├── console.py        # Rich console output
@@ -483,7 +483,7 @@ codeCTO/
 │       └── vulnerable_code/
 │
 ├── examples/                        # Example configs & usage
-│   ├── codecto.yml                  # Example config
+│   ├── venruk.yml                  # Example config
 │   ├── github-actions.yml
 │   ├── gitlab-ci.yml
 │   └── pre-commit-config.yml
@@ -510,7 +510,7 @@ codeCTO/
 |:---|:---|:---|
 | Create project structure with all directories | 🔴 P0 | 2h |
 | Setup `pyproject.toml` with dependencies | 🔴 P0 | 1h |
-| Create Python venv `codeCTO-env` | 🔴 P0 | 30m |
+| Create Python venv `venruk-env` | 🔴 P0 | 30m |
 | Setup `.gitignore`, `LICENSE`, `README.md` | 🔴 P0 | 1h |
 | Implement core data models (`Finding`, `Severity`, `ScanResult`) | 🔴 P0 | 3h |
 | Implement configuration system (YAML + defaults) | 🔴 P0 | 3h |
@@ -532,9 +532,9 @@ codeCTO/
 | Task | Priority | Effort |
 |:---|:---|:---|
 | Implement CLI app with Typer | 🔴 P0 | 3h |
-| Implement `codecto scan` command | 🔴 P0 | 4h |
-| Implement `codecto init` command | 🟡 P1 | 2h |
-| Implement `codecto config` command | 🟡 P1 | 2h |
+| Implement `venruk scan` command | 🔴 P0 | 4h |
+| Implement `venruk init` command | 🟡 P1 | 2h |
+| Implement `venruk config` command | 🟡 P1 | 2h |
 | Implement scan orchestrator (module selection, parallel execution) | 🔴 P0 | 4h |
 | Implement profile system (developer, security, devops, etc.) | 🔴 P0 | 3h |
 | Implement Rich console output (tables, panels, progress bars) | 🔴 P0 | 3h |
@@ -641,7 +641,7 @@ codeCTO/
 | Implement SARIF output | 🔴 P0 | 4h |
 | Implement Markdown report | 🟡 P1 | 3h |
 | Implement HTML report with embedded charts | 🟡 P1 | 6h |
-| Implement `codecto report` command | 🔴 P0 | 2h |
+| Implement `venruk report` command | 🔴 P0 | 2h |
 
 #### Architecture Analyzer
 
@@ -665,8 +665,8 @@ codeCTO/
 | Implement `.env` file scanner | 🔴 P0 | 3h |
 | Implement YAML/JSON/TOML config scanner | 🟡 P1 | 4h |
 | Implement insecure defaults detection | 🟡 P1 | 3h |
-| Implement `codecto review-pr` command | 🔴 P0 | 6h |
-| Implement `codecto release-check` command | 🟡 P1 | 4h |
+| Implement `venruk review-pr` command | 🔴 P0 | 6h |
+| Implement `venruk release-check` command | 🟡 P1 | 4h |
 | Create GitHub Actions workflow template | 🔴 P0 | 3h |
 | Create GitLab CI template | 🟡 P1 | 2h |
 | Implement pre-commit hook integration | 🔴 P0 | 3h |
@@ -689,7 +689,7 @@ codeCTO/
 | Implement AI Security Reviewer (LLM integration) | 🟡 P1 | 8h |
 | Implement AI Refactoring Advisor | 🟢 P2 | 6h |
 | Implement AI Compliance Advisor | 🟢 P2 | 6h |
-| Implement `codecto ask` interactive AI assistant | 🟢 P2 | 4h |
+| Implement `venruk ask` interactive AI assistant | 🟢 P2 | 4h |
 | Implement multi-LLM provider support (OpenAI, Anthropic, Ollama) | 🟡 P1 | 4h |
 
 ---
@@ -703,7 +703,7 @@ codeCTO/
 | Implement Dockerfile scanner | 🟡 P1 | 6h |
 | Implement Kubernetes manifest scanner | 🟡 P1 | 6h |
 | Implement Terraform scanner | 🟡 P1 | 8h |
-| Implement `codecto watch` mode | 🟡 P1 | 8h |
+| Implement `venruk watch` mode | 🟡 P1 | 8h |
 | Implement compliance mapping (GDPR, SOC2, CIS, NIST) | 🟡 P1 | 6h |
 | Implement performance pattern detection | 🟢 P2 | 6h |
 | Implement supply chain analysis | 🟢 P2 | 6h |
@@ -749,7 +749,7 @@ codeCTO/
 ### Core Models
 
 ```python
-# src/codecto/core/models.py
+# src/venruk/core/models.py
 
 from enum import Enum
 from dataclasses import dataclass, field
@@ -920,55 +920,55 @@ CREATE TABLE teams (
 ### Command Structure
 
 ```bash
-codecto                              # Show help
-codecto scan                         # Quick scan (secrets + quality + basic SAST + deps)
-codecto scan --secrets               # Only secrets
-codecto scan --sast                  # Only SAST
-codecto scan --quality               # Only quality
-codecto scan --dependencies          # Only dependencies
-codecto scan --architecture          # Only architecture
-codecto scan --config                # Only configuration audit
-codecto scan --docker                # Only Docker
-codecto scan --k8s                   # Only Kubernetes
-codecto scan --terraform             # Only Terraform/IaC
-codecto scan --cloud                 # Only cloud posture
-codecto scan --all                   # Everything
+venruk                              # Show help
+venruk scan                         # Quick scan (secrets + quality + basic SAST + deps)
+venruk scan --secrets               # Only secrets
+venruk scan --sast                  # Only SAST
+venruk scan --quality               # Only quality
+venruk scan --dependencies          # Only dependencies
+venruk scan --architecture          # Only architecture
+venruk scan --config                # Only configuration audit
+venruk scan --docker                # Only Docker
+venruk scan --k8s                   # Only Kubernetes
+venruk scan --terraform             # Only Terraform/IaC
+venruk scan --cloud                 # Only cloud posture
+venruk scan --all                   # Everything
 
 # Profiles
-codecto scan --profile developer     # secrets + sast + quality + deps
-codecto scan --profile security      # secrets + sast + deps + supply-chain
-codecto scan --profile devops        # docker + k8s + terraform + ci/cd
-codecto scan --profile compliance    # gdpr + soc2 + iso27001 + cis
-codecto scan --profile enterprise    # everything
+venruk scan --profile developer     # secrets + sast + quality + deps
+venruk scan --profile security      # secrets + sast + deps + supply-chain
+venruk scan --profile devops        # docker + k8s + terraform + ci/cd
+venruk scan --profile compliance    # gdpr + soc2 + iso27001 + cis
+venruk scan --profile enterprise    # everything
 
 # Modes
-codecto scan --changed               # Only scan changed files (git diff)
-codecto scan --auto-fix              # Apply safe fixes automatically
-codecto scan --block-critical        # Exit non-zero if critical findings
-codecto review-pr                    # Scan PR changes
-codecto release-check                # Pre-release validation
-codecto watch                        # Continuous watch mode
+venruk scan --changed               # Only scan changed files (git diff)
+venruk scan --auto-fix              # Apply safe fixes automatically
+venruk scan --block-critical        # Exit non-zero if critical findings
+venruk review-pr                    # Scan PR changes
+venruk release-check                # Pre-release validation
+venruk watch                        # Continuous watch mode
 
 # Reporting
-codecto report                       # Generate reports
-codecto report --format sarif        # SARIF output
-codecto report --format html         # HTML report
-codecto report --format json         # JSON output
+venruk report                       # Generate reports
+venruk report --format sarif        # SARIF output
+venruk report --format html         # HTML report
+venruk report --format json         # JSON output
 
 # AI
-codecto ask "Why is this dangerous?" # AI knowledge assistant
-codecto review-pr --ai               # AI-powered PR review
+venruk ask "Why is this dangerous?" # AI knowledge assistant
+venruk review-pr --ai               # AI-powered PR review
 
 # Setup
-codecto init                         # Create .codecto.yml config
-codecto config set key value         # Modify config
+venruk init                         # Create .venruk.yml config
+venruk config set key value         # Modify config
 ```
 
 ### Output Example
 
 ```
 ╭─────────────────────────────────────────────────────────╮
-│                   🛡️  CodeCTO v0.1.0                    │
+│                   🛡️  Venruk v0.1.0                    │
 │               CTO-in-a-Box · Code Auditor               │
 ╰─────────────────────────────────────────────────────────╯
 
@@ -1017,10 +1017,10 @@ Total: 42 findings · Scan time: 8.6s
 ### Plugin Protocol
 
 ```python
-# src/codecto/plugins/base.py
+# src/venruk/plugins/base.py
 
 from typing import Protocol, runtime_checkable
-from codecto.core.models import Finding, ScanResult
+from venruk.core.models import Finding, ScanResult
 
 @runtime_checkable
 class ScannerPlugin(Protocol):
@@ -1065,7 +1065,7 @@ Plugins are discovered via Python entry points:
 
 ```toml
 # In a community plugin's pyproject.toml
-[project.entry-points."codecto.plugins"]
+[project.entry-points."venruk.plugins"]
 my_custom_scanner = "my_plugin:MyScanner"
 ```
 
@@ -1073,13 +1073,13 @@ my_custom_scanner = "my_plugin:MyScanner"
 
 ```yaml
 # plugin.yml
-name: "codecto-terraform-advanced"
+name: "venruk-terraform-advanced"
 version: "1.0.0"
 description: "Advanced Terraform security rules"
 author: "community"
 categories: ["iac", "security", "compliance"]
 languages: ["hcl"]
-min_codecto_version: "0.2.0"
+min_venruk_version: "0.2.0"
 dependencies:
   - python-hcl2>=4.0
 ```
@@ -1278,7 +1278,7 @@ Overall CTO Score = weighted_average(
 
 ```bash
 # Unit tests
-pytest tests/unit/ -v --cov=src/codecto --cov-report=html
+pytest tests/unit/ -v --cov=src/venruk --cov-report=html
 
 # Integration tests
 pytest tests/integration/ -v
@@ -1301,7 +1301,7 @@ python scripts/run-benchmarks.sh
 | Phase | Gate Criteria |
 |:---|:---|
 | Phase 1 | All models validate, plugin system loads |
-| Phase 2 | CLI renders correctly, `codecto scan` runs without error |
+| Phase 2 | CLI renders correctly, `venruk scan` runs without error |
 | Phase 3 | Secrets: >95% recall on test fixtures. Quality: complexity matches hand-calculated values |
 | Phase 4 | SAST: Detects all OWASP Top 10 in fixtures. Deps: CVE lookup returns correct results |
 | Phase 5 | Scores match expected values for known projects. Reports render correctly |
@@ -1328,13 +1328,13 @@ python scripts/run-benchmarks.sh
 
 6. **License**: Apache 2.0 (permissive, enterprise-friendly) or AGPL (forces contributions back)? I recommend Apache 2.0 for adoption.
 
-7. **CLI Name**: Should the command be `codecto` (from CodeCTO) or `cto` (shorter)? The examples use `codecto`.
+7. **CLI Name**: Should the command be `venruk` (from Venruk) or `cto` (shorter)? The examples use `venruk`.
 
 > [!NOTE]
 > ### Design Decisions Made
 >
 > - **Framework**: Typer + Rich for CLI (modern, type-safe, beautiful output)
-> - **Config**: YAML-based (`.codecto.yml`) with sensible defaults
+> - **Config**: YAML-based (`.venruk.yml`) with sensible defaults
 > - **Data Models**: Pydantic v2 for validation, dataclasses for internal models
 > - **Testing**: pytest with fixtures of known-vulnerable code
 > - **Reports**: SARIF as primary machine-readable format (GitHub/GitLab native support)

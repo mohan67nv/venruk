@@ -41,7 +41,7 @@ class TestReportCommandTimestamp:
         Import the timestamp-construction logic from report.py directly,
         reproducing what the module does without invoking the CLI.
         """
-        from codecto.cli.commands import report as report_mod
+        from venruk.cli.commands import report as report_mod
         import inspect, ast as _ast
 
         # Extract the timestamp= expression from the source to find which
@@ -49,7 +49,7 @@ class TestReportCommandTimestamp:
         # produced by the module rather than inspecting source strings.
         #
         # Instead: instantiate a ScanResult the same way the module does.
-        from codecto.core.models import ScanResult
+        from venruk.core.models import ScanResult
 
         # Import whatever `datetime` is available in report_mod's namespace
         dt_constructor = report_mod.datetime  # the datetime class imported there
@@ -69,7 +69,7 @@ class TestReportCommandTimestamp:
         """
         import inspect
         import ast
-        import codecto.cli.commands.report as report_mod
+        import venruk.cli.commands.report as report_mod
 
         src = inspect.getsource(report_mod)
         tree = ast.parse(src)
@@ -91,11 +91,11 @@ class TestReportCommandTimestamp:
         The ScanResult built inside generate_report_cmd must have a
         timezone-aware timestamp (tzinfo is not None).
         """
-        from codecto.core.models import ScanResult
+        from venruk.core.models import ScanResult
         from datetime import UTC as _UTC
 
         # Reproduce the timestamp= kwarg that report.py uses
-        import codecto.cli.commands.report as report_mod
+        import venruk.cli.commands.report as report_mod
         # After fix, report_mod.datetime.now(UTC) is available
         # After fix but before test update, this test drives the fix:
         import datetime as _dt_module
@@ -141,7 +141,7 @@ class TestSbomTimestamp:
         """
         import inspect
         import ast
-        import codecto.cli.commands.sbom as sbom_mod
+        import venruk.cli.commands.sbom as sbom_mod
 
         src = inspect.getsource(sbom_mod)
         tree = ast.parse(src)
@@ -160,7 +160,7 @@ class TestSbomTimestamp:
         The SBOM metadata.timestamp string must be parseable as a UTC-aware
         datetime (ends with '+00:00' or 'Z').
         """
-        import codecto.cli.commands.sbom as sbom_mod
+        import venruk.cli.commands.sbom as sbom_mod
 
         # Reproduce the timestamp expression from sbom.py
         # Before fix: datetime.utcnow().isoformat() + "Z"
@@ -208,7 +208,7 @@ class TestDBScanTimestamp:
         """
         import inspect
         import ast
-        import codecto.dashboard.models.db as db_mod
+        import venruk.dashboard.models.db as db_mod
 
         src = inspect.getsource(db_mod)
         tree = ast.parse(src)
@@ -226,7 +226,7 @@ class TestDBScanTimestamp:
         Calling the DBScan timestamp column's default callable must return
         a timezone-aware datetime.
         """
-        import codecto.dashboard.models.db as db_mod
+        import venruk.dashboard.models.db as db_mod
 
         col = db_mod.DBScan.__table__.c.timestamp
         # SQLAlchemy wraps callables as CallableColumnDefault; .arg holds the raw callable.
@@ -259,7 +259,7 @@ class TestOutputFormatPreservation:
         ScanResult.timestamp.isoformat() must include timezone info
         (the '+00:00' suffix), so JSON exports remain consistent.
         """
-        from codecto.core.models import ScanResult
+        from venruk.core.models import ScanResult
         from datetime import UTC as _UTC
         import datetime as _dt_module
 

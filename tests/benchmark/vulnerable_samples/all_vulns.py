@@ -1,4 +1,4 @@
-# CodeCTO SAST Benchmark — Intentionally Vulnerable Samples
+# Venruk SAST Benchmark — Intentionally Vulnerable Samples
 #
 # IMPORTANT: This file contains intentionally insecure code for testing ONLY.
 # It must NEVER be deployed or executed against real databases/systems.
@@ -7,7 +7,7 @@
 # Safe counterparts (no finding expected) are included to test precision.
 #
 # Format of expected-findings comments:
-#   # EXPECT: RULE-ID [, RULE-ID ...]  — CodeCTO should emit these rule IDs
+#   # EXPECT: RULE-ID [, RULE-ID ...]  — Venruk should emit these rule IDs
 #   # SAFE                             — no finding expected
 #
 # ===========================================================================

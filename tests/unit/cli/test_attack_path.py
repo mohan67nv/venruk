@@ -1,5 +1,5 @@
 """
-Tests for codecto.cli.commands.attack_path — P0.3 canonical contract.
+Tests for venruk.cli.commands.attack_path — P0.3 canonical contract.
 
 These tests verify:
   - attack_path.py does NOT import ReachabilityEngine (static import check).
@@ -29,7 +29,7 @@ class TestAttackPathImportContracts:
 
     @pytest.fixture(autouse=True)
     def _module(self):
-        import codecto.cli.commands.attack_path as mod
+        import venruk.cli.commands.attack_path as mod
         self.mod = mod
 
     def test_no_reachability_engine_import(self) -> None:
@@ -127,7 +127,7 @@ class TestShortLabel:
 
     @pytest.fixture(autouse=True)
     def _helpers(self):
-        from codecto.cli.commands.attack_path import _short_label
+        from venruk.cli.commands.attack_path import _short_label
         self.short_label = _short_label
 
     def test_callable_id_returns_name(self) -> None:
@@ -160,7 +160,7 @@ class TestEdgeIcon:
 
     @pytest.fixture(autouse=True)
     def _helpers(self):
-        from codecto.cli.commands.attack_path import _edge_icon
+        from venruk.cli.commands.attack_path import _edge_icon
         self.edge_icon = _edge_icon
 
     def test_api_edge(self) -> None:

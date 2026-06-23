@@ -38,7 +38,7 @@ from unittest.mock import patch
 
 import pytest
 
-from codecto.core.models import (
+from venruk.core.models import (
     ConfidenceLevel,
     Finding,
     FindingCategory,
@@ -46,12 +46,12 @@ from codecto.core.models import (
     ScanMode,
     Severity,
 )
-from codecto.intelligence.reachability_models import (
+from venruk.intelligence.reachability_models import (
     ReachabilityConfidence,
     ReachabilityMeta,
     ReachabilityStatus,
 )
-from codecto.pipeline.context import PipelineContext
+from venruk.pipeline.context import PipelineContext
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -80,11 +80,11 @@ def _context_with_findings(
     findings: list[Finding],
 ) -> PipelineContext:
     """Return a minimal PipelineContext with a real graph and given findings."""
-    from codecto.core.config import CodeCTOConfig
-    from codecto.intelligence.graph import KnowledgeGraph
-    from codecto.plugins.registry import PluginRegistry
+    from venruk.core.config import VenrukConfig
+    from venruk.intelligence.graph import KnowledgeGraph
+    from venruk.plugins.registry import PluginRegistry
 
-    config = CodeCTOConfig()
+    config = VenrukConfig()
     registry = PluginRegistry()
     graph = KnowledgeGraph()
 
@@ -125,7 +125,7 @@ class TestCurrentStateBug:
         Before P1.1a: RiskStage did not write finding.metadata["reachability"].
         After P1.1a:  The key IS written.  This test now confirms the fix is in place.
         """
-        from codecto.stages.risk import RiskStage
+        from venruk.stages.risk import RiskStage
 
         f = _make_finding("BUG-VERIFY")
         ctx = _context_with_findings(tmp_path, [f])
@@ -147,10 +147,10 @@ class TestCurrentStateBug:
         not written to findings.  This is the authoritative proof that
         the write-back is possible.
         """
-        from codecto.intelligence.callsite import CallSiteReport
-        from codecto.intelligence.entrypoints import EntrypointDetector
-        from codecto.intelligence.graph import KnowledgeGraph
-        from codecto.intelligence.reachability_analyzer import ReachabilityAnalyzer
+        from venruk.intelligence.callsite import CallSiteReport
+        from venruk.intelligence.entrypoints import EntrypointDetector
+        from venruk.intelligence.graph import KnowledgeGraph
+        from venruk.intelligence.reachability_analyzer import ReachabilityAnalyzer
 
         graph = KnowledgeGraph()
         f = _make_finding("META-EXISTS")
@@ -183,7 +183,7 @@ class TestReachabilityWriteBack:
         After RiskStage.run(), every finding analyzed must have
         finding.metadata["reachability"] as a non-None dict.
         """
-        from codecto.stages.risk import RiskStage
+        from venruk.stages.risk import RiskStage
 
         f = _make_finding("ANALYZED-001")
         ctx = _context_with_findings(tmp_path, [f])
@@ -202,7 +202,7 @@ class TestReachabilityWriteBack:
         self, tmp_path: Path
     ) -> None:
         """All findings in context.findings must receive the write-back."""
-        from codecto.stages.risk import RiskStage
+        from venruk.stages.risk import RiskStage
 
         findings = [_make_finding(f"F{i:03d}") for i in range(5)]
         ctx = _context_with_findings(tmp_path, findings)
@@ -220,14 +220,14 @@ class TestReachabilityWriteBack:
         If context.graph is None (RiskStage skips), no finding should
         receive a 'reachability' key (no partial writes).
         """
-        from codecto.stages.risk import RiskStage
-        from codecto.core.config import CodeCTOConfig
-        from codecto.plugins.registry import PluginRegistry
+        from venruk.stages.risk import RiskStage
+        from venruk.core.config import VenrukConfig
+        from venruk.plugins.registry import PluginRegistry
 
         f = _make_finding("NO-GRAPH")
         ctx = PipelineContext(
             root_path=tmp_path,
-            config=CodeCTOConfig(),
+            config=VenrukConfig(),
             registry=PluginRegistry(),
         )
         ctx.findings = [f]
@@ -252,7 +252,7 @@ class TestReachabilityWriteBackContents:
     """
 
     def _run_and_get_meta_dict(self, tmp_path: Path) -> dict:
-        from codecto.stages.risk import RiskStage
+        from venruk.stages.risk import RiskStage
         f = _make_finding("CONTENT-001")
         ctx = _context_with_findings(tmp_path, [f])
         RiskStage().run(ctx)
@@ -289,7 +289,7 @@ class TestReachabilityWriteBackContents:
         finding.metadata["reachability"] must be parseable by
         ReachabilityMeta.from_finding_metadata() without error.
         """
-        from codecto.stages.risk import RiskStage
+        from venruk.stages.risk import RiskStage
         f = _make_finding("ROUNDTRIP-001")
         ctx = _context_with_findings(tmp_path, [f])
         RiskStage().run(ctx)
@@ -317,7 +317,7 @@ class TestReachabilityWriteBackContents:
         finding.severity must be identical before and after RiskStage.run().
         The reachability write-back must never touch severity.
         """
-        from codecto.stages.risk import RiskStage
+        from venruk.stages.risk import RiskStage
 
         f = _make_finding("SEV-GUARD")
         original_severity = f.severity
@@ -350,8 +350,8 @@ class TestNonRegression:
         context.reachability_report must still be a populated ReachabilityReport
         with finding_meta entries after the write-back.
         """
-        from codecto.stages.risk import RiskStage
-        from codecto.intelligence.reachability_models import ReachabilityReport
+        from venruk.stages.risk import RiskStage
+        from venruk.intelligence.reachability_models import ReachabilityReport
 
         findings = [_make_finding(f"NR{i}") for i in range(3)]
         ctx = _context_with_findings(tmp_path, findings)
@@ -375,8 +375,8 @@ class TestNonRegression:
         context.attack_paths and context.risk_attribution_report must be
         populated (or at least not None) after the write-back.
         """
-        from codecto.stages.risk import RiskStage
-        from codecto.intelligence.risk_attribution_models import RiskAttributionReport
+        from venruk.stages.risk import RiskStage
+        from venruk.intelligence.risk_attribution_models import RiskAttributionReport
 
         findings = [_make_finding("ATTR-001")]
         ctx = _context_with_findings(tmp_path, findings)

@@ -22,8 +22,8 @@ from pathlib import Path
 
 import pytest
 
-from codecto.core.config import CodeCTOConfig
-from codecto.core.models import (
+from venruk.core.config import VenrukConfig
+from venruk.core.models import (
     ConfidenceLevel,
     Finding,
     FindingCategory,
@@ -32,13 +32,13 @@ from codecto.core.models import (
     ScanContext,
     Severity,
 )
-from codecto.pipeline.context import PipelineContext
-from codecto.pipeline.pipeline import ScanPipeline
-from codecto.plugins.base import BaseScannerPlugin
-from codecto.plugins.registry import PluginRegistry
-from codecto.stages.correlation import CorrelationStage
-from codecto.stages.discovery import DiscoveryStage
-from codecto.stages.scanning import ScannerStage
+from venruk.pipeline.context import PipelineContext
+from venruk.pipeline.pipeline import ScanPipeline
+from venruk.plugins.base import BaseScannerPlugin
+from venruk.plugins.registry import PluginRegistry
+from venruk.stages.correlation import CorrelationStage
+from venruk.stages.discovery import DiscoveryStage
+from venruk.stages.scanning import ScannerStage
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
@@ -86,13 +86,13 @@ def _run_pipeline(
 
     ctx = PipelineContext(
         root_path=tmp_path,
-        config=CodeCTOConfig(),
+        config=VenrukConfig(),
         registry=registry,
         modules=["stub"],
     )
     ScanPipeline([
-        DiscoveryStage(CodeCTOConfig()),
-        ScannerStage(CodeCTOConfig()),
+        DiscoveryStage(VenrukConfig()),
+        ScannerStage(VenrukConfig()),
         CorrelationStage(),
     ]).execute(ctx)
     return ctx
@@ -114,7 +114,7 @@ def _run_scanner_correlation(
 
     ctx = PipelineContext(
         root_path=tmp_path,
-        config=CodeCTOConfig(),
+        config=VenrukConfig(),
         registry=registry,
         modules=["stub"],
     )
@@ -133,7 +133,7 @@ def _run_scanner_correlation(
         ctx.ignore_manager = _FakeIgnoreManager(ignore_rule_ids)
 
     ScanPipeline([
-        ScannerStage(CodeCTOConfig()),
+        ScannerStage(VenrukConfig()),
         CorrelationStage(),
     ]).execute(ctx)
     return ctx

@@ -30,16 +30,16 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from codecto.core.models import (
+from venruk.core.models import (
     ConfidenceLevel,
     Finding,
     FindingCategory,
     Location,
     Severity,
 )
-from codecto.intelligence.analysis_provenance import EvidenceKind
-from codecto.intelligence.fix_agent import FixAgentBuilder, FixCandidate, FixPlan
-from codecto.intelligence.validation_pipeline import (
+from venruk.intelligence.analysis_provenance import EvidenceKind
+from venruk.intelligence.fix_agent import FixAgentBuilder, FixCandidate, FixPlan
+from venruk.intelligence.validation_pipeline import (
     ValidationArtifact,
     ValidationPipeline,
     ValidationReport,
@@ -102,7 +102,7 @@ def _fix_candidate(finding_id: str, owner: str = "@team") -> FixCandidate:
     return FixCandidate(
         finding_id=finding_id,
         finding_dict=None,
-        priority=__import__("codecto.intelligence.fix_agent", fromlist=["FixPriority"]).FixPriority.URGENT,
+        priority=__import__("venruk.intelligence.fix_agent", fromlist=["FixPriority"]).FixPriority.URGENT,
         priority_score=24.0,
         reachability_status="reachable",
         reachability_confidence="HIGH",
@@ -890,7 +890,7 @@ class TestRoundTrip:
         assert ValidationResult.from_dict(r.to_dict()) == r
 
     def test_report_with_evidence_round_trip(self):
-        from codecto.intelligence.analysis_provenance import (
+        from venruk.intelligence.analysis_provenance import (
             AnalysisEvidence,
             EvidenceRef,
         )
@@ -959,7 +959,7 @@ class TestGracefulDegradation:
 class TestRiskScoreComparison:
     def _mock_rr(self, finding_id: str, weight: float):
         """Build a minimal mock RiskAttributionReport."""
-        from codecto.intelligence.risk_attribution_models import RiskRecord
+        from venruk.intelligence.risk_attribution_models import RiskRecord
         rec = RiskRecord(
             finding_id=finding_id,
             owner="@team",

@@ -21,25 +21,25 @@ from __future__ import annotations
 
 import pytest
 
-from codecto.core.models import (
+from venruk.core.models import (
     ConfidenceLevel,
     Finding,
     FindingCategory,
     Location,
     Severity,
 )
-from codecto.intelligence.callsite import (
+from venruk.intelligence.callsite import (
     CallResolution,
     CallResolutionState,
     CallSite,
     CallSiteReport,
 )
-from codecto.intelligence.graph import EdgeType, KnowledgeGraph, NodeType
-from codecto.intelligence.reachability_analyzer import (
+from venruk.intelligence.graph import EdgeType, KnowledgeGraph, NodeType
+from venruk.intelligence.reachability_analyzer import (
     ReachabilityAnalyzer,
     _CallEdge,
 )
-from codecto.intelligence.reachability_models import (
+from venruk.intelligence.reachability_models import (
     EntrypointKind,
     EntrypointSource,
     Entrypoint,

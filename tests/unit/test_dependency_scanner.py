@@ -14,13 +14,13 @@ from __future__ import annotations
 import json
 import textwrap
 
-from codecto.scanners.dependencies.license import (
+from venruk.scanners.dependencies.license import (
     analyse_licenses,
 )
-from codecto.scanners.dependencies.parsers.npm import (
+from venruk.scanners.dependencies.parsers.npm import (
     parse_package_json,
 )
-from codecto.scanners.dependencies.parsers.pip import (
+from venruk.scanners.dependencies.parsers.pip import (
     _normalize,
     parse_pyproject_toml,
     parse_requirements_txt,
@@ -202,27 +202,27 @@ class TestPackageJsonParser:
 
 class TestLicenseAnalysis:
     def test_permissive_license_not_flagged(self):
-        from codecto.scanners.dependencies.parsers.pip import Dependency
+        from venruk.scanners.dependencies.parsers.pip import Dependency
         deps = [Dependency(name="requests", version_spec=">=2.0", source_file="req.txt")]
         issues = analyse_licenses(deps, {"requests": "Apache-2.0"})
         assert len(issues) == 0
 
     def test_unknown_license_flagged(self):
-        from codecto.scanners.dependencies.parsers.pip import Dependency
+        from venruk.scanners.dependencies.parsers.pip import Dependency
         deps = [Dependency(name="mylib", version_spec=">=1.0", source_file="req.txt")]
         issues = analyse_licenses(deps, {"mylib": ""})
         assert len(issues) == 1
         assert issues[0].issue_type == "unknown"
 
     def test_copyleft_license_flagged(self):
-        from codecto.scanners.dependencies.parsers.pip import Dependency
+        from venruk.scanners.dependencies.parsers.pip import Dependency
         deps = [Dependency(name="gplstuff", version_spec=">=1.0", source_file="req.txt")]
         issues = analyse_licenses(deps, {"gplstuff": "GPL-3.0"})
         assert len(issues) == 1
         assert issues[0].issue_type == "copyleft"
 
     def test_non_commercial_license_flagged(self):
-        from codecto.scanners.dependencies.parsers.pip import Dependency
+        from venruk.scanners.dependencies.parsers.pip import Dependency
         deps = [Dependency(name="biz-db", version_spec=">=1.0", source_file="req.txt")]
         issues = analyse_licenses(deps, {"biz-db": "BUSL-1.1"})
         assert len(issues) == 1

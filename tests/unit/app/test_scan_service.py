@@ -27,8 +27,8 @@ from unittest.mock import patch
 
 import pytest
 
-from codecto.app.scan_service import ScanService
-from codecto.core.models import (
+from venruk.app.scan_service import ScanService
+from venruk.core.models import (
     ConfidenceLevel,
     Finding,
     FindingCategory,
@@ -37,8 +37,8 @@ from codecto.core.models import (
     ScanResult,
     Severity,
 )
-from codecto.core.orchestrator import Orchestrator
-from codecto.plugins.registry import PluginRegistry, reset_registry
+from venruk.core.orchestrator import Orchestrator
+from venruk.plugins.registry import PluginRegistry, reset_registry
 
 
 @pytest.fixture(autouse=True)
@@ -265,7 +265,7 @@ class TestP0_2AiFilterRetirement:
 
     def test_ai_filter_true_does_not_mutate_severity(self, tiny_project: Path) -> None:
         """Enabling ai_filter must not alter finding severity (no-op path)."""
-        from codecto.pipeline.pipeline import ScanPipeline
+        from venruk.pipeline.pipeline import ScanPipeline
 
         injected = _make_critical_security_finding()
         real_execute = ScanPipeline.execute
@@ -316,7 +316,7 @@ class TestP0_1ReachabilityRemoval:
 
         # Capture the real ScanPipeline.execute and append our controlled
         # finding to context.findings before returning to ScanService.
-        from codecto.pipeline.pipeline import ScanPipeline
+        from venruk.pipeline.pipeline import ScanPipeline
 
         real_execute = ScanPipeline.execute
 
@@ -372,7 +372,7 @@ class TestP0_3LastContext:
         assert service.last_context is not None
 
     def test_last_context_is_pipeline_context(self, tiny_project: Path) -> None:
-        from codecto.pipeline.context import PipelineContext
+        from venruk.pipeline.context import PipelineContext
 
         service = ScanService(root_path=tiny_project)
         service.scan(modules=["secrets"])
@@ -384,7 +384,7 @@ class TestP0_3LastContext:
         assert isinstance(service.last_context.attack_paths or [], list)
 
     def test_last_context_reachability_report_present(self, tiny_project: Path) -> None:
-        from codecto.intelligence.reachability_models import ReachabilityReport
+        from venruk.intelligence.reachability_models import ReachabilityReport
 
         service = ScanService(root_path=tiny_project)
         service.scan(modules=["secrets"])
@@ -406,7 +406,7 @@ class TestP0_3LastContext:
         service.scan(modules=["secrets"])
         ctx_second = service.last_context
         # Second scan must overwrite; both must be valid PipelineContext objects.
-        from codecto.pipeline.context import PipelineContext
+        from venruk.pipeline.context import PipelineContext
 
         assert isinstance(ctx_first, PipelineContext)
         assert isinstance(ctx_second, PipelineContext)

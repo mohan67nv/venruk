@@ -58,7 +58,7 @@ from unittest.mock import patch
 
 import pytest
 
-from codecto.core.models import (
+from venruk.core.models import (
     ConfidenceLevel,
     Finding,
     FindingCategory,
@@ -89,12 +89,12 @@ def _make_finding(fid: str, owner: str | None = None) -> Finding:
 
 
 def _svc(tmp_path: Path):
-    from codecto.app.scan_service import ScanService
-    from codecto.core.config import CodeCTOConfig
-    from codecto.plugins.registry import PluginRegistry
+    from venruk.app.scan_service import ScanService
+    from venruk.core.config import VenrukConfig
+    from venruk.plugins.registry import PluginRegistry
     return ScanService(
         root_path=tmp_path,
-        config=CodeCTOConfig(),
+        config=VenrukConfig(),
         registry=PluginRegistry(),
     )
 
@@ -108,7 +108,7 @@ def _make_fake_report(owners: dict[str, dict]):
     Build a minimal RiskAttributionReport from a plain dict of owner→field dicts.
     Used for unit-testing the pure helper without a full scan.
     """
-    from codecto.intelligence.risk_attribution_models import (
+    from venruk.intelligence.risk_attribution_models import (
         OwnerRiskSummary,
         RiskAttributionReport,
     )
@@ -155,8 +155,8 @@ class TestKeyPresence:
         When context.risk_attribution_report is None the key must be omitted
         entirely (not set to None or {}).
         """
-        from codecto.pipeline.pipeline import ScanPipeline
-        from codecto.intelligence.graph import KnowledgeGraph
+        from venruk.pipeline.pipeline import ScanPipeline
+        from venruk.intelligence.graph import KnowledgeGraph
 
         def _no_report_execute(ctx):
             ctx.graph = KnowledgeGraph()
@@ -184,7 +184,7 @@ class TestKeyPresence:
         Unit-test the pure helper directly:
         _build_risk_attribution_v2_summary(None) must return None.
         """
-        from codecto.app.scan_service import _build_risk_attribution_v2_summary  # P1.1c symbol
+        from venruk.app.scan_service import _build_risk_attribution_v2_summary  # P1.1c symbol
         result = _build_risk_attribution_v2_summary(None)
         assert result is None, (
             "_build_risk_attribution_v2_summary(None) must return None."
@@ -260,7 +260,7 @@ class TestOwnerFieldContract:
 
     def _get_owners_dict(self) -> dict:
         """Unit-test via the pure helper with a controlled fake report."""
-        from codecto.app.scan_service import _build_risk_attribution_v2_summary
+        from venruk.app.scan_service import _build_risk_attribution_v2_summary
         report = _make_fake_report({
             "@team-alpha": {
                 "total_findings": 5, "risk_score": 40.0,
@@ -296,7 +296,7 @@ class TestOwnerFieldContract:
 
     def test_no_records_key_at_any_level(self) -> None:
         """RiskRecord list must never appear anywhere in risk_attribution_v2."""
-        from codecto.app.scan_service import _build_risk_attribution_v2_summary
+        from venruk.app.scan_service import _build_risk_attribution_v2_summary
         report = _make_fake_report({"@team": {"total_findings": 1, "risk_score": 8.0}})
         result = _build_risk_attribution_v2_summary(report)
         assert result is not None
@@ -330,7 +330,7 @@ class TestValueCorrectness:
         The per-owner values must be identical to what OwnerRiskSummary holds.
         We inject known values and verify passthrough with no transformation.
         """
-        from codecto.app.scan_service import _build_risk_attribution_v2_summary
+        from venruk.app.scan_service import _build_risk_attribution_v2_summary
 
         report = _make_fake_report({
             "@auth-team": {
@@ -374,7 +374,7 @@ class TestValueCorrectness:
 
     def test_attack_path_count_is_correct(self) -> None:
         """attack_path_count is taken directly from OwnerRiskSummary — no recalculation."""
-        from codecto.app.scan_service import _build_risk_attribution_v2_summary
+        from venruk.app.scan_service import _build_risk_attribution_v2_summary
 
         report = _make_fake_report({
             "@team-x": {
@@ -389,8 +389,8 @@ class TestValueCorrectness:
 
     def test_empty_owners_produces_empty_owners_dict(self) -> None:
         """When a scan has no findings the owners dict must be {} not absent."""
-        from codecto.app.scan_service import _build_risk_attribution_v2_summary
-        from codecto.intelligence.risk_attribution_models import RiskAttributionReport
+        from venruk.app.scan_service import _build_risk_attribution_v2_summary
+        from venruk.intelligence.risk_attribution_models import RiskAttributionReport
 
         empty_report = RiskAttributionReport(owner_summaries={}, records=())
         result = _build_risk_attribution_v2_summary(empty_report)

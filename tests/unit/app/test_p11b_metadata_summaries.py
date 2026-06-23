@@ -40,7 +40,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from codecto.core.models import (
+from venruk.core.models import (
     ConfidenceLevel,
     Finding,
     FindingCategory,
@@ -111,13 +111,13 @@ class TestReachabilitySummaryPresence:
         After ScanService.scan(), when RiskStage ran successfully,
         metadata['reachability'] must be a non-None dict.
         """
-        from codecto.app.scan_service import ScanService
-        from codecto.core.config import CodeCTOConfig
-        from codecto.plugins.registry import PluginRegistry
+        from venruk.app.scan_service import ScanService
+        from venruk.core.config import VenrukConfig
+        from venruk.plugins.registry import PluginRegistry
 
         svc = ScanService(
             root_path=tmp_path,
-            config=CodeCTOConfig(),
+            config=VenrukConfig(),
             registry=PluginRegistry(),
         )
         result = svc.scan()
@@ -136,14 +136,14 @@ class TestReachabilitySummaryPresence:
         When context.reachability_report is None (e.g. graph was empty or
         RiskStage was skipped), metadata['reachability'] must NOT be written.
         """
-        from codecto.app.scan_service import ScanService
-        from codecto.core.config import CodeCTOConfig
-        from codecto.pipeline.context import PipelineContext
-        from codecto.plugins.registry import PluginRegistry
+        from venruk.app.scan_service import ScanService
+        from venruk.core.config import VenrukConfig
+        from venruk.pipeline.context import PipelineContext
+        from venruk.plugins.registry import PluginRegistry
 
         svc = ScanService(
             root_path=tmp_path,
-            config=CodeCTOConfig(),
+            config=VenrukConfig(),
             registry=PluginRegistry(),
         )
 
@@ -154,7 +154,7 @@ class TestReachabilitySummaryPresence:
             pass
 
         with patch(
-            "codecto.app.scan_service.ScanPipeline.execute",
+            "venruk.app.scan_service.ScanPipeline.execute",
             side_effect=_make_empty_context_execute(tmp_path),
         ):
             result = svc.scan()
@@ -171,7 +171,7 @@ def _make_empty_context_execute(tmp_path: Path):
     Return a side_effect function for ScanPipeline.execute that yields a
     minimal PipelineContext with no graph and no reachability_report.
     """
-    from codecto.intelligence.graph import KnowledgeGraph
+    from venruk.intelligence.graph import KnowledgeGraph
 
     def _execute(context):  # patching the instance method; mock passes context only
         context.graph = KnowledgeGraph()
@@ -214,13 +214,13 @@ class TestReachabilitySummaryFields:
     }
 
     def _get_reachability_summary(self, tmp_path: Path) -> dict:
-        from codecto.app.scan_service import ScanService
-        from codecto.core.config import CodeCTOConfig
-        from codecto.plugins.registry import PluginRegistry
+        from venruk.app.scan_service import ScanService
+        from venruk.core.config import VenrukConfig
+        from venruk.plugins.registry import PluginRegistry
 
         svc = ScanService(
             root_path=tmp_path,
-            config=CodeCTOConfig(),
+            config=VenrukConfig(),
             registry=PluginRegistry(),
         )
         result = svc.scan()
@@ -286,13 +286,13 @@ class TestReachabilitySummaryFields:
 class TestOwnershipSummary:
 
     def _get_ownership_summary(self, tmp_path: Path) -> dict:
-        from codecto.app.scan_service import ScanService
-        from codecto.core.config import CodeCTOConfig
-        from codecto.plugins.registry import PluginRegistry
+        from venruk.app.scan_service import ScanService
+        from venruk.core.config import VenrukConfig
+        from venruk.plugins.registry import PluginRegistry
 
         svc = ScanService(
             root_path=tmp_path,
-            config=CodeCTOConfig(),
+            config=VenrukConfig(),
             registry=PluginRegistry(),
         )
         result = svc.scan()
@@ -303,13 +303,13 @@ class TestOwnershipSummary:
 
     def test_ownership_summary_present_after_scan(self, tmp_path: Path) -> None:
         """metadata['ownership'] must always be written by ScanService."""
-        from codecto.app.scan_service import ScanService
-        from codecto.core.config import CodeCTOConfig
-        from codecto.plugins.registry import PluginRegistry
+        from venruk.app.scan_service import ScanService
+        from venruk.core.config import VenrukConfig
+        from venruk.plugins.registry import PluginRegistry
 
         svc = ScanService(
             root_path=tmp_path,
-            config=CodeCTOConfig(),
+            config=VenrukConfig(),
             registry=PluginRegistry(),
         )
         result = svc.scan()
@@ -376,7 +376,7 @@ def _compute_ownership_summary(findings: list[Finding]) -> dict:
     This function is also the reference implementation used to verify
     P1.1b correctness without running a full scan.
     """
-    from codecto.app.scan_service import _build_ownership_summary  # P1.1b symbol
+    from venruk.app.scan_service import _build_ownership_summary  # P1.1b symbol
     return _build_ownership_summary(findings)
 
 
@@ -391,13 +391,13 @@ class TestBackwardCompatibility:
         metadata['risk_attribution'] must still exist and be a dict after P1.1b.
         It must not be removed, renamed, or overwritten by the new summaries.
         """
-        from codecto.app.scan_service import ScanService
-        from codecto.core.config import CodeCTOConfig
-        from codecto.plugins.registry import PluginRegistry
+        from venruk.app.scan_service import ScanService
+        from venruk.core.config import VenrukConfig
+        from venruk.plugins.registry import PluginRegistry
 
         svc = ScanService(
             root_path=tmp_path,
-            config=CodeCTOConfig(),
+            config=VenrukConfig(),
             registry=PluginRegistry(),
         )
         result = svc.scan()
@@ -413,13 +413,13 @@ class TestBackwardCompatibility:
         result.metadata must be fully JSON-serialisable (no datetime, enum,
         dataclass, or other non-serialisable types).
         """
-        from codecto.app.scan_service import ScanService
-        from codecto.core.config import CodeCTOConfig
-        from codecto.plugins.registry import PluginRegistry
+        from venruk.app.scan_service import ScanService
+        from venruk.core.config import VenrukConfig
+        from venruk.plugins.registry import PluginRegistry
 
         svc = ScanService(
             root_path=tmp_path,
-            config=CodeCTOConfig(),
+            config=VenrukConfig(),
             registry=PluginRegistry(),
         )
         result = svc.scan()
@@ -442,13 +442,13 @@ class TestBackwardCompatibility:
         The two new keys ('reachability', 'ownership') must not overwrite any
         pre-existing key that happens to share a name.
         """
-        from codecto.app.scan_service import ScanService
-        from codecto.core.config import CodeCTOConfig
-        from codecto.plugins.registry import PluginRegistry
+        from venruk.app.scan_service import ScanService
+        from venruk.core.config import VenrukConfig
+        from venruk.plugins.registry import PluginRegistry
 
         svc = ScanService(
             root_path=tmp_path,
-            config=CodeCTOConfig(),
+            config=VenrukConfig(),
             registry=PluginRegistry(),
         )
         result = svc.scan()

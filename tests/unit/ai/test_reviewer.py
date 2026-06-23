@@ -1,6 +1,6 @@
 from unittest.mock import MagicMock
-from codecto.ai.reviewer import AIReviewer
-from codecto.core.models import Finding, Severity, FindingCategory, ConfidenceLevel, Location
+from venruk.ai.reviewer import AIReviewer
+from venruk.core.models import Finding, Severity, FindingCategory, ConfidenceLevel, Location
 
 
 class TestAIReviewer:
