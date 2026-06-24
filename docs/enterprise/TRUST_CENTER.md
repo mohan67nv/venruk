@@ -7,7 +7,7 @@
 | Program | Status | Target |
 |---|---|---|
 | SOC 2 Type II | Observation period kickoff | MRP-14 |
-| Penetration test | Scheduled (scope doc MRP-12) | MRP-13 |
+| Penetration test | Scheduled — [PENTEST_SCOPE.md](./PENTEST_SCOPE.md) | MRP-13 execution |
 | GDPR / data export | SARIF + CycloneDX export live | ✅ |
 
 ## Security controls (buyer attestation)
@@ -16,7 +16,7 @@
 - Dashboard/API JWT in production mode
 - Per-tenant rate limits (RFC 9457 Problem Details)
 - Backup CronJob + DR runbook (IF IS9)
-- OIDC claims validation stub → JWKS production (MRP-12)
+- OIDC JWKS verification on staging ([OIDC_STAGING_GUIDE.md](./OIDC_STAGING_GUIDE.md))
 
 ## Data handling
 

@@ -8,7 +8,7 @@
 ```
 Tenant → SaaSControlPlane → TenantStoreRouter → IntelligenceStore (filesystem or Postgres)
          ↓
-      OIDC login (claims validation; JWKS in MRP-12)
+      OIDC login (JWKS verification — see OIDC_STAGING_GUIDE.md)
 ```
 
 ## Environment
