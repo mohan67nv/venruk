@@ -777,6 +777,21 @@ class ReachabilityReport:
     audit or explain the reachability results without re-running analysis.
     """
 
+    # ── GA-3A: guardrail observability ────────────────────────────────────────
+    limits_hit: dict[str, Any] = field(default_factory=dict)
+    """
+    GA-3A guardrail observability.  Populated ONLY when at least one safety
+    limit was reached during analysis.  Empty dict when no limits were hit,
+    so consumers can gate on ``if report.limits_hit:``.
+
+    Keys (all optional — only present when the corresponding limit was hit):
+      ``max_total_attack_paths_hit``  bool   — total path cap was reached.
+      ``max_paths_per_finding_hit``   bool   — per-finding cap was reached.
+      ``max_entrypoints_bfs_hit``     bool   — entrypoint BFS cap was applied.
+      ``entrypoints_skipped``         int    — number of entrypoints that were
+                                               dropped before BFS (≥ 0).
+    """
+
     # ── Filtered views ────────────────────────────────────────────────────────
 
     def reachable_finding_ids(self) -> list[str]:
@@ -846,6 +861,9 @@ class ReachabilityReport:
         # C5.1: only emit analysis_evidence when present
         if self.analysis_evidence is not None:
             d["analysis_evidence"] = self.analysis_evidence.to_dict()
+        # GA-3A: only emit limits_hit when non-empty (no limits hit is the normal case)
+        if self.limits_hit:
+            d["limits_hit"] = dict(self.limits_hit)
         return d
 
     @classmethod
@@ -877,6 +895,7 @@ class ReachabilityReport:
             ghost_entrypoint_ids=list(data.get("ghost_entrypoint_ids", [])),
             ambiguous_alias_ids=list(data.get("ambiguous_alias_ids", [])),
             analysis_evidence=analysis_evidence,
+            limits_hit=dict(data.get("limits_hit") or {}),
         )
 
     def is_empty(self) -> bool:
