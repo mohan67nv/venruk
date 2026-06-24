@@ -1,0 +1,7 @@
+# License allow-list for POC
+rules:
+  - id: gov-license-deny-gpl
+    match:
+      license: GPL-3.0
+    action: warn
+    message: GPL-3.0 requires legal review for distribution models.

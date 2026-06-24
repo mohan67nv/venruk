@@ -3,7 +3,9 @@ from __future__ import annotations
 
 from typing import Any
 
+from venruk.learning.ingestion import LearningIngestionService
 from venruk.platform import PlatformResult
+from venruk.platform.outcome_contracts import OutcomeEvent
 from venruk.specialists.models import SpecialistAnalysisPayload, SpecialistRecommendation
 
 
@@ -30,18 +32,20 @@ def record_recommendations_to_learning(
         return 0
 
     recorded = 0
+    ingestion = LearningIngestionService(learning_fabric)
     for rec in payload.recommendations:
-        try:
-            learning_fabric.record_outcome(
+        outcome = ingestion.ingest(
+            OutcomeEvent(
                 organization_id=organization_id,
                 recommendation_id=rec.recommendation_id,
                 recommendation_title=rec.title,
                 outcome_type="proposed",
+                source="specialist",
                 evidence=rec.evidence.explanation,
             )
+        )
+        if outcome is not None:
             recorded += 1
-        except Exception:
-            continue
     return recorded
 
 
