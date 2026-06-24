@@ -890,10 +890,30 @@ class ReachabilityAnalyzer:
         #                  soft_gap_count > 0   (candidate set may be incomplete)
         #                  any_depth_limit      (traversal truncated)
         #                  not all_visited      (no valid entrypoints explored)
+        #                  entrypoints_skipped  (GA-3A: truncated EP set — absence
+        #                                        cannot be proven for dropped EPs)
         #   UNREACHABLE — absence proven:
         #                  target not found AND zero hard gaps AND zero soft gaps
         #                  AND no depth limit AND graph was explored
+        #                  AND no entrypoints were dropped
         #
+        # GA-3A soundness guard: if any entrypoints were dropped by
+        # max_entrypoints_bfs, the analysis is incomplete.  We cannot prove
+        # that a dropped entrypoint does not reach this finding, so we must
+        # return UNKNOWN rather than UNREACHABLE.
+        if self._entrypoints_skipped > 0:
+            return (
+                ReachabilityMeta(
+                    finding_id=finding.id,
+                    status=ReachabilityStatus.UNKNOWN,
+                    confidence=ReachabilityConfidence.LOW,
+                    unresolved_call_count=hard_gap_count,
+                ),
+                [],
+                _make_diag(),
+                False,
+            )
+
         if hard_gap_count > 0:
             status = ReachabilityStatus.UNKNOWN
             conf = (
