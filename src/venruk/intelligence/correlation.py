@@ -1,4 +1,4 @@
-import uuid
+import hashlib
 from collections import defaultdict
 from typing import List
 
@@ -12,6 +12,23 @@ from venruk.core.models import (
 from venruk.utils.logger import get_logger
 
 logger = get_logger(__name__)
+
+
+def _rc_id(prefix: str, natural_key: str) -> str:
+    """
+    Return a stable 8-character hex ID for a synthetic root-cause finding.
+
+    Algorithm: sha256(prefix + ":" + natural_key)[:8]
+
+    Prefixes:
+      "rc-dep"  — dependency root cause, natural key = package name
+      "rc-hot"  — hotspot root cause,    natural key = file path
+      "rc-arch" — architectural flaw,    natural key = rule ID
+
+    Length and character set match the original uuid4()[:8] schema so that
+    consumers that assume 8-char hex IDs continue to work without change.
+    """
+    return hashlib.sha256(f"{prefix}:{natural_key}".encode()).hexdigest()[:8]
 
 
 class CorrelationEngine:
@@ -89,7 +106,7 @@ class CorrelationEngine:
     def _create_dependency_root_cause(self, dependency: str, findings: List[Finding]) -> Finding:
         highest_severity = max((f.severity for f in findings), key=lambda s: s.weight)
         return Finding(
-            id=str(uuid.uuid4())[:8],
+            id=_rc_id("rc-dep", dependency),
             title=f"Root Cause: Vulnerable Dependency '{dependency}'",
             description=f"This dependency has {len(findings)} distinct vulnerabilities. Upgrading this single package resolves all of them.",
             severity=highest_severity,
@@ -105,7 +122,7 @@ class CorrelationEngine:
     def _create_hotspot_root_cause(self, file_path: str, findings: List[Finding]) -> Finding:
         highest_severity = max((f.severity for f in findings), key=lambda s: s.weight)
         return Finding(
-            id=str(uuid.uuid4())[:8],
+            id=_rc_id("rc-hot", file_path),
             title=f"Root Cause: Code Quality Hotspot in {file_path}",
             description=f"This single file contains {len(findings)} distinct issues across multiple categories. It may be a God Object or highly coupled component requiring immediate refactoring.",
             severity=highest_severity,
@@ -122,7 +139,7 @@ class CorrelationEngine:
         highest_severity = max((f.severity for f in findings), key=lambda s: s.weight)
         sample_msg = findings[0].description
         return Finding(
-            id=str(uuid.uuid4())[:8],
+            id=_rc_id("rc-arch", rule_id),
             title=f"Root Cause: Architectural Flaw '{rule_id}'",
             description=f"Systemic issue detected. The rule '{rule_id}' triggered {len(findings)} times across the repository. This indicates a missing centralized security mechanism or lack of developer awareness.\nSample: {sample_msg}",
             severity=highest_severity,
