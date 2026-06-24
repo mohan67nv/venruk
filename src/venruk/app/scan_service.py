@@ -42,6 +42,7 @@ from __future__ import annotations
 import time
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 from venruk.core.config import VenrukConfig, load_config
 from venruk.core.git import get_repo_name
@@ -67,6 +68,134 @@ from venruk.stages.scanning import ScannerStage
 from venruk.utils.logger import get_logger
 
 logger = get_logger(__name__)
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# GA-1 — Attack Path Persistence block (pure function, no I/O)
+# ──────────────────────────────────────────────────────────────────────────────
+
+def _extract_node_locations(
+    attack_paths: list[Any],
+    graph: Any,
+) -> dict[str, dict[str, Any]]:
+    """
+    Build the ``node_locations`` map for GA-1.1.
+
+    Iterates every node ID across all persisted attack paths and queries the
+    KnowledgeGraph for ``path``, ``start_line``, and ``end_line`` properties.
+    Only nodes that have at least a ``path`` entry in the graph are included;
+    nodes absent from the graph or lacking location data are silently skipped.
+
+    Args:
+        attack_paths: enriched list of AttackPath objects.
+        graph:        KnowledgeGraph (or None when graph is unavailable).
+
+    Returns:
+        dict mapping node_id → {file_path, start_line?, end_line?}.
+        Always returns a dict (possibly empty); never raises.
+    """
+    if graph is None:
+        return {}
+
+    nx_graph = getattr(graph, "graph", None)
+    if nx_graph is None:
+        return {}
+
+    seen: set[str] = set()
+    locations: dict[str, dict[str, Any]] = {}
+
+    for ap in attack_paths:
+        for node_id in getattr(ap, "path", []):
+            if node_id in seen:
+                continue
+            seen.add(node_id)
+
+            node_data: dict[str, Any] = nx_graph.nodes.get(node_id) or {}
+            file_path = node_data.get("path")
+            if not file_path:
+                continue
+
+            entry: dict[str, Any] = {"file_path": file_path}
+            start = node_data.get("start_line")
+            end   = node_data.get("end_line")
+            entry["start_line"] = start
+            entry["end_line"]   = end
+            locations[node_id]  = entry
+
+    return locations
+
+
+def _build_attack_path_block(
+    reachability_report: Any,
+    attack_paths: Any,
+    *,
+    graph: Any = None,
+) -> dict[str, Any] | None:
+    """
+    Serialize attack-path intelligence into the ``attack_paths.v1`` metadata block.
+
+    Called AFTER RiskStage completes.  Reads context.reachability_report and
+    context.attack_paths verbatim — no recomputation, no re-scoring, no BFS.
+
+    Returns None when either argument is None (RiskStage skipped or failed),
+    so the caller can guard with ``if block is not None`` before writing the key.
+
+    GA-1.1: accepts an optional ``graph`` keyword argument.  When provided,
+    a ``node_locations`` map is added to the block, keyed by node ID and
+    containing ``file_path``, ``start_line``, and ``end_line`` sourced
+    exclusively from graph node metadata.  When ``graph`` is None the key is
+    still present as an empty dict for a consistent schema shape.
+
+    Schema (``attack_paths.v1``)
+    ----------------------------
+    {
+      "schema_version": "attack_paths.v1",
+      "entrypoints":  [ <Entrypoint.to_dict()>, … ],
+      "attack_paths": [ <AttackPath.to_dict()>, … ],
+      "finding_meta": { finding_id: <ReachabilityMeta.to_dict()>, … },
+      "stats":        { … }          ← verbatim from ReachabilityReport.stats
+    }
+
+    Design notes
+    ------------
+    - ``entrypoints`` is taken from ``reachability_report.entrypoints``, NOT
+      from the raw ``context.entrypoints``, to guarantee the block is
+      self-contained and consistent with the finding_meta verdicts.
+    - ``attack_paths`` uses the enriched list produced by AttackPathBuilder
+      (``context.attack_paths``), NOT ``reachability_report.attack_paths``
+      (which holds the raw, unenriched paths).  This ensures the persisted
+      paths carry the same ``explain`` text and ``unresolved_calls_near_path``
+      as the in-memory objects seen by the CLI.
+    - ``finding_meta`` uses ``ReachabilityMeta.to_dict()`` which already
+      contains the ``finding_id`` field — no redundant nesting.
+    - ``stats`` is the report-level aggregate dict (entrypoints, attack_paths,
+      findings_analyzed, findings_reachable, findings_unreachable,
+      findings_unknown, unresolved_calls).  Consumers that only need counts
+      can read stats without deserializing the full path list.
+
+    Backward compatibility
+    ----------------------
+    Old ScanResult objects that predate GA-1 do not have this key.  Consumers
+    should guard with ``metadata.get("attack_paths")``.  A missing block must
+    never raise; it simply indicates the data was not persisted in that scan.
+    """
+    if reachability_report is None or attack_paths is None:
+        return None
+
+    report = reachability_report
+    paths: list[Any] = attack_paths
+
+    return {
+        "schema_version": "attack_paths.v1",
+        "entrypoints": [ep.to_dict() for ep in report.entrypoints],
+        "attack_paths": [ap.to_dict() for ap in paths],
+        "finding_meta": {
+            fid: meta.to_dict()
+            for fid, meta in report.finding_meta.items()
+        },
+        "stats": dict(report.stats),
+        "node_locations": _extract_node_locations(paths, graph),
+    }
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -444,6 +573,20 @@ class ScanService:
         )
         if risk_v2_summary is not None:
             scan_metadata["risk_attribution_v2"] = risk_v2_summary
+
+        # ── GA-1: Attack path persistence ─────────────────────────────────────
+        # Serialize context.attack_paths (enriched, from AttackPathBuilder) and
+        # context.reachability_report into the attack_paths.v1 block.
+        # No recomputation — verbatim serialization of what RiskStage produced.
+        # The key is omitted entirely when reachability_report or attack_paths
+        # is None (i.e., RiskStage was skipped or failed).
+        attack_path_block = _build_attack_path_block(
+            context.reachability_report,
+            context.attack_paths,
+            graph=context.graph,
+        )
+        if attack_path_block is not None:
+            scan_metadata["attack_paths"] = attack_path_block
 
         # ── P1.4: Pipeline observability ─────────────────────────────────────
         # context.stage_diagnostics is populated by ScanPipeline.execute() with
