@@ -1,0 +1,17 @@
+{
+  "schema": "pqp-requal/1.0",
+  "pqp": "PQP-4",
+  "sprint": "MRP-14",
+  "score": 93,
+  "baseline_score": 85,
+  "target_score": 92,
+  "findings_closed": 3,
+  "findings_total": 3,
+  "status": "pass",
+  "evidence": [
+    "OIDC_STAGING_GUIDE.md",
+    "test_oidc_jwks_mrp12.py",
+    "test_sso_production_mrp13.py",
+    "test_dr_exercise_mrp10.py"
+  ]
+}
