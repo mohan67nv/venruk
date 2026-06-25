@@ -1,18 +1,30 @@
 """
-Repository Intelligence Foundation - GA-5A Platform Contract v2 / GA-5B.
+Repository Intelligence Foundation - GA-5A/5B/5C Platform Contract.
 """
 
-# Platform invariant - formally adopted in GA-5B
 PLATFORM_INVARIANT_NO_TRAVERSAL: str = (
     "No intelligence engine is allowed to perform repository traversal "
     "if the Repository Query Engine already exposes the required knowledge."
 )
 
-from venruk.intelligence.repository.capabilities import RepositoryPatternCapability
+from venruk.intelligence.repository.capabilities import (
+    RepositoryDNACapability,
+    RepositoryPatternCapability,
+)
 from venruk.intelligence.repository.capability import RepositoryCapability
 from venruk.intelligence.repository.context import (
     RepositoryIntelligenceContext,
     RepositoryIntelligenceProvider,
+)
+from venruk.intelligence.repository.dna import (
+    ArchitecturalStyleCandidate,
+    DNACharacteristic,
+    DNAConfidence,
+    DNAEvidence,
+    MaturityScore,
+    OwnershipShare,
+    RepositoryDNA,
+    RepositorySizeProfile,
 )
 from venruk.intelligence.repository.engine import RepositoryIntelligenceEngine
 from venruk.intelligence.repository.knowledge import RepositoryKnowledge
@@ -53,18 +65,35 @@ from venruk.intelligence.repository.registry import (
 
 __all__ = [
     "PLATFORM_INVARIANT_NO_TRAVERSAL",
+    # Engine
     "RepositoryIntelligenceEngine",
+    # ABC
     "RepositoryCapability",
+    # Capabilities
     "RepositoryPatternCapability",
+    "RepositoryDNACapability",
+    # Registry
     "RepositoryCapabilityRegistry",
     "CapabilityRegistry",
     "PLANNED_CAPABILITIES",
     "CapabilityAlreadyRegisteredError",
     "CapabilityNotFoundError",
+    # Knowledge + Provider + Context
     "RepositoryKnowledge",
     "RepositoryIntelligenceProvider",
     "RepositoryIntelligenceContext",
+    # DNA models (GA-5C)
+    "RepositoryDNA",
+    "DNAEvidence",
+    "DNAConfidence",
+    "DNACharacteristic",
+    "MaturityScore",
+    "RepositorySizeProfile",
+    "OwnershipShare",
+    "ArchitecturalStyleCandidate",
+    # Provenance
     "RepositoryKnowledgeSnapshot",
+    # Domain models
     "RepositoryObservation",
     "RepositoryPattern",
     "RepositoryInsight",
@@ -75,12 +104,15 @@ __all__ = [
     "RepositoryDiagnostics",
     "RepositoryMetrics",
     "RepositoryIntelligenceMetrics",
+    # Pattern models (GA-5B)
     "PatternCategory",
     "PatternSeverity",
     "PatternEvidence",
+    # Enums
     "ObservationKind",
     "InsightKind",
     "CapabilityStatus",
+    # Performance
     "PerformanceBudget",
     "ResourcePolicy",
     "BUDGET_DEVELOPER",
