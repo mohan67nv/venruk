@@ -9,6 +9,7 @@ from typing import Any
 
 from venruk.platform import (
     PlatformResult,
+    PlatformArtifact,
     PlatformMetrics,
     PlatformVersion,
     PlatformProvenance,
@@ -27,8 +28,11 @@ from venruk.intelligence.capabilities.capability_models import (
 )
 
 @dataclass(frozen=True)
-class CapabilityIdentityV2:
-    """Migrated CapabilityIdentity — uses generate_id() for all 3 identity levels."""
+class CapabilityIdentityV2(PlatformArtifact):
+    """Migrated CapabilityIdentity — uses generate_id() for all 3 identity levels.
+
+    Inherits PlatformArtifact for trust metadata propagation.
+    """
     logical_id: str = ""
     semantic_id: str = ""
     physical_id: str = ""
