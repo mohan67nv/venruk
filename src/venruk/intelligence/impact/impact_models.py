@@ -35,6 +35,17 @@ from typing import Any
 IMPACT_VERSION: str = "impact/1.0"
 
 
+# ── Change type enum ──────────────────────────────────────────────────────────
+
+class ChangeType(str, Enum):
+    """Valid change types for SimulationEngine."""
+    MODIFY = "modify"
+    REMOVE = "remove"
+    SPLIT = "split"
+    MERGE = "merge"
+    REPLACE = "replace"
+
+
 # ── Blast radius ──────────────────────────────────────────────────────────────
 
 class BlastRadiusLevel(str, Enum):
@@ -210,9 +221,13 @@ class ImpactAnalysis:
         dependency_chain: tuple[str, ...] = (),
         owner_impact: tuple[str, ...] = (),
         confidence: float = 0.0,
+        memory_version: str = "",
+        platform_api_version: str = "",
     ) -> "ImpactAnalysis":
         import datetime as dt
-        iid = f"imp.{abs(hash(entity_type + '::' + entity_id)) % 10 ** 12}"
+        import hashlib
+        # Deterministic ID using sha256 — survives Python restarts (no hash())
+        iid = f"imp.{hashlib.sha256(f'{entity_type}::{entity_id}'.encode()).hexdigest()[:16]}"
         return cls(
             impact_id=iid,
             entity_id=entity_id,
@@ -228,6 +243,8 @@ class ImpactAnalysis:
             owner_impact=owner_impact,
             risk_delta=cls._compute_risk_delta(blast_radius or BlastRadius()),
             confidence=confidence,
+            memory_version=memory_version,
+            platform_api_version=platform_api_version,
             generated_at=dt.datetime.now(dt.UTC),
         )
 
@@ -281,6 +298,9 @@ class SimulationResult:
     recommendations: tuple[str, ...] = ()
     confidence: float = 0.0
     simulation_version: str = IMPACT_VERSION
+    knowledge_version: str = ""
+    memory_version: str = ""
+    platform_api_version: str = ""
     simulated_at: datetime | None = None
     is_safe: bool = True
 
@@ -295,11 +315,18 @@ class SimulationResult:
         recommendations: tuple[str, ...] = (),
     ) -> "SimulationResult":
         import datetime as dt
-        sid = f"sim.{abs(hash(entity_id + '::' + change_type)) % 10 ** 12}"
+        import hashlib
+        sid = f"sim.{hashlib.sha256(f'{entity_id}::{change_type}'.encode()).hexdigest()[:16]}"
         risk_before = before.risk_delta if before else 0.0
         risk_after = after.risk_delta if after else 0.0
         risk_inc = round(risk_after - risk_before, 1)
-        safe = risk_inc <= 0 and (after.blast_radius.level.value == before.blast_radius.level.value if before and after else True)
+        # Safety: removing a CRITICAL entity is NOT safe
+        if change_type == "remove" and before and before.blast_radius.level.value != "none":
+            safe = False
+        else:
+            safe = risk_inc <= 0 and (after.blast_radius.level == before.blast_radius.level if before and after else True)
+        # Compute confidence from data richness, not hardcoded 0.8
+        conf = cls._compute_confidence(before, after, impacted_entities, recommendations)
         return cls(
             simulation_id=sid,
             entity_id=entity_id,
@@ -309,10 +336,35 @@ class SimulationResult:
             impacted_entities=impacted_entities,
             risk_increase=risk_inc,
             recommendations=recommendations,
-            confidence=0.8,
+            confidence=conf,
             simulated_at=dt.datetime.now(dt.UTC),
             is_safe=safe,
         )
+
+    @staticmethod
+    def _compute_confidence(
+        before: "ImpactAnalysis | None",
+        after: "ImpactAnalysis | None",
+        impacted_entities: tuple[str, ...],
+        recommendations: tuple[str, ...],
+    ) -> float:
+        """Compute confidence from available data — never hardcoded."""
+        base = 0.1
+        signals = 0
+        if before is not None:
+            signals += 1
+            if before.has_impact:
+                signals += 1
+            if before.blast_radius.score > 0:
+                signals += 1
+        if after is not None:
+            signals += 1
+        if impacted_entities:
+            signals += 1
+        if recommendations:
+            signals += 1
+        # Cap at 0.95 — no result is 100% certain
+        return min(0.95, base + signals * 0.12)
 
     @property
     def requires_attention(self) -> bool:

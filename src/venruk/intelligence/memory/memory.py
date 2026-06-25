@@ -174,6 +174,22 @@ class RepositoryMemory:
         # Try to restore from store
         self._restore_from_store()
 
+    @property
+    def graph(self) -> "PersistentSemanticGraph":
+        """
+        Public accessor for the persistent semantic graph.
+
+        Consumers that need graph traversal (e.g., ImpactEngine,
+        dependency_chain) should use this property rather than
+        accessing ``_graph`` directly.
+
+        Returns
+        -------
+        PersistentSemanticGraph — the append-only, provenance-aware
+        graph backing this RepositoryMemory instance.
+        """
+        return self._graph
+
     # ── Core write API: merge_scan ─────────────────────────────────────────────
 
     def merge_scan(

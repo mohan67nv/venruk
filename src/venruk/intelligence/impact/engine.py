@@ -65,7 +65,7 @@ class ImpactPlatform:
         Returns: affected entities, capabilities, decisions, blast radius,
         dependency chain, risk delta, owner impact.
         """
-        graph = memory._graph if memory else None
+        graph = memory.graph if memory else None
 
         if entity_type == "capability":
             return self._impact.analyze_capability(
@@ -178,7 +178,7 @@ class ImpactPlatform:
         catalog: Any = None,
     ) -> SimulationResult:
         """Simulate a change to an entity."""
-        graph = memory._graph if memory else None
+        graph = memory.graph if memory else None
         return self._simulation.simulate_change(
             entity_id, change_type,
             graph=graph, catalog=catalog, memory=memory,
@@ -204,7 +204,7 @@ class ImpactPlatform:
         memory: Any = None,
         catalog: Any = None,
     ) -> SimulationResult:
-        graph = memory._graph if memory else None
+        graph = memory.graph if memory else None
         return self._simulation.simulate_owner_change(
             entity_id, graph=graph, catalog=catalog,
             memory=memory, platform_result=platform_result,
@@ -217,7 +217,7 @@ class ImpactPlatform:
         memory: Any = None,
         catalog: Any = None,
     ) -> SimulationResult:
-        graph = memory._graph if memory else None
+        graph = memory.graph if memory else None
         return self._simulation.simulate_architecture_change(
             entity_id, graph=graph, catalog=catalog,
             memory=memory, platform_result=platform_result,

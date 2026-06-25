@@ -32,6 +32,7 @@ from venruk.intelligence.impact.impact_models import (
     IMPACT_VERSION,
     BlastRadius,
     BlastRadiusLevel,
+    ChangeType,
     ImpactAnalysis,
     SimulationResult,
 )
@@ -42,6 +43,7 @@ __all__ = [
     "ImpactAnalysis",
     "BlastRadius",
     "BlastRadiusLevel",
+    "ChangeType",
     "SimulationResult",
     "ImpactEngine",
     "SimulationEngine",
