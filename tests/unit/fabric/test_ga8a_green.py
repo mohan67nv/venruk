@@ -6,7 +6,8 @@ from datetime import datetime, UTC
 from venruk.platform import PlatformResult, PlatformScope, PlatformVersion, PlatformProvenance
 from venruk.fabric import MemoryProvider, FabricConfig
 from venruk.fabric.registry import RepositoryDescriptor, RepositoryRegistry
-from venruk.fabric.memory import OrganizationMemory, OrganizationMemorySummary
+from venruk.fabric.organization import OrganizationMemory
+from venruk.fabric import OrganizationMemorySummary
 from venruk.fabric.fabric import EngineeringIntelligenceFabric
 
 
@@ -23,7 +24,7 @@ class TestDescriptor:
 
     def test_default_status_active(self):
         d = RepositoryDescriptor(repo_id="r1", display_name="T")
-        assert d.status == "active"
+        assert d.status == "registering"  # Default is REGISTERING per lifecycle design
 
     def test_trust_metadata_present(self):
         d = RepositoryDescriptor(repo_id="r1", display_name="T")
@@ -48,7 +49,7 @@ class TestRegistry:
     def test_statistics_with_mixed_status(self):
         reg = RepositoryRegistry()
         from dataclasses import replace
-        active = RepositoryDescriptor(repo_id="r1", display_name="A")
+        active = RepositoryDescriptor(repo_id="r1", display_name="A", status="active")
         stale = RepositoryDescriptor(repo_id="r2", display_name="S", status="stale")
         reg.register(active)
         reg.register(stale)
