@@ -46,6 +46,7 @@ from __future__ import annotations
 import hashlib
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, UTC
+from enum import Enum
 from typing import Any, ClassVar
 
 
@@ -56,7 +57,38 @@ from typing import Any, ClassVar
 PLATFORM_CORE_VERSION: str = "platform-core/1.0"
 
 
-def generate_id(prefix: str, *parts: str) -> str:
+# ══════════════════════════════════════════════════════════════════════════════
+# PlatformScope — canonical scope for identity namespacing
+# ══════════════════════════════════════════════════════════════════════════════
+
+class PlatformScope(str, Enum):
+    """
+    Canonical scope for identity namespacing across organization scales.
+
+    Every entity, result, and artifact in the platform exists within a scope.
+    Within a single scope, IDs must be unique. Across scopes, the same entity
+    name may produce different IDs because the scope is part of the identity.
+
+    Generation 1 operates at REPOSITORY scope (default for backward compat).
+    Generation 2 introduces WORKSPACE and ORGANIZATION scopes for fleet-level
+    intelligence.
+
+    Values
+    ------
+    REPOSITORY:    per-repository identity (default, backward compatible)
+    WORKSPACE:     cross-repository workspace (e.g., monorepo subset)
+    ORGANIZATION:  entire engineering organization
+    ENTERPRISE:    multi-tenant enterprise deployment
+    GLOBAL:        world-unique identity (no scope boundary)
+    """
+    REPOSITORY = "repository"
+    WORKSPACE = "workspace"
+    ORGANIZATION = "organization"
+    ENTERPRISE = "enterprise"
+    GLOBAL = "global"
+
+
+def generate_id(prefix: str, *parts: str, scope: str = "") -> str:
     """Generate a deterministic, restart-safe ID.
 
     Uses SHA-256 hashing, NOT Python's built-in ``hash()`` which is
@@ -67,6 +99,13 @@ def generate_id(prefix: str, *parts: str) -> str:
     prefix: identifier prefix (e.g., "ent", "dec", "cor", "ini")
     parts:  zero or more strings that uniquely identify this entity.
             Joined with ``::`` as separator before hashing.
+    scope:  optional scope identifier for cross-repo uniqueness.
+            When empty (default), produces Generation 1 compatible IDs.
+            When set (e.g., "repo-37"), the scope is prepended to the
+            hash input, producing scope-unique IDs.
+
+            Prefer passing a PlatformScope member:
+                generate_id("ent", "AuthService", scope=PlatformScope.REPOSITORY)
 
     Returns
     -------
@@ -76,10 +115,17 @@ def generate_id(prefix: str, *parts: str) -> str:
     --------
     >>> generate_id("ent", "module", "AuthService")
     'ent.a1b2c3d4e5f6a7b8'
-    >>> generate_id("dec", "consolidation", "rule-auth")
-    'dec.9a8b7c6d5e4f3a2b'
+    >>> generate_id("ent", "module", "AuthService", scope="repo-37")
+    'ent.9a8b7c6d5e4f3a2b'
+    >>> # Backward compatible: existing calls without scope produce same IDs
+    >>> old_id = generate_id("ent", "module", "AuthService")
+    >>> new_id = generate_id("ent", "module", "AuthService", scope="")
+    >>> old_id == new_id  # True — backward compatible
     """
-    content = "::".join(parts)
+    if scope:
+        content = f"{scope}::{':'.join(parts)}"
+    else:
+        content = "::".join(parts)
     digest = hashlib.sha256(content.encode()).hexdigest()[:16]
     return f"{prefix}.{digest}"
 
