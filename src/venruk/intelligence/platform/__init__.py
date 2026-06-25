@@ -1,5 +1,5 @@
 """
-GA-7A Engineering Intelligence Platform — public API.
+GA-7D Engineering Intelligence Platform — unified public API.
 
 The single entry point for all Venruk intelligence consumers.
 
@@ -8,26 +8,29 @@ Usage
 ::
 
     from venruk.intelligence.platform import (
+        EngineeringIntelligencePlatform,
+        PlatformConfig,
+        PlatformResult,
+        PlatformSummary,
+    )
+
+    # From an IntelligenceContext:
+    platform = EngineeringIntelligencePlatform(context=ctx)
+    result = platform.analyze()
+    health = platform.repository_health()
+    caps = platform.capabilities()
+    similar = platform.similar_capabilities("cap.123")
+    results = platform.search("authentication")
+    summary = platform.summary()
+
+    # Backward-compatible GA-7A orchestrator access:
+    from venruk.intelligence.platform import (
         EngineeringIntelligenceOrchestrator,
         OrchestratorConfig,
         OrchestratorProvider,
     )
-
-    # From a pre-loaded IntelligenceContext:
-    orchestrator = EngineeringIntelligenceOrchestrator(
-        context=intelligence_context,
-        config=OrchestratorConfig(),
-    )
-
-    # Or via the convenience provider:
-    provider = OrchestratorProvider()
-    orchestrator = provider.from_context(intelligence_context)
-
-    # Lazy API — engines run only when first accessed:
-    dna     = orchestrator.repository_dna()
-    summary = orchestrator.summary()
-    print(summary.health_score_str)
 """
+# GA-7A (existing, backward-compatible)
 from venruk.intelligence.platform.diagnostics import EngineStatus, OrchestratorDiagnostics
 from venruk.intelligence.platform.metrics import OrchestratorMetrics
 from venruk.intelligence.platform.models import (
@@ -40,22 +43,32 @@ from venruk.intelligence.platform.models import (
 from venruk.intelligence.platform.orchestrator import EngineeringIntelligenceOrchestrator
 from venruk.intelligence.platform.provider import OrchestratorProvider
 
+# GA-7D (new unified platform API)
+from venruk.intelligence.platform.platform import EngineeringIntelligencePlatform
+from venruk.intelligence.platform.platform_models import (
+    PLATFORM_API_VERSION,
+    PlatformConfig,
+    PlatformResult,
+    PlatformSummary,
+)
+
 __all__ = [
-    # Version
+    # Versions
     "PLATFORM_VERSION",
     "ORCHESTRATOR_ENGINE_VERSION",
-    # Core orchestrator
+    "PLATFORM_API_VERSION",
+    # GA-7D: Unified platform (canonical entry point)
+    "EngineeringIntelligencePlatform",
+    "PlatformConfig",
+    "PlatformResult",
+    "PlatformSummary",
+    # GA-7A: Orchestrator (backward-compatible)
     "EngineeringIntelligenceOrchestrator",
-    # Config
     "OrchestratorConfig",
     "PlatformVersions",
-    # Summary
     "IntelligenceSummary",
-    # Metrics
     "OrchestratorMetrics",
-    # Diagnostics
     "OrchestratorDiagnostics",
     "EngineStatus",
-    # Provider
     "OrchestratorProvider",
 ]
