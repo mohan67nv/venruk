@@ -21,6 +21,10 @@ from venruk.intelligence.correlation.migration import (
     CorrelationV2, RootCauseV2, EngineeringInitiativeV2,
     EvolutionSnapshotV2, EvolutionMetricsV2,
 )
+from venruk.intelligence.capabilities.migration import (
+    RepositoryCapabilityV2, CapabilityIdentityV2,
+    ExplainabilityRecordV2, MemorySummaryV2,
+)
 from venruk.intelligence.reasoning.models import DecisionType, DecisionPriority
 from venruk.intelligence.correlation.models import CorrelationType
 
@@ -43,6 +47,9 @@ ALL_RESULTS = [
     lambda: RootCauseV2.build("T", "D"),
     lambda: EngineeringInitiativeV2.build("T", "D", "high"),
     lambda: EvolutionSnapshotV2.build("scan-1"),
+    lambda: RepositoryCapabilityV2.build("AuthService", category="security"),
+    lambda: ExplainabilityRecordV2.build("obj-1", "finding", "Test"),
+    lambda: MemorySummaryV2.build("repo-1", entities=10, edges=5, scans=2),
 ]
 
 ALL_METRICS = [
@@ -152,6 +159,9 @@ class TestTrustConsistency:
             "RootCauseV2": "correlation",
             "EngineeringInitiativeV2": "correlation",
             "EvolutionSnapshotV2": "evolution",
+            "RepositoryCapabilityV2": "capabilities",
+            "ExplainabilityRecordV2": "explainability",
+            "MemorySummaryV2": "memory-summary",
         }
         for factory in ALL_RESULTS:
             obj = factory()
@@ -190,3 +200,44 @@ class TestEvolutionMigration:
         assert m.peak_memory_bytes == 8192
         assert m.cache_hits == 100
         assert m.snapshots_analyzed == 10
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# Remaining engines — Capabilities, Explainability, Memory, Platform
+# ══════════════════════════════════════════════════════════════════════════════
+
+class TestCapabilitiesMigration:
+    def test_capability_inherits_platform_result(self):
+        cap = RepositoryCapabilityV2.build("Auth", category="security")
+        assert isinstance(cap, PlatformResult)
+
+    def test_capability_deterministic_id(self):
+        c1 = RepositoryCapabilityV2.build("Auth")
+        c2 = RepositoryCapabilityV2.build("Auth")
+        assert c1.identity == c2.identity
+
+    def test_capability_backward_alias(self):
+        cap = RepositoryCapabilityV2.build("Auth")
+        assert cap.capability_id == cap.identity
+
+
+class TestExplainabilityMigration:
+    def test_explain_inherits_platform_result(self):
+        exp = ExplainabilityRecordV2.build("obj-1", "finding", "Test")
+        assert isinstance(exp, PlatformResult)
+
+    def test_explain_has_version(self):
+        exp = ExplainabilityRecordV2.build("obj-1", "finding")
+        assert isinstance(exp.version, PlatformVersion)
+        assert exp.version.engine_version == "explainability/1.0"
+
+    def test_explain_has_confidence(self):
+        exp = ExplainabilityRecordV2.build("obj-1", "finding")
+        assert isinstance(exp.confidence, PlatformConfidence)
+
+
+class TestMemoryMigration:
+    def test_memory_inherits_platform_result(self):
+        mem = MemorySummaryV2.build("repo-1", entities=10, edges=5, scans=2)
+        assert isinstance(mem, PlatformResult)
+        assert mem.identity.startswith("mem.")
