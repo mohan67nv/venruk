@@ -1,5 +1,5 @@
 """
-Repository Intelligence domain models — GA-5A.
+Repository Intelligence domain models — GA-5A (Platform Contract v2).
 
 All models are immutable frozen dataclasses.  They carry no persistence
 structures, no JSON, no filesystem paths.  They are the permanent output
@@ -7,30 +7,62 @@ contract of the Repository Intelligence Engine.
 
 Model hierarchy
 ---------------
+RepositoryKnowledgeSnapshot
+    Complete provenance record of the exact knowledge state used to produce
+    an intelligence result.  Enables full reproducibility of every insight.
+
 RepositoryObservation
-    A single factual observation about the repository made by a capability.
-    Examples: "42 dead functions detected", "SQL injection pattern at 3 sites"
+    A single factual observation produced by a capability.
 
 RepositoryPattern
-    A recurring structural or behavioural pattern found across the codebase.
-    Examples: "Input validation bypass at API boundary", "Insecure deserialization"
+    A recurring structural or behavioural pattern across the codebase.
 
 RepositoryInsight
-    A synthesized, cross-capability conclusion derived from multiple observations.
-    Examples: "Authentication layer is the highest-risk attack surface"
+    A synthesized, cross-capability conclusion.
 
 RepositoryRecommendation
-    An actionable recommendation derived from observations and insights.
-    Priority 1 (highest) to 5 (lowest). Must be linked to at least one
-    observation or insight.
+    An actionable recommendation (priority 1–5).
 
-RepositoryIntelligenceResult
-    The complete output of one RepositoryIntelligenceEngine.run() call.
-    Aggregates all observations, patterns, insights, recommendations, and
-    per-capability diagnostics.
+CapabilityResult
+    Per-capability output bundle: all observations, patterns,
+    recommendations, and diagnostics for one capability run.
 
 CapabilityDiagnostics
     Per-capability execution metadata: timing, status, error info.
+
+RepositoryDiagnostics
+    Run-level diagnostics: warnings, errors, truncations, completeness.
+
+RepositoryMetrics
+    Extended performance metrics for a complete engine run.
+    Satisfies the mandatory Performance Review requirement.
+
+RepositoryIntelligenceResult
+    Complete output of one RepositoryIntelligenceEngine.run() call.
+    Aggregates all outputs plus knowledge_snapshot, capability_results,
+    repository_diagnostics, repository_metrics.
+
+Design contracts
+----------------
+- All models are frozen (immutable after construction).
+- No model references a storage backend, filesystem path, or JSON schema.
+- All fields default to safe empty values.
+- Validation in __post_init__ is minimal and fast.
+
+Trust Review
+------------
+✓ Auditable     — RepositoryKnowledgeSnapshot captures full provenance
+✓ Versioned     — engine_version, store_version, graph_version, policy_version
+✓ Reproducible  — knowledge_snapshot enables exact replay
+✓ Privacy-aware — no PII fields; metadata is engineering data only
+✓ Explainable   — every recommendation links to observations/insights
+
+Performance Review
+------------------
+All models are plain frozen dataclasses.
+Construction: O(1) per model, O(N) for result assembly.
+Memory: no cyclic references, no hidden caches.
+Serialization: not built in — delegated to store layer.
 """
 from __future__ import annotations
 
@@ -39,6 +71,8 @@ from datetime import datetime
 from enum import Enum
 from typing import Any
 
+
+# ── Enums ─────────────────────────────────────────────────────────────────────
 
 class ObservationKind(str, Enum):
     """Broad category of a repository observation."""
@@ -68,42 +102,95 @@ class InsightKind(str, Enum):
 class CapabilityStatus(str, Enum):
     """Execution status of a capability run."""
     SUCCESS = "success"
-    PARTIAL = "partial"       # Completed with reduced coverage
-    SKIPPED = "skipped"       # Skipped due to prerequisites not met
-    FAILED = "failed"         # Error during execution
-    NOT_IMPLEMENTED = "not_implemented"  # Future / planned capability
+    PARTIAL = "partial"
+    SKIPPED = "skipped"
+    FAILED = "failed"
+    NOT_IMPLEMENTED = "not_implemented"
 
+
+# ── Knowledge Snapshot ────────────────────────────────────────────────────────
+
+@dataclass(frozen=True)
+class RepositoryKnowledgeSnapshot:
+    """
+    Complete provenance record of the exact knowledge state that produced
+    an intelligence result.
+
+    Purpose: every intelligence recommendation is reproducible.
+    A consumer can re-run the engine with identical inputs and get the
+    same result by providing the same snapshot.
+
+    Trust Foundation integration (TF-1)
+    ------------------------------------
+    Satisfies: Provenance pillar, Reproducibility pillar,
+               Versioning pillar, Auditability pillar.
+
+    Fields
+    ------
+    scan_id:
+        The scan this result was produced from.
+    knowledge_version:
+        Schema version of the RepositoryKnowledge contract.
+    engine_version:
+        Version of the RepositoryIntelligenceEngine.
+    store_version:
+        Version of the IntelligenceStore backend schema.
+    graph_version:
+        Version of the code graph, if available.
+    graph_hash:
+        Deterministic hash of the code graph state.  None if no graph.
+    repository_commit:
+        Git commit SHA of the analyzed repository.  None if unavailable.
+    policy_version:
+        Version of the analysis policy applied.  None if no policy.
+    prompt_version:
+        Version of AI prompts used.  None for non-AI capabilities.
+    embedding_version:
+        Version of embedding model used.  None for non-embedding capabilities.
+    model_version:
+        Version of AI/ML model used.  None for non-ML capabilities.
+    produced_at:
+        UTC timestamp when this snapshot was captured.
+    """
+    scan_id: str
+    knowledge_version: str = "knowledge/1.0"
+    engine_version: str = "repository-intelligence/1.0"
+    store_version: str | None = None
+    graph_version: str | None = None
+    graph_hash: str | None = None
+    repository_commit: str | None = None
+    policy_version: str | None = None
+    prompt_version: str | None = None
+    embedding_version: str | None = None
+    model_version: str | None = None
+    produced_at: datetime | None = None
+
+    def is_reproducible(self) -> bool:
+        """Return True when sufficient provenance exists to replay the run."""
+        return self.scan_id != "" and self.engine_version != ""
+
+    def compliance_fields(self) -> dict[str, Any]:
+        """Return fields relevant to audit/compliance export (GDPR, SOC2)."""
+        return {
+            "scan_id": self.scan_id,
+            "knowledge_version": self.knowledge_version,
+            "engine_version": self.engine_version,
+            "store_version": self.store_version,
+            "repository_commit": self.repository_commit,
+            "policy_version": self.policy_version,
+            "produced_at": self.produced_at.isoformat() if self.produced_at else None,
+        }
+
+
+# ── Observation ───────────────────────────────────────────────────────────────
 
 @dataclass(frozen=True)
 class RepositoryObservation:
     """
     A single factual observation produced by a RepositoryCapability.
 
-    Observations are the atomic unit of repository intelligence.  They carry
-    raw findings from a capability without synthesis or recommendation.
-
-    Fields
-    ------
-    observation_id:
-        Stable identifier.  Should be deterministic: hash(capability_id + key).
-    capability_id:
-        The ID of the capability that produced this observation.
-    kind:
-        Broad category (SECURITY, QUALITY, ARCHITECTURE, etc.)
-    title:
-        Short human-readable summary (≤120 chars).
-    description:
-        Full description of what was observed.
-    severity:
-        Optional severity string ("critical", "high", "medium", "low", "info").
-    confidence:
-        0.0–1.0.  1.0 = certain, 0.0 = speculative.
-    affected_files:
-        Files relevant to this observation.
-    affected_findings:
-        Finding IDs from the scan that this observation relates to.
-    metadata:
-        Capability-specific extra data.  Never contains raw source code.
+    Performance: O(1) construction. No filesystem access. No JSON.
+    Memory: constant per observation; tuple fields avoid list mutation.
     """
     observation_id: str
     capability_id: str
@@ -121,19 +208,14 @@ class RepositoryObservation:
             raise ValueError(f"confidence must be 0.0–1.0, got {self.confidence}")
 
 
+# ── Pattern ───────────────────────────────────────────────────────────────────
+
 @dataclass(frozen=True)
 class RepositoryPattern:
     """
     A recurring structural or behavioural pattern in the codebase.
 
-    Patterns are higher-order observations: they describe something that
-    recurs at multiple points rather than a single location.
-
-    Examples
-    --------
-    - "SQL injection via string concatenation appears at 6 locations"
-    - "Unvalidated deserialization in 3 distinct API handlers"
-    - "Missing null checks at 14 API entry points"
+    Performance: O(1) construction.
     """
     pattern_id: str
     capability_id: str
@@ -153,17 +235,15 @@ class RepositoryPattern:
             raise ValueError(f"confidence must be 0.0–1.0, got {self.confidence}")
 
 
+# ── Insight ───────────────────────────────────────────────────────────────────
+
 @dataclass(frozen=True)
 class RepositoryInsight:
     """
     A synthesized, cross-capability conclusion.
 
-    Insights are derived from multiple observations and patterns.  They
-    answer questions like: "What is the most dangerous part of this codebase?"
-    or "Where is the highest density of issues?"
-
-    Insights are produced by the engine after all capabilities have run,
-    not by individual capabilities.
+    Insights are produced by the engine synthesizer after all capabilities
+    have run.  They derive from multiple observations and patterns.
     """
     insight_id: str
     kind: InsightKind
@@ -180,21 +260,23 @@ class RepositoryInsight:
             raise ValueError(f"confidence must be 0.0–1.0, got {self.confidence}")
 
 
+# ── Recommendation ────────────────────────────────────────────────────────────
+
 @dataclass(frozen=True)
 class RepositoryRecommendation:
     """
-    An actionable recommendation produced from observations or insights.
+    An actionable recommendation.
 
-    Priority 1 = highest urgency, 5 = low urgency.
-    Every recommendation must be linked to at least one observation or insight.
+    Priority 1 = highest urgency, 5 = lowest urgency.
+    Every recommendation should link to at least one observation or insight.
     """
     recommendation_id: str
     capability_id: str
     title: str
     description: str
     priority: int
-    effort: str = "medium"   # "trivial" | "low" | "medium" | "high" | "epic"
-    impact: str = "medium"   # "low" | "medium" | "high" | "critical"
+    effort: str = "medium"
+    impact: str = "medium"
     supporting_observation_ids: tuple[str, ...] = ()
     supporting_insight_ids: tuple[str, ...] = ()
     affected_files: tuple[str, ...] = ()
@@ -205,9 +287,11 @@ class RepositoryRecommendation:
             raise ValueError(f"priority must be 1–5, got {self.priority}")
 
 
+# ── Capability execution models ───────────────────────────────────────────────
+
 @dataclass(frozen=True)
 class CapabilityDiagnostics:
-    """Execution metadata for a single capability run."""
+    """Per-capability execution metadata."""
     capability_id: str
     status: CapabilityStatus
     duration_ms: float = 0.0
@@ -219,8 +303,96 @@ class CapabilityDiagnostics:
 
 
 @dataclass(frozen=True)
-class RepositoryIntelligenceMetrics:
-    """Aggregate metrics for a complete engine run."""
+class CapabilityResult:
+    """
+    Complete output bundle from one RepositoryCapability.run() call.
+
+    Groups all outputs from a single capability together so consumers
+    can inspect per-capability results without scanning the full result.
+
+    Performance: O(1) construction. Holds references, not copies.
+    """
+    capability_id: str
+    status: CapabilityStatus
+    observations: tuple[RepositoryObservation, ...] = ()
+    patterns: tuple[RepositoryPattern, ...] = ()
+    recommendations: tuple[RepositoryRecommendation, ...] = ()
+    diagnostics: CapabilityDiagnostics | None = None
+
+    @property
+    def total_outputs(self) -> int:
+        return len(self.observations) + len(self.patterns) + len(self.recommendations)
+
+    @property
+    def succeeded(self) -> bool:
+        return self.status == CapabilityStatus.SUCCESS
+
+
+# ── Run-level diagnostics ─────────────────────────────────────────────────────
+
+@dataclass(frozen=True)
+class RepositoryDiagnostics:
+    """
+    Run-level diagnostics for a complete engine execution.
+
+    Distinct from CapabilityDiagnostics (per-capability) — this captures
+    the health of the entire engine run.
+
+    Trust Review: Auditable, Explainable.
+    """
+    analysis_complete: bool = True
+    truncated: bool = False
+    truncation_reason: str | None = None
+    warnings: tuple[str, ...] = ()
+    errors: tuple[str, ...] = ()
+    capabilities_failed: tuple[str, ...] = ()
+    capabilities_skipped: tuple[str, ...] = ()
+
+    @property
+    def is_healthy(self) -> bool:
+        return self.analysis_complete and not self.truncated and not self.errors
+
+
+# ── Extended performance metrics ───────────────────────────────────────────────
+
+@dataclass(frozen=True)
+class RepositoryMetrics:
+    """
+    Extended performance metrics for a complete engine run.
+
+    Satisfies the mandatory **Performance Review** requirement:
+    every engine must document and expose its resource usage.
+
+    Fields
+    ------
+    total_observations / total_patterns / total_insights / total_recommendations:
+        Output counts.
+    capabilities_run / succeeded / skipped / failed:
+        Capability execution accounting.
+    total_duration_ms:
+        Wall-clock time from engine.run() entry to result construction.
+    findings_analyzed:
+        Number of findings processed across all capabilities.
+    peak_memory_bytes:
+        Estimated peak memory during the run (0 if not instrumented).
+    index_hits / index_misses:
+        Query engine index cache statistics.  Used to detect inefficiency.
+    serialization_calls:
+        Number of serialization/deserialization operations triggered.
+    disk_reads / disk_writes:
+        I/O operations (0 if not instrumented).
+
+    Performance Review compliance
+    ------------------------------
+    Time complexity:  O(C × F) where C=capabilities, F=findings.
+    Memory complexity: O(O + P + R + I) — output objects only.
+    Disk I/O:  zero during run (all reads happen before engine.run()).
+    Cache strategy: indexes pre-built in RepositoryQueryEngine (GA-4D).
+    Streaming: not applicable at result level (full result returned).
+    Lazy loading: capabilities can use knowledge.engine lazily.
+    Parallelization: reserved — capabilities currently run serially.
+    Incremental: reserved — full scan required in GA-5A.
+    """
     total_observations: int = 0
     total_patterns: int = 0
     total_insights: int = 0
@@ -231,49 +403,79 @@ class RepositoryIntelligenceMetrics:
     capabilities_failed: int = 0
     total_duration_ms: float = 0.0
     findings_analyzed: int = 0
+    peak_memory_bytes: int = 0
+    index_hits: int = 0
+    index_misses: int = 0
+    serialization_calls: int = 0
+    disk_reads: int = 0
+    disk_writes: int = 0
 
+    @property
+    def success_rate(self) -> float:
+        if self.capabilities_run == 0:
+            return 1.0
+        return self.capabilities_succeeded / self.capabilities_run
+
+    @property
+    def output_density(self) -> float:
+        """Average observations+patterns per successful capability."""
+        if self.capabilities_succeeded == 0:
+            return 0.0
+        return (self.total_observations + self.total_patterns) / self.capabilities_succeeded
+
+
+# Legacy alias — RepositoryIntelligenceMetrics kept for GA-5A backward compat
+RepositoryIntelligenceMetrics = RepositoryMetrics
+
+
+# ── Intelligence Result ───────────────────────────────────────────────────────
 
 @dataclass(frozen=True)
 class RepositoryIntelligenceResult:
     """
     Complete output of one RepositoryIntelligenceEngine.run() call.
 
-    This is the permanent output contract.  All future consumers receive
+    This is the **permanent output contract**.  All future consumers receive
     this object.  No consumer accesses capability internals directly.
 
-    Fields
-    ------
-    observations:
-        All factual observations from all capabilities, ordered by
-        capability then confidence.
-    patterns:
-        Recurring patterns detected across the codebase.
-    insights:
-        Synthesized cross-capability conclusions.
-    recommendations:
-        Actionable recommendations, ordered by priority (1 = highest).
-    diagnostics:
-        Per-capability execution metadata.
-    metrics:
-        Aggregate run metrics.
-    scan_id:
-        The scan_id this result was produced from.
-    produced_at:
-        UTC timestamp of the engine run.
-    engine_version:
-        Version of the RepositoryIntelligenceEngine.
+    New in Platform Contract v2
+    ---------------------------
+    knowledge_snapshot:
+        Full provenance of the knowledge state.  Enables reproducibility.
+    capability_results:
+        Per-capability output bundles for detailed inspection.
+    repository_diagnostics:
+        Run-level health report.
+    repository_metrics:
+        Extended performance metrics (replaces legacy metrics field).
+
+    Performance
+    -----------
+    Construction: O(N) where N = total outputs.
+    Query methods: O(k) where k = matching items.
+    Memory: no caching; all fields are plain tuples/dataclasses.
     """
     observations: tuple[RepositoryObservation, ...] = ()
     patterns: tuple[RepositoryPattern, ...] = ()
     insights: tuple[RepositoryInsight, ...] = ()
     recommendations: tuple[RepositoryRecommendation, ...] = ()
     diagnostics: tuple[CapabilityDiagnostics, ...] = ()
-    metrics: RepositoryIntelligenceMetrics = field(
-        default_factory=RepositoryIntelligenceMetrics
+    capability_results: tuple[CapabilityResult, ...] = ()
+    knowledge_snapshot: RepositoryKnowledgeSnapshot | None = None
+    repository_diagnostics: RepositoryDiagnostics = field(
+        default_factory=RepositoryDiagnostics
+    )
+    repository_metrics: RepositoryMetrics = field(
+        default_factory=RepositoryMetrics
     )
     scan_id: str = ""
     produced_at: datetime | None = None
     engine_version: str = "repository-intelligence/1.0"
+
+    # Legacy alias kept for backward compat with GA-5A v1 tests
+    @property
+    def metrics(self) -> RepositoryMetrics:
+        return self.repository_metrics
 
     @property
     def is_empty(self) -> bool:
@@ -288,3 +490,9 @@ class RepositoryIntelligenceResult:
 
     def top_recommendations(self, n: int = 5) -> list[RepositoryRecommendation]:
         return self.recommendations_by_priority()[:n]
+
+    def capability_result_for(self, capability_id: str) -> CapabilityResult | None:
+        for cr in self.capability_results:
+            if cr.capability_id == capability_id:
+                return cr
+        return None

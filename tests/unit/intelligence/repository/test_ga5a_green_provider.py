@@ -8,7 +8,7 @@ from venruk.intelligence.repository.context import (
     RepositoryIntelligenceProvider,
 )
 from venruk.intelligence.repository.models import (
-    RepositoryIntelligenceResult, RepositoryIntelligenceMetrics,
+    RepositoryIntelligenceResult, RepositoryMetrics,
 )
 from venruk.intelligence.repository.registry import CapabilityRegistry
 
@@ -27,9 +27,10 @@ def _fake_intel_context(scan_id="scan-test"):
 
 
 def _empty_result(scan_id="scan-test"):
+    from venruk.intelligence.repository.models import RepositoryMetrics
     return RepositoryIntelligenceResult(
         scan_id=scan_id,
-        metrics=RepositoryIntelligenceMetrics(capabilities_run=0),
+        repository_metrics=RepositoryMetrics(capabilities_run=0),
     )
 
 
