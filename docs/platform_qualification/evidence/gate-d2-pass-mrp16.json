@@ -1,0 +1,20 @@
+{
+  "schema": "gate-d2/1.0",
+  "sprint": "MRP-16",
+  "phase6_gates": "7/7",
+  "finding_ledger": {
+    "passed": true,
+    "total_tracked": 182,
+    "closed": 181,
+    "superseded": 1,
+    "open": 0,
+    "detail": "181/181 closed + 1 superseded"
+  },
+  "passed": true,
+  "gate_d1_pass": true,
+  "phase6_gates_pass": true,
+  "workspace_service_live": true,
+  "observability_deployed": true,
+  "authorization_doc": true,
+  "detail": "GATE-D2 Phase 6 GO"
+}
