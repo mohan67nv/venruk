@@ -64,6 +64,11 @@ tests/unit/platform/test_packaging_mrp12.py
 tests/unit/platform/test_scaffold_smoke_mrp12.py
 tests/unit/integrations/test_runtime_correlator_negative_mrp12.py
 tests/unit/workflow/test_publish_registry_reset_mrp12.py
+tests/unit/saas/test_sso_production_mrp13.py
+tests/unit/platform/test_phase6_gates_mrp13.py
+tests/unit/platform/test_pilot_metrics_mrp13.py
+tests/unit/platform/test_pentest_evidence_mrp13.py
+tests/unit/integrations/test_finding_export_mrp13.py
 tests/unit/workflow/test_publish_rate_limit.py
 tests/unit/platform/test_snapshot_integrity_green.py
 tests/unit/platform/test_face_cache_telemetry_green.py

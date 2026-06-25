@@ -84,7 +84,8 @@ Reachability strict-mode CI failure was a **config gap** (GA-3A caps), fixed via
 |---|---|
 | MRP-11 | ✅ Fleet 100, API rate limits, SaaS+LLM gov, trust/pricing, IDE/MCP |
 | MRP-12 | ✅ Fleet 1000, OIDC JWKS, IS12 security, GATE-C1 docs |
-| MRP-13 (current) | Pen test exec, pilot metrics, SSO production, sign-off waves |
+| MRP-13 | ✅ SSO production, pen test exec, pilot metrics, Phase 6 gates |
+| MRP-14 (current) | SOC 2 progress, PQP 1–5 re-run, AS12 clearance |
 
 **Bottom line:** Venruk is architecturally ambitious and technically real — a **credible challenger in unified intelligence**, not yet a replacement for Snyk/CodeQL/Sonar in their home lanes.
 
@@ -203,7 +204,8 @@ Not yet the default experience; tier-gated behind **Experience Layer**:
 | MRP-07–09 | Store, cache, jobs, DR | ✅ Shipped |
 | MRP-10–11 | API scale, SaaS start, fleet 100, trust/pricing | ✅ MRP-11 shipped |
 | MRP-12 | Fleet 1000, OIDC JWKS, GATE-C1 | ✅ Shipped |
-| MRP-13 | Pen test exec, pilot metrics, SSO production | 🔜 Next |
+| MRP-13 | SSO production, pen test, pilot metrics, Phase 6 gates | ✅ Shipped |
+| MRP-14 | SOC 2, PQP 1–5 re-run, AS12 clearance | 🔜 Next |
 | MRP-13–16 | Full re-qual, scorecard ≥85 | 🔜 Sign-off waves |
 
 **Mega plan honesty (MASTER_VENRUK_NEXTGEN_PLAN):** Adaptive / 2031 rated ★★☆☆☆ vision at Face RC, ★★★★★ target at Part 3 — the **spine is built**; the **adaptive memory experience** is the next multi-sprint lift, not a rewrite.

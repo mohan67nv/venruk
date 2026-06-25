@@ -41,3 +41,9 @@ jobs:
           scan-ref: .
           severity: CRITICAL,HIGH
           exit-code: 0
+
+      - name: Bandit security scan (P7-S1 / MRP-13)
+        run: |
+          uv pip install bandit -q
+          uv run bandit -r src/venruk -f json -q -o /tmp/bandit.json || test $? -eq 1
+          echo "Bandit scan complete (see /tmp/bandit.json)"

@@ -85,6 +85,30 @@ class SaaSControlPlane:
     def get_sso_session(self, subject: str) -> SSOSession | None:
         return self._sso_sessions.get(subject)
 
+    def logout_sso(self, subject: str) -> bool:
+        """Invalidate SSO session (P4-S2 session management)."""
+        session = self._sso_sessions.pop(subject, None)
+        if session is None:
+            return False
+        if self._persistence is not None:
+            self._persistence.delete_sso_session(subject)
+        return True
+
+    def assert_sso_ready_for_profile(self, profile: str, *, tenant_id: str | None = None) -> None:
+        """Ensure tenant SSO is configured when Organization+ enforcement is on."""
+        from venruk.trust.sso_policy import SSOEnforcementError, assert_sso_configured, sso_enforcement_enabled
+
+        if not sso_enforcement_enabled():
+            return
+        tid = tenant_id
+        if not tid:
+            keys = list(self._tenants.keys())
+            if not keys:
+                raise SSOEnforcementError("No tenant provisioned for SSO enforcement")
+            tid = keys[0]
+        tenant = self._require(tid)
+        assert_sso_configured(tenant_sso_configured=tenant.sso_configured, profile=profile)
+
     def provision(
         self,
         tenant_id: str,
