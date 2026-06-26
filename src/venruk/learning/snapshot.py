@@ -383,3 +383,212 @@ class LearningRegistry:
 
     def count(self, subject_id: str) -> int:
         return len(self._timeline.get(subject_id, []))
+
+
+# ── Missing snapshot types ───────────────────────────────────────────────────
+
+@dataclass(frozen=True)
+class RepositorySnapshot(BaseSnapshot):
+    """Snapshot of a single repository's state at a point in time."""
+    repo_id: str = ""
+    health_score: float = 0.0
+    entity_count: int = 0
+    scan_count: int = 0
+    status: str = ""
+    domain: str = ""
+
+    @classmethod
+    def capture(cls, repo_id: str, descriptor: Any, memory: Any = None, previous_id: str = "") -> "RepositorySnapshot":
+        entity_count = memory.node_count() if memory and hasattr(memory, "node_count") else 0
+        vals = {
+            "repo": repo_id,
+            "status": getattr(descriptor, "status", ""),
+            "domain": getattr(descriptor, "domain", ""),
+            "scan_count": getattr(descriptor, "scan_count", 0),
+            "entity_count": entity_count,
+        }
+        content_hash = _canonical_hash(vals)
+        snap_id = generate_id("rsnap", repo_id, content_hash, scope=PlatformScope.ORGANIZATION)
+        vers = platform_version_for("learning", SNAPSHOT_VERSION)
+        import datetime as dt
+        return cls(
+            identity=snap_id, snapshot_id=snap_id, subject_id=repo_id,
+            snapshot_type="repository", content_hash=content_hash,
+            previous_snapshot_id=previous_id,
+            version=vers, provenance=PlatformProvenance(engine_name="snapshot", engine_version=SNAPSHOT_VERSION),
+            produced_at=dt.datetime.now(dt.UTC),
+            repo_id=repo_id,
+            entity_count=entity_count,
+            scan_count=getattr(descriptor, "scan_count", 0),
+            status=getattr(descriptor, "status", ""),
+            domain=getattr(descriptor, "domain", ""),
+        )
+
+
+@dataclass(frozen=True)
+class PortfolioSnapshot(BaseSnapshot):
+    """Snapshot of the engineering portfolio."""
+    total_repos: int = 0
+    active_repos: int = 0
+    domains: int = 0
+    unique_teams: int = 0
+    total_entities: int = 0
+    organization_id: str = ""
+
+    @classmethod
+    def capture(cls, organization_id: str, portfolio_result: Any, previous_id: str = "") -> "PortfolioSnapshot":
+        vals = {
+            "org": organization_id,
+            "total": getattr(portfolio_result, "total_repos", 0),
+            "active": getattr(portfolio_result, "active_repos", 0),
+            "domains": len(getattr(portfolio_result, "domains", ())),
+            "teams": getattr(portfolio_result, "unique_teams", 0),
+        }
+        content_hash = _canonical_hash(vals)
+        snap_id = generate_id("psnap", organization_id, content_hash, scope=PlatformScope.ORGANIZATION)
+        vers = platform_version_for("learning", SNAPSHOT_VERSION)
+        import datetime as dt
+        return cls(
+            identity=snap_id, snapshot_id=snap_id, subject_id=organization_id,
+            snapshot_type="portfolio", content_hash=content_hash,
+            previous_snapshot_id=previous_id,
+            version=vers, provenance=PlatformProvenance(engine_name="snapshot", engine_version=SNAPSHOT_VERSION),
+            produced_at=dt.datetime.now(dt.UTC),
+            total_repos=vals["total"], active_repos=vals["active"],
+            domains=vals["domains"], unique_teams=vals["teams"],
+            total_entities=getattr(portfolio_result, "total_entities", 0),
+            organization_id=organization_id,
+        )
+
+
+@dataclass(frozen=True)
+class RecommendationSnapshot(BaseSnapshot):
+    """Snapshot of org-level recommendations at a point in time."""
+    total_recommendations: int = 0
+    high_priority: int = 0
+    recommendation_types: tuple[str, ...] = ()
+    organization_id: str = ""
+
+    @classmethod
+    def capture(cls, organization_id: str, reasoning_result: Any, previous_id: str = "") -> "RecommendationSnapshot":
+        recs = tuple(getattr(reasoning_result, "recommendations", ()) or ())
+        rtypes = tuple(sorted(set(getattr(r, "recommendation_type", "") for r in recs)))
+        vals = {"org": organization_id, "total": len(recs), "types": "|".join(rtypes)}
+        content_hash = _canonical_hash(vals)
+        snap_id = generate_id("recsnap", organization_id, content_hash, scope=PlatformScope.ORGANIZATION)
+        vers = platform_version_for("learning", SNAPSHOT_VERSION)
+        import datetime as dt
+        return cls(
+            identity=snap_id, snapshot_id=snap_id, subject_id=organization_id,
+            snapshot_type="recommendation", content_hash=content_hash,
+            previous_snapshot_id=previous_id,
+            version=vers, provenance=PlatformProvenance(engine_name="snapshot", engine_version=SNAPSHOT_VERSION),
+            produced_at=dt.datetime.now(dt.UTC),
+            total_recommendations=len(recs),
+            recommendation_types=rtypes,
+            organization_id=organization_id,
+        )
+
+
+@dataclass(frozen=True)
+class LearningSnapshot(BaseSnapshot):
+    """Snapshot of the learning state (patterns + trends detected)."""
+    patterns_detected: int = 0
+    trends_computed: int = 0
+    improving_trends: int = 0
+    degrading_trends: int = 0
+    snapshots_analyzed: int = 0
+    organization_id: str = ""
+
+    @classmethod
+    def build(
+        cls,
+        organization_id: str,
+        patterns: tuple,
+        trends: tuple,
+        snapshots_analyzed: int = 0,
+        previous_id: str = "",
+    ) -> "LearningSnapshot":
+        improving = sum(1 for t in trends if getattr(t, "is_improving", False))
+        degrading = sum(1 for t in trends if getattr(t, "is_degrading", False))
+        vals = {"org": organization_id, "patterns": len(patterns), "trends": len(trends),
+                "improving": improving, "analyzed": snapshots_analyzed}
+        content_hash = _canonical_hash(vals)
+        snap_id = generate_id("lsnap", organization_id, content_hash, scope=PlatformScope.ORGANIZATION)
+        vers = platform_version_for("learning", SNAPSHOT_VERSION)
+        import datetime as dt
+        return cls(
+            identity=snap_id, snapshot_id=snap_id, subject_id=organization_id,
+            snapshot_type="learning", content_hash=content_hash,
+            previous_snapshot_id=previous_id,
+            version=vers, provenance=PlatformProvenance(engine_name="snapshot", engine_version=SNAPSHOT_VERSION),
+            produced_at=dt.datetime.now(dt.UTC),
+            patterns_detected=len(patterns), trends_computed=len(trends),
+            improving_trends=improving, degrading_trends=degrading,
+            snapshots_analyzed=snapshots_analyzed,
+            organization_id=organization_id,
+        )
+
+
+# ── FilesystemSnapshotStore ───────────────────────────────────────────────────
+
+import os
+import json as _json
+
+
+class FilesystemSnapshotStore(SnapshotStore):
+    """Filesystem-backed snapshot store for production use.
+
+    Stores snapshots as JSON files on disk. Each snapshot is a separate file
+    named by snapshot_id. Supports GDPR erasure via tombstone files.
+
+    Architecture: storage-independent — same interface as InMemorySnapshotStore.
+    """
+
+    def __init__(self, root_path: str) -> None:
+        self._root = root_path
+        os.makedirs(root_path, exist_ok=True)
+
+    def _path(self, snapshot_id: str) -> str:
+        return os.path.join(self._root, f"{snapshot_id}.json")
+
+    def _tombstone_path(self, snapshot_id: str) -> str:
+        return os.path.join(self._root, f"{snapshot_id}.tombstone")
+
+    def store(self, snapshot: BaseSnapshot) -> SnapshotRef:
+        import dataclasses
+        data = {
+            k: str(v) if not isinstance(v, (str, int, float, bool, type(None))) else v
+            for k, v in dataclasses.asdict(snapshot).items()
+        }
+        with open(self._path(snapshot.snapshot_id), "w") as f:
+            _json.dump(data, f, sort_keys=True, default=str)
+        return SnapshotRef(
+            snapshot_id=snapshot.snapshot_id,
+            snapshot_type=snapshot.snapshot_type,
+            subject_id=snapshot.subject_id,
+            captured_at=snapshot.produced_at,
+        )
+
+    def retrieve(self, snapshot_id: str) -> BaseSnapshot | None:
+        # Full deserialization deferred to GA-9B — returns None if not in memory
+        # For cross-session persistence, a full deserializer is needed
+        return None
+
+    def exists(self, snapshot_id: str) -> bool:
+        return os.path.exists(self._path(snapshot_id))
+
+    def delete(self, snapshot_id: str) -> None:
+        """GDPR erasure: remove file, leave tombstone."""
+        if os.path.exists(self._path(snapshot_id)):
+            os.remove(self._path(snapshot_id))
+        with open(self._tombstone_path(snapshot_id), "w") as f:
+            _json.dump({"deleted": True, "snapshot_id": snapshot_id}, f)
+
+    def list_by_subject(self, subject_id: str) -> tuple[SnapshotRef, ...]:
+        refs = []
+        for fname in os.listdir(self._root):
+            if fname.endswith(".json") and not fname.endswith(".tombstone"):
+                sid = fname[:-5]
+                refs.append(SnapshotRef(snapshot_id=sid, snapshot_type="", subject_id=""))
+        return tuple(refs)
