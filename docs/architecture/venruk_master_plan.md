@@ -480,6 +480,7 @@ gantt
 | [TRUST_FOUNDATION.md](docs/architecture/TRUST_FOUNDATION.md)                                         | TF-2 through TF-6 sequence                  |
 | [GA10_ARCH_BLUEPRINT.md](docs/architecture/GA10_ARCH_BLUEPRINT.md)                                   | Gen4 GA-10A–D                               |
 | [GENERATIONS_AND_COMPETITIVE_POSITION.md](docs/architecture/GENERATIONS_AND_COMPETITIVE_POSITION.md) | Write/read plane, generation freeze rules   |
+| [PHASE5_6_WIRING_PLANS_INDEX.md](docs/architecture/PHASE5_6_WIRING_PLANS_INDEX.md) | Phase 5–6 + Gen1–3 wiring sprint plans |
 
 
 **Recommended next artifact (planning only):** Create `docs/architecture/GA11_ARCH_BLUEPRINT.md` (Gen5 + SaaS) at start of Phase 3 — before Gen5 coding begins.

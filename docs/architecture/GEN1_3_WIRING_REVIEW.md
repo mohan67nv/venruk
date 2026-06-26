@@ -2,7 +2,8 @@
 
 **Date:** 2026-06-26  
 **Scope:** Boundary wiring only — engines remain FROZEN  
-**Reference:** [GEN1_3_WIRING_GUIDE.md](GEN1_3_WIRING_GUIDE.md)
+**Reference:** [GEN1_3_WIRING_GUIDE.md](GEN1_3_WIRING_GUIDE.md)  
+**Sprint plan:** [GEN1_3_WIRING_SPRINT_PLAN.md](GEN1_3_WIRING_SPRINT_PLAN.md)
 
 ---
 

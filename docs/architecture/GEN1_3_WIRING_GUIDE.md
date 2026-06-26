@@ -4,6 +4,8 @@
 
 **Allowed:** Call public APIs from orchestrator, CLI, API, dashboard, copilot, trust layers.
 
+**Sprint plan:** [GEN1_3_WIRING_SPRINT_PLAN.md](GEN1_3_WIRING_SPRINT_PLAN.md) — 4-sprint breakdown with file touch list.
+
 ---
 
 ## Approved wiring points (composition only)

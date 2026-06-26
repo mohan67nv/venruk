@@ -1,0 +1,11 @@
+flowchart LR
+    G4[Gen4 RC certified]
+    W[Gen1-3 wiring W-1 to W-4]
+    P5[Phase 5 P5-1 to P5-13]
+    P6[Phase 6 P6-1 to P6-18]
+
+    G4 --> W
+    G4 --> P5
+    W --> P5
+    P5 --> P6
+    W --> P6
