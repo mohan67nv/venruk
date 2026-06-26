@@ -11,20 +11,24 @@ from venruk.learning.timeline import (
     TimelineRange, TimelineQuery, TimelineReplay, Checkpoint, Epoch, Period,
 )
 from venruk.learning.engines import (
-    TrendEngine, TrendDirection, Trend, TrendSummary, TrendEvidence, TrendHistory,
+    TrendEngine, TrendDirection, TrendCategory, Trend, TrendSummary,
+    TrendEvidence, TrendHistory, TrendStatistics,
     PatternEngine, Pattern, PatternType, PatternAccumulator, PatternSummary,
+    PatternGroup, PatternStatistics,
     EvolutionEngine, EvolutionSummary, EvolutionTimeline, EvolutionStatistics,
     RepositoryEvolution, OrganizationEvolution, CapabilityEvolution,
     KnowledgeEvolution, TechnologyEvolution, ArchitectureEvolution,
     OwnershipEvolution, EngineeringEvolution,
-    OutcomeEngine, RecommendationOutcome, OutcomeType, OutcomeSummary,
-    OutcomeStatistics, OutcomeEvidence, OutcomeHistory,
+    OutcomeEngine, RecommendationOutcome, OutcomeType, OutcomeCategory,
+    OutcomeSummary, OutcomeStatistics, OutcomeEvidence, OutcomeHistory,
+    OutcomeConfidence,
     HistoricalSearchEngine, HistoricalSearchResult, HistoricalDelta,
     HistoricalQuery, HistoricalSummary, HistoricalComparison, HistoricalStatistics,
     LEARNING_VERSION,
 )
 from venruk.learning.session import (
-    LearningSession, LearningSessionResult, LearningSessionMetrics, LearningSessionDiagnostics,
+    LearningSession, LearningSessionContext, LearningSessionResult,
+    LearningSessionMetrics, LearningSessionDiagnostics,
 )
 from venruk.learning.policy import (
     SnapshotPolicy, RetentionPolicy, CompressionPolicy, EncryptionPolicy,
