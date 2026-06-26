@@ -217,6 +217,43 @@ class EngineeringIntelligenceFabric:
             "conflicts": result.conflicts_found,
         }
 
+    # ── GA-8C: Organization reasoning ────────────────────────────────────────
+
+    def organization_reasoning(self) -> "OrganizationReasoningResult":
+        """Run deterministic organization-level reasoning over federated knowledge.
+
+        Delegates to OrganizationReasoningEngine. Applies 5 rules:
+          - Duplication: same capability in 3+ repos
+          - Ownership gap: shared entity without team owner
+          - Standard divergence: same type in 4+ repos
+          - Repository isolation: repos sharing nothing
+          - Knowledge concentration: entity in 70%+ repos
+
+        Returns an OrganizationReasoningResult with decisions, insights,
+        and recommendations. RepositoryReasoning remains authoritative for
+        per-repo conclusions.
+        """
+        from venruk.fabric.reasoning_engine import OrganizationReasoningEngine
+        from venruk.fabric.reasoning import OrganizationReasoningResult
+        fed = self.organization_knowledge()
+        engine = OrganizationReasoningEngine()
+        return engine.reason(fed, organization_id=self._config.organization_id)
+
+    def organization_decisions(self) -> "tuple[OrganizationDecision, ...]":
+        """All organization-level engineering decisions."""
+        from venruk.fabric.reasoning import OrganizationDecision
+        return self.organization_reasoning().decisions
+
+    def organization_recommendations(self) -> "tuple[OrganizationRecommendation, ...]":
+        """All actionable organization-level engineering recommendations."""
+        from venruk.fabric.reasoning import OrganizationRecommendation
+        return self.organization_reasoning().recommendations
+
+    def organization_insights(self) -> "tuple[OrganizationInsight, ...]":
+        """All descriptive organization-level engineering insights."""
+        from venruk.fabric.reasoning import OrganizationInsight
+        return self.organization_reasoning().insights
+
     def search(self, query: str, repo_ids: tuple[str, ...] = ()) -> dict[str, Any]:
         """Federated search across repositories (skeleton)."""
         target_repos = repo_ids or tuple(
