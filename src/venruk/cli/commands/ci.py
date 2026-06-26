@@ -104,25 +104,27 @@ def review_pr(
         raise typer.Exit(code=2)
 
     if ai:
-        console.print("\n[bold magenta]🤖 Generating AI PR Review...[/bold magenta]")
-        import os
-        from venruk.ai.providers import DeepSeekProvider, GLMProvider, LocalProvider
-        from venruk.ai.reviewer import AIReviewer
+        console.print("\n[bold magenta]🤖 Generating Gen4 PR Copilot review...[/bold magenta]")
+        from venruk.copilot.integrations.github import GitHubPRIntegration
         from rich.markdown import Markdown
-        
-        if os.getenv("DEEPSEEK_API_KEY"):
-            provider = DeepSeekProvider()
-        elif os.getenv("GLM_API_KEY"):
-            provider = GLMProvider()
-        else:
-            provider = LocalProvider()
-            
-        reviewer = AIReviewer(provider)
-        try:
-            review_md = reviewer.review_pr(result.findings)
-            console.print(Markdown(review_md))
-        except Exception as e:
-            console.print(f"[red]Failed to generate AI review: {e}[/red]")
+
+        findings_lines = [
+            f"- [{f.severity.value}] {f.title} ({f.location.file_path if f.location else 'unknown'})"
+            for f in result.findings[:20]
+        ]
+        summary = "\n".join(findings_lines) or "No findings."
+        pr_result = GitHubPRIntegration(path.resolve()).review_pr(
+            f"Grade: {result.scores.grade.value}, Critical: {result.critical_count}, High: {result.high_count}\n{summary}",
+            owner=os.getenv("GITHUB_REPOSITORY_OWNER", ""),
+            repo=os.getenv("GITHUB_REPOSITORY", "").split("/")[-1] if os.getenv("GITHUB_REPOSITORY") else "",
+            pr_number=int(os.getenv("GITHUB_PR_NUMBER", "0") or "0"),
+            post=bool(os.getenv("GITHUB_TOKEN") and os.getenv("GITHUB_PR_NUMBER")),
+        )
+        console.print(Markdown(pr_result.body))
+        if pr_result.posted:
+            console.print("[green]Posted PR comment via GitHub API.[/green]")
+        elif pr_result.post_error:
+            console.print(f"[dim]PR comment not posted: {pr_result.post_error}[/dim]")
 
     try:
         from venruk.core.config import load_config

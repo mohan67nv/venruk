@@ -1,0 +1,32 @@
+%%{init: {'theme': 'base'}}%%
+gantt
+    title Venruk Phase Completion — v4 Snapshot (2026-06-26)
+    dateFormat YYYY-MM-DD
+    axisFormat %b %Y
+
+    section Phase_0
+    Governance_ADRs           :done, p0, 2026-01-01, 2026-03-01
+    P0_stabilization          :active, p0b, 2026-03-01, 2026-06-01
+
+    section Phase_1
+    Nervous_system_wiring     :done, p1, 2026-03-01, 2026-06-01
+    ScanService_persist       :active, p1b, 2026-06-01, 2026-09-01
+
+    section Phase_2
+    Enterprise_trust_fleet    :active, p2, 2026-04-01, 2026-09-01
+    GitHub_Check_App          :p2b, 2026-09-01, 2026-12-01
+
+    section Phase_3
+    Gen4_v2_implementation    :done, p3, 2026-05-01, 2026-06-15
+    Gen4_FREEZE               :milestone, p3f, 2026-06-26, 0d
+    PR_copilot_RLS            :done, p3b, 2026-06-20, 2026-06-26
+
+    section Phase_4
+    AutonomousEngine          :done, p4, 2026-05-15, 2026-06-01
+    Jira_connector            :done, p4b, 2026-06-20, 2026-06-26
+    SSO_pilot                 :done, p4c, 2026-06-20, 2026-06-26
+    Production_billing        :p4d, 2026-09-01, 2027-03-01
+
+    section Phase_5_6
+    IDE_extensions            :p5, 2026-09-01, 2027-06-01
+    SOC2_observation          :p6, 2027-01-01, 2028-01-01

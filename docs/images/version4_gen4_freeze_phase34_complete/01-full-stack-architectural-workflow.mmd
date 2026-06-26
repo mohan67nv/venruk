@@ -1,0 +1,115 @@
+flowchart TB
+    subgraph users [Users_and_CI]
+        Dev[Developer_CLI]
+        CI[GitHub_Actions_GitLab_CI]
+        IDE[IDE_Extensions_Phase5]
+        Buyer[Enterprise_Buyer]
+    end
+
+    subgraph surface [Product_Surface_Layer]
+        CLI[venruk_CLI]
+        API[REST_API_v1]
+        MCP[MCP_Server]
+        Dash[SaaS_Dashboard_GA11]
+        GHInt[GitHub_PR_Integration]
+        GLInt[GitLab_MR_Integration]
+    end
+
+    subgraph orchestration [Orchestration_Layer]
+        IRO[IntelligenceRuntimeOrchestrator]
+        DP[DeploymentProfile]
+        PRGate[review_pr_with_PR_Copilot]
+    end
+
+    subgraph write [Write_Plane]
+        ScanCmd[venruk_scan]
+        Store[IntelligenceStore]
+        PGStore[PostgreSQLStore_RLS]
+        Audit[AuditEmitter]
+    end
+
+    subgraph trust [Trust_Foundation]
+        RBAC[Identity_RBAC_TF3]
+        Sign[Signed_Bundles_TF2]
+        Tenant[TenantIsolationGuard_TF5]
+        Purge[GDPR_Purge_TF4]
+    end
+
+    subgraph read [Read_Plane_FROZEN_Gen1_Gen3]
+        Ctx[IntelligenceContextProvider]
+        G1[Gen1_Platform]
+        G2[Gen2_Fabric]
+        G3[Gen3_Learning]
+    end
+
+    subgraph gen4 [Gen4_Copilot_FROZEN_v2]
+        Policy[ConversationPolicy]
+        Planner[CopilotPlanner]
+        CtxB[ContextBuilder_plus_Cache]
+        Skills[SkillRegistry]
+        Prompt[PromptAssembler]
+        Router[ModelRouter]
+        Providers[Providers_Mock_DeepSeek_GLM_Google_Anthropic_Mistral]
+        Composer[ResponseComposer]
+        Exec[CopilotExecution]
+        Formats[OutputFormat_MARKDOWN_PR_COMMENT_IDE_DASHBOARD]
+    end
+
+    subgraph gen5 [Gen5_Autonomous_Phase4]
+        Auto[AutonomousEngine]
+        Jira[JiraConnector]
+        CP[SaaS_ControlPlane_SSO_Pilot]
+    end
+
+    subgraph parity [Phase5_6]
+        Runtime[Runtime_Bridge]
+        Market[Marketplace]
+        SOC2[SOC2_Observation]
+    end
+
+    Dev --> CLI
+    CI --> PRGate
+    CI --> GHInt
+    Buyer --> Dash
+    IDE --> MCP
+
+    CLI --> IRO
+    CLI --> ScanCmd
+    CLI --> PRGate
+    CLI --> gen4
+    API --> RBAC
+    MCP --> Store
+    Dash --> Store
+    GHInt --> Composer
+    GLInt --> Composer
+
+    PRGate --> ScanCmd
+    PRGate --> GHInt
+    ScanCmd --> Store
+    Store --> PGStore
+    PGStore --> Tenant
+
+    Store --> Ctx
+    Ctx --> G1
+    G1 --> CtxB
+    G2 --> CtxB
+    G3 --> CtxB
+
+    Policy --> Planner
+    Planner --> CtxB
+    CtxB --> Skills
+    Skills --> Prompt
+    Prompt --> Router
+    Router --> Providers
+    Providers --> Composer
+    Composer --> Formats
+    Composer --> Exec
+    Exec --> G3
+
+    Auto --> Jira
+    CP --> Tenant
+    CLI --> Auto
+
+    style gen4 fill:#d4edda,stroke:#28a745
+    style read fill:#e2e3e5,stroke:#6c757d
+    style trust fill:#fff3cd,stroke:#ffc107

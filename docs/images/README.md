@@ -7,9 +7,12 @@ Each folder is an **architectural upgrade** over the previous version. Use along
 | Folder | Sprint | Scope |
 |---|---|---|
 | [version1_tier1_nervous_system_wiring](version1_tier1_nervous_system_wiring/) | Sprint 1 | Phase 0–2: orchestrator, store wiring, trust CLI, MCP, dashboard sync |
-| [version2_phase3_4_gen4_gen5_saas](version2_phase3_4_gen4_gen5_saas/) | Sprint 2 | Phase 3–4: GA-10C/D, TF-4/5, Gen5 autonomous, SaaS control plane |
-| `version3_*` | Future | Phase 5: IDE, GitHub App, runtime bridge, specialist parity |
-| `version4_*` | Future | Phase 6: scale, marketplace, procurement-complete |
+| [version2_phase3_4_gen4_gen5_saas](version2_phase3_4_gen4_gen5_saas/) | Sprint 2 | Phase 3–4 **spike** (pre-freeze — gap audit required) |
+| [version2b_ga10_architecture_freeze](version2b_ga10_architecture_freeze/) | Sprint 2b | **GA-10 v2.0 frozen architecture (GDL Phase 1)** |
+| [version3_gen4_implementation_complete](version3_gen4_implementation_complete/) | Sprint 3 | Gen4 v2.0 pipeline implementation |
+| [version4_gen4_freeze_phase34_complete](version4_gen4_freeze_phase34_complete/) | Sprint 4 | Gen4 freeze, PR copilot, RLS, Jira, SSO pilot |
+| `version5_*` | Future | Phase 5: IDE, GitHub App, runtime bridge, specialist parity |
+| `version6_*` | Future | Phase 6: scale, marketplace, procurement-complete |
 
 ## Render SVG
 

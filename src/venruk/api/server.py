@@ -127,6 +127,12 @@ def create_api_app() -> FastAPI:
         engine = StandardsComplianceEngine()
         return engine.compliance_report(list(load.context.scan_result.findings))
 
+    @app.post("/copilot/ask")
+    def copilot_ask(query: str, project_root: str = ".") -> dict[str, Any]:
+        from venruk.copilot.integrations.api import ask_via_api
+
+        return ask_via_api(query, project_root)
+
     return app
 
 

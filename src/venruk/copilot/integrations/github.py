@@ -1,0 +1,129 @@
+"""GitHub PR copilot integration — PR_COMMENT renderer (GA-10)."""
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from venruk.copilot.compose.renderers import render
+from venruk.copilot.kernel import CopilotKernel
+from venruk.copilot.models import OutputFormat
+from venruk.intelligence.context import IntelligenceContextProvider
+from venruk.intelligence.platform.platform import EngineeringIntelligencePlatform
+from venruk.store import StoreFactory
+
+
+@dataclass
+class PRCommentResult:
+    body: str
+    has_evidence: bool
+    citations: tuple[str, ...]
+    posted: bool = False
+    post_error: str | None = None
+
+
+class GitHubPRIntegration:
+    """Generate and optionally post Venruk copilot PR review comments."""
+
+    def __init__(self, project_root: str | Path = ".") -> None:
+        self._root = Path(project_root)
+
+    def generate_comment(self, query: str, *, session_id: str | None = None) -> PRCommentResult:
+        store = StoreFactory.resolve(self._root)
+        load = IntelligenceContextProvider(store).load_latest()
+        platform_result = None
+        if load.ok and load.context is not None:
+            platform_result = EngineeringIntelligencePlatform(context=load.context).analyze()
+
+        kernel = CopilotKernel()
+        sid = session_id or kernel.start_session(project_root=str(self._root))
+        response = kernel.ask(
+            query,
+            platform_result,
+            session_id=sid,
+            output_format=OutputFormat.PR_COMMENT,
+        )
+        if session_id is None:
+            kernel.end_session(sid)
+
+        body = render(response, OutputFormat.PR_COMMENT)
+        if not isinstance(body, str):
+            body = str(body)
+        return PRCommentResult(
+            body=body,
+            has_evidence=response.has_evidence,
+            citations=response.citations,
+        )
+
+    def post_comment(
+        self,
+        owner: str,
+        repo: str,
+        pr_number: int,
+        body: str,
+        *,
+        token: str | None = None,
+    ) -> PRCommentResult:
+        """Post PR comment via GitHub REST API when token is configured."""
+        api_token = token or os.getenv("GITHUB_TOKEN", os.getenv("GH_TOKEN", ""))
+        if not api_token:
+            return PRCommentResult(
+                body=body,
+                has_evidence=True,
+                citations=(),
+                posted=False,
+                post_error="GITHUB_TOKEN not set",
+            )
+        try:
+            import urllib.error
+            import urllib.request
+
+            url = f"https://api.github.com/repos/{owner}/{repo}/issues/{pr_number}/comments"
+            payload = __import__("json").dumps({"body": body}).encode()
+            req = urllib.request.Request(
+                url,
+                data=payload,
+                headers={
+                    "Authorization": f"Bearer {api_token}",
+                    "Accept": "application/vnd.github+json",
+                    "Content-Type": "application/json",
+                },
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                resp.read()
+            return PRCommentResult(body=body, has_evidence=True, citations=(), posted=True)
+        except Exception as exc:
+            return PRCommentResult(
+                body=body,
+                has_evidence=True,
+                citations=(),
+                posted=False,
+                post_error=str(exc),
+            )
+
+    def review_pr(
+        self,
+        findings_summary: str,
+        *,
+        owner: str = "",
+        repo: str = "",
+        pr_number: int = 0,
+        post: bool = False,
+    ) -> PRCommentResult:
+        query = (
+            "Review this pull request based on stored engineering intelligence. "
+            f"Findings summary:\n{findings_summary}"
+        )
+        result = self.generate_comment(query)
+        if post and owner and repo and pr_number:
+            posted = self.post_comment(owner, repo, pr_number, result.body)
+            result = PRCommentResult(
+                body=posted.body,
+                has_evidence=result.has_evidence,
+                citations=result.citations,
+                posted=posted.posted,
+                post_error=posted.post_error,
+            )
+        return result
