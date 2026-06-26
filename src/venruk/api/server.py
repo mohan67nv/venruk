@@ -79,6 +79,15 @@ class FleetScanRequest(BaseModel):
     repo_roots: list[str]
     persist: bool = False
     scan_mode: str = "quick"
+    parallel_workers: int | None = None
+
+
+class FleetAnalyzeRequest(BaseModel):
+    org_id: str
+    repo_roots: list[str]
+    scan_id: str | None = None
+    persist: bool = False
+    parallel_workers: int | None = None
 
 
 def create_api_app() -> FastAPI:
@@ -240,6 +249,30 @@ def create_api_app() -> FastAPI:
                 repo_roots=tuple(body.repo_roots),
                 persist=body.persist,
                 scan_mode=body.scan_mode,
+                parallel_workers=body.parallel_workers,
+            )
+        )
+        return JSONResponse(
+            content=record.to_dict(),
+            status_code=202,
+            headers={"Location": f"/jobs/{record.job_id}"},
+        )
+
+    @app.post("/jobs/fleet-analyze", status_code=202)
+    def submit_fleet_analyze_job(
+        body: FleetAnalyzeRequest,
+        _: IdentityContext = Depends(require_permission(Permission.FLEET_READ)),
+    ) -> JSONResponse:
+        from venruk.app.job_contracts import FleetAnalyzeJob
+        from venruk.app.job_orchestrator import get_job_orchestrator
+
+        record = get_job_orchestrator().submit_fleet_analyze(
+            FleetAnalyzeJob(
+                org_id=body.org_id,
+                repo_roots=tuple(body.repo_roots),
+                scan_id=body.scan_id,
+                persist=body.persist,
+                parallel_workers=body.parallel_workers,
             )
         )
         return JSONResponse(

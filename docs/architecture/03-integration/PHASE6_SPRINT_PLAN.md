@@ -178,7 +178,7 @@ flowchart TB
 
 ---
 
-### Sprint P6-3 (Weeks 5–6) — Parallel fleet analyze
+### Sprint P6-3 (Weeks 5–6) — Parallel fleet analyze ✅
 
 | Work | Epic | Deliverables |
 |---|---|---|
@@ -187,7 +187,8 @@ flowchart TB
 | Staleness monitor at scale | P6-E1 | Policy window for 500+ repos |
 | Load test report v1 | P6-E1 | Document bottlenecks |
 
-**Dependencies:** P6-2
+**Dependencies:** P6-2  
+**Evidence:** [phase6/P6-3_EVIDENCE.md](phase6/P6-3_EVIDENCE.md)
 
 ---
 

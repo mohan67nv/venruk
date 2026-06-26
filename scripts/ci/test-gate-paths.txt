@@ -82,6 +82,9 @@ tests/unit/platform/test_incremental_cache_p6_2.py
 tests/unit/store/test_hot_findings_index_p6_2.py
 tests/unit/app/test_scan_incremental_p6_2.py
 tests/performance/test_monorepo_benchmark_p6_2.py
+tests/unit/app/test_fleet_batch_parallel_p6_3.py
+tests/unit/app/test_analyze_incremental_p6_3.py
+tests/unit/platform/test_fleet_staleness_p6_3.py
 tests/unit/workflow/test_publish_rate_limit.py
 tests/unit/platform/test_snapshot_integrity_green.py
 tests/unit/platform/test_face_cache_telemetry_green.py
