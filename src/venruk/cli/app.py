@@ -27,8 +27,15 @@ from venruk.cli.commands.simulate import run_blast_radius
 from venruk.cli.commands.copilot import run_copilot
 from venruk.cli.commands.attack_path import run_attack_path
 from venruk.cli.commands.tech_debt import tech_debt
-from venruk.cli.commands.owner import main as owner_cmd
-from venruk.cli.commands.owner import ownership as ownership_cmd
+from venruk.cli.commands.intelligence import app as intelligence_app
+from venruk.cli.commands.fleet import app as fleet_app
+from venruk.cli.commands.trust import app as trust_app
+from venruk.cli.commands.learning import app as learning_app
+from venruk.cli.commands.mcp import app as mcp_app
+from venruk.cli.commands.autonomous import app as autonomous_app
+from venruk.cli.commands.saas import app as saas_app
+from venruk.cli.commands.compliance import app as compliance_app
+from venruk.cli.commands.owner import main as owner_cmd, ownership as ownership_cmd
 console = Console(stderr=True)
 
 # ─── Main App ────────────────────────────────────────────────────────────────
@@ -65,6 +72,14 @@ app.command(name="blast-radius", help="Run an Attack Simulation to determine Bla
 app.command(name="attack-path", help="Calculate the attack path to a vulnerability.")(run_attack_path)
 app.command(name="tech-debt", help="Predict architectural decay and technical debt.")(tech_debt)
 app.command(name="copilot", help="Launch the interactive Venruk Engineering Copilot.")(run_copilot)
+app.add_typer(intelligence_app, name="intelligence")
+app.add_typer(fleet_app, name="fleet")
+app.add_typer(trust_app, name="trust")
+app.add_typer(learning_app, name="learning")
+app.add_typer(mcp_app, name="mcp")
+app.add_typer(autonomous_app, name="autonomous")
+app.add_typer(saas_app, name="saas")
+app.add_typer(compliance_app, name="compliance")
 app.command(name="owner", help="Inspect ownership for a specific finding.")(owner_cmd)
 app.command(name="ownership", help="Alias for 'owner'.")(ownership_cmd)
 
