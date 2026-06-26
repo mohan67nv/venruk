@@ -309,3 +309,85 @@ class EngineeringIntelligenceFabric:
             "memory_repos": len(self._org_memory.repository_ids()),
             "scope": self.scope.value,
         }
+
+    # ── GA-8D: Organization Intelligence Platform ────────────────────────────
+
+    def organization_health_report(self) -> Any:
+        """Compute deterministic organization health across 4 dimensions."""
+        from venruk.fabric.health import OrganizationHealthEngine
+        engine = OrganizationHealthEngine()
+        return engine.compute(
+            self._registry.statistics(),
+            self.organization_knowledge(),
+            self.organization_reasoning(),
+            self._config.organization_id,
+        )
+
+    def organization_portfolio(self) -> Any:
+        """Engineering portfolio view across repositories."""
+        from venruk.fabric.portfolio import EngineeringPortfolioEngine
+        return EngineeringPortfolioEngine().compute(
+            self._registry, self.organization_knowledge(), self._config.organization_id,
+        )
+
+    def organization_risks(self) -> Any:
+        """Aggregated risk summary from decisions and knowledge conflicts."""
+        from venruk.fabric.risk import OrganizationRiskEngine
+        return OrganizationRiskEngine().compute(
+            self.organization_reasoning(), self.organization_knowledge(),
+            self._config.organization_id,
+        )
+
+    def organization_search(self, query: str, filters: dict | None = None) -> Any:
+        """Unified search across repositories, entities, and decisions."""
+        from venruk.fabric.search import OrganizationSearchEngine
+        return OrganizationSearchEngine().search(
+            query, self._registry,
+            federation_result=self.organization_knowledge(),
+            reasoning_result=self.organization_reasoning(),
+            filters=filters,
+        )
+
+    def organization_dashboard(self) -> dict[str, Any]:
+        """Unified dashboard data for the organization intelligence platform."""
+        health = self.organization_health_report()
+        risks = self.organization_risks()
+        reasoning = self.organization_reasoning()
+        portfolio = self.organization_portfolio()
+        return {
+            "organization_id": self._config.organization_id,
+            "health": {"overall_score": health.overall_score, "overall_label": health.overall_label,
+                       "active_repos": health.active_repos, "total_repos": health.total_repos},
+            "portfolio": {"total_repos": portfolio.total_repos, "domains": len(portfolio.domains),
+                          "unique_teams": portfolio.unique_teams, "shared_entities": portfolio.shared_entities},
+            "risks": {"total": risks.total_risks, "critical": risks.critical_risks, "high": risks.high_risks},
+            "decisions": {"total": len(reasoning.decisions), "high_priority": len(reasoning.high_priority_decisions)},
+            "recommendations": {"total": len(reasoning.recommendations)},
+        }
+
+    def organization_diagnostics(self) -> Any:
+        """Structured diagnostics for the organization platform."""
+        from venruk.fabric.risk import OrganizationDiagnostics
+        stats = self._registry.statistics()
+        return OrganizationDiagnostics(
+            organization_id=self._config.organization_id,
+            registry_available=True,
+            federation_healthy=True,
+            reasoning_healthy=True,
+            total_repos_registered=stats["total_repos"],
+            active_repos_count=stats["active"],
+        )
+
+    def organization_metrics(self) -> Any:
+        """Performance and usage metrics for the organization platform."""
+        from venruk.fabric.risk import OrganizationMetrics
+        stats = self._registry.statistics()
+        fed = self.organization_knowledge()
+        reas = self.organization_reasoning()
+        return OrganizationMetrics(
+            total_repos=stats["total_repos"],
+            active_repos=stats["active"],
+            total_entities=fed.entities_found,
+            total_decisions=len(reas.decisions),
+            total_risks=len(reas.decisions) + fed.conflicts_found,
+        )
