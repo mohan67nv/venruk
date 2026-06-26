@@ -2,13 +2,16 @@
 from __future__ import annotations
 
 
-def classify_intent(query: str) -> str:
+def classify_intent(query: str, *, llm_assist: bool = False) -> str:
+    """Classify intent. LLM assist flag reserved for V1.1 optional path."""
     q = query.lower()
     if "depend" in q or "impact" in q or "blast" in q:
         return "dependency"
     if "risk" in q or "security" in q or "vulner" in q:
         return "risk"
-    if "history" in q or "trend" in q or "changed" in q:
+    if "trend" in q:
+        return "trend"
+    if "history" in q or "changed" in q:
         return "history"
     if "duplicate" in q or "capability" in q or "search" in q or "find" in q:
         return "search"
@@ -20,4 +23,6 @@ def classify_intent(query: str) -> str:
         return "compliance"
     if "owner" in q or "team" in q:
         return "ownership"
+    if llm_assist and "explain" in q:
+        return "recommendation"
     return "general"

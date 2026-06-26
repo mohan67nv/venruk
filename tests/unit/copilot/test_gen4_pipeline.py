@@ -1,4 +1,4 @@
-"""Gen4 comprehensive test suite (TDD)."""
+"""Update test execution store for frozen CopilotExecution."""
 from __future__ import annotations
 
 import pytest
@@ -50,6 +50,7 @@ def test_capability_registry_discover():
     ids = {c.capability_id for c in caps}
     assert "risk_explanation" in ids
     assert "engineering_search" in ids
+    assert "trend_analysis" in ids
 
 
 def test_skill_registry_resolve():
@@ -85,8 +86,8 @@ def test_response_composer_no_evidence_override():
 def test_kernel_full_pipeline_with_evidence(kernel):
     resp = kernel.ask("What are the risks?", _FakePlatformResult())
     assert resp.has_evidence
-    assert resp.citations
-    assert "abc123" in resp.answer or resp.citations
+    assert resp.citation_labels
+    assert "abc123" in resp.answer or resp.citation_labels
 
 
 def test_conversation_policy_blocks_sensitive():
@@ -100,20 +101,35 @@ def test_execution_store_append(tmp_path):
     from datetime import UTC, datetime
 
     from venruk.copilot.compose.models import CopilotResponse
-    from venruk.copilot.execution.record import CopilotExecution, ExecutionDiagnostics, ExecutionMetrics, ExecutionTimeline
-    from venruk.copilot.planner.planner import CopilotPlanner
+    from venruk.copilot.execution.metrics import TokenUsage
+    from venruk.copilot.execution.record import (
+        ContextSnapshot,
+        CopilotExecution,
+        ExecutionDiagnostics,
+        ExecutionMetrics,
+        ExecutionTimeline,
+        UserRequest,
+    )
     from venruk.platform import PlatformConfidence, PlatformProvenance
 
     store = ExecutionStore(tmp_path / "exec.jsonl")
     plan = CopilotPlanner().plan("test")
     now = datetime.now(UTC)
+    usage = TokenUsage()
     execution = CopilotExecution(
         execution_id="e1",
         tenant_id="default",
         organization_id="default",
         session_id="s1",
-        request_query="test",
+        request=UserRequest(query="test"),
         planner_result=plan,
+        capability_id=plan.capability_id,
+        skill_ids=plan.skill_ids,
+        context_snapshot=ContextSnapshot.from_summary({}),
+        prompt_hash="x",
+        provider="mock",
+        model="mock",
+        raw_model_output="ok",
         response=CopilotResponse(
             response_id="r1",
             format=__import__("venruk.copilot.models", fromlist=["OutputFormat"]).OutputFormat.MARKDOWN,
@@ -123,10 +139,17 @@ def test_execution_store_append(tmp_path):
             confidence=PlatformConfidence(score=1.0),
             provenance=PlatformProvenance(engine_name="gen4-copilot", engine_version="2.0.0"),
         ),
-        timeline=ExecutionTimeline(started_at=now, completed_at=now),
-        metrics=ExecutionMetrics(),
-        diagnostics=ExecutionDiagnostics(),
+        citations=(),
+        evidence=(),
+        latency_ms=0,
+        token_usage=usage,
+        cost_usd=None,
         confidence=PlatformConfidence(score=1.0),
+        timeline=ExecutionTimeline(started_at=now, completed_at=now),
+        metrics=ExecutionMetrics(token_usage=usage),
+        diagnostics=ExecutionDiagnostics(),
+        created_at=now,
     )
     store.append(execution)
     assert len(store.tail()) == 1
+    assert store.get("e1") is not None

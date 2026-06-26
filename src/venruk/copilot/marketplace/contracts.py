@@ -1,4 +1,4 @@
-"""Marketplace extension contracts — architecture only."""
+"""Marketplace extension contracts."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -26,5 +26,13 @@ class ProviderPlugin(Protocol):
     def provider_id(self) -> str: ...
 
 
+class ToolPlugin(Protocol):
+    def tool_id(self) -> str: ...
+
+
 def validate_manifest(manifest: PluginManifest) -> bool:
-    return bool(manifest.plugin_id and manifest.version)
+    if not manifest.plugin_id or not manifest.version:
+        return False
+    if manifest.origin == "third_party" and not manifest.signature:
+        return False
+    return True

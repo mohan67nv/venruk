@@ -37,6 +37,11 @@ class ModelRouter:
             router._registry.register(GoogleProvider())
             router._registry.register(AnthropicProvider())
             router._registry.register(MistralProvider())
+            from venruk.copilot.providers.openai import OpenAIProvider
+            from venruk.copilot.providers.local import LocalProvider as CopilotLocalProvider
+
+            router._registry.register(OpenAIProvider())
+            router._registry.register(CopilotLocalProvider())
         except Exception:
             pass
         return router
