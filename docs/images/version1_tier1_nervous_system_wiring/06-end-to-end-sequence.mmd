@@ -1,0 +1,38 @@
+sequenceDiagram
+    autonumber
+    actor User
+    participant CLI as venruk_CLI
+    participant IRO as RuntimeOrchestrator
+    participant Scan as ScanService
+    participant Store as IntelligenceStore
+    participant TF as Trust_Audit
+    participant Ctx as ContextProvider
+    participant G1 as Gen1_Platform
+    participant G2 as Gen2_Fabric
+    participant G3 as Gen3_Learning
+    participant Gate as review_pr
+    participant Copilot as GA10_Copilot
+
+    User->>CLI: venruk intelligence run
+    CLI->>IRO: run(profile)
+    IRO->>Scan: execute scan
+    Scan-->>IRO: ScanResult
+    IRO->>Store: save_scan + integrity
+    Store->>TF: audit event
+    IRO->>Ctx: load_latest
+    Ctx->>G1: IntelligenceContext
+    G1->>G1: analyze()
+    G1->>G2: notify_scan_complete (Team+)
+    G2->>G3: snapshot_now (Org+)
+
+    User->>CLI: venruk review-pr
+    CLI->>Gate: QUICK scan
+    Gate->>Store: persist (Team+)
+    Gate->>G1: explain top criticals
+    Gate-->>User: pass or block
+
+    User->>CLI: venruk copilot
+    CLI->>Store: load_latest
+    CLI->>G1: analyze()
+    CLI->>Copilot: ask(query, PlatformResult)
+    Copilot-->>User: cited answer

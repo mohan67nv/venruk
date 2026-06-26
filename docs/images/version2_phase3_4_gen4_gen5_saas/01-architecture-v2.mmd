@@ -1,0 +1,61 @@
+flowchart TB
+    subgraph v2_surface [ProductSurface_v2]
+        CLI[CLI_plus_autonomous_saas]
+        API[REST_v1_1_RBAC]
+        MCP[MCP_stdio]
+        CopilotCLI[GA10_ConversationEngine]
+    end
+
+    subgraph v2_gen4 [Gen4_GA10_Phase3]
+        Kernel[CopilotKernel]
+        Router[ModelRouter]
+        Evidence[EvidenceResolver]
+        Caps[Capabilities_risk_search_history]
+        Conv[ConversationEngine]
+        Snap[ConversationSnapshot_to_Gen3]
+        AIDec[TF6_AIDecisionRecord]
+    end
+
+    subgraph v2_trust [Trust_TF4_TF5]
+        Purge[GDPR_purge_scan]
+        PG[PostgreSQLStore_pilot]
+        TenantGuard[TenantIsolationGuard]
+        CompRep[ComplianceReporter]
+    end
+
+    subgraph v2_gen5 [Gen5_Phase4]
+        Auto[AutonomousEngine]
+        ActionAudit[Action_audit_trail]
+        SaaS[SaaSControlPlane]
+        SSO[SSO_hooks_OIDC_SAML]
+        Bench[Engineering_Benchmark_opt_in]
+    end
+
+    subgraph frozen [ReadPlane_FROZEN]
+        Store[IntelligenceStore]
+        G1[Gen1_Platform]
+        G2[Gen2_Fabric]
+        G3[Gen3_Learning]
+    end
+
+    CLI --> Kernel
+    CLI --> Auto
+    CLI --> SaaS
+    Router --> Kernel
+    Evidence --> Kernel
+    Caps --> Kernel
+    Conv --> Snap
+    Conv --> AIDec
+    Kernel --> G1
+    Snap -.-> G3
+    Store --> G1 --> G2 --> G3
+    Purge --> Store
+    PG --> Store
+    TenantGuard --> PG
+    Auto --> ActionAudit
+    SaaS --> SSO
+    SaaS --> Bench
+    CompRep --> Store
+
+    classDef frozen fill:#e8f4fc,stroke:#0366d6
+    class G1,G2,G3 frozen
