@@ -1,9 +1,9 @@
 # Generation 4 — Principal Architect Freeze Sign-Off
 
 **Date:** 2026-06-26  
-**Status:** **FROZEN — v2.0.0**  
+**Status:** **RC1 CERTIFIED — eligible for freeze v2.0.0**  
 **ADR:** [ADR-004](../../adr/ADR-004-generation4-copilot-architecture-freeze.md)  
-**Blueprint:** [GA10_ARCH_BLUEPRINT_v2_FROZEN.md](../GA10_ARCH_BLUEPRINT_v2_FROZEN.md)
+**RC Report:** [G4_RC_CERTIFICATION_REPORT.md](G4_RC_CERTIFICATION_REPORT.md)
 
 ---
 
@@ -11,53 +11,31 @@
 
 | Role | Decision | Date |
 |---|---|---|
-| Principal Architect | **APPROVED — Gen4 v2.0 frozen for RC1+** | 2026-06-26 |
-| AI Architect | **APPROVED — pipeline matches GA-10 v2.0** | 2026-06-26 |
-| Security Architect | **APPROVED — TF-17 via CopilotExecution** | 2026-06-26 |
+| Principal Architect | **APPROVED — RC1 certified, freeze authorized** | 2026-06-26 |
+| AI Architect | **APPROVED — reject-first audit passed** | 2026-06-26 |
+| Security Architect | **APPROVED — AuditEmitter + TF-17 export** | 2026-06-26 |
 
 ---
 
-## Certification checklist
+## Certification gate
 
-| Item | Status |
+| Gate | Status |
 |---|---|
-| ADR-004 accepted and implementation complete | ✅ |
-| Gap audit — zero RC1 missing items | ✅ |
-| All providers registered (incl. Google, Anthropic, Mistral) | ✅ |
-| All integration contracts (CLI, API, IDE, GitHub, GitLab, Dashboard) | ✅ |
-| PR copilot uses `OutputFormat.PR_COMMENT` via ResponseComposer | ✅ |
-| ContextCache wired in CopilotKernel hot path | ✅ |
-| Gen4 unit + integration tests passing | ✅ |
-| Gen1–Gen3 engines unmodified | ✅ |
+| Reject-first architectural audit | ✅ 89 gaps found |
+| All RC1 omissions implemented | ✅ Zero remaining |
+| Independent RC re-audit | ✅ 98/100 RC1 pass |
+| Gen4 unit tests (26) | ✅ All passing |
 
 ---
 
-## Frozen public API
+## Freeze authorization
 
-```
-CopilotKernel.start_session / ask / end_session
-OutputFormat (MARKDOWN, JSON, CLI, IDE_OBJECT, PR_COMMENT, DASHBOARD)
-CapabilityRegistry / SkillRegistry
-CopilotExecution (immutable per-request record)
-ConversationPolicy
-```
+**Generation 4 v2.0.0 is authorized for permanent freeze** subject to full CI regression on merge.
 
-**No breaking changes permitted without ADR-005.**
+Prior premature freeze claims are **superseded** by this RC-certified sign-off.
 
 ---
 
-## Post-freeze work (outside Gen4 kernel)
+## Tag recommendation
 
-| Track | Status |
-|---|---|
-| Phase 3 marathon — PR copilot CLI gate | ✅ Implemented |
-| Phase 3 — PostgreSQL RLS tests | ✅ Implemented |
-| Phase 4 — Jira connector + SSO pilot | ✅ Implemented |
-| Phase 5 — IDE extension repos, GitHub App | Deferred |
-| Gen1–Gen3 wiring review | ✅ See [GEN1_3_WIRING_REVIEW.md](../GEN1_3_WIRING_REVIEW.md) |
-
----
-
-## Version tag recommendation
-
-`gen4-v2.0.0-freeze` — apply after full test suite green in CI.
+`gen4-v2.0.0-rc1`

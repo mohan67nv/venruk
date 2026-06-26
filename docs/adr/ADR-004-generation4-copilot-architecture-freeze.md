@@ -1,10 +1,11 @@
 # ADR-004: Generation 4 Copilot Architecture Refinement & Freeze
 
-**Status:** Frozen (Implemented v2.0.0)  
+**Status:** Frozen (RC1 Certified v2.0.0)  
 **Date:** 2026-06-26  
 **Deciders:** Principal Architect, AI Architect, Security Architect  
 **Supersedes:** GA-10 Blueprint v1.0 (refined, not replaced)  
-**Sign-off:** `docs/architecture/gen4/G4_FREEZE_SIGNOFF.md`
+**Sign-off:** `docs/architecture/gen4/G4_FREEZE_SIGNOFF.md`  
+**RC Certification:** `docs/architecture/gen4/G4_RC_CERTIFICATION_REPORT.md`
 
 ---
 
@@ -61,4 +62,4 @@ Gen1, Gen2, Gen3 are permanently frozen. Gen4 must remain a **pure intelligence 
 
 ## Freeze Recommendation
 
-**COMPLETE** — GA-10 architecture v2.0 frozen and implemented. See G4_FREEZE_SIGNOFF.md.
+**COMPLETE** — GA-10 v2.0 RC1 certified after reject-first audit. See G4_RC_CERTIFICATION_REPORT.md and G4_FREEZE_SIGNOFF.md.

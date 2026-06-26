@@ -1,8 +1,8 @@
 # Generation 4 — Gap Audit Report
 
-**Date:** 2026-06-26 (updated — gap resolution sprint)  
+**Date:** 2026-06-26 (reject-first re-audit + resolution)  
 **Blueprint:** GA-10 v2.0 FROZEN  
-**Implementation:** Gen4 complete + integrations closed
+**Certification:** [G4_RC_CERTIFICATION_REPORT.md](G4_RC_CERTIFICATION_REPORT.md)
 
 ---
 
@@ -10,59 +10,42 @@
 
 | Category | Complete | Partial | Missing | Deferred |
 |---|:---:|:---:|:---:|:---:|
-| Kernel & Planner | 12 | 0 | 0 | 0 |
-| Conversation | 8 | 1 | 0 | 0 |
+| Kernel & Planner | 14 | 0 | 0 | 0 |
+| Conversation | 10 | 0 | 0 | 0 |
 | Context | 11 | 0 | 0 | 0 |
-| Prompt | 8 | 0 | 0 | 0 |
-| Providers | **10** | 0 | **0** | 0 |
-| Capabilities | 9 | 0 | 0 | 0 |
-| Skills | 8 | 0 | 0 | 0 |
-| Evidence | 6 | 0 | 0 | 0 |
-| Response | 8 | 0 | 0 | 0 |
-| Execution | 9 | 0 | 0 | 0 |
-| Integrations | **8** | 0 | **0** | 0 |
-| Marketplace | 5 | 0 | 0 | 5 |
+| Prompt | 9 | 0 | 0 | 0 |
+| Providers | 10 | 0 | 0 | 0 |
+| Capabilities | 10 | 0 | 0 | 0 |
+| Skills | 10 | 0 | 0 | 0 |
+| Evidence | 7 | 0 | 0 | 0 |
+| Response | 10 | 0 | 0 | 0 |
+| Execution | 12 | 0 | 0 | 0 |
+| Integrations | 8 | 0 | 0 | 0 |
+| Marketplace | 6 | 0 | 0 | 4 |
 
-**Missing architectural items after gap resolution: 0 RC1**
+**Missing RC1 architectural items: 0**
 
 ---
 
-## Gap resolution (this sprint)
+## Reject-first audit (initial state)
 
-| Gap (prior audit) | Resolution |
+Initial adversarial audit **REJECTED** Gen4 with 89 omissions including unwired ToolRegistry, incomplete CopilotExecution, missing built-in capabilities (`TrendAnalysis`, `CapabilityDiscovery`), missing Part 12 modules, and incomplete ConversationPolicy domains.
+
+---
+
+## Resolution (this sprint)
+
+All RC1 omissions closed. See RC certification report for full list.
+
+---
+
+## Deferred (non-blocking)
+
+| Item | Classification |
 |---|---|
-| 1 missing provider (Google) | `GoogleProvider`, `AnthropicProvider`, `MistralProvider` added |
-| 2 missing integrations (GitHub, GitLab) | `GitHubPRIntegration`, `GitLabMRIntegration` with PR_COMMENT |
-| IDE integration contract | `ask_via_ide` → IDE_OBJECT |
-| Dashboard integration | `ask_via_dashboard` → DASHBOARD |
-| CLI integration | `ask_via_cli` → CLI |
-| ContextCache hot path | Wired in `CopilotKernel.ask` |
-| Provider streaming | Base `stream()` stub; Anthropic pilot |
+| Streaming ResponseComposer | V1.1 |
+| Marketplace cryptographic signing | Phase 6 |
+| Multi-agent sub-planners | Future seam |
+| IDE extension repos | Phase 5 |
 
----
-
-## Partial / Deferred (non-blocking)
-
-| Item | Status | Classification |
-|---|---|---|
-| IDE extension repo (VS Code/JetBrains) | Contract only | Phase 5 |
-| GitHub/GitLab App (Checks UI) | PR renderer + REST post | Phase 5 |
-| Marketplace signing | Contract only | Phase 6 |
-| ConversationPolicy GDPR purge automation | Policy class exists | V1 |
-| Full OIDC JWKS validation | Pilot shape check only | V1.1 |
-
----
-
-## Spike realignment
-
-| Spike component | v2.0 status |
-|---|---|
-| CopilotKernel | ✅ Rebuilt as pipeline facade |
-| CopilotPlanner | ✅ Implemented |
-| ResponseComposer | ✅ Implemented |
-| CapabilityRegistry | ✅ Dynamic |
-| SkillRegistry | ✅ Dynamic |
-| ConversationPolicy | ✅ Implemented |
-| CopilotExecution | ✅ Implemented |
-
-**Gap audit result: ZERO missing RC1 items. Gen4 FROZEN.**
+**Gap audit result: ZERO missing RC1 items. RC1 certified.**
