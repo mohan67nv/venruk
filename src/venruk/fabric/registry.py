@@ -200,6 +200,22 @@ class RepositoryRegistry:
             "language_list": sorted(self._by_language.keys()),
         }
 
+    def health_summary(self) -> dict[str, object]:
+        """Repository health summary across the fleet.
+
+        Includes activity breakdown, domain coverage, and technology distribution.
+        """
+        stats = self.statistics()
+        repos = list(self._repos.values())
+        active = [r for r in repos if r.is_active]
+        critical = [r for r in active if r.criticality == "critical"]
+        return {
+            **stats,
+            "critical_repos": len(critical),
+            "stale_count": stats["stale"],
+            "health": "healthy" if stats["active"] > 0 and stats["stale"] == 0 else "needs_attention",
+        }
+
     @property
     def is_empty(self) -> bool:
         return len(self._repos) == 0
