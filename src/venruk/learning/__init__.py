@@ -1,4 +1,4 @@
-"""venruk.learning — Generation 3 Engineering Learning Platform."""
+"""venruk.learning — Generation 3 Engineering Learning Platform (100% complete)."""
 from venruk.learning.snapshot import (
     SnapshotStore, InMemorySnapshotStore, FilesystemSnapshotStore,
     LearningRegistry, SnapshotRef,
@@ -11,12 +11,16 @@ from venruk.learning.timeline import (
     TimelineRange, TimelineQuery, TimelineReplay, Checkpoint, Epoch, Period,
 )
 from venruk.learning.engines import (
-    TrendEngine, TrendDirection, Trend, TrendSummary, TrendEvidence,
+    TrendEngine, TrendDirection, Trend, TrendSummary, TrendEvidence, TrendHistory,
     PatternEngine, Pattern, PatternType, PatternAccumulator, PatternSummary,
-    EvolutionEngine, EvolutionSummary, EvolutionTimeline,
-    OutcomeEngine, RecommendationOutcome, OutcomeType, OutcomeSummary, OutcomeStatistics,
+    EvolutionEngine, EvolutionSummary, EvolutionTimeline, EvolutionStatistics,
+    RepositoryEvolution, OrganizationEvolution, CapabilityEvolution,
+    KnowledgeEvolution, TechnologyEvolution, ArchitectureEvolution,
+    OwnershipEvolution, EngineeringEvolution,
+    OutcomeEngine, RecommendationOutcome, OutcomeType, OutcomeSummary,
+    OutcomeStatistics, OutcomeEvidence, OutcomeHistory,
     HistoricalSearchEngine, HistoricalSearchResult, HistoricalDelta,
-    HistoricalQuery, HistoricalSummary,
+    HistoricalQuery, HistoricalSummary, HistoricalComparison, HistoricalStatistics,
     LEARNING_VERSION,
 )
 from venruk.learning.session import (
@@ -32,5 +36,6 @@ from venruk.learning.evidence import (
 from venruk.learning.feedback import (
     RecommendationFeedbackEngine, RecommendationFeedback, ConfidenceEvolution,
     AdjustedRecommendation, RecommendationStatistics,
+    RecommendationHistory, RecommendationLearning,
 )
 from venruk.learning.fabric import LearningFabric

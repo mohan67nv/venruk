@@ -658,3 +658,170 @@ class HistoricalSummary(PlatformResult):
     degrading_metrics: int = 0
     unchanged_metrics: int = 0
     snapshot_span_days: float = 0.0
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# Final GA-9 missing items — Part 5, 6, 7, 9
+# ══════════════════════════════════════════════════════════════════════════════
+
+# Part 5: TrendHistory
+@dataclass(frozen=True)
+class TrendHistory(PlatformResult):
+    """Historical record of how a trend has evolved over time."""
+    subject_id: str = ""
+    metric: str = ""
+    trend_snapshots: tuple[Trend, ...] = ()
+
+    @property
+    def improved_over_time(self) -> bool:
+        if len(self.trend_snapshots) < 2:
+            return False
+        return (self.trend_snapshots[-1].current_value > self.trend_snapshots[0].current_value)
+
+
+# Part 6: Typed evolution models
+@dataclass(frozen=True)
+class RepositoryEvolution(EvolutionSummary):
+    """Evolution summary for a single repository."""
+    repo_id: str = ""
+
+
+@dataclass(frozen=True)
+class OrganizationEvolution(EvolutionSummary):
+    """Evolution summary for an entire organization."""
+    organization_id: str = ""
+    repos_tracked: int = 0
+
+
+@dataclass(frozen=True)
+class CapabilityEvolution(EvolutionSummary):
+    """Evolution summary for a capability across repositories."""
+    capability_name: str = ""
+    repo_count: int = 0
+
+
+@dataclass(frozen=True)
+class KnowledgeEvolution(EvolutionSummary):
+    """Evolution of organization knowledge (entities, shared capabilities)."""
+    entities_start: int = 0
+    entities_end: int = 0
+
+
+@dataclass(frozen=True)
+class TechnologyEvolution(EvolutionSummary):
+    """Evolution of technology adoption across repositories."""
+    languages_added: tuple[str, ...] = ()
+    frameworks_added: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class ArchitectureEvolution(EvolutionSummary):
+    """Evolution of architecture patterns across the organization."""
+    patterns_emerged: int = 0
+    patterns_retired: int = 0
+
+
+@dataclass(frozen=True)
+class OwnershipEvolution(EvolutionSummary):
+    """Evolution of team ownership across the repository fleet."""
+    ownership_gaps_resolved: int = 0
+    ownership_gaps_opened: int = 0
+
+
+@dataclass(frozen=True)
+class EngineeringEvolution(PlatformResult):
+    """Comprehensive engineering evolution across all dimensions."""
+    organization_id: str = ""
+    repository_evolution: tuple[RepositoryEvolution, ...] = ()
+    knowledge_evolution: KnowledgeEvolution | None = None
+    technology_evolution: TechnologyEvolution | None = None
+    ownership_evolution: OwnershipEvolution | None = None
+    architecture_evolution: ArchitectureEvolution | None = None
+    snapshot_count: int = 0
+
+
+@dataclass(frozen=True)
+class EvolutionStatistics(PlatformResult):
+    """Statistical summary of evolution across the organization."""
+    organization_id: str = ""
+    total_repos_tracked: int = 0
+    improving_repos: int = 0
+    degrading_repos: int = 0
+    stable_repos: int = 0
+    avg_improvement: float = 0.0
+    metrics_tracked: int = 0
+
+
+# Part 7: OutcomeHistory and OutcomeEvidence
+@dataclass(frozen=True)
+class OutcomeEvidence(PlatformResult):
+    """Evidence supporting a recommendation outcome classification."""
+    outcome_id: str = ""
+    before_decision_count: float = 0.0
+    after_decision_count: float = 0.0
+    before_snapshot_id: str = ""
+    after_snapshot_id: str = ""
+    explanation: str = ""
+
+
+@dataclass(frozen=True)
+class OutcomeHistory(PlatformResult):
+    """History of outcomes for a set of recommendations."""
+    organization_id: str = ""
+    outcomes: tuple[RecommendationOutcome, ...] = ()
+    statistics: OutcomeStatistics | None = None
+
+    @classmethod
+    def build(cls, organization_id: str, outcomes: tuple[RecommendationOutcome, ...]) -> "OutcomeHistory":
+        from venruk.platform import generate_id, PlatformScope, platform_version_for, PlatformProvenance
+        stats = OutcomeStatistics.build(organization_id, outcomes)
+        return cls(
+            identity=generate_id("ohist", organization_id, scope=PlatformScope.ORGANIZATION),
+            organization_id=organization_id,
+            outcomes=outcomes,
+            statistics=stats,
+            version=platform_version_for("learning", LEARNING_VERSION),
+            provenance=PlatformProvenance(engine_name="outcome", engine_version=LEARNING_VERSION),
+        )
+
+
+# Part 9: HistoricalComparison and HistoricalStatistics
+@dataclass(frozen=True)
+class HistoricalComparison(PlatformResult):
+    """Detailed comparison between two points in time."""
+    subject_id: str = ""
+    from_label: str = ""
+    to_label: str = ""
+    deltas: tuple[HistoricalDelta, ...] = ()
+    improved: int = 0
+    declined: int = 0
+    unchanged: int = 0
+
+    @classmethod
+    def build(cls, subject_id: str, from_snap: Any, to_snap: Any, label_a: str = "before", label_b: str = "after") -> "HistoricalComparison":
+        from venruk.platform import generate_id, PlatformScope, platform_version_for, PlatformProvenance
+        metrics = ["overall_score", "health_score", "total_entities", "shared_entities", "total_risks", "total_decisions"]
+        deltas = tuple(HistoricalDelta.build(subject_id, m, from_snap, to_snap) for m in metrics
+                       if hasattr(from_snap, m) or hasattr(to_snap, m))
+        improved = sum(1 for d in deltas if d.direction == "improved")
+        declined = sum(1 for d in deltas if d.direction == "declined")
+        unchanged = sum(1 for d in deltas if d.direction == "unchanged")
+        return cls(
+            identity=generate_id("hcomp", subject_id, label_a, label_b, scope=PlatformScope.ORGANIZATION),
+            subject_id=subject_id, from_label=label_a, to_label=label_b,
+            deltas=deltas, improved=improved, declined=declined, unchanged=unchanged,
+            version=platform_version_for("learning", LEARNING_VERSION),
+            provenance=PlatformProvenance(engine_name="historical-search", engine_version=LEARNING_VERSION),
+        )
+
+
+@dataclass(frozen=True)
+class HistoricalStatistics(PlatformResult):
+    """Statistical summary of historical changes for a subject."""
+    subject_id: str = ""
+    total_snapshots: int = 0
+    total_events: int = 0
+    date_range_days: float = 0.0
+    most_improved_metric: str = ""
+    most_declined_metric: str = ""
+    avg_health_score: float = 0.0
