@@ -1,6 +1,6 @@
 # Gen1–Gen3 Wiring Sprint Plan
 
-**Status:** Planning document (no implementation)  
+**Status:** ✅ RC1 complete (2026-06-27) — [platform_integration/PLATFORM_INTEGRATION_RC_CERTIFICATION.md](platform_integration/PLATFORM_INTEGRATION_RC_CERTIFICATION.md)  
 **Duration:** 8 weeks (4 two-week sprints)  
 **Rule:** No changes under `src/venruk/intelligence/` (Gen1), `src/venruk/fabric/` (Gen2), or `src/venruk/learning/` (Gen3) except Principal Architect–approved bug fixes. **Composition only** at boundaries.
 
