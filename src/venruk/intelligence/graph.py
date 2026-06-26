@@ -151,19 +151,43 @@ class KnowledgeGraph:
 
         return "\n".join(lines)
 
-    def find_attack_paths(self, entry_points: list[str]) -> list[list[str]]:
+    def find_attack_paths(
+        self,
+        entry_points: list[str],
+        *,
+        cutoff: int = 15,
+    ) -> list[list[str]]:
         """
         Find paths from entry points to vulnerabilities.
-        Since we only have basic AST right now, this is a placeholder
-        for deep reachability.
+
+        .. deprecated::
+            Production attack paths are produced by ``AttackPathBuilder`` via
+            ``RiskStage``. This method is retained for legacy graph CLI only.
+
+        Path enumeration is capped at *cutoff* hops (P0.4) to prevent
+        unbounded ``all_simple_paths`` traversal on large graphs.
         """
-        paths = []
-        vuln_nodes = [n for n, d in self.graph.nodes(data=True) if d.get("type") in (NodeType.VULNERABILITY, NodeType.SECRET)]
-        
+        import warnings
+
+        warnings.warn(
+            "KnowledgeGraph.find_attack_paths() is deprecated; "
+            "use RiskStage attack_paths from ScanService.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        paths: list[list[str]] = []
+        vuln_nodes = [
+            n for n, d in self.graph.nodes(data=True)
+            if d.get("type") in (NodeType.VULNERABILITY, NodeType.SECRET)
+        ]
+
         for entry in entry_points:
             if entry not in self.graph:
                 continue
             for vuln in vuln_nodes:
                 if nx.has_path(self.graph, entry, vuln):
-                    paths.extend(nx.all_simple_paths(self.graph, entry, vuln))
+                    for path in nx.all_simple_paths(
+                        self.graph, entry, vuln, cutoff=cutoff
+                    ):
+                        paths.append(path)
         return paths

@@ -168,17 +168,34 @@ K8S_API_VERSIONS: list[str] = [
 SCAN_PROFILES: dict[str, list[str]] = {
     "developer": ["secrets", "sast", "quality", "dependencies"],
     "security": ["secrets", "sast", "dependencies", "config_audit"],
-    "devops": ["docker", "kubernetes", "iac", "config_audit"],
+    "devops": ["docker", "kubernetes", "terraform", "config_audit"],
     "compliance": ["secrets", "sast", "dependencies", "config_audit"],
     "enterprise": [
         "secrets", "sast", "quality", "dependencies", "architecture",
-        "config_audit", "docker", "kubernetes", "iac", "performance",
+        "config_audit", "docker", "kubernetes", "terraform",
     ],
 }
 
 # ─── Quick Scan Modules (Default) ────────────────────────────────────────────
 
 QUICK_SCAN_MODULES: list[str] = ["secrets", "quality", "sast", "dependencies"]
+
+# CLI / profile aliases → canonical plugin entry-point names (pyproject.toml)
+SCANNER_MODULE_ALIASES: dict[str, str] = {
+    "k8s": "kubernetes",
+    "iac": "terraform",
+    "tf": "terraform",
+    "deps": "dependencies",
+    "arch": "architecture",
+    "config": "config_audit",
+}
+
+
+def normalize_scanner_modules(modules: list[str] | None) -> list[str] | None:
+    """Map CLI aliases to registered plugin names."""
+    if modules is None:
+        return None
+    return [SCANNER_MODULE_ALIASES.get(m, m) for m in modules]
 
 # ─── Scoring ──────────────────────────────────────────────────────────────────
 

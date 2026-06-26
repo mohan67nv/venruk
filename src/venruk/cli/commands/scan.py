@@ -128,6 +128,17 @@ def _handle_output_generation(result, output_format, output_file, quiet: bool) -
         output_console.print(report_content)
 
 
+def _persist_scan_to_store(project_root: Path, result) -> None:
+    """Save scan result to Intelligence Store (Tier 1 wiring)."""
+    try:
+        from venruk.store import StoreFactory
+
+        store = StoreFactory.create(project_root)
+        store.save_scan(result)
+    except Exception:
+        pass  # Non-fatal for scan UX; intelligence run will surface errors
+
+
 def _resolve_modules_and_mode(
     secrets: bool,
     sast: bool,
@@ -160,9 +171,13 @@ def _resolve_modules_and_mode(
     explicitly_selected = [name for name, enabled in selected_flags.items() if enabled]
 
     if all_scanners:
-        modules = list(selected_flags.keys())
+        from venruk.core.constants import normalize_scanner_modules
+
+        modules = normalize_scanner_modules(list(selected_flags.keys()))
     elif explicitly_selected:
-        modules = explicitly_selected
+        from venruk.core.constants import normalize_scanner_modules
+
+        modules = normalize_scanner_modules(explicitly_selected)
 
     scan_mode = ScanMode.QUICK
     if changed:
@@ -236,6 +251,7 @@ def scan(
     verbose: bool = typer.Option(False, "--verbose", "-v", help="Enable verbose logging."),
     quiet: bool = typer.Option(False, "--quiet", "-q", help="Suppress all output except findings."),
     json_logs: bool = typer.Option(False, "--json-logs", help="Output logs as JSON (for CI/CD)."),
+    no_store: bool = typer.Option(False, "--no-store", help="Do not persist scan to Intelligence Store."),
 ) -> None:
     """
     Scan your project for security issues, code quality problems, and more.
@@ -287,6 +303,9 @@ def scan(
             changed_only=changed,
             ai_filter=ai_filter,
         )
+
+        if not no_store:
+            _persist_scan_to_store(path.resolve(), result)
 
         _maybe_apply_auto_fixes(auto_fix, path, result)
         _run_ai_explanations(result, explain)
