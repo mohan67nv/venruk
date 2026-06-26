@@ -1,0 +1,133 @@
+"""Integration API v1 — REST surface for fleet, findings, policy (Phase 2C)."""
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+from fastapi import Depends, FastAPI, HTTPException, Header
+from pydantic import BaseModel
+
+from venruk.policy.engine import PolicyEngine
+from venruk.trust.identity import IdentityContext, Permission, RBACContext
+
+
+class PolicyEvaluateRequest(BaseModel):
+    project_root: str = "."
+
+
+_rbac = RBACContext()
+
+
+def _identity_from_headers(
+    x_venruk_subject: str | None = Header(None, alias="X-Venruk-Subject"),
+    x_venruk_roles: str | None = Header(None, alias="X-Venruk-Roles"),
+    x_venruk_tenant: str | None = Header(None, alias="X-Venruk-Tenant"),
+) -> IdentityContext:
+    """Parse identity from headers (TF-3). Defaults to admin in solo dev."""
+    if not x_venruk_subject:
+        return IdentityContext(subject_id="local-dev", roles=("admin",))
+    roles = tuple(r.strip() for r in (x_venruk_roles or "viewer").split(",") if r.strip())
+    return IdentityContext(
+        subject_id=x_venruk_subject,
+        tenant_id=x_venruk_tenant or "default",
+        roles=roles,
+    )
+
+
+def require_permission(permission: Permission):
+    def _dep(identity: IdentityContext = Depends(_identity_from_headers)) -> IdentityContext:
+        if not _rbac.check(identity, permission):
+            raise HTTPException(403, f"Missing permission: {permission.value}")
+        return identity
+
+    return _dep
+
+
+def create_api_app() -> FastAPI:
+    app = FastAPI(title="Venruk Intelligence API", version="1.1.0")
+
+    @app.get("/health")
+    def health() -> dict[str, str]:
+        return {"status": "ok", "service": "venruk-api"}
+
+    @app.get("/fleet/health")
+    def fleet_health(
+        project_root: str = ".",
+        _: IdentityContext = Depends(require_permission(Permission.FLEET_READ)),
+    ) -> dict[str, Any]:
+        from venruk.fleet.persistence import default_registry_path, load_fleet_registry
+
+        path = default_registry_path(Path(project_root))
+        if not path.exists():
+            raise HTTPException(404, "Fleet registry not found")
+        fabric = load_fleet_registry(path)
+        return {
+            "repository_count": len(fabric.repositories()),
+            "organization_id": fabric.organization_memory.organization_id,
+        }
+
+    @app.get("/scans/latest")
+    def latest_scan(
+        project_root: str = ".",
+        _: IdentityContext = Depends(require_permission(Permission.SCAN_READ)),
+    ) -> dict[str, Any]:
+        from venruk.intelligence.context import IntelligenceContextProvider
+        from venruk.store import StoreFactory
+
+        root = Path(project_root)
+        store = StoreFactory.resolve(root)
+        load = IntelligenceContextProvider(store).load_latest()
+        if not load.ok or load.context is None:
+            raise HTTPException(404, load.message)
+        r = load.context.scan_result
+        return {
+            "scan_id": r.scan_id,
+            "project_name": r.project_name,
+            "finding_count": len(r.findings),
+            "critical": r.critical_count,
+            "high": r.high_count,
+        }
+
+    @app.post("/policy/evaluate")
+    def policy_evaluate(
+        req: PolicyEvaluateRequest,
+        _: IdentityContext = Depends(require_permission(Permission.SCAN_READ)),
+    ) -> dict[str, Any]:
+        from venruk.intelligence.context import IntelligenceContextProvider
+        from venruk.store import StoreFactory
+
+        root = Path(req.project_root)
+        store = StoreFactory.resolve(root)
+        load = IntelligenceContextProvider(store).load_latest()
+        if not load.ok or load.context is None:
+            raise HTTPException(404, load.message)
+        engine = PolicyEngine()
+        evals = engine.evaluate_scan(load.context.scan_result)
+        return {
+            "verdicts": [
+                {"verdict": e.verdict.value, "rule": e.rule_id, "message": e.message}
+                for e in evals
+            ]
+        }
+
+    @app.get("/compliance/report")
+    def compliance_report(
+        project_root: str = ".",
+        _: IdentityContext = Depends(require_permission(Permission.SCAN_READ)),
+    ) -> dict[str, Any]:
+        from venruk.compliance.standards import StandardsComplianceEngine
+        from venruk.intelligence.context import IntelligenceContextProvider
+        from venruk.store import StoreFactory
+
+        root = Path(project_root)
+        store = StoreFactory.resolve(root)
+        load = IntelligenceContextProvider(store).load_latest()
+        if not load.ok or load.context is None:
+            raise HTTPException(404, load.message)
+        engine = StandardsComplianceEngine()
+        return engine.compliance_report(list(load.context.scan_result.findings))
+
+    return app
+
+
+app = create_api_app()
