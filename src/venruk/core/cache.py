@@ -77,6 +77,17 @@ class CacheManager:
             # the old complete file or the new complete file, never a partial write.
             # On Windows, os.replace() maps to MoveFileExW with MOVEFILE_REPLACE_EXISTING
             # which is effectively atomic for same-volume operations.
+            self._persist()
+
+            logger.debug("cache_saved", file_count=len(new_files_cache))
+            
+        except Exception as e:
+            logger.warning("cache_save_failed", error=str(e))
+
+    def _persist(self) -> None:
+        """Write current cache payload atomically."""
+        try:
+            self.cache_dir.mkdir(parents=True, exist_ok=True)
             payload = json.dumps(self._cache_data, indent=2)
             tmp_path = self.cache_file.with_suffix(".json.tmp")
             with open(tmp_path, "w", encoding="utf-8") as fh:
@@ -84,11 +95,8 @@ class CacheManager:
                 fh.flush()
                 os.fsync(fh.fileno())
             os.replace(tmp_path, self.cache_file)
-
-            logger.debug("cache_saved", file_count=len(new_files_cache))
-            
         except Exception as e:
-            logger.warning("cache_save_failed", error=str(e))
+            logger.warning("cache_persist_failed", error=str(e))
 
     def get_modified_files(self, current_files: list[str]) -> list[str]:
         """
@@ -127,6 +135,39 @@ class CacheManager:
                         logger.debug("failed_to_restore_cached_finding", error=str(e))
                         
         return findings
+
+    def record_git_commit(self, commit: str | None) -> None:
+        """Persist the git commit SHA that this cache snapshot belongs to (ADR-017)."""
+        if commit:
+            self._cache_data["git_commit"] = commit
+            self._persist()
+
+    def cached_git_commit(self) -> str | None:
+        value = self._cache_data.get("git_commit")
+        return str(value) if value else None
+
+    def invalidate_if_commit_changed(self, current_commit: str | None) -> bool:
+        """
+        Clear file cache when HEAD commit changes.
+
+        Returns True if cache was invalidated.
+        """
+        if not current_commit:
+            return False
+        previous = self.cached_git_commit()
+        if previous is None:
+            self.record_git_commit(current_commit)
+            return False
+        if previous == current_commit:
+            return False
+        self._cache_data["files"] = {}
+        self.record_git_commit(current_commit)
+        logger.info("cache_invalidated_commit_change", previous=previous, current=current_commit)
+        return True
+
+    def clear(self) -> None:
+        """Drop all cached file entries."""
+        self._cache_data["files"] = {}
 
     def _compute_hash(self, path: Path) -> str:
         """Compute SHA256 hash of a file."""

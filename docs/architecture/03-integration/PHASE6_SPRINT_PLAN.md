@@ -164,16 +164,17 @@ flowchart TB
 
 ---
 
-### Sprint P6-2 (Weeks 3–4) — Incremental scan cache
+### Sprint P6-2 (Weeks 3–4) — Incremental scan cache ✅
 
 | Work | Epic | Deliverables |
 |---|---|---|
-| Git-aware incremental scan (changed files only) | P6-E1 | <2 min incremental target |
-| Parallel scanner execution | P6-E1 | Worker pool in ScanService path |
-| Store read path optimization | P6-E1 | Index hot findings |
-| Monorepo benchmark CI gate | P6-E1 | <5 min full scan target |
+| Git-aware incremental scan (changed files only) | P6-E1 | `ScanService.scan_incremental()`, ADR-017 |
+| Parallel scanner execution | P6-E1 | `ScannerStage` ThreadPoolExecutor (existing, metadata in scan) |
+| Store read path optimization | P6-E1 | `store/_hot_findings.py` sidecar index |
+| Monorepo benchmark CI gate | P6-E1 | `test_monorepo_benchmark_p6_2.py`, evidence JSON |
 
-**Dependencies:** P6-1; Gen1–Gen3 wiring W-E1 (ScanService persist) **required**
+**Dependencies:** P6-1; W-E1 persist ✅  
+**Evidence:** [phase6/P6-2_EVIDENCE.md](phase6/P6-2_EVIDENCE.md)
 
 ---
 

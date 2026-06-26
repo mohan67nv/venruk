@@ -88,7 +88,7 @@ Reachability strict-mode CI failure was a **config gap** (GA-3A caps), fixed via
 | MRP-14 | ✅ SOC 2 observation, PQP 1–5 clearance, AS12 architecture clearance |
 | MRP-15 | ✅ PQP 6–10 re-qual, IR/AR/IF/ENT sign-off, GATE-D1 prep (90.92) |
 | MRP-16 | ✅ GATE-D1 PASS, GATE-D2 GO, PQP_RELEASE v2 |
-| Phase 6 (current) | P6-1 blueprint frozen; P6-2 scale execution |
+| Phase 6 (current) | P6-2 incremental cache shipped; P6-3 fleet analyze next |
 
 **Bottom line:** Venruk is architecturally ambitious and technically real — a **credible challenger in unified intelligence**, not yet a replacement for Snyk/CodeQL/Sonar in their home lanes.
 
@@ -211,7 +211,7 @@ Not yet the default experience; tier-gated behind **Experience Layer**:
 | MRP-14 | SOC 2, PQP 1–5 clearance, AS12 architecture | ✅ Shipped |
 | MRP-15 | PQP 6–10 re-qual, IR/AR/IF/ENT sign-off, GATE-D1 prep | ✅ Shipped |
 | MRP-16 | GATE-D1 PASS, GATE-D2 GO, PQP_RELEASE v2 | ✅ Shipped |
-| Phase 6 | Scale, marketplace, procurement, 2031 production GA | 🔜 P6-1 done |
+| Phase 6 | Scale, marketplace, procurement, 2031 production GA | 🔜 P6-2 shipped |
 
 **Mega plan honesty (MASTER_VENRUK_NEXTGEN_PLAN):** Adaptive / 2031 rated ★★☆☆☆ vision at Face RC, ★★★★★ target at Part 3 — the **spine is built**; the **adaptive memory experience** is the next multi-sprint lift, not a rewrite.
 

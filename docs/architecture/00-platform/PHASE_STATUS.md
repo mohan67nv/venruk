@@ -34,7 +34,8 @@
 | Sprint | Status | Focus |
 |---|---|---|
 | P6-1 | ✅ Blueprint frozen | `phase6/PHASE6_ARCH_BLUEPRINT.md` v1.0.0 |
-| P6-2 … P6-18 | 🔜 Next | Scale, marketplace, procurement sign-off |
+| P6-2 | ✅ Incremental scan cache | ADR-017, hot findings index, monorepo gate |
+| P6-3 … P6-18 | 🔜 Next | Fleet analyze, worker queue, procurement |
 
 **2031 Adaptive Experience:** Architecture RC complete (Y31–Y38). Production GA via P6-E9 (sprints P6-10–P6-14).
 
