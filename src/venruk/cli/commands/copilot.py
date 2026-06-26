@@ -15,9 +15,8 @@ from venruk.copilot.conversation.engine import ConversationEngine
 from venruk.copilot.kernel import CopilotKernel
 from venruk.copilot.providers.registry import ProviderRegistry
 from venruk.copilot.providers.router import ModelRouter
-from venruk.intelligence.context import IntelligenceContextProvider
-from venruk.intelligence.platform.platform import EngineeringIntelligencePlatform
-from venruk.store import StoreFactory
+from venruk.app.runtime_orchestrator import IntelligenceRuntimeOrchestrator
+from venruk.core.config import load_config
 
 load_dotenv()
 
@@ -26,6 +25,10 @@ console = Console()
 
 
 def _load_platform_result(project_root: Path):
+    from venruk.intelligence.context import IntelligenceContextProvider
+    from venruk.intelligence.platform.platform import EngineeringIntelligencePlatform
+    from venruk.store import StoreFactory
+
     store = StoreFactory.resolve(project_root)
     load = IntelligenceContextProvider(store).load_latest()
     if not load.ok or load.context is None:
@@ -75,6 +78,11 @@ def run_copilot(
     engine = _build_engine(provider_name)
     session_id = engine.start_session(project_root=str(root))
 
+    cfg = load_config(root)
+    fabric = None
+    if cfg.deployment.profile in ("team", "organization", "enterprise"):
+        fabric = IntelligenceRuntimeOrchestrator(root, config=cfg).resolve_fabric()
+
     console.print(f"[bold cyan]Venruk Copilot Ready[/bold cyan] (Gen4 v2.0, provider: {provider_name})")
     if platform_result:
         console.print(
@@ -118,7 +126,9 @@ def run_copilot(
                     continue
 
             with console.status("[bold cyan]Copilot is thinking...[/bold cyan]"):
-                response = engine.ask(session_id, user_input, platform_result)
+                response = engine.ask(
+                    session_id, user_input, platform_result, fabric=fabric
+                )
 
             console.print("\n")
             console.print(Markdown(response.answer))

@@ -135,3 +135,20 @@ class SaaSControlPlane:
         if tenant is None:
             raise KeyError(f"Tenant '{tenant_id}' not found")
         return tenant
+
+    def schedule_learning_snapshot(
+        self,
+        tenant_id: str,
+        *,
+        organization_id: str = "default",
+        fleet_registry_path: str = "",
+    ) -> dict[str, Any]:
+        """SaaS scheduler hook for Gen3 nightly snapshots (W-E5 stub)."""
+        self._require(tenant_id)
+        return {
+            "tenant_id": tenant_id,
+            "organization_id": organization_id,
+            "fleet_registry_path": fleet_registry_path,
+            "scheduled": True,
+            "job_type": "learning.snapshot",
+        }

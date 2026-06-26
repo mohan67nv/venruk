@@ -55,8 +55,10 @@ from venruk.store._writer import StoreWriter
 from venruk.store.exceptions import (
     ScanAlreadyExistsError,
     ScanNotFoundError,
+    StoreAccessDeniedError,
     StoreNotInitializedError,
 )
+from venruk.trust.identity import IdentityContext, Permission, RBACContext
 
 if TYPE_CHECKING:
     from venruk.core.models import ScanResult
@@ -94,6 +96,24 @@ class FilesystemStore(IntelligenceStore):
         self._latest_path = store_root / STORE_LATEST_FILENAME
         self._manifest_mgr = ManifestManager(store_root)
         self._index_mgr = IndexManager(store_root, self._latest_path)
+        self._read_identity: IdentityContext | None = None
+
+    def bind_identity(self, identity: IdentityContext | None) -> None:
+        """Bind TF-3 identity for read operations (W-E6)."""
+        self._read_identity = identity
+
+    def _enforce_read_access(self, resource_tenant: str | None = None) -> None:
+        if self._read_identity is None:
+            return
+        rbac = RBACContext()
+        if not rbac.check(self._read_identity, Permission.SCAN_READ):
+            raise StoreAccessDeniedError(
+                f"Missing permission {Permission.SCAN_READ.value} for store read"
+            )
+        if resource_tenant and self._read_identity.tenant_id != resource_tenant:
+            raise StoreAccessDeniedError(
+                f"Tenant mismatch: {self._read_identity.tenant_id} vs {resource_tenant}"
+            )
 
     # ── Factory methods ───────────────────────────────────────────────────────
 
@@ -204,6 +224,7 @@ class FilesystemStore(IntelligenceStore):
 
     def load_scan(self, scan_id: str) -> "ScanResult":
         self._require_initialized()
+        self._enforce_read_access()
         artifact_path = self._scan_path(scan_id)
         if not artifact_path.exists():
             raise ScanNotFoundError(scan_id)
@@ -223,6 +244,7 @@ class FilesystemStore(IntelligenceStore):
 
     def latest_scan(self) -> "ScanResult | None":
         self._require_initialized()
+        self._enforce_read_access()
         scan_id = self._index_mgr.latest_scan_id()
         if scan_id is None:
             return None
@@ -232,6 +254,7 @@ class FilesystemStore(IntelligenceStore):
 
     def list_scans(self) -> list[ScanManifest]:
         self._require_initialized()
+        self._enforce_read_access()
         return self._index_mgr.load().entries
 
     # ── Manifest and index ────────────────────────────────────────────────────

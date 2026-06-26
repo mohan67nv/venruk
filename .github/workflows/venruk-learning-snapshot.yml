@@ -1,0 +1,20 @@
+name: Venruk Learning Snapshot
+
+on:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Venruk
+        run: pip install -e ".[dev]"
+      - name: Record Gen3 learning snapshot
+        run: venruk learning snapshot --org-id "${{ vars.VENRUK_ORG_ID || 'default' }}"

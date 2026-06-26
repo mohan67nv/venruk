@@ -54,3 +54,10 @@ class StoreWriteError(StoreError):
 
 class ManifestError(StoreError):
     """Raised when a manifest is missing, corrupt, or fails validation."""
+
+
+class StoreAccessDeniedError(StoreError):
+    """Raised when RBAC or tenant isolation denies a store operation."""
+
+    def __init__(self, message: str = "Store access denied") -> None:
+        super().__init__(message)

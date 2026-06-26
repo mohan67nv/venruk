@@ -121,6 +121,7 @@ class IntelligenceRuntimeOrchestrator:
                     modules=modules,
                     profile=profile_name,
                     scan_mode=scan_mode,
+                    persist=persist,
                 )
                 effective_scan_id = scan_result.scan_id
                 diagnostics.append(
@@ -131,6 +132,24 @@ class IntelligenceRuntimeOrchestrator:
                         duration_ms=_elapsed_ms(t0),
                     )
                 )
+                if persist and service.last_persisted:
+                    diagnostics.append(
+                        OrchestratorStepDiagnostic(
+                            step="store",
+                            status="ok",
+                            message=f"Persisted scan {effective_scan_id} via ScanService",
+                            duration_ms=0.0,
+                        )
+                    )
+                elif persist:
+                    diagnostics.append(
+                        OrchestratorStepDiagnostic(
+                            step="store",
+                            status="failed",
+                            message="ScanService persist did not complete",
+                        )
+                    )
+                    errors.append("Store persist failed in ScanService")
             except Exception as exc:
                 errors.append(f"Scan failed: {exc}")
                 diagnostics.append(
@@ -156,33 +175,7 @@ class IntelligenceRuntimeOrchestrator:
                 )
             )
 
-        # ── Step 2: Persist to store ─────────────────────────────────────────
-        if persist and scan_result is not None:
-            t1 = datetime.now(UTC)
-            try:
-                commit, branch = _git_info(self.project_root)
-                store.save_scan(
-                    scan_result,
-                    git_commit=commit,
-                    git_branch=branch,
-                )
-                diagnostics.append(
-                    OrchestratorStepDiagnostic(
-                        step="store",
-                        status="ok",
-                        message=f"Persisted scan {effective_scan_id}",
-                        duration_ms=_elapsed_ms(t1),
-                    )
-                )
-            except Exception as exc:
-                errors.append(f"Store persist failed: {exc}")
-                diagnostics.append(
-                    OrchestratorStepDiagnostic(
-                        step="store", status="failed", message=str(exc)
-                    )
-                )
-
-        # ── Step 3: Load IntelligenceContext ─────────────────────────────────
+        # ── Step 2: Load IntelligenceContext (persist handled by ScanService) ─
         t2 = datetime.now(UTC)
         try:
             from venruk.intelligence.context import IntelligenceContextProvider
@@ -398,6 +391,12 @@ class IntelligenceRuntimeOrchestrator:
             errors=errors,
             warnings=warnings,
         )
+
+    def resolve_fabric(self) -> Any | None:
+        """Public API: load Gen2 fabric when profile enables org context (W-E3)."""
+        if not self.profile.enables_gen2:
+            return None
+        return self._get_fabric()
 
     def _get_fabric(self) -> Any | None:
         if self._fabric is not None:

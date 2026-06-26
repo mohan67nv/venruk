@@ -5,6 +5,7 @@ import Sidebar from '@/components/Sidebar';
 import Header from '@/components/Header';
 import CTOScoreCard from '@/components/CTOScoreCard';
 import VulnerabilitiesTable from '@/components/VulnerabilitiesTable';
+import FleetHealth from '@/components/FleetHealth';
 
 export default function Home() {
   const [metrics, setMetrics] = useState({
@@ -13,8 +14,7 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Sync cache first, then fetch metrics
-    fetch('/api/sync')
+    fetch('/api/sync-store')
       .then(() => fetch('/api/metrics'))
       .then(res => res.json())
       .then(data => {
@@ -59,6 +59,7 @@ export default function Home() {
                 </div>
                 
                 <VulnerabilitiesTable />
+                <FleetHealth />
               </>
             )}
           </div>

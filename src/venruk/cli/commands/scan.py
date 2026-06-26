@@ -22,7 +22,7 @@ from venruk.cli.output.console import (
 )
 from venruk.core.exceptions import VenrukError, GateFailure
 from venruk.core.models import ScanMode
-from venruk.core.orchestrator import Orchestrator
+from venruk.app.scan_service import ScanService
 from venruk.fixes.engine import FixEngine
 from venruk.ai.providers import DeepSeekProvider, GLMProvider, LocalProvider
 from venruk.ai.reviewer import AIReviewer
@@ -129,14 +129,8 @@ def _handle_output_generation(result, output_format, output_file, quiet: bool) -
 
 
 def _persist_scan_to_store(project_root: Path, result) -> None:
-    """Save scan result to Intelligence Store (Tier 1 wiring)."""
-    try:
-        from venruk.store import StoreFactory
-
-        store = StoreFactory.create(project_root)
-        store.save_scan(result)
-    except Exception:
-        pass  # Non-fatal for scan UX; intelligence run will surface errors
+    """Deprecated: use ScanService.persist_scan() — kept for import compat."""
+    ScanService(root_path=project_root).persist_scan(result)
 
 
 def _resolve_modules_and_mode(
@@ -289,27 +283,25 @@ def scan(
             profile=profile,
         )
 
-        orchestrator = Orchestrator(root_path=path.resolve())
+        service = ScanService(root_path=path.resolve())
 
         if git_history:
-            orchestrator.config.secrets.scan_git_history = True
+            service.config.secrets.scan_git_history = True
         if verify_secrets:
-            orchestrator.config.secrets.verify_live = True
+            service.config.secrets.verify_live = True
 
-        result = orchestrator.run(
+        result = service.scan(
             modules=modules,
             profile=profile,
             scan_mode=scan_mode,
             changed_only=changed,
             ai_filter=ai_filter,
+            persist=not no_store,
         )
-
-        if not no_store:
-            _persist_scan_to_store(path.resolve(), result)
 
         _maybe_apply_auto_fixes(auto_fix, path, result)
         _run_ai_explanations(result, explain)
-        _run_ai_arch_review(result, ai_arch, orchestrator._manifest)
+        _run_ai_arch_review(result, ai_arch, service.last_manifest)
 
         _display_results(result, quiet, str(path.resolve()))
         _handle_output_generation(result, output_format, output_file, quiet)
