@@ -165,7 +165,23 @@ class JobOrchestrator:
             )
             self._queue.nack(envelope.job_id, str(exc))
 
+        self._record_billing(finished)
         return self._store(finished)
+
+    def _record_billing(self, record: JobRecord) -> None:
+        try:
+            from venruk.platform.billing import meter_from_job_result, resolve_billing_meter
+
+            event = meter_from_job_result(
+                tenant_id=record.tenant_id,
+                job_type=record.job_type,
+                job_id=record.job_id,
+                status=record.status.value,
+                result=record.result or None,
+            )
+            resolve_billing_meter().record_job(event)
+        except Exception:
+            pass
 
     def run_worker_once(self, *, timeout: float = 1.0) -> JobRecord | None:
         envelope = self._queue.dequeue(timeout=timeout)

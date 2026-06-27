@@ -206,7 +206,7 @@ flowchart TB
 
 ---
 
-### Sprint P6-5 (Weeks 9–10) — Store sharding + 2000-repo proof
+### Sprint P6-5 (Weeks 9–10) — Store sharding + 2000-repo proof ✅
 
 | Work | Epic | Deliverables |
 |---|---|---|
@@ -216,11 +216,12 @@ flowchart TB
 | Performance regression suite in CI | P6-E1 | Block merges on SLA breach |
 
 **Dependencies:** P6-4  
-**Exit:** Scale proof document for procurement
+**Exit:** Scale proof document for procurement  
+**Evidence:** [phase6/P6-5_EVIDENCE.md](phase6/P6-5_EVIDENCE.md), [phase6/P6-5_SCALE_PROOF.md](phase6/P6-5_SCALE_PROOF.md)
 
 ---
 
-### Sprint P6-6 (Weeks 11–12) — Data residency
+### Sprint P6-6 (Weeks 11–12) — Data residency ✅
 
 | Work | Epic | Deliverables |
 |---|---|---|
@@ -230,7 +231,8 @@ flowchart TB
 | GDPR erasure at scale test | P6-E3 | 10k scan purge benchmark |
 
 **Dependencies:** P6-5; Privacy officer review  
-**Exit:** DPA template + residency demo
+**Exit:** DPA template + residency demo  
+**Evidence:** [phase6/P6-6_EVIDENCE.md](phase6/P6-6_EVIDENCE.md)
 
 ---
 
