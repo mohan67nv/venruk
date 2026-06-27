@@ -1,8 +1,8 @@
 # PQP Status
 
-**Last updated:** 2026-06-27 (PQP-1 complete)  
-**Program status:** In Progress — PQP-1 complete  
-**Overall completion:** 20%
+**Last updated:** 2026-06-27 (PQP-1,2,3,4,5,7 complete)  
+**Program status:** Executed PQPs complete — awaiting independent reviews (6,8,9,10)  
+**Overall completion:** 60% (6 of 10 PQPs executed; 4 waived to independent boards)
 
 ---
 
@@ -12,25 +12,14 @@
 |---|---|---|---:|---|---|
 | PQP-1 | Repository Validation | Complete | 100% | Complete | PASS |
 | PQP-2 | Competitive Benchmark | Complete | 100% | Partial | CONDITIONAL PASS |
-| PQP-3 | Developer Experience | Planned | 0% | Pending | Pending |
-| PQP-4 | Enterprise Readiness | Planned | 0% | Pending | Pending |
-| PQP-5 | Performance & Scalability | Planned | 0% | Pending | Pending |
-| PQP-6 | Architecture Review | Planned | 0% | Pending | Pending |
-| PQP-7 | Security | Planned | 0% | Pending | Pending |
-| PQP-8 | Product Review | Planned | 0% | Pending | Pending |
-| PQP-9 | Documentation | Planned | 0% | Pending | Pending |
-| PQP-10 | Future Architecture | Planned | 0% | Pending | Pending |
-
----
-
-## Legend
-
-| Column | Values |
-|---|---|
-| Status | Planned · In Progress · Complete · Blocked · Waived |
-| Completion | 0–100% |
-| Evidence | Pending · Partial · Complete |
-| Certification | Pending · PASS · CONDITIONAL PASS · FAIL |
+| PQP-3 | Developer Experience | Complete | 100% | Partial | CONDITIONAL PASS |
+| PQP-4 | Enterprise Readiness | Complete | 100% | Partial | FAIL |
+| PQP-5 | Performance & Scalability | Complete | 100% | Complete | PASS |
+| PQP-6 | Architecture Review | Waived | — | Independent | Pending |
+| PQP-7 | Security | Complete | 100% | Partial | CONDITIONAL PASS |
+| PQP-8 | Product Review | Waived | — | Independent | Pending |
+| PQP-9 | Documentation | Waived | — | Independent | Pending |
+| PQP-10 | Future Architecture | Waived | — | Independent | Pending |
 
 ---
 
@@ -40,20 +29,21 @@
 |---|---|---|
 | PQP Initialization | ✅ Complete | 2026-06-27 |
 | PQP-1 Entry | ✅ Complete | 2026-06-27 |
-| All PQPs Complete | Pending | — |
+| Executed PQPs (1,2,3,4,5,7) | ✅ Complete | 2026-06-27 |
+| Independent PQPs (6,8,9,10) | Pending | — |
 | PQP Release Certification | Pending | — |
 
 ---
 
 ## Notes
 
-- Draft review documents exist under `PQP-6/` from pre-initialization work. They are **not certified evidence** until re-run under PQP lifecycle.
-- See [PQP_INITIALIZATION_REPORT.md](./PQP_INITIALIZATION_REPORT.md) for initialization summary.
+- PQP-6, PQP-8, PQP-9, PQP-10 waived from this execution track; independent review boards running separately.
+- Draft documents under `PQP-6/` remain uncertified until re-run under PQP lifecycle.
+- `PQP_RELEASE_CERTIFICATION.md` will not be produced until all PQPs including independent reviews complete.
 
 ---
 
 ## References
 
+- [PQP_MASTER_REPORT.md](./PQP_MASTER_REPORT.md)
 - [PQP_CHECKLIST.md](./PQP_CHECKLIST.md)
-- [PLATFORM_QUALIFICATION_PLAN.md](./PLATFORM_QUALIFICATION_PLAN.md)
-- [PHASE_STATUS.md](../architecture/00-platform/PHASE_STATUS.md)

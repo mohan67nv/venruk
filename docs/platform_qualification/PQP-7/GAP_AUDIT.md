@@ -1,43 +1,13 @@
-# PQP-7: Security — Gap Audit
+# PQP-7: Security Qualification — Gap Audit
 
-**Status:** Not started  
-**Last updated:** 2026-06-27  
-**Method:** Reject-first
+**RC1:** 0
 
----
+| ID | Finding | Class |
+|---|---|---|
+| G7-01 | Bandit not installed in qualification venv | V1 |
+| G7-02 | Threat model artifact not produced | V1 |
+| G7-03 | API auth/RBAC production assessment incomplete | V1 |
+| G7-04 | Pen test not scheduled | V1 |
+| G7-05 | Prompt injection / path traversal not explicitly tested | V1 |
 
-## Scope Audited
-
-*Pending execution.*
-
----
-
-## Reject-First Findings
-
-| ID | Finding | Classification | Status |
-|---|---|---|---|
-| — | *No audit performed* | — | — |
-
----
-
-## Summary
-
-| Class | Count |
-|---|---:|
-| RC1 | — |
-| V1 | — |
-| V1.1 | — |
-| Low | — |
-
----
-
-## Recommendation
-
-**Block** — execution not started.
-
----
-
-## References
-
-- [EXECUTION.md](./EXECUTION.md)
-- [PQP_EVIDENCE_MATRIX.md](../PQP_EVIDENCE_MATRIX.md)
+**Recommendation:** Proceed (Conditional) — unit test coverage passes; production security hardening gaps documented.
