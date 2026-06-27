@@ -80,9 +80,8 @@ class ScannerStage:
 
         if self._config.scan.cache_enabled:
             from venruk.core.cache import CacheManager
-            CacheManager(context.root_path).save(
-                context.original_source_files, all_findings
-            )
+
+            CacheManager(context.root_path).save(context.original_source_files, all_findings)
 
         context.scanner_findings = all_findings
         return context
@@ -132,9 +131,7 @@ class ScannerStage:
 
         if workers <= 1 or len(scanner_names) <= 1:
             for name in scanner_names:
-                all_findings.extend(
-                    self._run_single_scanner(name, scan_context, pipeline_context)
-                )
+                all_findings.extend(self._run_single_scanner(name, scan_context, pipeline_context))
         else:
             with ThreadPoolExecutor(max_workers=workers) as executor:
                 futures = {

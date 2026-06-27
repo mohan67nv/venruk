@@ -98,6 +98,37 @@
 
 ---
 
+## Progressive CI expansion (Wave A → B)
+
+Roadmap for expanding `make check` scope. Path lists: `scripts/ci/*-gate-paths.txt`.
+
+| Milestone | Lint / format scope | Tests | Typecheck | Benchmark |
+|---|---|---|---|---|
+| **MRP-04** ✅ | Deliverables + external runners + devex | 47 scoped tests | 3 modules | Recall ≥60%, taint 100% |
+| **MRP-05** | + `app/`, `pipeline/` | + orchestrator CLI | + scan pipeline | Same gates |
+| **MRP-06** | + `core/`, `stages/`, CLI commands | + full CLI integration | + core | Same gates |
+| **MRP-07** | + `intelligence/` (remove N ignores) | Re-enable dedup tests | + intelligence | FP protocol run |
+| **MRP-08** | Full `src/` + `tests/` | Full `pytest tests/` | Full `src/venruk` | Composed benchmark |
+| **Final** | `make check` == `make check-full` | Zero exclusions | Strict repo-wide | All gates |
+
+Documentation: [ONBOARDING.md](../../engineering/ONBOARDING.md), [TECHNICAL_DEBT.md](../../engineering/TECHNICAL_DEBT.md)
+
+---
+
+## Scoped CI exit criteria
+
+Remove scoped gate when **all** are true:
+
+1. `ruff check src/ tests/` — zero errors  
+2. `pytest tests/` — zero failures  
+3. `mypy src/venruk` — strict pass  
+4. `make check` and `make check-full` equivalent  
+5. [EXCLUDED_TESTS.md](../../engineering/EXCLUDED_TESTS.md) — zero open rows  
+
+Until then: new code in gate paths must stay clean; scanner benchmarks never regress.
+
+---
+
 ## Finding disposition log (Wave A)
 
 Updates after each master sprint sign-off. See [FINDING_TRACEABILITY_MATRIX.md](../FINDING_TRACEABILITY_MATRIX.md).
