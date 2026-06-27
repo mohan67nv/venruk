@@ -41,6 +41,7 @@ class IntelligenceRunResult:
     scan_id: str
     profile: DeploymentProfile
     specialist_result: Any | None = None
+    governance_result: Any | None = None
     diagnostics: list[OrchestratorStepDiagnostic] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
@@ -108,6 +109,7 @@ class IntelligenceRuntimeOrchestrator:
         platform_result = None
         memory_merge_result = None
         specialist_result = None
+        governance_result = None
         effective_scan_id = scan_id or ""
 
         modules = normalize_scanner_modules(modules) if modules else None
@@ -188,6 +190,10 @@ class IntelligenceRuntimeOrchestrator:
         )
         diagnostics.extend(spec_diag)
 
+        # ── Step 1c: Governance / policy evaluation (P5-4) ───────────────────
+        governance_result, gov_diag = _run_governance_step(specialist_result)
+        diagnostics.extend(gov_diag)
+
         # ── Step 2: Load IntelligenceContext (persist handled by ScanService) ─
         t2 = datetime.now(UTC)
         try:
@@ -212,6 +218,7 @@ class IntelligenceRuntimeOrchestrator:
                     platform_result=None,
                     memory_merge_result=None,
                     specialist_result=specialist_result,
+                    governance_result=governance_result,
                     scan_id=effective_scan_id,
                     profile=self.profile,
                     diagnostics=diagnostics,
@@ -239,7 +246,8 @@ class IntelligenceRuntimeOrchestrator:
                 scan_result=scan_result,
                 platform_result=None,
                 memory_merge_result=None,
-                specialist_result=None,
+                specialist_result=specialist_result,
+                governance_result=governance_result,
                 scan_id=effective_scan_id,
                 profile=self.profile,
                 diagnostics=diagnostics,
@@ -295,6 +303,7 @@ class IntelligenceRuntimeOrchestrator:
                 platform_result=platform_result,
                 memory_merge_result=memory_merge_result,
                 specialist_result=specialist_result,
+                governance_result=governance_result,
                 scan_id=effective_scan_id,
                 profile=self.profile,
                 diagnostics=diagnostics,
@@ -357,7 +366,15 @@ class IntelligenceRuntimeOrchestrator:
                 if learning is not None and fabric is not None:
                     org_id = self.config.deployment.organization_id or "default"
                     learning.snapshot_now(fabric, organization_id=org_id)
-                    if specialist_result is not None:
+                    if governance_result is not None:
+                        from venruk.governance.bridge import record_governed_to_learning
+
+                        recorded = record_governed_to_learning(
+                            governance_result,
+                            learning,
+                            organization_id=org_id,
+                        )
+                    elif specialist_result is not None:
                         from venruk.specialists.bridge import (
                             record_recommendations_to_learning,
                         )
@@ -367,15 +384,17 @@ class IntelligenceRuntimeOrchestrator:
                             learning,
                             organization_id=org_id,
                         )
-                        if recorded:
-                            diagnostics.append(
-                                OrchestratorStepDiagnostic(
-                                    step="gen3_outcomes",
-                                    status="ok",
-                                    message=f"Recorded {recorded} specialist outcomes",
-                                    duration_ms=0.0,
-                                )
+                    else:
+                        recorded = 0
+                    if recorded:
+                        diagnostics.append(
+                            OrchestratorStepDiagnostic(
+                                step="gen3_outcomes",
+                                status="ok",
+                                message=f"Recorded {recorded} governed outcomes",
+                                duration_ms=0.0,
                             )
+                        )
                     diagnostics.append(
                         OrchestratorStepDiagnostic(
                             step="gen3_snapshot",
@@ -421,6 +440,7 @@ class IntelligenceRuntimeOrchestrator:
             platform_result=platform_result,
             memory_merge_result=memory_merge_result,
             specialist_result=specialist_result,
+            governance_result=governance_result,
             scan_id=effective_scan_id,
             profile=self.profile,
             diagnostics=diagnostics,
@@ -514,6 +534,49 @@ def _run_specialist_step(
                 status="failed",
                 message=str(exc),
                 duration_ms=_elapsed_ms(t_spec),
+            )
+        )
+        return None, diagnostics
+
+
+def _run_governance_step(
+    specialist_result: Any | None,
+) -> tuple[Any | None, list[OrchestratorStepDiagnostic]]:
+    """Run governance pipeline on specialist recommendations."""
+    diagnostics: list[OrchestratorStepDiagnostic] = []
+    t_gov = datetime.now(UTC)
+    try:
+        from venruk.governance.pipeline import GovernancePipeline
+
+        if specialist_result is None or specialist_result.payload is None:
+            diagnostics.append(
+                OrchestratorStepDiagnostic(
+                    step="governance",
+                    status="skipped",
+                    message="No specialist results for governance",
+                )
+            )
+            return None, diagnostics
+
+        result = GovernancePipeline().run(specialist_result)
+        rec_count = getattr(result.payload, "recommendation_count", 0)
+        blocked = getattr(result.payload, "blocked_count", 0)
+        diagnostics.append(
+            OrchestratorStepDiagnostic(
+                step="governance",
+                status="ok",
+                message=f"Governance: {rec_count} recommendations ({blocked} blocked)",
+                duration_ms=_elapsed_ms(t_gov),
+            )
+        )
+        return result, diagnostics
+    except Exception as exc:
+        diagnostics.append(
+            OrchestratorStepDiagnostic(
+                step="governance",
+                status="failed",
+                message=str(exc),
+                duration_ms=_elapsed_ms(t_gov),
             )
         )
         return None, diagnostics
