@@ -1,0 +1,63 @@
+{
+  "timestamp": "2026-06-27T12:59:22.604765+00:00",
+  "checks": {
+    "Dockerfile": {
+      "name": "Dockerfile",
+      "path": "Dockerfile",
+      "present": false
+    },
+    "docker-compose": {
+      "name": "docker-compose",
+      "path": "docker-compose.yml",
+      "present": false
+    },
+    "Kubernetes manifests": {
+      "name": "Kubernetes manifests",
+      "path": "deploy/k8s",
+      "present": false
+    },
+    "Alembic migrations": {
+      "name": "Alembic migrations",
+      "path": "alembic",
+      "present": false
+    },
+    "Trust/identity module": {
+      "name": "Trust/identity module",
+      "path": "src/venruk/trust",
+      "present": true
+    },
+    "GitHub App auth": {
+      "name": "GitHub App auth",
+      "path": "src/venruk/integrations/github_app/auth.py",
+      "present": true
+    },
+    "Deployment profiles": {
+      "name": "Deployment profiles",
+      "path": "src/venruk/app/deployment_profile.py",
+      "present": true
+    },
+    "Backup scripts": {
+      "name": "Backup scripts",
+      "path": "scripts/backup",
+      "present": false
+    },
+    "enterprise_tests": {
+      "label": "enterprise-module-tests",
+      "command": "/home/mnvgowda/MNVProjects/codeCTO/.venv/bin/python -m pytest tests/unit/enterprise/test_waved_modules.py -v --tb=short -q",
+      "exit_code": 0,
+      "duration_s": 1.48,
+      "timestamp": "2026-06-27T12:59:21.908641+00:00",
+      "stdout_path": "PQP-4/evidence/rbac/enterprise-module-tests.stdout.txt",
+      "stderr_path": "PQP-4/evidence/rbac/enterprise-module-tests.stderr.txt"
+    },
+    "deployment_profiles": {
+      "label": "deployment-profiles",
+      "command": "/home/mnvgowda/MNVProjects/codeCTO/.venv/bin/python -c from venruk.app.deployment_profile import DeploymentProfile; import json; print(json.dumps([p.value for p in DeploymentProfile]))",
+      "exit_code": 0,
+      "duration_s": 0.694,
+      "timestamp": "2026-06-27T12:59:22.604440+00:00",
+      "stdout_path": "PQP-4/evidence/profiles/deployment-profiles.stdout.txt",
+      "stderr_path": "PQP-4/evidence/profiles/deployment-profiles.stderr.txt"
+    }
+  }
+}

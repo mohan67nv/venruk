@@ -62,13 +62,13 @@
 
 | Evidence ID | Requirement | Artifact | Status |
 |---|---|---|---|
-| E4-01 | Deployment profile activation (Team+) | `PQP-4/evidence/profiles/` | Pending |
-| E4-02 | Fleet registry multi-repo | `PQP-4/evidence/fleet/` | Pending |
-| E4-03 | GitHub App install lifecycle | `PQP-4/evidence/github-app/` | Pending |
-| E4-04 | Multi-provider publish (GL/Az/BB) | `PQP-4/evidence/publishers/` | Pending |
-| E4-05 | DORA export sample | `PQP-4/evidence/dora/` | Pending |
-| E4-06 | RFP matrix validation | `PQP-4/evidence/rfp/` | Pending |
-| E4-07 | Infrastructure readiness assessment | `PQP-4/evidence/infra/` | Pending |
+| E4-01 | Deployment profile activation (Team+) | `PQP-4/evidence/profiles/` | PASS |
+| E4-02 | Fleet registry multi-repo | `PQP-1/evidence/multi-repo/` | PASS (PQP-1) |
+| E4-03 | GitHub App install lifecycle | `PQP-4/evidence/github-app/` | Blocked |
+| E4-04 | Multi-provider publish (GL/Az/BB) | `PQP-1/evidence/github-publish/` | Partial |
+| E4-05 | DORA export sample | `PQP-4/evidence/dora/` | Blocked |
+| E4-06 | RFP matrix validation | `PQP-4/evidence/rfp/` | Blocked |
+| E4-07 | Infrastructure readiness assessment | `PQP-4/evidence/enterprise-readiness.json` | FAIL |
 
 ---
 
