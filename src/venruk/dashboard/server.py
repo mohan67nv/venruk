@@ -26,6 +26,7 @@ from venruk.contracts.scan_report.v1 import ReportProfile
 from venruk.core.config import load_config
 from venruk.dashboard.copilot_panel import build_copilot_panel
 from venruk.dashboard.enterprise import install_enterprise_layer, register_admin_routes
+from venruk.dashboard.marketplace_routes import register_marketplace_routes
 from venruk.dashboard.notify_routes import register_notification_routes
 from venruk.dashboard.v1_routes import register_v1_routes
 from venruk.dashboard.realtime import register_realtime_routes
@@ -192,6 +193,7 @@ install_enterprise_layer(app, project_root=DEFAULT_PROJECT_ROOT)
 register_admin_routes(app, project_root=DEFAULT_PROJECT_ROOT)
 register_realtime_routes(app, default_project_root=DEFAULT_PROJECT_ROOT)
 register_notification_routes(app, project_root=DEFAULT_PROJECT_ROOT)
+register_marketplace_routes(app, project_root=DEFAULT_PROJECT_ROOT)
 register_v1_routes(app, project_root=DEFAULT_PROJECT_ROOT)
 
 

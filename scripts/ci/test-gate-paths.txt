@@ -95,6 +95,9 @@ tests/performance/test_gdpr_erasure_scale_p6_6.py
 tests/unit/ecosystem/test_marketplace_signing_p6_7.py
 tests/unit/ecosystem/test_connector_certification_p6_7.py
 tests/unit/integrations/test_siem_export_p6_7.py
+tests/unit/dashboard/test_marketplace_api_p6_8.py
+tests/unit/scanners/rulepack/test_custom_rule_sdk_p6_8.py
+tests/unit/scanners/rulepack/test_rule_pack_publish_p6_8.py
 tests/unit/workflow/test_publish_rate_limit.py
 tests/unit/platform/test_snapshot_integrity_green.py
 tests/unit/platform/test_face_cache_telemetry_green.py

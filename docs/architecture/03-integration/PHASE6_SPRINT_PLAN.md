@@ -251,7 +251,7 @@ flowchart TB
 
 ---
 
-### Sprint P6-8 (Weeks 15–16) — Marketplace GA + custom rules
+### Sprint P6-8 (Weeks 15–16) — Marketplace GA + custom rules ✅
 
 | Work | Epic | Deliverables |
 |---|---|---|
@@ -260,7 +260,8 @@ flowchart TB
 | Rule pack publish workflow | P6-E6 | Version + signature |
 | Partner channel docs | P6-E5 | SI/consultancy deploy guide |
 
-**Dependencies:** P6-7
+**Dependencies:** P6-7  
+**Evidence:** [phase6/P6-8_EVIDENCE.md](phase6/P6-8_EVIDENCE.md)
 
 ---
 
