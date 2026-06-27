@@ -87,14 +87,9 @@ def review_pr(
     
     service = ScanService(root_path=path.resolve())
 
-    result = service.scan(scan_mode=ScanMode.QUICK)
-
     cfg = load_config(path.resolve())
-    if cfg.deployment.profile in ("team", "organization", "enterprise"):
-        try:
-            service.persist_scan(result)
-        except Exception:
-            pass
+    persist = cfg.deployment.profile in ("team", "organization", "enterprise")
+    result = service.scan(scan_mode=ScanMode.QUICK, persist=persist)
 
     print_scores(result)
     print_findings(result)

@@ -19,6 +19,7 @@ from venruk.platform import (
 )
 from venruk.scanners.rulepack.registry import get_rulepack_registry
 from venruk.utils.logger import get_logger
+from venruk.workspace.analytics import build_extended_dashboards
 from venruk.workspace.dashboard import build_dashboard_models
 from venruk.workspace.fleet import build_fleet_statistics, build_portfolio_snapshot
 from venruk.workspace.models import (
@@ -194,6 +195,13 @@ class WorkspaceBuilder:
             review=review,
             finding_count=len(findings),
             recommendation_count=len(recommendations),
+        ) + build_extended_dashboards(
+            repo_summary=repo_summary,
+            findings=findings,
+            policy_results=policy_results,
+            health=health,
+            scan_id=scan.scan_id or "",
+            project_root=project_root,
         )
 
         workspace_id = build_workspace_id(scan.scan_id or "", repo_id)

@@ -32,6 +32,8 @@ class RenderTarget(str, Enum):
     GITHUB_PR = "github_pr"
     GITHUB_CHECK = "github_check"
     GITLAB_MR = "gitlab_mr"
+    AZURE_DEVOPS = "azure_devops"
+    BITBUCKET = "bitbucket"
     CLI = "cli"
     MARKDOWN = "markdown"
     DASHBOARD = "dashboard"

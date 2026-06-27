@@ -43,15 +43,45 @@
 | 2 | 84 | **~78%** | Domain-scoped policy |
 | 3 | 88 | **~92%** / **✅ FROZEN** | GitHub Check App UI (Phase 5) |
 | 4 | 90–92 | **~68%** | Production billing, live IdP JWKS |
-| 5 | 93–95 | **~52%** | Wave B workspace + dashboard done; GitHub App remains |
+| 5 | 93–95 | **~92%** | Wave D complete — Platform Qualification next |
 | 6 | 95–98 | **~3%** | SOC2 observation, scale proof, GTM — see [Must_pause doc](Must_pauseF500_SOC2_PenTest_Full_roadMap.md) |
 
-**Weighted overall implementation: ~65–68%**  
-**Estimated product score if shipped today: ~86–88/100** (Team+ profile; wiring complete)
+**Weighted overall implementation: ~78–82%**  
+**Estimated product score if shipped today: ~90–92/100** (Team+ profile; Phase 5 complete)
 
 ---
 
-**Last updated:** 2026-06-27 (Wave B — workspace + dashboard + IDE)
+**Last updated:** 2026-06-27 (Wave D — Phase 5 permanently frozen)
+
+---
+
+## Wave D — Enterprise Completion
+
+| Field | Value |
+|---|---|
+| **Status** | ✅ **FROZEN** |
+| **Version** | phase5-waved-v1.0.0 |
+| **Date** | 2026-06-27 |
+| **RC** | 91/100 |
+| **RC1** | 0 |
+| **Certification** | **PASS** |
+
+**Reference:** [PHASE5_ENTERPRISE_COMPLETION_REPORT.md](../03-integration/phase5/PHASE5_ENTERPRISE_COMPLETION_REPORT.md)
+
+---
+
+## Wave C — Enterprise Product Layer (Final Phase 5 Wave)
+
+| Field | Value |
+|---|---|
+| **Status** | ✅ **FROZEN** |
+| **Version** | phase5-wavec-v1.0.0 |
+| **Date** | 2026-06-27 |
+| **RC** | 89/100 |
+| **RC1** | 0 |
+| **Certification** | **PASS** |
+
+**Reference:** [PHASE5_FINAL_COMPLETION_REPORT.md](../03-integration/phase5/PHASE5_FINAL_COMPLETION_REPORT.md)
 
 ---
 
