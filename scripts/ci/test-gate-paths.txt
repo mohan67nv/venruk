@@ -113,6 +113,12 @@ tests/unit/security/test_autonomous_limits_p6_11.py
 tests/unit/security/test_copilot_injection_p6_11.py
 tests/unit/intelligence/test_threat_intel_slo_p6_11.py
 tests/performance/test_watch_soak_p6_11.py
+tests/unit/compliance/test_fedramp_path_p6_12.py
+tests/unit/compliance/test_support_runbook_p6_12.py
+tests/unit/enterprise/test_reference_case_study_p6_12.py
+tests/unit/platform/test_onprem_parity_p6_12.py
+tests/unit/intelligence/test_pgvector_memory_p6_12.py
+tests/unit/learning/test_fleet_privacy_p6_12.py
 tests/unit/workflow/test_publish_rate_limit.py
 tests/unit/platform/test_snapshot_integrity_green.py
 tests/unit/platform/test_face_cache_telemetry_green.py
