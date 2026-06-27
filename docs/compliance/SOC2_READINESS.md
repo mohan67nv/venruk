@@ -21,4 +21,5 @@ See [SOC2_OBSERVATION_PROGRESS.md](./SOC2_OBSERVATION_PROGRESS.md) for milestone
 - [ ] SOC 2 Type II report
 - [ ] Annual penetration test
 - [ ] Bug bounty program
-- [ ] 99.9% SLA documentation
+- [x] 99.9% SLA documentation (`docs/operations/SLA_MONITORING_RUNBOOK.md`)
+- [x] Incident response runbook (`docs/operations/INCIDENT_RESPONSE_RUNBOOK.md`)

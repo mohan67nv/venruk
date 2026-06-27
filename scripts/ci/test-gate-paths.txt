@@ -101,6 +101,12 @@ tests/unit/scanners/rulepack/test_rule_pack_publish_p6_8.py
 tests/unit/saas/test_outcome_benchmark_p6_9.py
 tests/unit/dashboard/test_benchmark_api_p6_9.py
 tests/unit/compliance/test_iso27001_gap_p6_9.py
+tests/unit/platform/test_sla_monitor_p6_10.py
+tests/unit/compliance/test_incident_response_p6_10.py
+tests/unit/compliance/test_change_management_p6_10.py
+tests/unit/saas/test_jwks_production_p6_10.py
+tests/unit/dashboard/test_patch_sse_p6_10.py
+tests/performance/test_compose_latency_p6_10.py
 tests/unit/workflow/test_publish_rate_limit.py
 tests/unit/platform/test_snapshot_integrity_green.py
 tests/unit/platform/test_face_cache_telemetry_green.py

@@ -53,10 +53,18 @@ class SaaSControlPlane:
         if not tenant.sso_configured or tenant.sso_provider != "oidc":
             raise PermissionError(f"OIDC SSO not configured for tenant '{tenant_id}'")
         sso_meta = tenant.metadata.get("sso", {})
+        jwks_uri = sso_meta.get("jwks_uri")
         jwks_raw = sso_meta.get("jwks")
         jwks = jwks_raw if isinstance(jwks_raw, dict) else None
-        require_jwks = bool(sso_meta.get("require_jwks", False))
+        import os
+
+        auth_mode = os.environ.get("VENRUK_AUTH_MODE", "solo").lower()
+        require_jwks = bool(sso_meta.get("require_jwks", False)) or auth_mode == "production"
         try:
+            if jwks_uri:
+                from venruk.saas.jwks_provider import JwksProvider
+
+                jwks = JwksProvider(str(jwks_uri)).get_jwks_for_token(id_token)
             if jwks is not None:
                 claims = verify_oidc_token(
                     id_token,
@@ -64,6 +72,8 @@ class SaaSControlPlane:
                     expected_audience=str(sso_meta.get("audience", "venruk-api")),
                     jwks=jwks,
                 )
+            elif require_jwks:
+                raise ValueError("JWKS required in production auth mode")
             else:
                 claims = verify_oidc_token(
                     id_token,
