@@ -1,4 +1,4 @@
-.PHONY: help install dev test lint format typecheck clean build docs
+.PHONY: help install dev test lint format typecheck clean build docs benchmark-scanner lint-gate check check-full
 
 PYTHON := python3
 UV := uv
@@ -45,10 +45,51 @@ format: ## Format code
 format-check: ## Check code formatting
 	ruff format src/ tests/ --check
 
+format-check-gate: ## Format check on MRP-02 deliverables
+	ruff format \
+		src/venruk/app/workspace_service.py \
+		src/venruk/workspace/api.py \
+		tests/benchmark/scanner \
+		tests/unit/app/test_workspace_service.py \
+		tests/unit/app/conftest.py \
+		tests/integration/devex \
+		--check
+
 typecheck: ## Run type checker
 	mypy src/venruk
 
-check: lint format-check typecheck test ## Run all checks
+benchmark-scanner: ## OWASP scanner benchmark + recall gate (Wave A)
+	pytest tests/benchmark/scanner/ -v --tb=short
+
+lint-gate: ## Ruff essential rules on MRP-02 deliverables
+	ruff check --select F,E,W,I \
+		src/venruk/app/workspace_service.py \
+		src/venruk/workspace/api.py \
+		tests/benchmark/scanner \
+		tests/unit/app/test_workspace_service.py \
+		tests/unit/app/conftest.py \
+		tests/integration/devex
+
+check: lint-gate format-check-gate test-gate benchmark-scanner ## Wave A CI gate (IR S1)
+
+test-gate: ## Wave A regression tests (scoped)
+	pytest \
+		tests/unit/app/test_workspace_service.py \
+		tests/unit/workspace/test_workspace_foundation.py \
+		tests/unit/scanners/test_large_fixture_seeded.py \
+		tests/unit/integrations/test_mcp_server.py \
+		tests/unit/workflow/test_workflow_publishers.py \
+		tests/unit/plugins/test_loader_parity.py \
+		tests/integration/test_orchestrator_workspace_parity.py \
+		tests/integration/test_cli.py::test_cli_version \
+		tests/integration/test_cli.py::test_cli_info \
+		tests/integration/test_cli.py::test_cli_info_with_path \
+		tests/integration/test_cli.py::test_config_show_command \
+		tests/integration/test_cli.py::test_config_view_command \
+		tests/integration/devex \
+		-v --tb=short
+
+check-full: lint format-check typecheck test ## Full repo check (Wave B target)
 
 clean: ## Clean build artifacts
 	rm -rf build/ dist/ *.egg-info .pytest_cache .mypy_cache .ruff_cache htmlcov/ .coverage

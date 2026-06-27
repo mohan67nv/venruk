@@ -5,11 +5,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from venruk.app.workspace_service import WorkspaceService
 from venruk.integrations.github_app.auth import GitHubAppAuth
 from venruk.workflow import RenderTarget, publish_review
 from venruk.workflow.models import Review
 from venruk.workflow.publish.github import GitHubReviewPublisher
-from venruk.workspace import create_workspace
 
 
 @dataclass(frozen=True)
@@ -80,7 +80,7 @@ class GitHubAppHandler:
                 error=f"Skipped action: {action}",
             )
 
-        workspace = create_workspace(self._root, persist=False, notify_runtime=False)
+        workspace = WorkspaceService().build(self._root, persist=False, notify_runtime=False)
         review = workspace.review
         if review is None:
             return GitHubWebhookResult(

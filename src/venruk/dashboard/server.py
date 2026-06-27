@@ -8,12 +8,13 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from venruk.app.workspace_service import WorkspaceService
 from venruk.core.config import load_config
-from venruk.dashboard.models.db import init_db, get_db, DBFinding, DBScan
-from venruk.dashboard.store_sync import sync_store_to_db
 from venruk.dashboard.copilot_panel import build_copilot_panel
+from venruk.dashboard.models.db import DBFinding, get_db, init_db
+from venruk.dashboard.store_sync import sync_store_to_db
 from venruk.search import search_workspace
-from venruk.workspace import DashboardKind, create_workspace, render_dashboard_view
+from venruk.workspace import DashboardKind, render_dashboard_view
 
 app = FastAPI(title="Venruk Enterprise Dashboard", version="1.5.0")
 
@@ -170,7 +171,7 @@ def get_metrics(db: Session = Depends(get_db)) -> dict:
 def get_workspace(project_root: str | None = None) -> dict:
     """EngineeringWorkspace snapshot — composition over intelligence pipeline."""
     root = _project_root(project_root)
-    workspace = create_workspace(root, persist=False, notify_runtime=False)
+    workspace = WorkspaceService().build(root, persist=False, notify_runtime=False)
     return {"status": "ok", "workspace": workspace.to_dict()}
 
 
@@ -178,7 +179,7 @@ def get_workspace(project_root: str | None = None) -> dict:
 def get_workspace_dashboard(kind: str, project_root: str | None = None) -> dict:
     """Dashboard view from EngineeringWorkspace — no direct scanner calls."""
     root = _project_root(project_root)
-    workspace = create_workspace(root, persist=False, notify_runtime=False)
+    workspace = WorkspaceService().build(root, persist=False, notify_runtime=False)
     try:
         dash = render_dashboard_view(workspace, kind)
     except (KeyError, ValueError):
@@ -195,7 +196,7 @@ def list_workspace_dashboards() -> dict:
 def get_copilot_panel(project_root: str | None = None) -> dict:
     """Copilot panel from EngineeringWorkspace — no scanner or copilot kernel calls."""
     root = _project_root(project_root)
-    workspace = create_workspace(root, persist=False, notify_runtime=False)
+    workspace = WorkspaceService().build(root, persist=False, notify_runtime=False)
     return {"status": "ok", "copilot": build_copilot_panel(workspace)}
 
 
@@ -267,7 +268,7 @@ def decision_candidates(project_root: str | None = None) -> dict:
     from venruk.platform.decision_candidates import DecisionCandidateRegistry
 
     root = _project_root(project_root)
-    ws = create_workspace(root, persist=False, notify_runtime=False)
+    ws = WorkspaceService().build(root, persist=False, notify_runtime=False)
     reg = DecisionCandidateRegistry()
     if ws.review:
         reg.record_from_review(ws.review)

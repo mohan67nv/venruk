@@ -184,15 +184,17 @@ def invoke_tool(name: str, arguments: dict[str, Any] | None = None) -> dict[str,
         }
 
     if name == "venruk_workspace":
-        from venruk.workspace import create_workspace, export_workspace_json
+        from venruk.app.workspace_service import WorkspaceService
+        from venruk.workspace import export_workspace_json
 
-        ws = create_workspace(root, persist=False, notify_runtime=False)
+        ws = WorkspaceService().build(root, persist=False, notify_runtime=False)
         return export_workspace_json(ws)
 
     if name == "venruk_workspace_dashboard":
-        from venruk.workspace import create_workspace, render_dashboard_view
+        from venruk.app.workspace_service import WorkspaceService
+        from venruk.workspace import render_dashboard_view
 
-        ws = create_workspace(root, persist=False, notify_runtime=False)
+        ws = WorkspaceService().build(root, persist=False, notify_runtime=False)
         kind = args.get("kind", "engineering")
         return render_dashboard_view(ws, kind)
 
