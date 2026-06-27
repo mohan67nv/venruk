@@ -149,6 +149,7 @@ def load_builtin_plugins(registry: PluginRegistry | None = None) -> PluginRegist
         ("venruk.scanners.architecture", "ArchitectureScanner"),
         ("venruk.scanners.configuration", "ConfigurationScanner"),
         ("venruk.scanners.external", "ExternalScannerPlugin"),
+        ("venruk.sbom.scanner", "SBOMScanner"),
     ]
 
     for module_path, class_name in builtin_scanners:

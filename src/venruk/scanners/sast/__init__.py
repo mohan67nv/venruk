@@ -88,6 +88,7 @@ from .rules.web_security import (
     check_redos,
 )
 from .taint import check_taint_flows
+from venruk.scanners.rulepack.executor import RulePackExecutor
 
 logger = get_logger(__name__)
 
@@ -151,6 +152,7 @@ class SASTScanner(BaseScannerPlugin):
             except Exception as e:
                 logger.warning("sast_file_error", file=str(file_path), error=str(e))
 
+        findings.extend(RulePackExecutor().execute(context, scanner_name=self._name))
         logger.debug("sast_scan_complete", found=len(findings))
         return findings
 

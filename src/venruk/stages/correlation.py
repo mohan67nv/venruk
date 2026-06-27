@@ -124,6 +124,6 @@ class CorrelationStage:
 
     def _correlate(self, findings: list[Finding]) -> list[Finding]:
         """Apply root-cause correlation across deduplicated findings."""
-        from venruk.intelligence.correlation import CorrelationEngine
+        from venruk.pipeline.scan_correlation import correlate_scan_findings
 
-        return CorrelationEngine().correlate(findings)
+        return correlate_scan_findings(findings)

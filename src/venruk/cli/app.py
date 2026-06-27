@@ -21,7 +21,7 @@ from venruk.cli.commands.ci import app as ci_app
 from venruk.cli.commands.fix import app as fix_app
 from venruk.cli.commands.watch import watch_app
 from venruk.cli.commands.graph import run_graph, run_merge_graphs
-from venruk.cli.commands.sbom import run_sbom
+from venruk.cli.commands.sbom import sbom_app
 from venruk.cli.commands.ingest import run_ingest
 from venruk.cli.commands.simulate import run_blast_radius
 from venruk.cli.commands.copilot import run_copilot
@@ -66,7 +66,7 @@ app.registered_commands += ci_app.registered_commands # `venruk review-pr` and `
 app.registered_commands += fix_app.registered_commands # `venruk fix`
 app.command(name="graph", help="Generate a project graph.")(run_graph)
 app.command(name="merge-graphs", help="Merge multiple JSON graphs into an Organization Graph.")(run_merge_graphs)
-app.command(name="sbom", help="Generate a CycloneDX SBOM.")(run_sbom)
+app.add_typer(sbom_app, name="sbom")
 app.command(name="ingest", help="Ingest external security reports.")(run_ingest)
 app.command(name="blast-radius", help="Run an Attack Simulation to determine Blast Radius.")(run_blast_radius)
 app.command(name="attack-path", help="Calculate the attack path to a vulnerability.")(run_attack_path)
