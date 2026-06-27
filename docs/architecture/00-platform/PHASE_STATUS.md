@@ -2,7 +2,7 @@
 
 **Purpose:** Sprint-level status for active platform phases.  
 **Owner:** Principal Architect  
-**Last updated:** 2026-06-27 (Sprint P5-5 complete)
+**Last updated:** 2026-06-27 (Wave B complete)
 
 ---
 
@@ -14,35 +14,34 @@
 | P5-2 Rule Pack + SBOM Foundation | ✅ Complete | 0 | PASS 94/100 | Yes |
 | P5-3 Specialist Analysis | ✅ Complete | 0 | PASS 93/100 | Yes |
 | P5-4 Enterprise Governance | ✅ Complete | 0 | PASS 92/100 | Yes |
-| **P5-5 Developer Workflow Platform** | ✅ **Complete** | **0** | **PASS 91/100** | **Yes** |
+| P5-5 Developer Workflow Platform | ✅ Complete | 0 | PASS 91/100 | Yes |
+| **Wave B (P5-6 + P5-7 + P5-8)** | ✅ **Complete** | **0** | **PASS 90/100** | **Yes** |
 
 ---
 
 ## Current sprint
 
-**P5-6** — Next Phase 5 sprint (not started).
+**P5-9** — IDE MCP-first (not started).
 
 ---
 
-## P5-5 deliverables
+## Wave B deliverables
 
 | Deliverable | Status |
 |---|---|
-| Review Engine | ✅ |
-| Review object model | ✅ |
-| Renderer framework (10 targets) | ✅ |
-| GitHub integration (first provider) | ✅ |
-| Workflow APIs | ✅ |
-| Suggested fix framework | ✅ |
-| Orchestrator review step | ✅ |
-| Product review (mandatory) | ✅ |
+| EngineeringWorkspace | ✅ |
+| Dashboard platform (6 views) | ✅ |
+| Fleet intelligence visualization | ✅ |
+| IDE integration (VS Code/JetBrains/Cursor/REST/CLI) | ✅ |
+| Runtime sync framework | ✅ |
+| Enterprise validation (small/medium/large/multi-repo) | ✅ |
 | E2E + performance tests (17) | ✅ |
 
 ---
 
 ## References
 
-- [PHASE5_P5-5_COMPLETION_REPORT.md](../03-integration/phase5/PHASE5_P5-5_COMPLETION_REPORT.md)
-- [PHASE5_P5-5_PRODUCT_REVIEW.md](../03-integration/phase5/PHASE5_P5-5_PRODUCT_REVIEW.md)
-- [DEVELOPER_WORKFLOW_PLATFORM.md](../03-integration/phase5/DEVELOPER_WORKFLOW_PLATFORM.md)
-- [PLATFORM_CAPABILITIES.md](PLATFORM_CAPABILITIES.md)
+- [PHASE5_WAVEB_COMPLETION_REPORT.md](../03-integration/phase5/PHASE5_WAVEB_COMPLETION_REPORT.md)
+- [ENGINEERING_WORKSPACE.md](../03-integration/phase5/ENGINEERING_WORKSPACE.md)
+- [DASHBOARD_PLATFORM.md](../03-integration/phase5/DASHBOARD_PLATFORM.md)
+- [IDE_INTEGRATION.md](../03-integration/phase5/IDE_INTEGRATION.md)

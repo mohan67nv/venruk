@@ -1,4 +1,4 @@
-"""Dashboard server — Intelligence Store + fleet (W-E2)."""
+"""Dashboard server — Intelligence Store + fleet + EngineeringWorkspace (Wave B)."""
 import os
 from pathlib import Path
 
@@ -11,8 +11,9 @@ from sqlalchemy.orm import Session
 from venruk.core.config import load_config
 from venruk.dashboard.models.db import init_db, get_db, DBFinding, DBScan
 from venruk.dashboard.store_sync import sync_store_to_db
+from venruk.workspace import DashboardKind, create_workspace, render_dashboard_view
 
-app = FastAPI(title="Venruk Enterprise Dashboard", version="1.2.0")
+app = FastAPI(title="Venruk Enterprise Dashboard", version="1.3.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -161,6 +162,31 @@ def get_metrics(db: Session = Depends(get_db)) -> dict:
         }
     except Exception:
         return {"total": 0, "critical": 0, "high": 0, "medium": 0, "low": 0}
+
+
+@app.get("/api/workspace")
+def get_workspace(project_root: str | None = None) -> dict:
+    """EngineeringWorkspace snapshot — composition over intelligence pipeline."""
+    root = _project_root(project_root)
+    workspace = create_workspace(root, persist=False, notify_runtime=False)
+    return {"status": "ok", "workspace": workspace.to_dict()}
+
+
+@app.get("/api/workspace/dashboard/{kind}")
+def get_workspace_dashboard(kind: str, project_root: str | None = None) -> dict:
+    """Dashboard view from EngineeringWorkspace — no direct scanner calls."""
+    root = _project_root(project_root)
+    workspace = create_workspace(root, persist=False, notify_runtime=False)
+    try:
+        dash = render_dashboard_view(workspace, kind)
+    except (KeyError, ValueError):
+        return {"status": "error", "message": f"Unknown dashboard kind: {kind}"}
+    return {"status": "ok", "dashboard": dash}
+
+
+@app.get("/api/workspace/dashboards")
+def list_workspace_dashboards() -> dict:
+    return {"kinds": [k.value for k in DashboardKind]}
 
 
 app.mount("/", StaticFiles(directory=str(FRONTEND_DIR), html=True), name="frontend")

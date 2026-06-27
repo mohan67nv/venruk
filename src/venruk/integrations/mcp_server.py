@@ -31,11 +31,33 @@ def mcp_tool_catalog() -> list[dict[str, Any]]:
             },
         },
         {
-            "name": "venruk_policy_evaluate",
-            "description": "Evaluate policy against latest stored scan",
+            "name": "venruk_workspace",
+            "description": "Load EngineeringWorkspace aggregate for dashboards and IDE",
             "input_schema": {
                 "type": "object",
                 "properties": {"project_root": {"type": "string", "default": "."}},
+            },
+        },
+        {
+            "name": "venruk_workspace_dashboard",
+            "description": "Render a dashboard view from EngineeringWorkspace",
+            "input_schema": {
+                "type": "object",
+                "properties": {
+                    "project_root": {"type": "string", "default": "."},
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "executive",
+                            "engineering",
+                            "security",
+                            "platform",
+                            "fleet",
+                            "repository",
+                        ],
+                        "default": "engineering",
+                    },
+                },
             },
         },
     ]
@@ -94,6 +116,19 @@ def invoke_tool(name: str, arguments: dict[str, Any] | None = None) -> dict[str,
                 for e in evals
             ]
         }
+
+    if name == "venruk_workspace":
+        from venruk.workspace import create_workspace, export_workspace_json
+
+        ws = create_workspace(root, persist=False, notify_runtime=False)
+        return export_workspace_json(ws)
+
+    if name == "venruk_workspace_dashboard":
+        from venruk.workspace import create_workspace, render_dashboard_view
+
+        ws = create_workspace(root, persist=False, notify_runtime=False)
+        kind = args.get("kind", "engineering")
+        return render_dashboard_view(ws, kind)
 
     return {"error": f"Unknown tool: {name}"}
 

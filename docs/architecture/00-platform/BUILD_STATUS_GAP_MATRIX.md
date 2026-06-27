@@ -43,11 +43,30 @@
 | 2 | 84 | **~78%** | Domain-scoped policy |
 | 3 | 88 | **~92%** / **✅ FROZEN** | GitHub Check App UI (Phase 5) |
 | 4 | 90–92 | **~68%** | Production billing, live IdP JWKS |
-| 5 | 93–95 | **~42%** | P5-5 workflow done; App + runtime bridge remain |
+| 5 | 93–95 | **~52%** | Wave B workspace + dashboard done; GitHub App remains |
 | 6 | 95–98 | **~3%** | SOC2 observation, scale proof, GTM — see [Must_pause doc](Must_pauseF500_SOC2_PenTest_Full_roadMap.md) |
 
 **Weighted overall implementation: ~65–68%**  
 **Estimated product score if shipped today: ~86–88/100** (Team+ profile; wiring complete)
+
+---
+
+**Last updated:** 2026-06-27 (Wave B — workspace + dashboard + IDE)
+
+---
+
+## Wave B — Dashboard, IDE, Enterprise Validation
+
+| Field | Value |
+|---|---|
+| **Status** | ✅ **FROZEN** |
+| **Version** | phase5-waveb-v1.0.0 |
+| **Date** | 2026-06-27 |
+| **RC** | 90/100 |
+| **RC1** | 0 |
+| **Certification** | **PASS** |
+
+**Reference:** [PHASE5_WAVEB_COMPLETION_REPORT.md](../03-integration/phase5/PHASE5_WAVEB_COMPLETION_REPORT.md)
 
 ---
 

@@ -22,11 +22,11 @@ Phase 5
 
 Current Sprint
 
-P5-5
+Wave B (P5-6 + P5-7 + P5-8)
 
 Current Status
 
-Complete (P5-5 frozen 2026-06-27)
+Complete (Wave B frozen 2026-06-27)
 
 ---
 
@@ -45,6 +45,7 @@ The following architecture is permanently frozen.
 * Sprint P5-3 (Specialist Analysis Foundation)
 * Sprint P5-4 (Enterprise Governance Foundation)
 * Sprint P5-5 (Developer Workflow Integration Platform)
+* Wave B (Dashboard + IDE + Enterprise Validation)
 
 These components may be composed.
 
@@ -71,7 +72,7 @@ They must never be redesigned.
 
 * PHASE5_ARCH_BLUEPRINT.md
 * PHASE5_SPRINT_PLAN.md
-* PHASE5_P5-5_COMPLETION_REPORT.md
+* PHASE5_WAVEB_COMPLETION_REPORT.md
 
 ## Current ADR
 
@@ -81,7 +82,7 @@ They must never be redesigned.
 
 # Current Objective
 
-Sprint P5-5 is frozen. P5-6 may begin.
+Sprint P5-5 is frozen. Wave B is frozen. P5-9 may begin.
 
 P5-5 deliverables must not be modified without ADR amendment.
 
@@ -108,7 +109,7 @@ dev
 
 # Next Planned Sprint
 
-P5-6
+P5-9
 
 Status
 
@@ -118,13 +119,13 @@ Not Started
 
 # Notes
 
-After Sprint P5-5 completes:
+After Wave B completes:
 
 * ✅ Reject-first gap audit — RC1 = 0
-* ✅ RC certification — PASS 91/100
+* ✅ RC certification — PASS 90/100
 * ✅ Product review — mandatory complete
-* ✅ Sprint P5-5 frozen
-* ✅ Workflow docs updated
+* ✅ Wave B frozen
+* ✅ Workspace + dashboard + IDE docs updated
 
 ## Phase 6 backlog (placeholders only — do not implement)
 
