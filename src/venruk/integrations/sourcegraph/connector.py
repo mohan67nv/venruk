@@ -44,9 +44,10 @@ class SourcegraphConnector:
         )
         if not resp.ok:
             return {"configured": True, "query": query, "results": [], "error": resp.error}
+        results = resp.body if isinstance(resp.body, list) else [resp.body]
         return {
             "configured": True,
             "query": query,
-            "results": resp.body if isinstance(resp.body, list) else [resp.body],
-            "result_count": 1 if resp.body else 0,
+            "results": results,
+            "result_count": len(results),
         }

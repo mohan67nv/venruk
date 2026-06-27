@@ -42,7 +42,7 @@ def build_capability_inventory() -> list[CapabilityEntry]:
         CapabilityEntry("runtime.sentry", "runtime", "venruk.integrations.runtime", "active"),
         CapabilityEntry("runtime.deployment", "runtime", "venruk.integrations.runtime", "active"),
         CapabilityEntry("ide.vscode", "ide", "packages/venruk-vscode", "active"),
-        CapabilityEntry("ide.jetbrains", "ide", "packages/venruk-jetbrains", "active"),
+        CapabilityEntry("ide.jetbrains", "ide", "packages/venruk-jetbrains", "scaffold"),
         CapabilityEntry("devtools.explain", "devtools", "venruk.devtools", "active"),
         CapabilityEntry("analytics.dora", "analytics", "venruk.analytics", "active"),
     ]

@@ -36,8 +36,8 @@ class SBOMLicensePolicyEngine:
     def evaluate_component(self, component: SBOMComponent) -> LicenseVerdict:
         licenses = component.licenses or ("UNKNOWN",)
         for lic in licenses:
-            normalized = lic.upper().replace(" ", "-")
-            if any(d in normalized for d in DENY_LICENSES):
+            normalized = lic.strip().upper()
+            if normalized in DENY_LICENSES:
                 return LicenseVerdict(
                     component=f"{component.name}@{component.version}",
                     licenses=licenses,
@@ -45,8 +45,8 @@ class SBOMLicensePolicyEngine:
                     message=f"Denied license: {lic}",
                 )
         for lic in licenses:
-            normalized = lic.upper().replace(" ", "-")
-            if any(w in normalized for w in WARN_LICENSES):
+            normalized = lic.strip().upper()
+            if normalized in WARN_LICENSES:
                 return LicenseVerdict(
                     component=f"{component.name}@{component.version}",
                     licenses=licenses,

@@ -29,7 +29,8 @@ class DORAMetrics:
             "mttr_hours_median": self.mttr_hours_median,
             "scan_count": self.scan_count,
             "window_days": self.window_days,
-            "schema": "dora.v1",
+            "schema": "dora.proxy.v1",
+            "note": "Proxy estimates derived from scan cadence and severity; not measured deployment telemetry.",
             "generated_at": datetime.now(UTC).isoformat(),
         }
 
