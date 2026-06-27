@@ -1,28 +1,201 @@
 {
-  "generated_at": "2026-06-27T20:33:57.337158+00:00",
+  "schema_version": "1.0.0",
+  "generated_at": "2026-06-27T23:29:22.703895+00:00",
   "wave": "A complete / B prep",
+  "repo": {
+    "name": "codeCTO",
+    "branch": "dev",
+    "commit": "9a7aff8",
+    "last_scan": "2026-06-27 23:29 UTC"
+  },
+  "profile": "developer",
+  "density": "forensic",
+  "brief": {
+    "headline": "Engineering posture is healthy. Wave B preparation in progress.",
+    "body": [
+      "All five CI gates are passing; benchmark suite holds at target recall.",
+      "Technical debt rose by 3663 since the last snapshot.",
+      "Lint debt: 3663 (2397 auto-fixable).",
+      "Taint coverage moved +100.0% to 100.0%."
+    ]
+  },
+  "decisions": [
+    {
+      "title": "Auto-fix 2397 lint issues (~65% of debt)",
+      "rationale": "High-leverage cleanup; safe across the codebase.",
+      "effort_band": "XS",
+      "confidence": "high",
+      "severity": "warn",
+      "command": "ruff check --fix src/ tests/"
+    },
+    {
+      "title": "Burn down 1163 issues to reach MRP-06 milestone",
+      "rationale": "Next milestone target is 2500; currently at 3663.",
+      "effort_band": "M",
+      "confidence": "medium",
+      "severity": "warn",
+      "command": null
+    },
+    {
+      "title": "Triage 778 issues in intelligence/",
+      "rationale": "The intelligence package is the largest remaining debt cluster.",
+      "effort_band": "L",
+      "confidence": "medium",
+      "severity": "warn",
+      "command": null
+    }
+  ],
+  "risk_delta": {
+    "introduced": 3663,
+    "fixed": 0,
+    "regressed": 0,
+    "since": "snapshot at 2026-06-27"
+  },
+  "indicators": [
+    {
+      "name": "Lint debt",
+      "value": "3663",
+      "trend": "\u25b2 3663",
+      "severity": "bad",
+      "explanation": "Total ruff violations across src/ and tests/. 2397 are auto-fixable."
+    },
+    {
+      "name": "Scanner recall",
+      "value": "100%",
+      "trend": "\u25ba",
+      "severity": "good",
+      "explanation": "Recall against benchmark manifest v4 (16 samples). Gate at 60%."
+    },
+    {
+      "name": "Taint coverage",
+      "value": "100.0%",
+      "trend": "\u25b2 100.0%",
+      "severity": "good",
+      "explanation": "Reachable paths covered: 3/3."
+    },
+    {
+      "name": "CI gates",
+      "value": "5/5",
+      "trend": "\u25ba",
+      "severity": "good",
+      "explanation": "Number of CI gates currently passing: lint, format, typecheck, regression, benchmark."
+    }
+  ],
   "lint": {
-    "total": 0,
-    "auto_fixable": 0,
-    "manual_review": 0,
-    "top_categories": {}
+    "total": 3663,
+    "auto_fixable": 2397,
+    "manual_review": 1266,
+    "intelligence_total": 778,
+    "top_categories": [
+      [
+        "F401",
+        659
+      ],
+      [
+        "I001",
+        528
+      ],
+      [
+        "UP037",
+        522
+      ],
+      [
+        "W293",
+        294
+      ],
+      [
+        "N802",
+        242
+      ],
+      [
+        "TC001",
+        171
+      ],
+      [
+        "F841",
+        142
+      ],
+      [
+        "E702",
+        92
+      ],
+      [
+        "TC003",
+        84
+      ],
+      [
+        "UP042",
+        82
+      ]
+    ],
+    "delta_total": 3663
   },
   "benchmark": {
     "recall_pct": 100.0,
+    "precision_pct": 100.0,
     "min_recall_pct": 60.0,
     "sample_count": 16,
-    "manifest_version": 4
+    "manifest_version": 4,
+    "java_corpus": true,
+    "go_corpus": true,
+    "native_rule_count": 80
   },
   "taint": {
     "sources_discovered": 3,
     "sinks_discovered": 3,
     "reachable_paths": 3,
     "covered_paths": 3,
-    "coverage_pct": 100.0
+    "coverage_pct": 100.0,
+    "delta_pct": 100.0
   },
-  "gate": {
-    "check": "lint-gate + format-gate + test-gate + benchmark-scanner + typecheck-gate",
-    "check_full": "lint + format-check + typecheck + test (full repo target MRP-08)",
-    "ci_workflow": ".github/workflows/venruk-check.yml"
-  }
+  "gates": {
+    "executed": true,
+    "lint_gate": true,
+    "format_gate": true,
+    "typecheck_gate": true,
+    "regression_tests": true,
+    "benchmark": true,
+    "test_pass": 47,
+    "test_total": 47,
+    "benchmark_pass": 23,
+    "benchmark_total": 23
+  },
+  "runners": [
+    {
+      "name": "semgrep",
+      "installed": true,
+      "enabled": true
+    },
+    {
+      "name": "trivy",
+      "installed": false,
+      "enabled": false
+    },
+    {
+      "name": "gitleaks",
+      "installed": false,
+      "enabled": false
+    }
+  ],
+  "risk_score": 80,
+  "risk_score_breakdown": [
+    [
+      "Base",
+      100
+    ],
+    [
+      "Lint debt penalty",
+      -43
+    ],
+    [
+      "Scanner recall bonus",
+      8
+    ],
+    [
+      "CI gates passing (5/5)",
+      15
+    ]
+  ],
+  "ci_pass": true,
+  "check_full_status": "Pending (Wave B)"
 }

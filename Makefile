@@ -1,4 +1,4 @@
-.PHONY: help install dev test lint format typecheck clean build docs benchmark-scanner lint-gate check check-full tech-debt-dashboard
+.PHONY: help install dev test lint format typecheck clean build docs benchmark-scanner lint-gate check check-full tech-debt-dashboard dashboard-forensic pr-check
 
 PYTHON := python3
 UV := uv
@@ -74,8 +74,14 @@ check: lint-gate format-check-gate typecheck-gate test-gate benchmark-scanner ##
 
 check-full: lint format-check typecheck test ## Full repo check (MRP-08 target)
 
-tech-debt-dashboard: ## Regenerate TECH_DEBT_DASHBOARD.md/json
-	$(PYTHON) scripts/tech_debt_dashboard.py
+tech-debt-dashboard: ## Regenerate engineering dashboard (Rich terminal + md + html + json)
+	$(UV) run python scripts/venruk_dashboard.py
+
+dashboard-forensic: ## Full dashboard with forensic detail
+	$(UV) run python scripts/venruk_dashboard.py --density forensic --format all
+
+pr-check: ## PR-comment markdown (skip gates for speed)
+	$(UV) run python scripts/venruk_dashboard.py --format pr-comment --skip-gates
 
 clean: ## Clean build artifacts
 	rm -rf build/ dist/ *.egg-info .pytest_cache .mypy_cache .ruff_cache htmlcov/ .coverage

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Venruk Engineering Dashboard</title>
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #13161e;
+    --border: #1e2230;
+    --text: #e2e8f0;
+    --muted: #8892a4;
+    --good: #4ade80;
+    --warn: #facc15;
+    --bad: #f87171;
+    --accent: #60a5fa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.5;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: 0.3px; }
+  h2 { font-size: 14px; text-transform: uppercase; letter-spacing: 1px;
+        color: var(--muted); margin: 24px 0 8px; }
+  .meta { color: var(--muted); font-size: 13px; margin-bottom: 24px; }
+  .grid { display: grid; gap: 16px; }
+  .grid-2 { grid-template-columns: 2fr 1fr; }
+  .card { background: var(--surface); border: 1px solid var(--border);
+           border-radius: 8px; padding: 18px; }
+  .headline { font-size: 16px; font-weight: 600; margin-bottom: 12px; }
+  .body-list { margin: 0; padding-left: 18px; color: var(--muted); }
+  .body-list li { margin: 4px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 500; font-size: 12px; text-transform: uppercase; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+  .good { background: rgba(74, 222, 128, 0.15); color: var(--good); }
+  .warn { background: rgba(250, 204, 21, 0.15); color: var(--warn); }
+  .bad  { background: rgba(248, 113, 113, 0.15); color: var(--bad); }
+  .delta-row { display: flex; gap: 18px; align-items: baseline; }
+  .delta-num { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .delta-num.bad { color: var(--bad); }
+  .delta-num.good { color: var(--good); }
+  .delta-num.warn { color: var(--warn); }
+  .delta-label { color: var(--muted); font-size: 12px; }
+  .score { font-size: 36px; font-weight: 700; }
+  .score-good { color: var(--good); } .score-warn { color: var(--warn); }
+  .score-bad { color: var(--bad); }
+  .cmd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px;
+          background: rgba(96, 165, 250, 0.08); color: var(--accent);
+          padding: 2px 6px; border-radius: 4px; }
+  .spark { font-family: ui-monospace, monospace; color: var(--accent); letter-spacing: 1px; }
+  .footer { color: var(--muted); font-size: 12px; margin-top: 32px;
+             padding-top: 16px; border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Venruk Engineering Dashboard</h1>
+  <div class="meta">
+    Repo <strong>codeCTO</strong> · branch <strong>dev</strong> ·
+    commit <code>9a7aff8</code> · 2026-06-27 23:29 UTC ·
+    CI <span class="pill good">pass</span> ·
+    Risk <span class="score score-good">80</span>/100
+  </div>
+
+  <h2>🧠 Engineering Brief</h2>
+  <div class="card">
+    <div class="headline">Engineering posture is healthy. Wave B preparation in progress.</div>
+    <ul class="body-list"><li>All five CI gates are passing; benchmark suite holds at target recall.</li><li>Technical debt rose by 3663 since the last snapshot.</li><li>Lint debt: 3663 (2397 auto-fixable).</li><li>Taint coverage moved +100.0% to 100.0%.</li></ul>
+  </div>
+
+  <div class="grid grid-2" style="margin-top: 16px;">
+    <div class="card">
+      <h2 style="margin-top:0;">🎯 Decision Queue</h2>
+      <table><thead><tr><th>#</th><th>Action</th><th class='num'>Effort</th><th class='num'>Conf</th><th>Sev</th></tr></thead><tbody><tr><td>1</td><td><strong>Auto-fix 2397 lint issues (~65% of debt)</strong><div class="cmd" style="margin-top:4px;">$ ruff check --fix src/ tests/</div><div class="delta-label" style="margin-top:4px;">High-leverage cleanup; safe across the codebase.</div></td><td class="num">XS</td><td class="num">high</td><td><span class="pill warn">warn</span></td></tr><tr><td>2</td><td><strong>Burn down 1163 issues to reach MRP-06 milestone</strong><div class="delta-label" style="margin-top:4px;">Next milestone target is 2500; currently at 3663.</div></td><td class="num">M</td><td class="num">medium</td><td><span class="pill warn">warn</span></td></tr><tr><td>3</td><td><strong>Triage 778 issues in intelligence/</strong><div class="delta-label" style="margin-top:4px;">The intelligence package is the largest remaining debt cluster.</div></td><td class="num">L</td><td class="num">medium</td><td><span class="pill warn">warn</span></td></tr></tbody></table>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0;">📊 Risk Delta</h2>
+      <div class="delta-label">since snapshot at 2026-06-27</div>
+      <div class="delta-row" style="margin-top: 12px;">
+        <div>
+          <div class="delta-num bad">+3663</div>
+          <div class="delta-label">introduced</div>
+        </div>
+        <div>
+          <div class="delta-num good">−0</div>
+          <div class="delta-label">fixed</div>
+        </div>
+        <div>
+          <div class="delta-num warn">↑0</div>
+          <div class="delta-label">regressed</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>📈 Indicator Strip</h2>
+  <div class="card"><table><thead><tr><th>Indicator</th><th class='num'>Value</th><th class='num'>Trend</th><th>Sev</th><th>Explanation</th></tr></thead><tbody><tr><td>Lint debt</td><td class='num'><strong>3663</strong></td><td class='num'>▲ 3663</td><td><span class='pill bad'>bad</span></td><td class='delta-label'>Total ruff violations across src/ and tests/. 2397 are auto-fixable.</td></tr><tr><td>Scanner recall</td><td class='num'><strong>100%</strong></td><td class='num'>►</td><td><span class='pill good'>good</span></td><td class='delta-label'>Recall against benchmark manifest v4 (16 samples). Gate at 60%.</td></tr><tr><td>Taint coverage</td><td class='num'><strong>100.0%</strong></td><td class='num'>▲ 100.0%</td><td><span class='pill good'>good</span></td><td class='delta-label'>Reachable paths covered: 3/3.</td></tr><tr><td>CI gates</td><td class='num'><strong>5/5</strong></td><td class='num'>►</td><td><span class='pill good'>good</span></td><td class='delta-label'>Number of CI gates currently passing: lint, format, typecheck, regression, benchmark.</td></tr></tbody></table></div>
+
+  <h2>📉 Burn-down</h2>
+  <div class="card">
+    <div>Current: <strong>3663</strong> &nbsp;·&nbsp;
+         Trend: <span class="spark">███▁█</span></div>
+    <div style="margin-top: 12px;"><span class='pill warn' style='margin-right:6px;'>MRP-04: 3663</span> <span class='pill warn' style='margin-right:6px;'>MRP-06: 2500</span> <span class='pill warn' style='margin-right:6px;'>MRP-08: 1000</span> <span class='pill warn' style='margin-right:6px;'>Wave C: 0</span></div>
+  </div>
+
+  <div class="footer">
+    Schema 1.0.0 · density forensic · profile developer ·
+    regenerate with <span class="cmd">python scripts/venruk_dashboard.py</span>
+  </div>
+</div>
+</body>
+</html>

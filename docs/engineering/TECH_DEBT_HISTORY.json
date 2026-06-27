@@ -1,0 +1,39 @@
+{
+  "snapshots": [
+    {
+      "generated_at": "2026-06-27T22:45:30.676855+00:00",
+      "lint_total": 3663,
+      "taint_coverage_pct": 100.0,
+      "risk_score": 80,
+      "ci_pass": true
+    },
+    {
+      "generated_at": "2026-06-27T22:48:17.020448+00:00",
+      "lint_total": 3663,
+      "taint_coverage_pct": 100.0,
+      "risk_score": 80,
+      "ci_pass": false
+    },
+    {
+      "generated_at": "2026-06-27T22:52:07.810530+00:00",
+      "lint_total": 3663,
+      "taint_coverage_pct": 100.0,
+      "risk_score": 80,
+      "ci_pass": true
+    },
+    {
+      "generated_at": "2026-06-27T23:28:06.239523+00:00",
+      "lint_total": 0,
+      "taint_coverage_pct": 0.0,
+      "risk_score": 100,
+      "ci_pass": false
+    },
+    {
+      "generated_at": "2026-06-27T23:29:22.703895+00:00",
+      "lint_total": 3663,
+      "taint_coverage_pct": 100.0,
+      "risk_score": 80,
+      "ci_pass": true
+    }
+  ]
+}
