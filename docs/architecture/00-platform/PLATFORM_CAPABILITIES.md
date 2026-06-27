@@ -1,8 +1,44 @@
 # Platform Capabilities — Phase 5 Layers
 
 **Status:** Living document  
-**Last updated:** Sprint P5-4  
-**Modules:** `venruk.specialists`, `venruk.governance`
+**Last updated:** Sprint P5-5  
+**Modules:** `venruk.specialists`, `venruk.governance`, `venruk.workflow`
+
+---
+
+## Developer Workflow Integration Platform (P5-5)
+
+| Capability | Module | Status |
+|---|---|---|
+| Review Engine | `workflow/engine.py` | ✅ P5-5 |
+| Review object model | `workflow/models.py` | ✅ P5-5 |
+| Renderer framework | `workflow/renderers/` | ✅ P5-5 |
+| GitHub workflow | `renderers/github.py`, `publish/github.py` | ✅ P5-5 |
+| Suggested fix framework | `workflow/fixes.py` | ✅ P5-5 |
+| Workflow APIs | `workflow/api.py` | ✅ P5-5 |
+
+### Render targets
+
+GitHub PR, GitHub Check, GitLab MR, CLI, Markdown, Dashboard, REST, IDE, SARIF, JSON
+
+### Public API
+
+```python
+from venruk.workflow import (
+    create_review,
+    render_review,
+    publish_review,
+    export_sarif,
+    export_markdown,
+    export_json,
+    RenderTarget,
+    ReviewEngine,
+)
+```
+
+**Orchestrator:** step `review` runs after `governance`.
+
+**Documentation:** [DEVELOPER_WORKFLOW_PLATFORM.md](../03-integration/phase5/DEVELOPER_WORKFLOW_PLATFORM.md)
 
 ---
 
@@ -103,7 +139,7 @@ Frozen generations are **not modified**.
 
 ---
 
-*Updated Sprint P5-4*
+*Updated Sprint P5-5*
 
 ### Phase 6 backlog (not implemented)
 
