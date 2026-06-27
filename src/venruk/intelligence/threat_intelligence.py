@@ -113,15 +113,60 @@ class ThreatIntelligenceMonitor:
     with < 60s SLO from CVE publication to workspace SSE broadcast.
     """
 
-    def __init__(self, project_root: Path | str | None = None) -> None:
+    THREAT_ALERT_SLO_SECONDS = 60.0
+
+    def __init__(self, project_root: Path | str | None = None, *, tenant_id: str = "default") -> None:
         self._store = CVEAlertStore(project_root) if project_root else None
+        self._tenant_id = tenant_id
 
     async def start_monitoring(self) -> None:
         pass  # Gen5: start background polling loop for CVE feeds
 
     async def ingest_cve(self, cve_data: dict[str, Any], feed: str) -> CVEAlert | None:
-        # Gen5: cross-reference dependency graph + emit SSE + measure latency
-        return None
+        """Ingest CVE feed item, measure alert latency, persist, and broadcast SSE."""
+        cve_id = str(cve_data.get("cve_id", "")).strip()
+        if not cve_id:
+            return None
+
+        published_raw = cve_data.get("published_at")
+        if isinstance(published_raw, str) and published_raw:
+            published_at = datetime.fromisoformat(published_raw.replace("Z", "+00:00"))
+        else:
+            published_at = datetime.now(UTC)
+
+        delivered_at = datetime.now(UTC)
+        latency_seconds = max(0.0, (delivered_at - published_at).total_seconds())
+
+        alert = CVEAlert(
+            cve_id=cve_id,
+            published_at=published_at.isoformat(),
+            alert_delivered_at=delivered_at.isoformat(),
+            latency_seconds=round(latency_seconds, 3),
+            cvss_score=float(cve_data.get("cvss_score", 0.0)),
+            affected_packages=list(cve_data.get("affected_packages", [])),
+            affected_findings=list(cve_data.get("affected_findings", [])),
+            reachable_findings=list(cve_data.get("reachable_findings", [])),
+            mitigation=cve_data.get("mitigation"),
+        )
+
+        if self._store is not None:
+            self._store.append(alert)
+
+        try:
+            from venruk.platform.sse import publish_workspace_patch
+
+            publish_workspace_patch(
+                self._tenant_id,
+                {
+                    "event_type": "threat.cve_alert",
+                    "feed": feed,
+                    **alert.to_dict(),
+                },
+            )
+        except Exception:
+            pass
+
+        return alert
 
     async def list_alerts(
         self, *, limit: int = 20, cursor: str | None = None

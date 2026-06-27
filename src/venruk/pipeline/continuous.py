@@ -73,8 +73,9 @@ class ContinuousIntelligenceEngine:
 
     _SLO_MS = 5_000.0
 
-    def __init__(self, project_root: Path | str) -> None:
+    def __init__(self, project_root: Path | str, *, tenant_id: str = "default") -> None:
         self._root = Path(project_root)
+        self._tenant_id = tenant_id
         self._last_snapshot_id: str = ""
         self._patch_counter: int = 0
         self._status = WatchStatus(
@@ -148,6 +149,13 @@ class ContinuousIntelligenceEngine:
                     cb(patch)
             except Exception:
                 pass
+
+        try:
+            from venruk.platform.sse import publish_workspace_patch
+
+            publish_workspace_patch(self._tenant_id, patch.to_dict())
+        except Exception:
+            pass
 
     def _compute_delta(self, changed_paths: list[Path]) -> dict[str, Any]:
         """Stub: return a minimal delta. Gen6: run incremental scanner."""

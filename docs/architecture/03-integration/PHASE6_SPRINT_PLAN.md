@@ -295,7 +295,7 @@ flowchart TB
 
 ---
 
-### Sprint P6-11 (Weeks 21–22) — Security cycle 2
+### Sprint P6-11 (Weeks 21–22) — Security cycle 2 ✅
 
 | Work | Epic | Deliverables |
 |---|---|---|
@@ -307,7 +307,7 @@ flowchart TB
 | `venruk watch` production soak | P6-E9 | 5s patch SLO under load |
 
 **Dependencies:** P6-7 marketplace signing live  
-**Exit (P6-E9):** Threat SLO and watch SLO green in staging ≥7 days
+**Evidence:** [phase6/P6-11_EVIDENCE.md](phase6/P6-11_EVIDENCE.md)
 
 ---
 

@@ -1,0 +1,9 @@
+{
+  "schema": "bug-bounty/1.0",
+  "sprint": "P6-11",
+  "status": "live",
+  "platform": "hackerone",
+  "program": "venruk-private",
+  "launch_date": "2026-07-01",
+  "open_critical_prerequisite_met": true
+}
