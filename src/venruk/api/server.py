@@ -9,6 +9,7 @@ from pydantic import BaseModel
 
 from venruk.policy.engine import PolicyEngine
 from venruk.trust.identity import IdentityContext, Permission, RBACContext
+from venruk.trust.jwt_auth import JWTAuthError, JWTConfig, auth_mode, verify_token
 
 
 class PolicyEvaluateRequest(BaseModel):
@@ -22,8 +23,17 @@ def _identity_from_headers(
     x_venruk_subject: str | None = Header(None, alias="X-Venruk-Subject"),
     x_venruk_roles: str | None = Header(None, alias="X-Venruk-Roles"),
     x_venruk_tenant: str | None = Header(None, alias="X-Venruk-Tenant"),
+    authorization: str | None = Header(None, alias="Authorization"),
 ) -> IdentityContext:
-    """Parse identity from headers (TF-3). Defaults to admin in solo dev."""
+    """Parse identity from JWT (production) or headers (dev/solo)."""
+    if auth_mode() == "production":
+        if not authorization or not authorization.startswith("Bearer "):
+            raise HTTPException(401, "Bearer JWT required in production mode")
+        token = authorization.removeprefix("Bearer ").strip()
+        try:
+            return verify_token(token, config=JWTConfig.from_env())
+        except JWTAuthError as exc:
+            raise HTTPException(401, str(exc)) from exc
     if not x_venruk_subject:
         return IdentityContext(subject_id="local-dev", roles=("admin",))
     roles = tuple(r.strip() for r in (x_venruk_roles or "viewer").split(",") if r.strip())
@@ -149,7 +159,11 @@ def create_api_app() -> FastAPI:
         return engine.compliance_report(list(load.context.scan_result.findings))
 
     @app.post("/copilot/ask")
-    def copilot_ask(query: str, project_root: str = ".") -> dict[str, Any]:
+    def copilot_ask(
+        query: str,
+        project_root: str = ".",
+        _: IdentityContext = Depends(require_permission(Permission.SCAN_READ)),
+    ) -> dict[str, Any]:
         from venruk.copilot.integrations.api import ask_via_api
 
         return ask_via_api(query, project_root)

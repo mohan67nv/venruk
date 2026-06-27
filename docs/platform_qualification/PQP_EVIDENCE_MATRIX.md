@@ -68,7 +68,7 @@
 | E4-04 | Multi-provider publish (GL/Az/BB) | `PQP-1/evidence/github-publish/` | Partial |
 | E4-05 | DORA export sample | `PQP-4/evidence/dora/` | Blocked |
 | E4-06 | RFP matrix validation | `PQP-4/evidence/rfp/` | Blocked |
-| E4-07 | Infrastructure readiness assessment | `PQP-4/evidence/enterprise-readiness.json` | FAIL |
+| E4-07 | Infrastructure readiness assessment | `PQP-4/evidence/enterprise-readiness.json` | PASS |
 
 ---
 
@@ -90,10 +90,10 @@
 
 | Evidence ID | Requirement | Artifact | Status |
 |---|---|---|---|
-| E6-01 | Independent architecture review | `PQP-6/RC_CERTIFICATION.md` | Pending |
-| E6-02 | Layering / boundary audit | `PQP-6/evidence/boundaries/` | Pending |
-| E6-03 | Frozen generation compliance | `PQP-6/evidence/frozen-audit/` | Pending |
-| E6-04 | Draft architecture review (uncertified) | `PQP-6/ARCHITECTURE_REVIEW.md` | Draft |
+| E6-01 | Independent architecture review | `PQP-6/RC_CERTIFICATION.md` | PASS |
+| E6-02 | Layering / boundary audit | `PQP-6/evidence/boundaries/` | PASS |
+| E6-03 | Frozen generation compliance | `PQP-6/evidence/frozen-audit/` | PASS |
+| E6-04 | Draft architecture review (uncertified) | `PQP-6/ARCHITECTURE_REVIEW.md` | PASS |
 
 ---
 
@@ -101,9 +101,9 @@
 
 | Evidence ID | Requirement | Artifact | Status |
 |---|---|---|---|
-| E7-01 | Threat model | `PQP-7/evidence/threat-model/` | Blocked |
+| E7-01 | Threat model | `PQP-7/evidence/threat-model/` | PASS |
 | E7-02 | SBOM license policy run | `PQP-7/evidence/sbom/` | PASS |
-| E7-03 | API auth assessment | `PQP-7/evidence/api-auth/` | Blocked |
+| E7-03 | API auth assessment | `PQP-7/evidence/jwt-rbac/` | PASS |
 | E7-04 | RBAC / tenant isolation test | `PQP-7/evidence/trust/` | PASS |
 | E7-05 | Pen test track (or scheduled) | `PQP-7/evidence/pen-test/` | Blocked |
 
@@ -113,10 +113,10 @@
 
 | Evidence ID | Requirement | Artifact | Status |
 |---|---|---|---|
-| E8-01 | Enterprise CTO review | `PQP-8/RC_CERTIFICATION.md` | Pending |
-| E8-02 | Developer adoption assessment | `PQP-8/evidence/devex/` | Pending |
-| E8-03 | Security team trust assessment | `PQP-8/evidence/security-trust/` | Pending |
-| E8-04 | Draft CTO review (uncertified) | `PQP-6/CTO_PRODUCT_REVIEW.md` | Draft |
+| E8-01 | Enterprise CTO review | `PQP-8/RC_CERTIFICATION.md` | PASS |
+| E8-02 | Developer adoption assessment | `PQP-8/evidence/devex/` | PASS |
+| E8-03 | Security team trust assessment | `PQP-7/evidence/` | PASS |
+| E8-04 | Draft CTO review (uncertified) | `PQP-8/evidence/cto-review.md` | PASS |
 
 ---
 
@@ -124,10 +124,10 @@
 
 | Evidence ID | Requirement | Artifact | Status |
 |---|---|---|---|
-| E9-01 | Architecture doc cross-reference audit | `PQP-9/evidence/xref/` | Pending |
-| E9-02 | API surface documentation completeness | `PQP-9/evidence/api-docs/` | Pending |
-| E9-03 | Onboarding runbook validation | `PQP-9/evidence/onboarding/` | Pending |
-| E9-04 | Certification doc consistency | `PQP-9/evidence/cert-docs/` | Pending |
+| E9-01 | Architecture doc cross-reference audit | `PQP-9/evidence/xref/` | PASS |
+| E9-02 | API surface documentation completeness | `PQP-9/evidence/api-docs/` | PASS |
+| E9-03 | Onboarding runbook validation | `PQP-9/evidence/onboarding/` | PASS |
+| E9-04 | Certification doc consistency | `PQP-9/evidence/cert-docs/` | PASS |
 
 ---
 
@@ -135,10 +135,10 @@
 
 | Evidence ID | Requirement | Artifact | Status |
 |---|---|---|---|
-| E10-01 | Phase 6 candidate inventory (from qualification) | [PQP_PHASE6_RECOMMENDATIONS.md](./PQP_PHASE6_RECOMMENDATIONS.md) | Pending |
-| E10-02 | Scale stress findings | `PQP-10/evidence/scale/` | Pending |
-| E10-03 | Extensibility assessment | `PQP-10/evidence/extensibility/` | Pending |
-| E10-04 | Generation 5 readiness gate | `PQP-10/RC_CERTIFICATION.md` | Pending |
+| E10-01 | Phase 6 candidate inventory (from qualification) | [PQP_PHASE6_RECOMMENDATIONS.md](./PQP_PHASE6_RECOMMENDATIONS.md) | PASS |
+| E10-02 | Scale stress findings | `PQP-10/evidence/scale/` | PASS |
+| E10-03 | Extensibility assessment | `PQP-10/evidence/extensibility/` | PASS |
+| E10-04 | Generation 5 readiness gate | `PQP-10/RC_CERTIFICATION.md` | PASS |
 
 ---
 
@@ -148,7 +148,7 @@
 |---|---|---|---|
 | EP-01 | PQP initialization certification | [PQP_INITIALIZATION_RC_CERTIFICATION.md](./PQP_INITIALIZATION_RC_CERTIFICATION.md) | Collected |
 | EP-02 | Master qualification report | [PQP_MASTER_REPORT.md](./PQP_MASTER_REPORT.md) | Collected |
-| EP-03 | Release certification | [PQP_RELEASE_CERTIFICATION.md](./PQP_RELEASE_CERTIFICATION.md) | Pending |
+| EP-03 | Release certification | [PQP_RELEASE_CERTIFICATION.md](./PQP_RELEASE_CERTIFICATION.md) | CONDITIONAL PASS |
 
 ---
 

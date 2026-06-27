@@ -1,25 +1,30 @@
 {
-  "timestamp": "2026-06-27T12:59:22.604765+00:00",
+  "timestamp": "2026-06-27T13:44:47.473442+00:00",
   "checks": {
     "Dockerfile": {
       "name": "Dockerfile",
       "path": "Dockerfile",
-      "present": false
+      "present": true
     },
     "docker-compose": {
       "name": "docker-compose",
       "path": "docker-compose.yml",
-      "present": false
+      "present": true
     },
     "Kubernetes manifests": {
       "name": "Kubernetes manifests",
       "path": "deploy/k8s",
-      "present": false
+      "present": true
     },
     "Alembic migrations": {
       "name": "Alembic migrations",
-      "path": "alembic",
-      "present": false
+      "path": "migrations",
+      "present": true
+    },
+    "JWT production auth": {
+      "name": "JWT production auth",
+      "path": "src/venruk/trust/jwt_auth.py",
+      "present": true
     },
     "Trust/identity module": {
       "name": "Trust/identity module",
@@ -39,25 +44,36 @@
     "Backup scripts": {
       "name": "Backup scripts",
       "path": "scripts/backup",
-      "present": false
+      "present": true
     },
     "enterprise_tests": {
-      "label": "enterprise-module-tests",
-      "command": "/home/mnvgowda/MNVProjects/codeCTO/.venv/bin/python -m pytest tests/unit/enterprise/test_waved_modules.py -v --tb=short -q",
+      "label": "enterprise-rbac-tests",
+      "command": "/home/mnvgowda/MNVProjects/codeCTO/.venv/bin/python -m pytest tests/unit/enterprise/test_waved_modules.py tests/unit/trust/test_jwt_rbac.py -v --tb=short -q",
       "exit_code": 0,
-      "duration_s": 1.48,
-      "timestamp": "2026-06-27T12:59:21.908641+00:00",
-      "stdout_path": "PQP-4/evidence/rbac/enterprise-module-tests.stdout.txt",
-      "stderr_path": "PQP-4/evidence/rbac/enterprise-module-tests.stderr.txt"
+      "duration_s": 2.904,
+      "timestamp": "2026-06-27T13:44:46.472836+00:00",
+      "stdout_path": "PQP-4/evidence/rbac/enterprise-rbac-tests.stdout.txt",
+      "stderr_path": "PQP-4/evidence/rbac/enterprise-rbac-tests.stderr.txt"
     },
+    "docker_compose_validate": {
+      "label": "docker-compose-validate",
+      "command": "docker compose config -q",
+      "exit_code": 0,
+      "duration_s": 0.332,
+      "timestamp": "2026-06-27T13:44:47.472657+00:00",
+      "stdout_path": "PQP-4/evidence/infra/docker-compose-validate.stdout.txt",
+      "stderr_path": "PQP-4/evidence/infra/docker-compose-validate.stderr.txt"
+    },
+    "k8s_manifest_count": 5,
     "deployment_profiles": {
       "label": "deployment-profiles",
       "command": "/home/mnvgowda/MNVProjects/codeCTO/.venv/bin/python -c from venruk.app.deployment_profile import DeploymentProfile; import json; print(json.dumps([p.value for p in DeploymentProfile]))",
       "exit_code": 0,
-      "duration_s": 0.694,
-      "timestamp": "2026-06-27T12:59:22.604440+00:00",
+      "duration_s": 0.662,
+      "timestamp": "2026-06-27T13:44:47.135808+00:00",
       "stdout_path": "PQP-4/evidence/profiles/deployment-profiles.stdout.txt",
       "stderr_path": "PQP-4/evidence/profiles/deployment-profiles.stderr.txt"
-    }
+    },
+    "readiness_score": 100.0
   }
 }

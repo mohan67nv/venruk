@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: venruk-config
+  namespace: venruk
+data:
+  VENRUK_AUTH_MODE: "production"
+  VENRUK_DEPLOYMENT_PROFILE: "team"
+  LOG_LEVEL: "info"

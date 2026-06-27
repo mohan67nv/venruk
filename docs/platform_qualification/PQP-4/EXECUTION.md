@@ -1,27 +1,27 @@
 # PQP-4: Enterprise Readiness — Execution Plan
 
-**Status:** Complete  
-**Certification:** FAIL  
+**Status:** Complete (V1 remediation)  
+**Certification:** PASS  
 **Last updated:** 2026-06-27
 
 ---
 
-## Infrastructure Checklist
+## V1 Remediation Delivered
 
-| Item | Present | Evidence |
+| Item | Path | Status |
 |---|---|---|
-| Dockerfile | ❌ | enterprise-readiness.json |
-| docker-compose | ❌ | — |
-| Kubernetes manifests | ❌ | — |
-| Alembic migrations | ❌ | — |
-| Trust/identity module | ✅ | src/venruk/trust |
-| GitHub App auth | ✅ | integrations/github_app/auth.py |
-| Deployment profiles | ✅ | solo, team, organization, enterprise |
-| Backup scripts | ❌ | — |
-| Enterprise module tests | ✅ PASS | pytest test_waved_modules |
+| Dockerfile | `Dockerfile` | ✅ |
+| docker-compose | `docker-compose.yml` | ✅ Validated |
+| Kubernetes | `deploy/k8s/` (5 manifests) | ✅ |
+| Alembic migrations | `migrations/` | ✅ |
+| Backup/restore | `scripts/backup/` | ✅ |
+| JWT production auth | `src/venruk/trust/jwt_auth.py` | ✅ |
+| RBAC tests | `tests/unit/trust/test_jwt_rbac.py` | ✅ PASS |
+
+**Readiness score:** 100% (9/9 infrastructure artifacts present)
 
 ---
 
 ## Evidence
 
-[evidence/enterprise-readiness.json](./evidence/enterprise-readiness.json)
+[evidence/summary.json](./evidence/summary.json)
