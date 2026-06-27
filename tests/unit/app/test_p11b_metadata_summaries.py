@@ -36,7 +36,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pytest
 
@@ -45,11 +45,9 @@ from venruk.core.models import (
     Finding,
     FindingCategory,
     Location,
-    ScanMode,
     ScanResult,
     Severity,
 )
-
 
 # ──────────────────────────────────────────────────────────────────────────────
 # Helpers
@@ -138,7 +136,6 @@ class TestReachabilitySummaryPresence:
         """
         from venruk.app.scan_service import ScanService
         from venruk.core.config import VenrukConfig
-        from venruk.pipeline.context import PipelineContext
         from venruk.plugins.registry import PluginRegistry
 
         svc = ScanService(

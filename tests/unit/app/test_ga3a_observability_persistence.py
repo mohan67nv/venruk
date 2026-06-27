@@ -89,9 +89,7 @@ from __future__ import annotations
 import json
 from dataclasses import fields as dc_fields
 from typing import Any
-from unittest.mock import MagicMock, patch
-
-import pytest
+from unittest.mock import MagicMock
 
 from venruk.intelligence.reachability_models import (
     FindingDiagnostics,
@@ -99,7 +97,6 @@ from venruk.intelligence.reachability_models import (
     ReachabilityMeta,
     ReachabilityStatus,
 )
-
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -334,7 +331,7 @@ class TestSerialisation:
 class TestLoaderRoundTrip:
     """Group OB-L: load_attack_paths_block() correctly deserialises new fields."""
 
-    def _round_trip(self, limits_hit=None, diagnostics=None) -> "AttackPathsBlock":
+    def _round_trip(self, limits_hit=None, diagnostics=None) -> AttackPathsBlock:
         from venruk.intelligence.attack_path_loader import load_attack_paths_block
         block = _build_block(limits_hit=limits_hit, diagnostics=diagnostics)
         return load_attack_paths_block({"attack_paths": block})
@@ -381,7 +378,7 @@ class TestLoaderRoundTrip:
 class TestBackwardCompatibility:
     """Group OB-C: old blocks (pre-fix) load safely with correct defaults."""
 
-    def _load(self, raw_block: dict) -> "AttackPathsBlock | None":
+    def _load(self, raw_block: dict) -> AttackPathsBlock | None:
         from venruk.intelligence.attack_path_loader import load_attack_paths_block
         return load_attack_paths_block({"attack_paths": raw_block})
 

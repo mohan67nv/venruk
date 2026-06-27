@@ -38,6 +38,7 @@ from venruk.scanners.sast.rules.injection import (
     check_ssrf,
     check_xxe,
 )
+from venruk.scanners.sast.taint import check_taint_flows
 
 # ── All rule checkers ──────────────────────────────────────────────────────
 
@@ -51,6 +52,7 @@ ALL_RULES = [
     check_open_redirect,
     check_hardcoded_credentials,
     check_weak_cryptography,
+    check_taint_flows,
 ]
 
 # ── Expected findings registry ─────────────────────────────────────────────

@@ -63,10 +63,8 @@ from venruk.core.models import (
     Finding,
     FindingCategory,
     Location,
-    ScanResult,
     Severity,
 )
-
 
 # ──────────────────────────────────────────────────────────────────────────────
 # Shared helpers
@@ -155,8 +153,8 @@ class TestKeyPresence:
         When context.risk_attribution_report is None the key must be omitted
         entirely (not set to None or {}).
         """
-        from venruk.pipeline.pipeline import ScanPipeline
         from venruk.intelligence.graph import KnowledgeGraph
+        from venruk.pipeline.pipeline import ScanPipeline
 
         def _no_report_execute(ctx):
             ctx.graph = KnowledgeGraph()
