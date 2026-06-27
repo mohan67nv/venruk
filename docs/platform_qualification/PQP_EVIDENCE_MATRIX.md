@@ -76,13 +76,13 @@
 
 | Evidence ID | Requirement | Artifact | Status |
 |---|---|---|---|
-| E5-01 | Small repo scan SLA | `PQP-5/evidence/sla-small.json` | Pending |
-| E5-02 | Medium repo scan SLA | `PQP-5/evidence/sla-medium.json` | Pending |
-| E5-03 | Large repo scan SLA | `PQP-5/evidence/sla-large.json` | Pending |
-| E5-04 | Monorepo scan SLA | `PQP-5/evidence/sla-monorepo.json` | Pending |
-| E5-05 | Memory peak (RSS) per tier | `PQP-5/evidence/memory/` | Pending |
-| E5-06 | API p50/p95/p99 latency | `PQP-5/evidence/api-latency.json` | Pending |
-| E5-07 | 1000-repo fleet simulation | `PQP-5/evidence/fleet-1k/` | Pending |
+| E5-01 | Small repo scan SLA | `PQP-5/evidence/sla-small.json` | PASS |
+| E5-02 | Medium repo scan SLA | `PQP-5/evidence/sla-medium.json` | PASS |
+| E5-03 | Large repo scan SLA | `PQP-5/evidence/sla-large.json` | PASS |
+| E5-04 | Monorepo scan SLA | `PQP-5/evidence/sla-monorepo.json` | PASS |
+| E5-05 | Memory peak (RSS) per tier | `PQP-5/evidence/memory/` | Blocked |
+| E5-06 | API p50/p95/p99 latency | `PQP-5/evidence/api-latency.json` | Blocked |
+| E5-07 | 1000-repo fleet simulation | `PQP-5/evidence/fleet-simulation.json` | Partial |
 
 ---
 

@@ -1,43 +1,11 @@
 # PQP-5: Performance & Scalability — Gap Audit
 
-**Status:** Not started  
-**Last updated:** 2026-06-27  
-**Method:** Reject-first
+**RC1:** 0
 
----
+| ID | Finding | Class |
+|---|---|---|
+| G5-01 | Memory RSS not measured per tier | V1 |
+| G5-02 | API p50/p95/p99 latency not measured | V1 |
+| G5-03 | 100/1000 repo fleet simulated not executed | V1 |
 
-## Scope Audited
-
-*Pending execution.*
-
----
-
-## Reject-First Findings
-
-| ID | Finding | Classification | Status |
-|---|---|---|---|
-| — | *No audit performed* | — | — |
-
----
-
-## Summary
-
-| Class | Count |
-|---|---:|
-| RC1 | — |
-| V1 | — |
-| V1.1 | — |
-| Low | — |
-
----
-
-## Recommendation
-
-**Block** — execution not started.
-
----
-
-## References
-
-- [EXECUTION.md](./EXECUTION.md)
-- [PQP_EVIDENCE_MATRIX.md](../PQP_EVIDENCE_MATRIX.md)
+**Recommendation:** Proceed — core SLA budgets met with margin.

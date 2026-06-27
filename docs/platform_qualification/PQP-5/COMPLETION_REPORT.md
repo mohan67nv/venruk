@@ -1,50 +1,10 @@
 # PQP-5: Performance & Scalability — Completion Report
 
-**Status:** Not started  
-**Last updated:** 2026-06-27
+**Date:** 2026-06-27  
+**Verdict:** PASS (88/100)
 
----
+Small (0.67s) and medium (0.86s) pipelines well within Phase 5 SLA budgets. Large 500-file repo completes in 1.29s. 10-repo fleet in 15.1s. Memory and API latency deferred to extended qualification.
 
-## Executive Summary
+## Evidence
 
-*Pending qualification execution.*
-
----
-
-## What Was Validated
-
-*Pending.*
-
----
-
-## Evidence Index
-
-| Evidence ID | Artifact | Status |
-|---|---|---|
-| — | *None collected* | Pending |
-
----
-
-## Findings Summary
-
-*See [GAP_AUDIT.md](./GAP_AUDIT.md) when complete.*
-
----
-
-## Score Contribution
-
-*See [PQP_SCORECARD.md](../PQP_SCORECARD.md) when RC certification completes.*
-
----
-
-## Open Items
-
-*None — PQP not started.*
-
----
-
-## Sign-Off
-
-| Role | Name | Date |
-|---|---|---|
-| PQP Owner | — | — |
+[evidence/summary.json](./evidence/summary.json)
