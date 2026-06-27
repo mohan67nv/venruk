@@ -1,0 +1,73 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║  🛡️  Venruk v0.1.0                                                           ║
+║  CTO-in-a-Box · Code Auditor                                                 ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+2026-06-27T12:59:10.402540Z [info     ] pipeline_start                           [venruk.pipeline.pipeline] root_path=/home/mnvgowda/MNVProjects/codeCTO/docs/platform_qualification/fixtures/small-python-app stages=['discovery', 'scanning', 'correlation', 'graph', 'enrichment', 'risk']
+2026-06-27T12:59:10.405487Z [info     ] project_discovered                       [venruk.core.discovery] files=13 frameworks=[] languages=['python'] lines=3 package_managers=['pip/poetry/pdm']
+2026-06-27T12:59:10.447901Z [info     ] cache_hit                                [venruk.stages.discovery] cached_findings=3 unchanged_files=1
+2026-06-27T12:59:10.448334Z [info     ] all_files_cached                         [venruk.stages.discovery]
+2026-06-27T12:59:10.547775Z [info     ] plugin_discovery_complete                [venruk.plugins.loader] loaded=11 plugins=['architecture', 'config_audit', 'dependencies', 'docker', 'external', 'kubernetes', 'quality', 'sast', 'sbom', 'secrets', 'terraform']
+2026-06-27T12:59:10.549289Z [info     ] scanner_complete                         [venruk.stages.scanning] duration=0.00s findings=0 scanner=secrets
+2026-06-27T12:59:10.550149Z [info     ] scanner_complete                         [venruk.stages.scanning] duration=0.00s findings=0 scanner=quality
+2026-06-27T12:59:10.557563Z [info     ] rulepack_load_complete                   [venruk.scanners.rulepack.loader] elapsed_ms=5.91 new_rules=18 packs=8 rules=18
+2026-06-27T12:59:10.563242Z [info     ] scanner_complete                         [venruk.stages.scanning] duration=0.01s findings=0 scanner=sast
+2026-06-27T12:59:10.562767Z [info     ] scanner_complete                         [venruk.stages.scanning] duration=0.00s findings=0 scanner=dependencies
+2026-06-27T12:59:10.582528Z [info     ] correlation_start                        [_venruk_scan_finding_correlation] total_raw_findings=3
+2026-06-27T12:59:10.582985Z [info     ] correlation_complete                     [_venruk_scan_finding_correlation] final_count=3 root_causes_created=0
+2026-06-27T12:59:10.587175Z [info     ] correlation_stage_complete               [venruk.stages.correlation] dedup_removed=0 final=3 ignored=0 raw=3 root_causes=0
+2026-06-27T12:59:10.620512Z [info     ] building_knowledge_graph                 [venruk.stages.graph]
+2026-06-27T12:59:10.624799Z [info     ] parsing_source_ast                       [venruk.stages.graph]
+2026-06-27T12:59:10.633589Z [info     ] graph_stage_complete                     [venruk.stages.graph] aliases_added=0 edges=4 findings_injected=3 nodes=5
+2026-06-27T12:59:10.664179Z [info     ] Resolving ownership for 3 findings...    [venruk.intelligence.ownership]
+2026-06-27T12:59:10.747095Z [info     ] risk_stage_entrypoints                   [venruk.stages.risk] count=0
+2026-06-27T12:59:10.749793Z [info     ] risk_stage_reachability                  [venruk.stages.risk] attack_paths_raw=0 findings_analyzed=3 reachable=0 unknown=3 unreachable=0
+2026-06-27T12:59:10.750355Z [info     ] risk_stage_attack_paths                  [venruk.stages.risk] reachable_findings=0 total_paths=0
+2026-06-27T12:59:10.763531Z [info     ] risk_stage_attribution                   [venruk.stages.risk] owners=1 records=3
+2026-06-27T12:59:10.764008Z [info     ] pipeline_complete                        [venruk.pipeline.pipeline] elapsed_s=0.361 errors=0 stages=['discovery', 'scanning', 'correlation', 'graph', 'enrichment', 'risk']
+2026-06-27T12:59:10.765064Z [info     ] Running Tech Debt Predictor...           [venruk.app.scan_service]
+2026-06-27T12:59:10.765834Z [info     ] Running Ownership Engine (post-pipeline pass, %d tech-debt findings)... [venruk.app.scan_service] positional_args=(3,)
+2026-06-27T12:59:10.766479Z [info     ] Resolving ownership for 3 findings...    [venruk.intelligence.ownership]
+2026-06-27T12:59:10.850920Z [info     ] Running Risk Attribution Engine...       [venruk.app.scan_service]
+2026-06-27T12:59:10.851568Z [info     ] knowledge_graph_complete                 [venruk.app.scan_service] attack_paths=0 edges=8 nodes=6
+2026-06-27T12:59:10.852011Z [info     ] scores_calculated                        [venruk.scoring.engine] findings_count=6 grade=A overall=87.5 quality=100.0 security=81.0
+2026-06-27T12:59:11.060603Z [info     ] scan_complete                            [venruk.app.scan_service] duration=0.45s findings=6 grade=A pipeline_timings={'discovery': 0.0456, 'scanning': 0.1317, 'correlation': 0.007, 'graph': 0.0655, 'enrichment': 0.0268, 'risk': 0.0838, '_pipeline_total': 0.3609} score=87.5
+Scanning: 
+/home/mnvgowda/MNVProjects/codeCTO/docs/platform_qualification/fixtures/small-py
+thon-app
+Languages: python (100%)
+Files: 1 · Lines: 3
+
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃  📊 CTO Score: 88/100 (A)                                                    ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+
+╭─────────────────┬────────┬────────╮
+│ Category        │  Score │ Grade  │
+├─────────────────┼────────┼────────┤
+│ Security        │     81 │   B    │
+│ Quality         │    100 │   A+   │
+│ Maintainability │    100 │   A+   │
+│ Architecture    │     55 │   D    │
+│ Compliance      │    100 │   A+   │
+╰─────────────────┴────────┴────────╯
+
+🔴 CRITICAL (3)
+  ARCH-CHOKE-file:main.py  High-Risk Chokepoint: file:main.py  file:main.py:1 
+Owner: Unknown
+  ARCH-CHOKE-file:main.py  High-Risk Chokepoint: file:main.py  file:main.py:1 
+Owner: Unknown
+  ARCH-CHOKE-file:main.py  High-Risk Chokepoint: file:main.py  file:main.py:1 
+Owner: Unknown
+
+🟠 HIGH (2)
+  CC-CRY-001  Hardcoded Credential — variable `password`  main.py:1 Owner: 
+mohan67nv
+  CC-PY2-001:main.py:3  Use of eval() detected  main.py:3 Owner: mohan67nv
+
+🟡 MEDIUM (1)
+  CC-PY2-003:main.py:1  Hardcoded password assignment  main.py:1 Owner: 
+mohan67nv
+
+Total: 6 findings (3 critical · 2 high · 1 medium) · Scan time: 0.5s
+

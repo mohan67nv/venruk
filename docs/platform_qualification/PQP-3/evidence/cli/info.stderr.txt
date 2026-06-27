@@ -1,0 +1,7 @@
+Usage: venruk info [OPTIONS]
+Try 'venruk info --help' for help.
+╭─ Error ──────────────────────────────────────────────────────────────────────╮
+│ Got unexpected extra argument(s)                                             │
+│ (/home/mnvgowda/MNVProjects/codeCTO/docs/platform_qualification/fixtures/sma │
+│ ll-python-app)                                                               │
+╰──────────────────────────────────────────────────────────────────────────────╯

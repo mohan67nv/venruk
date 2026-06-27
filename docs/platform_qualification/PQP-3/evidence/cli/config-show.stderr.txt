@@ -1,0 +1,5 @@
+Usage: venruk config [OPTIONS] COMMAND [ARGS]...
+Try 'venruk config --help' for help.
+╭─ Error ──────────────────────────────────────────────────────────────────────╮
+│ No such command 'show'.                                                      │
+╰──────────────────────────────────────────────────────────────────────────────╯

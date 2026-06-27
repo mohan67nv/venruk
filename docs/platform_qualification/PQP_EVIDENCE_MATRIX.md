@@ -50,11 +50,11 @@
 
 | Evidence ID | Requirement | Artifact | Status |
 |---|---|---|---|
-| E3-01 | CLI golden path recording | `PQP-3/evidence/cli/` | Pending |
-| E3-02 | VS Code extension workflow | `PQP-3/evidence/vscode/` | Pending |
-| E3-03 | MCP tool invocation log | `PQP-3/evidence/mcp/` | Pending |
-| E3-04 | REST API latency (explain/impact/reachability) | `PQP-3/evidence/rest-metrics.json` | Pending |
-| E3-05 | Developer survey (≥5 participants) | `PQP-3/evidence/survey/` | Pending |
+| E3-01 | CLI golden path recording | `PQP-3/evidence/cli/` | PASS |
+| E3-02 | VS Code extension workflow | `PQP-3/evidence/vscode/` | Blocked |
+| E3-03 | MCP tool invocation log | `PQP-3/evidence/mcp/` | PASS |
+| E3-04 | REST API latency (explain/impact/reachability) | `PQP-3/evidence/rest/` | PASS |
+| E3-05 | Developer survey (≥5 participants) | `PQP-3/evidence/survey/` | Blocked |
 
 ---
 

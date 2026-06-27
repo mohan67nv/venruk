@@ -1,0 +1,10 @@
+{
+  "install_steps": 1,
+  "config_required_before_scan": false,
+  "first_scan_success": true,
+  "cli_commands_tested": 6,
+  "documentation_gaps": [
+    "No interactive onboarding wizard",
+    "Dashboard requires separate build step"
+  ]
+}
