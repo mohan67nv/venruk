@@ -21,13 +21,13 @@
 
 | Evidence ID | Requirement | Artifact | Status |
 |---|---|---|---|
-| E1-01 | Small repo scan complete | `PQP-1/evidence/small-repo/` | Pending |
-| E1-02 | Medium repo scan complete | `PQP-1/evidence/medium-repo/` | Pending |
-| E1-03 | Large repo scan complete | `PQP-1/evidence/large-repo/` | Pending |
-| E1-04 | Monorepo scan complete | `PQP-1/evidence/monorepo/` | Pending |
-| E1-05 | Multi-repo org fleet run | `PQP-1/evidence/multi-repo/` | Pending |
-| E1-06 | Scan → store → workspace pipeline | `PQP-1/evidence/pipeline-trace.json` | Pending |
-| E1-07 | Review publish smoke (GitHub) | `PQP-1/evidence/github-publish/` | Pending |
+| E1-01 | Small repo scan complete | `PQP-1/evidence/small-repo/` | PASS |
+| E1-02 | Medium repo scan complete | `PQP-1/evidence/medium-repo/` | PASS |
+| E1-03 | Large repo scan complete | `PQP-1/evidence/large-repo/` | PASS |
+| E1-04 | Monorepo scan complete | `PQP-1/evidence/monorepo/` | PASS |
+| E1-05 | Multi-repo org fleet run | `PQP-1/evidence/multi-repo/` | PASS |
+| E1-06 | Scan → store → workspace pipeline | `PQP-1/evidence/pipeline-trace.json` | PASS |
+| E1-07 | Review publish smoke (GitHub) | `PQP-1/evidence/github-publish/` | PASS |
 
 ---
 

@@ -2,7 +2,7 @@
 
 **Status:** Initialized — no scores recorded  
 **Last updated:** 2026-06-27  
-**Overall Qualification Score:** — / 100 (pending)
+**Overall Qualification Score:** — / 100 (partial — PQP-1 only)
 
 ---
 
@@ -46,7 +46,7 @@
 
 | Date | Event | Overall | Notes |
 |---|---|---:|---|
-| 2026-06-27 | Scorecard initialized | — | Awaiting PQP execution |
+| 2026-06-27 | PQP-1 Repository Validation PASS | — | 92/100 repository validation |
 
 ---
 

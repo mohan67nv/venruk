@@ -1,0 +1,117 @@
+{
+  "schema_version": "scan_result.v1",
+  "scan_id": "a0ed24a7",
+  "project_name": "venruk",
+  "timestamp": "2026-06-27T12:52:09.705012+00:00",
+  "scan_started_at": "2026-06-27T12:52:09.312835+00:00",
+  "scan_completed_at": "2026-06-27T12:52:09.705012+00:00",
+  "duration_seconds": 0.39,
+  "scan_mode": "quick",
+  "profile": null,
+  "files_scanned": 500,
+  "lines_scanned": 1500,
+  "languages": [
+    "python"
+  ],
+  "frameworks": [],
+  "scanners_run": [
+    "secrets",
+    "quality",
+    "sast",
+    "dependencies"
+  ],
+  "scores": {
+    "security": 100.0,
+    "quality": 100.0,
+    "maintainability": 100.0,
+    "architecture": 100.0,
+    "compliance": 100.0,
+    "overall": 100.0,
+    "grade": "A+"
+  },
+  "summary": {
+    "total": 0,
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "info": 0
+  },
+  "findings": [],
+  "metadata": {
+    "risk_attribution": {},
+    "reachability": {
+      "schema_version": "reachability.v1",
+      "entrypoints_detected": 0,
+      "findings_analyzed": 0,
+      "findings_reachable": 0,
+      "findings_unreachable": 0,
+      "findings_unknown": 0,
+      "attack_paths_total": 0,
+      "attack_paths_max_length": 0,
+      "attack_paths_min_length": 0,
+      "entrypoints_used": 0,
+      "unresolved_calls": 0
+    },
+    "ownership": {
+      "schema_version": "ownership.v1",
+      "unique_owners": 0,
+      "findings_with_owner": 0,
+      "findings_without_owner": 0
+    },
+    "risk_attribution_v2": {
+      "schema_version": "risk_attribution_v2.v1",
+      "findings_scope": "scanner_findings_only",
+      "owners": {}
+    },
+    "attack_paths": {
+      "schema_version": "attack_paths.v1",
+      "entrypoints": [],
+      "attack_paths": [],
+      "finding_meta": {},
+      "stats": {
+        "entrypoints": 0,
+        "attack_paths": 0,
+        "unresolved_calls": 0,
+        "findings_analyzed": 0,
+        "findings_reachable": 0,
+        "findings_unreachable": 0,
+        "findings_unknown": 0
+      },
+      "node_locations": {},
+      "limits_hit": {},
+      "finding_diagnostics": {},
+      "analysis_complete": true
+    },
+    "pipeline": {
+      "schema_version": "pipeline.v1",
+      "stages": {
+        "discovery": {
+          "duration_ms": 75.7,
+          "status": "success"
+        },
+        "scanning": {
+          "duration_ms": 88.62,
+          "status": "success"
+        },
+        "correlation": {
+          "duration_ms": 1.46,
+          "status": "success"
+        },
+        "graph": {
+          "duration_ms": 191.66,
+          "status": "success"
+        },
+        "enrichment": {
+          "duration_ms": 0.05,
+          "status": "skipped"
+        },
+        "risk": {
+          "duration_ms": 21.15,
+          "status": "success"
+        }
+      },
+      "total_duration_ms": 378.8
+    }
+  }
+}
