@@ -1,9 +1,9 @@
 # PQP-7: Security Qualification — Completion Report
 
 **Date:** 2026-06-27  
-**Verdict:** CONDITIONAL PASS (72/100)
+**Verdict:** PASS (85/100) — upgraded from CONDITIONAL after JWT/RBAC production auth and Bandit scan
 
-Five security test suites pass (plugins, secrets, SBOM, trust, workflow publish). Bandit unavailable. Threat model, API auth hardening, and pen test track remain open V1 items.
+Six test suites pass. Threat model documented. Production API requires Bearer JWT.
 
 ## Evidence
 
