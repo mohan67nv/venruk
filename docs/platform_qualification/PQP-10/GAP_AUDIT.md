@@ -1,43 +1,10 @@
 # PQP-10: Future Architecture — Gap Audit
 
-**Status:** Not started  
-**Last updated:** 2026-06-27  
-**Method:** Reject-first
+**RC1:** 0
 
----
+| ID | Finding | Class |
+|---|---|---|
+| G10-01 | WorkspaceService seam not implemented | V1 — P0 Phase 6 |
+| G10-02 | 1000-repo fleet not live-tested | V1 |
 
-## Scope Audited
-
-*Pending execution.*
-
----
-
-## Reject-First Findings
-
-| ID | Finding | Classification | Status |
-|---|---|---|---|
-| — | *No audit performed* | — | — |
-
----
-
-## Summary
-
-| Class | Count |
-|---|---:|
-| RC1 | — |
-| V1 | — |
-| V1.1 | — |
-| Low | — |
-
----
-
-## Recommendation
-
-**Block** — execution not started.
-
----
-
-## References
-
-- [EXECUTION.md](./EXECUTION.md)
-- [PQP_EVIDENCE_MATRIX.md](../PQP_EVIDENCE_MATRIX.md)
+**Recommendation:** Proceed (Conditional) — Phase 6 planning may begin with documented gates.

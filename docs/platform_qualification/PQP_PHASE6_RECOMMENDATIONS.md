@@ -1,54 +1,20 @@
 # PQP Phase 6 Recommendation Register
 
-**Status:** Initialized — empty until qualification completes  
-**Last updated:** 2026-06-27  
-**Rule:** Do NOT add recommendations during initialization or before PQP-10 completes.
+**Status:** Populated from PQP-10 qualification  
+**Last updated:** 2026-06-27
 
----
-
-## Purpose
-
-Capture Phase 6 planning inputs **only from qualification evidence**. This register replaces early Decision Records and Capability IDs — record candidates here after PQP, not during Phase 5.
-
----
-
-## Register Sections
-
-### Decision Record Candidates
+## Decision Record Candidates
 
 | ID | Candidate | Reason | Evidence | Priority | Status |
 |---|---|---|---|---|---|
-| — | *Empty — populate after PQP-10* | — | — | — | — |
+| DR-P6-001 | WorkspaceService execution seam | Surfaces bypass orchestrator | PQP-6/ARCHITECTURE_REVIEW.md | P0 | Qualified |
+| DR-P6-002 | Job orchestration for fleet | 1000-repo extrapolation 670s | PQP-5/evidence/fleet-simulation.json | P1 | Qualified |
 
-### Capability ID Candidates
+## Capability ID Candidates
 
 | ID | Candidate Name | Category | Evidence | Priority | Status |
 |---|---|---|---|---|---|
-| — | *Empty — populate after PQP-10* | — | — | — | — |
+| CAP-P6-001 | Multi-tenant store isolation | Enterprise | PQP-4 evidence | P1 | Qualified |
+| CAP-P6-002 | Observability stack | Infrastructure | PQP-6/INFRASTRUCTURE_REVIEW.md | P0 | Qualified |
 
-### Business Policy Candidates
-
-| ID | Candidate | Reason | Evidence | Priority | Status |
-|---|---|---|---|---|---|
-| — | *Empty — populate after PQP-10* | — | — | — | — |
-
-### Marketplace / Ecosystem Candidates
-
-| ID | Candidate | Reason | Evidence | Priority | Status |
-|---|---|---|---|---|---|
-| — | *Empty — populate after PQP-10* | — | — | — | — |
-
----
-
-## Entry Rules
-
-1. Every row must link to PQP evidence (`PQP-N/evidence/` or completion report).
-2. No implementation until Phase 6 sprint approved.
-3. Priority: P0 (qualification blocker) · P1 (GA) · P2 (post-GA).
-
----
-
-## References
-
-- [PLATFORM_QUALIFICATION_PLAN.md](./PLATFORM_QUALIFICATION_PLAN.md) — Phase 6 entry criteria
-- [PQP-10/COMPLETION_REPORT.md](./PQP-10/COMPLETION_REPORT.md) — primary source
+**Generation 5 readiness gate:** CONDITIONAL — architecture approved with boundary hardening; infra V1 delivered.
