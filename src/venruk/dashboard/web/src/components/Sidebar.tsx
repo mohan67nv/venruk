@@ -12,7 +12,7 @@ export default function Sidebar() {
             <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
           </svg>
         </div>
-        <span className="font-bold text-lg">CodeCTO</span>
+        <span className="font-bold text-lg">Venruk</span>
       </div>
 
       <nav style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>

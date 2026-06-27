@@ -1,6 +1,6 @@
-# Venruk / codeCTO — Product Architecture Map
+# Venruk — Product Architecture Map
 
-Read-only exploration of `/home/mnvgowda/MNVProjects/codeCTO`. This report maps the intended multi-generation architecture and notes where implementation is complete vs. in progress.
+Read-only exploration of `/home/mnvgowda/MNVProjects/venruk`. This report maps the intended multi-generation architecture and notes where implementation is complete vs. in progress.
 
 ---
 
@@ -290,7 +290,7 @@ LearningFabric.snapshot_now(gen2_fabric)
 
 ## 5. Major Modules — Classes, Imports, Consumers, Data Direction
 
-### Platform Core — `/home/mnvgowda/MNVProjects/codeCTO/src/venruk/platform/__init__.py`
+### Platform Core — `/home/mnvgowda/MNVProjects/venruk/src/venruk/platform/__init__.py`
 
 | | |
 |---|---|
@@ -566,8 +566,8 @@ learning/fabric.py
 
 **Related docs outside `docs/architecture/`:**
 
-- `/home/mnvgowda/MNVProjects/codeCTO/docs/GA4_PERSISTENT_INTELLIGENCE_CLI_ARCHITECTURE.md` — Intelligence Store write/read planes, scan persistence design
-- `/home/mnvgowda/MNVProjects/codeCTO/docs/GA3B_ENTERPRISE_SCALE_ARCHITECTURE_REVIEW.md` — Enterprise scale review
+- `/home/mnvgowda/MNVProjects/venruk/docs/GA4_PERSISTENT_INTELLIGENCE_CLI_ARCHITECTURE.md` — Intelligence Store write/read planes, scan persistence design
+- `/home/mnvgowda/MNVProjects/venruk/docs/GA3B_ENTERPRISE_SCALE_ARCHITECTURE_REVIEW.md` — Enterprise scale review
 
 ---
 

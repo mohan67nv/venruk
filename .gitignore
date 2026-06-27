@@ -23,7 +23,7 @@ wheels/
 *.egg
 
 # ─── Virtual Environment ──────────────────────────────────
-codeCTO-env/
+venruk-env/
 .venv/
 venv/
 ENV/
@@ -69,6 +69,7 @@ logindata.txt
 
 # ─── Cursor IDE ───────────────────────────────────────────
 .cursor/
+.codecto/
 
 # ─── Build & Distribution ────────────────────────────────
 *.tar.gz
@@ -79,8 +80,8 @@ logindata.txt
 logs/
 
 # ─── Scan Results (generated) ────────────────────────────
-.codecto-cache/
-.codecto-results/
+.venruk-cache/
+.venruk-results/
 *.sarif
 
 # ─── Documentation Build ─────────────────────────────────
@@ -93,4 +94,4 @@ docs/_build/
 
 # ─── uv ──────────────────────────────────────────────────
 uv.lock
-.codecto/
+.venruk/
