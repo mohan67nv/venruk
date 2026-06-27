@@ -22,11 +22,11 @@ Phase 5
 
 Current Sprint
 
-P5-3
+P5-4
 
 Current Status
 
-Not Started (P5-2 frozen 2026-06-27)
+Not Started (P5-3 frozen 2026-06-27)
 
 ---
 
@@ -41,6 +41,8 @@ The following architecture is permanently frozen.
 * Generation 4 — AI Engineering Copilot
 * Platform Integration Sprint
 * Phase 5 Architecture (v1.0.0)
+* Sprint P5-2 (Rule Pack + SBOM Foundation)
+* Sprint P5-3 (Specialist Analysis Foundation)
 
 These components may be composed.
 
@@ -61,12 +63,13 @@ They must never be redesigned.
 * PLATFORM_STATUS.md
 * PHASE_STATUS.md
 * BUILD_STATUS_GAP_MATRIX.md
+* PLATFORM_CAPABILITIES.md
 
 ## Current Sprint
 
 * PHASE5_ARCH_BLUEPRINT.md
 * PHASE5_SPRINT_PLAN.md
-* PHASE5_P5-2_COMPLETION_REPORT.md
+* PHASE5_P5-3_COMPLETION_REPORT.md
 
 ## Current ADR
 
@@ -76,9 +79,9 @@ They must never be redesigned.
 
 # Current Objective
 
-Implement Sprint P5-3 only.
+Implement Sprint P5-4 only.
 
-P5-2 is frozen — do not modify P5-2 deliverables without ADR amendment.
+P5-3 is frozen — do not modify P5-3 deliverables without ADR amendment.
 
 Follow the frozen architecture.
 
@@ -103,7 +106,7 @@ dev
 
 # Next Planned Sprint
 
-P5-3
+P5-4
 
 Status
 
@@ -113,11 +116,16 @@ Not Started
 
 # Notes
 
-After Sprint P5-2 completes:
+After Sprint P5-3 completes:
 
 * ✅ Reject-first gap audit — RC1 = 0
-* ✅ RC certification — PASS 94/100
-* ✅ Sprint P5-2 frozen
-* ✅ PLATFORM_STATUS, PHASE_STATUS, BUILD_STATUS_GAP_MATRIX updated
+* ✅ RC certification — PASS 93/100
+* ✅ Sprint P5-3 frozen
+* ✅ PLATFORM_STATUS, PHASE_STATUS, BUILD_STATUS_GAP_MATRIX, PLATFORM_CAPABILITIES updated
 
-After Sprint P5-3 completes:
+After Sprint P5-4 completes:
+
+* Perform reject-first gap audit
+* Resolve RC1 findings
+* Execute RC certification
+* Freeze Sprint P5-4
