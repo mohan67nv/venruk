@@ -35,14 +35,14 @@
 
 | Evidence ID | Requirement | Artifact | Status |
 |---|---|---|---|
-| E2-01 | SonarQube comparison (same repo) | `PQP-2/evidence/sonarqube/` | Pending |
-| E2-02 | Semgrep comparison | `PQP-2/evidence/semgrep/` | Pending |
-| E2-03 | CodeQL comparison | `PQP-2/evidence/codeql/` | Pending |
-| E2-04 | Trivy comparison | `PQP-2/evidence/trivy/` | Pending |
-| E2-05 | Snyk comparison | `PQP-2/evidence/snyk/` | Pending |
-| E2-06 | CodeRabbit comparison | `PQP-2/evidence/coderabbit/` | Pending |
-| E2-07 | Sourcegraph comparison | `PQP-2/evidence/sourcegraph/` | Pending |
-| E2-08 | Summary matrix | [PQP_COMPETITIVE_MATRIX.md](./PQP_COMPETITIVE_MATRIX.md) | Pending |
+| E2-01 | SonarQube comparison (same repo) | `PQP-2/evidence/sonarqube/` | Blocked |
+| E2-02 | Semgrep comparison | `PQP-2/evidence/semgrep/` | PASS |
+| E2-03 | CodeQL comparison | `PQP-2/evidence/codeql/` | Blocked |
+| E2-04 | Trivy comparison | `PQP-2/evidence/trivy/` | Blocked |
+| E2-05 | Snyk comparison | `PQP-2/evidence/snyk/` | Blocked |
+| E2-06 | CodeRabbit comparison | `PQP-2/evidence/coderabbit/` | Blocked |
+| E2-07 | Sourcegraph comparison | `PQP-2/evidence/sourcegraph/` | Blocked |
+| E2-08 | Summary matrix | [PQP_COMPETITIVE_MATRIX.md](./PQP_COMPETITIVE_MATRIX.md) | PASS |
 
 ---
 

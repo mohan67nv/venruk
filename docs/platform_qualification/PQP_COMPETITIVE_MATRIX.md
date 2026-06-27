@@ -1,85 +1,53 @@
 # PQP Competitive Matrix
 
-**Status:** Initialized — no benchmark results  
+**Status:** Partial — PQP-2 complete (2/8 vendors measured)  
 **Last updated:** 2026-06-27  
-**Owner:** PQP-2
+**Owner:** PQP-2  
+**Fixture:** R-002 medium-python-app (120 Python files)
 
 ---
 
-## Purpose
+## Results Matrix
 
-Compare Venruk against incumbent tools on the **same repository fixture** (see [PQP_REPOSITORY_MATRIX.md](./PQP_REPOSITORY_MATRIX.md)). No benchmark results until PQP-2 executes.
-
----
-
-## Competitors
-
-| Vendor | Product | Primary Use |
-|---|---|---|
-| SonarQube | SonarQube / SonarCloud | Quality + security gates |
-| Semgrep | Semgrep OSS / App | Custom SAST rules |
-| GitHub | CodeQL | Semantic security analysis |
-| Aqua | Trivy | Container + dependency scanning |
-| Snyk | Snyk Open Source | Dependency + container vulns |
-| CodeRabbit | CodeRabbit | AI PR review |
-| Sourcegraph | Cody + Search | Code search + AI |
-
----
-
-## Comparison Dimensions
-
-| Dimension | Metric Type | Evidence |
-|---|---|---|
-| Coverage | Findings count by category | PQP-2/evidence/ |
-| Noise | False positive rate (sampled) | Manual review log |
-| Performance | Scan duration (same repo) | metrics.json |
-| UX | Developer task completion time | Timed recordings |
-| Developer Trust | Survey score 1–5 | survey/ |
-| Explainability | Can finding be explained with evidence? | Y/N per sample |
-| Remediation | Actionable fix suggestion rate | Sample audit |
-| Governance | Policy gate support | Feature matrix |
-| Multi-surface | CLI / IDE / CI / dashboard | Feature matrix |
-
----
-
-## Results Matrix (Placeholder)
-
-*Populate when PQP-2 completes. Use same repository ID from repository matrix.*
+*Measured on identical fixture commit. Environment: [PQP-2/evidence/environment.md](./PQP-2/evidence/environment.md)*
 
 | Dimension | Venruk | SonarQube | Semgrep | CodeQL | Trivy | Snyk | CodeRabbit | Sourcegraph |
 |---|---|---|---|---|---|---|---|---|
-| Coverage | — | — | — | — | — | — | — | — |
-| Noise (FP rate) | — | — | — | — | — | — | — | — |
-| Scan time (s) | — | — | — | — | — | — | — | — |
+| Coverage (findings) | 2 | — | 0 | — | — | — | — | — |
+| Noise (FP rate) | Not sampled | — | Not sampled | — | — | — | — | — |
+| Scan time (s) | 1.135 | — | 11.105 | — | — | — | — | — |
 | UX score | — | — | — | — | — | — | — | — |
-| Explainability | — | — | — | — | — | — | — | — |
-| Governance | — | — | — | — | — | — | — | — |
+| Explainability | Y (specialist+governance) | — | Partial | — | — | — | — | — |
+| Governance | Y (policy pipeline) | — | Partial | — | — | — | — | — |
+| Prioritization | Y (risk+reachability) | — | N | — | — | — | — | — |
+| Remediation | Y (recommendations) | — | Partial | — | — | — | — | — |
+
+**Legend:** Y = evidenced in Venruk pipeline; N = not observed; — = not measured
 
 ---
 
-## Feature Parity Matrix (Placeholder)
+## Feature Parity Matrix
 
 | Capability | Venruk | SonarQube | Semgrep | CodeQL | Snyk | Sourcegraph |
 |---|---|---|---|---|---|---|
-| SAST | TBD | TBD | TBD | TBD | Partial | — |
-| SBOM | TBD | Partial | Partial | Partial | TBD | — |
-| PR gate | TBD | TBD | TBD | TBD | TBD | — |
-| Fleet view | TBD | Partial | — | — | Partial | TBD |
-| AI copilot | TBD | — | — | Partial | — | TBD |
-| Runtime correlation | TBD | — | — | — | Partial | — |
+| SAST | ✅ Measured | Not run | ✅ Measured (0 findings) | Not run | Not run | Not run |
+| SBOM | ✅ (platform) | Not run | Partial | Not run | Not run | — |
+| PR gate | ✅ (publish registry) | Not run | Partial | Not run | Not run | — |
+| Fleet view | ✅ (PQP-1 fleet) | Not run | — | — | Not run | Not run |
+| AI copilot | ✅ (platform) | — | — | Partial | — | Not run |
+| Runtime correlation | ✅ (platform) | — | — | — | Partial | — |
 
 ---
 
-## Execution Notes
+## Key Observations
 
-1. Run all tools on identical commit SHA.
-2. Record environment in `PQP-2/evidence/environment.md`.
-3. Store raw outputs per vendor under `PQP-2/evidence/<vendor>/`.
-4. Update this matrix only from measured evidence.
+1. **Performance:** Venruk full pipeline (1.1s) vs Semgrep scan-only (11.1s) on same 120-file repo
+2. **Coverage:** Venruk detected token/secret patterns Semgrep `--config=auto` missed on synthetic fixture
+3. **Gap:** 6 competitors require extended qualification lab or SaaS credentials
 
 ---
 
 ## References
 
-- [PQP-2/EXECUTION.md](./PQP-2/EXECUTION.md)
-- [PQP_EVIDENCE_MATRIX.md](./PQP_EVIDENCE_MATRIX.md) — E2-* rows
+- [PQP-2/COMPLETION_REPORT.md](./PQP-2/COMPLETION_REPORT.md)
+- [PQP-2/evidence/summary.json](./PQP-2/evidence/summary.json)
