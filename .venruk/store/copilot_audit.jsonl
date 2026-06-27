@@ -1,0 +1,1 @@
+{"event_type": "copilot.execution", "actor": "43cd599c-0721-43b5-8640-d7fa4c067054", "resource_type": "copilot_execution", "resource_id": "f78c58c4-0514-4197-8639-4b1f21c47e7b", "tenant_id": "default", "metadata": {"capability_id": "architecture_review", "has_evidence": false}, "timestamp": "2026-06-27 02:45:50.581713+00:00"}
