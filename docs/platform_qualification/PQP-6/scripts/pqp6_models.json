@@ -1,0 +1,89 @@
+{
+  "version": "v3",
+  "description": "PQP-6 model routing — one primary per category, composer fallback, optional 3-model ensemble",
+  "ensemble_size": 3,
+  "categories": {
+    "architecture": {
+      "primary": {
+        "id": "gpt-5.5",
+        "provider": "openai",
+        "model": "gpt-5.5",
+        "env_key": "OPENAI_API_KEY"
+      },
+      "ensemble_peers": ["claude-sonnet-4-6", "deepseek-v4-pro"]
+    },
+    "infrastructure": {
+      "primary": {
+        "id": "deepseek-v4-pro",
+        "provider": "deepseek",
+        "model": "deepseek-chat",
+        "env_key": "DEEPSEEK_API_KEY",
+        "base_url": "https://api.deepseek.com"
+      },
+      "ensemble_peers": ["gpt-5.5", "composer-2.5-fast"]
+    },
+    "implementation": {
+      "primary": {
+        "id": "claude-sonnet-4-6",
+        "provider": "anthropic",
+        "model": "claude-sonnet-4-6",
+        "env_key": "ANTHROPIC_API_KEY"
+      },
+      "ensemble_peers": ["gpt-5.5", "deepseek-v4-pro"]
+    },
+    "enterprise": {
+      "primary": {
+        "id": "gemini-3.1-pro",
+        "provider": "google",
+        "model": "gemini-3.1-pro-preview",
+        "env_key": "GEMINI_API_KEY"
+      },
+      "ensemble_peers": ["claude-sonnet-4-6", "gpt-5.5"]
+    }
+  },
+  "gap_synthesis": {
+    "primary": {
+      "id": "gpt-5.5",
+      "provider": "openai",
+      "model": "gpt-5.5",
+      "env_key": "OPENAI_API_KEY"
+    },
+    "ensemble_peers": ["gemini-3.1-pro", "claude-sonnet-4-6"],
+    "description": "Final GAP sprint plan — synthesizes all 4 promoted reviews"
+  },
+  "models_by_id": {
+    "gpt-5.5": {
+      "provider": "openai",
+      "model": "gpt-5.5",
+      "env_key": "OPENAI_API_KEY"
+    },
+    "claude-sonnet-4-6": {
+      "provider": "anthropic",
+      "model": "claude-sonnet-4-6",
+      "env_key": "ANTHROPIC_API_KEY"
+    },
+    "deepseek-v4-pro": {
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "env_key": "DEEPSEEK_API_KEY",
+      "base_url": "https://api.deepseek.com"
+    },
+    "gemini-3.1-pro": {
+      "provider": "google",
+      "model": "gemini-3.1-pro-preview",
+      "env_key": "GEMINI_API_KEY"
+    },
+    "composer-2.5-fast": {
+      "provider": "cursor",
+      "model": "composer-2.5-fast",
+      "env_key": "CURSOR_API_KEY"
+    }
+  },
+  "fallback_chain": [
+    "gpt-5.5",
+    "claude-sonnet-4-6",
+    "deepseek-v4-pro",
+    "gemini-3.1-pro",
+    "composer-2.5-fast"
+  ]
+}

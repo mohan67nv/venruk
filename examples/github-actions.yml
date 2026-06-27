@@ -1,19 +1,19 @@
 ---
-# CodeCTO GitHub Actions Workflow
+# Venruk GitHub Actions Workflow
 #
-# Runs CodeCTO on every push and pull request.
+# Runs Venruk on every push and pull request.
 # Posts SARIF results to GitHub Code Scanning (Advanced Security).
 # Optionally posts a Markdown summary as a PR comment.
 #
 # Usage:
-#   Copy this file to .github/workflows/codecto.yml in your repository.
+#   Copy this file to .github/workflows/venruk.yml in your repository.
 #   No secrets or tokens required for basic scanning.
 #
 # For SARIF upload, your repository needs:
 #   - GitHub Advanced Security (free for public repos, paid for private)
 #   - Actions permission to write security-events
 
-name: CodeCTO Security & Quality Scan
+name: Venruk Security & Quality Scan
 
 on:
   push:
@@ -30,8 +30,8 @@ permissions:
   pull-requests: write         # Required for PR comments
 
 jobs:
-  codecto-scan:
-    name: CodeCTO Scan
+  venruk-scan:
+    name: Venruk Scan
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -48,27 +48,27 @@ jobs:
         with:
           python-version: '3.12'
 
-      # ── 3. Install uv & CodeCTO ─────────────────────────────────────────────
+      # ── 3. Install uv & Venruk ─────────────────────────────────────────────
       - name: Install uv
         uses: astral-sh/setup-uv@v4
         with:
           version: "latest"
 
-      - name: Install CodeCTO
+      - name: Install Venruk
         run: |
-          uv pip install --system codecto
+          uv pip install --system venruk
           # Or from source (for development):
           # uv pip install --system -e ".[dev]"
 
-      # ── 4. Run CodeCTO scan ─────────────────────────────────────────────────
-      - name: Run CodeCTO scan
+      # ── 4. Run Venruk scan ─────────────────────────────────────────────────
+      - name: Run Venruk scan
         id: scan
         run: |
           # Run full scan, output SARIF for GitHub and JSON for artifacts
-          codecto scan . \
+          venruk scan . \
             --all \
             --format sarif \
-            --output codecto-results.sarif \
+            --output venruk-results.sarif \
             --block-critical
         continue-on-error: true  # Allow workflow to continue even if gate fails
 
@@ -76,9 +76,9 @@ jobs:
       - name: Generate Markdown report
         if: github.event_name == 'pull_request'
         run: |
-          codecto scan . \
+          venruk scan . \
             --format markdown \
-            --output codecto-report.md \
+            --output venruk-report.md \
             --quiet
 
       # ── 6. Post PR comment ───────────────────────────────────────────────────
@@ -88,13 +88,13 @@ jobs:
         with:
           script: |
             const fs = require('fs');
-            const report = fs.readFileSync('codecto-report.md', 'utf8');
+            const report = fs.readFileSync('venruk-report.md', 'utf8');
             // Truncate if too large for GitHub API (max 65536 bytes)
             const body = report.length > 60000
               ? report.substring(0, 60000) + '\n\n... (truncated, see artifacts for full report)'
               : report;
 
-            // Find existing CodeCTO comment to update instead of spamming
+            // Find existing Venruk comment to update instead of spamming
             const comments = await github.rest.issues.listComments({
               owner: context.repo.owner,
               repo: context.repo.repo,
@@ -103,7 +103,7 @@ jobs:
 
             const existing = comments.data.find(c =>
               c.user.login === 'github-actions[bot]' &&
-              c.body.includes('CodeCTO Scan Report')
+              c.body.includes('Venruk Scan Report')
             );
 
             if (existing) {
@@ -127,8 +127,8 @@ jobs:
         if: always()
         uses: github/codeql-action/upload-sarif@v3
         with:
-          sarif_file: codecto-results.sarif
-          category: codecto
+          sarif_file: venruk-results.sarif
+          category: venruk
         continue-on-error: true  # Don't fail if SARIF upload fails (e.g. private repo without GHAS)
 
       # ── 8. Upload reports as artifacts ───────────────────────────────────────
@@ -136,16 +136,16 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: codecto-reports
+          name: venruk-reports
           path: |
-            codecto-results.sarif
-            codecto-report.md
+            venruk-results.sarif
+            venruk-report.md
           retention-days: 30
 
       # ── 9. Enforce CI gate ───────────────────────────────────────────────────
       - name: Enforce CI gate
         if: steps.scan.outcome == 'failure'
         run: |
-          echo "❌ CodeCTO gate failed: critical findings detected."
+          echo "❌ Venruk gate failed: critical findings detected."
           echo "View the scan results in the GitHub Security tab or PR comment."
           exit 1

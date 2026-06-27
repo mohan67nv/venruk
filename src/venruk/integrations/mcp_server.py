@@ -1,0 +1,259 @@
+"""MCP integration surface for Venruk Intelligence API (Phase 2C.4)."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+
+def mcp_tool_catalog() -> list[dict[str, Any]]:
+    """Tool descriptors for MCP clients."""
+    return [
+        {
+            "name": "venruk_health",
+            "description": "Check Venruk API health",
+            "input_schema": {"type": "object", "properties": {}},
+        },
+        {
+            "name": "venruk_latest_scan",
+            "description": "Load latest scan summary from Intelligence Store",
+            "input_schema": {
+                "type": "object",
+                "properties": {"project_root": {"type": "string", "default": "."}},
+            },
+        },
+        {
+            "name": "venruk_fleet_health",
+            "description": "Fleet registry health summary",
+            "input_schema": {
+                "type": "object",
+                "properties": {"project_root": {"type": "string", "default": "."}},
+            },
+        },
+        {
+            "name": "venruk_workspace",
+            "description": "Load EngineeringWorkspace aggregate for dashboards and IDE",
+            "input_schema": {
+                "type": "object",
+                "properties": {"project_root": {"type": "string", "default": "."}},
+            },
+        },
+        {
+            "name": "venruk_workspace_dashboard",
+            "description": "Render a dashboard view from EngineeringWorkspace",
+            "input_schema": {
+                "type": "object",
+                "properties": {
+                    "project_root": {"type": "string", "default": "."},
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "executive",
+                            "engineering",
+                            "security",
+                            "platform",
+                            "fleet",
+                            "repository",
+                            "trends",
+                            "compliance",
+                            "policy",
+                        ],
+                        "default": "engineering",
+                    },
+                },
+            },
+        },
+        {
+            "name": "venruk_search",
+            "description": "Search EngineeringWorkspace (reviews, findings, policies)",
+            "input_schema": {
+                "type": "object",
+                "properties": {
+                    "project_root": {"type": "string", "default": "."},
+                    "query": {"type": "string"},
+                    "category": {
+                        "type": "string",
+                        "enum": [
+                            "review",
+                            "recommendations",
+                            "findings",
+                            "policies",
+                            "workspace",
+                        ],
+                    },
+                    "limit": {"type": "integer", "default": 25},
+                },
+                "required": ["query"],
+            },
+        },
+        {
+            "name": "venruk_explain",
+            "description": "Explain a finding from EngineeringWorkspace",
+            "input_schema": {
+                "type": "object",
+                "properties": {
+                    "project_root": {"type": "string", "default": "."},
+                    "finding_id": {"type": "string"},
+                },
+                "required": ["finding_id"],
+            },
+        },
+        {
+            "name": "venruk_impact",
+            "description": "Analyze impact of a finding",
+            "input_schema": {
+                "type": "object",
+                "properties": {
+                    "project_root": {"type": "string", "default": "."},
+                    "finding_id": {"type": "string"},
+                },
+                "required": ["finding_id"],
+            },
+        },
+        {
+            "name": "venruk_reachability",
+            "description": "Reachability summary from workspace",
+            "input_schema": {
+                "type": "object",
+                "properties": {"project_root": {"type": "string", "default": "."}},
+            },
+        },
+        {
+            "name": "venruk_policy_evaluate",
+            "description": "Evaluate governance policies against the latest scan",
+            "input_schema": {
+                "type": "object",
+                "properties": {"project_root": {"type": "string", "default": "."}},
+            },
+        },
+    ]
+
+
+def invoke_tool(name: str, arguments: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Execute an MCP tool by name."""
+    args = arguments or {}
+    root = Path(args.get("project_root", ".")).resolve()
+
+    if name == "venruk_health":
+        return {"status": "ok", "service": "venruk-mcp"}
+
+    if name == "venruk_latest_scan":
+        from venruk.intelligence.context import IntelligenceContextProvider
+        from venruk.store import StoreFactory
+
+        store = StoreFactory.resolve(root)
+        load = IntelligenceContextProvider(store).load_latest()
+        if not load.ok or load.context is None:
+            return {"error": load.message}
+        r = load.context.scan_result
+        return {
+            "scan_id": r.scan_id,
+            "project_name": r.project_name,
+            "finding_count": len(r.findings),
+            "critical": r.critical_count,
+            "high": r.high_count,
+        }
+
+    if name == "venruk_fleet_health":
+        from venruk.fleet.persistence import default_registry_path, load_fleet_registry
+
+        path = default_registry_path(root)
+        if not path.exists():
+            return {"error": "Fleet registry not found"}
+        fabric = load_fleet_registry(path)
+        return {
+            "repository_count": len(fabric.repositories()),
+            "organization_id": fabric.organization_memory.organization_id,
+        }
+
+    if name == "venruk_policy_evaluate":
+        from venruk.intelligence.context import IntelligenceContextProvider
+        from venruk.policy.engine import PolicyEngine
+        from venruk.store import StoreFactory
+
+        store = StoreFactory.resolve(root)
+        load = IntelligenceContextProvider(store).load_latest()
+        if not load.ok or load.context is None:
+            return {"error": load.message}
+        evals = PolicyEngine().evaluate_scan(load.context.scan_result)
+        return {
+            "verdicts": [
+                {"verdict": e.verdict.value, "rule": e.rule_id, "message": e.message}
+                for e in evals
+            ]
+        }
+
+    if name == "venruk_workspace":
+        from venruk.workspace import create_workspace, export_workspace_json
+
+        ws = create_workspace(root, persist=False, notify_runtime=False)
+        return export_workspace_json(ws)
+
+    if name == "venruk_workspace_dashboard":
+        from venruk.workspace import create_workspace, render_dashboard_view
+
+        ws = create_workspace(root, persist=False, notify_runtime=False)
+        kind = args.get("kind", "engineering")
+        return render_dashboard_view(ws, kind)
+
+    if name == "venruk_search":
+        from venruk.search import search_workspace
+
+        query = args.get("query", "")
+        categories = [args["category"]] if args.get("category") else None
+        return search_workspace(
+            query,
+            project_root=root,
+            categories=categories,
+            limit=int(args.get("limit", 25)),
+            use_sourcegraph=bool(args.get("use_sourcegraph", False)),
+        )
+
+    if name == "venruk_explain":
+        from venruk.devtools import explain_finding
+
+        return explain_finding(finding_id=args.get("finding_id", ""), project_root=root)
+
+    if name == "venruk_impact":
+        from venruk.devtools import analyze_impact
+
+        return analyze_impact(finding_id=args.get("finding_id", ""), project_root=root)
+
+    if name == "venruk_reachability":
+        from venruk.devtools import reachability_summary
+
+        return reachability_summary(project_root=root)
+
+    return {"error": f"Unknown tool: {name}"}
+
+
+def run_stdio_server() -> None:
+    """Minimal JSON-RPC stdio loop for MCP-style clients."""
+    import sys
+
+    for line in sys.stdin:
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            req = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        method = req.get("method", "")
+        req_id = req.get("id")
+        if method == "tools/list":
+            resp = {"jsonrpc": "2.0", "id": req_id, "result": {"tools": mcp_tool_catalog()}}
+        elif method == "tools/call":
+            params = req.get("params", {})
+            result = invoke_tool(params.get("name", ""), params.get("arguments"))
+            resp = {"jsonrpc": "2.0", "id": req_id, "result": {"content": result}}
+        elif method == "initialize":
+            resp = {
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "result": {"protocolVersion": "2024-11-05", "serverInfo": {"name": "venruk-mcp"}},
+            }
+        else:
+            resp = {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": method}}
+        sys.stdout.write(json.dumps(resp) + "\n")
+        sys.stdout.flush()

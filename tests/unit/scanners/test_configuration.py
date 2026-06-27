@@ -4,8 +4,8 @@ import textwrap
 from pathlib import Path
 from unittest.mock import MagicMock
 
-from codecto.core.models import FindingCategory, ScanContext, Severity
-from codecto.scanners.configuration.scanner import ConfigurationScanner
+from venruk.core.models import FindingCategory, ScanContext, Severity
+from venruk.scanners.configuration.scanner import ConfigurationScanner
 
 
 def _create_mock_context(files_dict):

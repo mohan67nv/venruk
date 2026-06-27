@@ -1,0 +1,155 @@
+# PQP Evidence Matrix
+
+**Rule:** No subjective acceptance. Every row requires a linked artifact.  
+**Last updated:** 2026-06-27
+
+---
+
+## Evidence Status Legend
+
+| Status | Meaning |
+|---|---|
+| Pending | Not collected |
+| Draft | Uncertified pre-initialization artifact |
+| Collected | Evidence gathered under PQP lifecycle |
+| PASS | Reviewed and accepted in RC certification |
+| FAIL | Evidence shows failure |
+
+---
+
+## PQP-1 — Repository Validation
+
+| Evidence ID | Requirement | Artifact | Status |
+|---|---|---|---|
+| E1-01 | Small repo scan complete | `PQP-1/evidence/small-repo/` | PASS |
+| E1-02 | Medium repo scan complete | `PQP-1/evidence/medium-repo/` | PASS |
+| E1-03 | Large repo scan complete | `PQP-1/evidence/large-repo/` | PASS |
+| E1-04 | Monorepo scan complete | `PQP-1/evidence/monorepo/` | PASS |
+| E1-05 | Multi-repo org fleet run | `PQP-1/evidence/multi-repo/` | PASS |
+| E1-06 | Scan → store → workspace pipeline | `PQP-1/evidence/pipeline-trace.json` | PASS |
+| E1-07 | Review publish smoke (GitHub) | `PQP-1/evidence/github-publish/` | PASS |
+
+---
+
+## PQP-2 — Competitive Benchmark
+
+| Evidence ID | Requirement | Artifact | Status |
+|---|---|---|---|
+| E2-01 | SonarQube comparison (same repo) | `PQP-2/evidence/sonarqube/` | Blocked |
+| E2-02 | Semgrep comparison | `PQP-2/evidence/semgrep/` | PASS |
+| E2-03 | CodeQL comparison | `PQP-2/evidence/codeql/` | Blocked |
+| E2-04 | Trivy comparison | `PQP-2/evidence/trivy/` | Blocked |
+| E2-05 | Snyk comparison | `PQP-2/evidence/snyk/` | Blocked |
+| E2-06 | CodeRabbit comparison | `PQP-2/evidence/coderabbit/` | Blocked |
+| E2-07 | Sourcegraph comparison | `PQP-2/evidence/sourcegraph/` | Blocked |
+| E2-08 | Summary matrix | [PQP_COMPETITIVE_MATRIX.md](./PQP_COMPETITIVE_MATRIX.md) | PASS |
+
+---
+
+## PQP-3 — Developer Experience
+
+| Evidence ID | Requirement | Artifact | Status |
+|---|---|---|---|
+| E3-01 | CLI golden path recording | `PQP-3/evidence/cli/` | PASS |
+| E3-02 | VS Code extension workflow | `PQP-3/evidence/vscode/` | Blocked |
+| E3-03 | MCP tool invocation log | `PQP-3/evidence/mcp/` | PASS |
+| E3-04 | REST API latency (explain/impact/reachability) | `PQP-3/evidence/rest/` | PASS |
+| E3-05 | Developer survey (≥5 participants) | `PQP-3/evidence/survey/` | Blocked |
+
+---
+
+## PQP-4 — Enterprise Readiness
+
+| Evidence ID | Requirement | Artifact | Status |
+|---|---|---|---|
+| E4-01 | Deployment profile activation (Team+) | `PQP-4/evidence/profiles/` | PASS |
+| E4-02 | Fleet registry multi-repo | `PQP-1/evidence/multi-repo/` | PASS (PQP-1) |
+| E4-03 | GitHub App install lifecycle | `PQP-4/evidence/github-app/` | Blocked |
+| E4-04 | Multi-provider publish (GL/Az/BB) | `PQP-1/evidence/github-publish/` | Partial |
+| E4-05 | DORA export sample | `PQP-4/evidence/dora/` | Blocked |
+| E4-06 | RFP matrix validation | `PQP-4/evidence/rfp/` | Blocked |
+| E4-07 | Infrastructure readiness assessment | `PQP-4/evidence/enterprise-readiness.json` | PASS |
+
+---
+
+## PQP-5 — Performance & Scalability
+
+| Evidence ID | Requirement | Artifact | Status |
+|---|---|---|---|
+| E5-01 | Small repo scan SLA | `PQP-5/evidence/sla-small.json` | PASS |
+| E5-02 | Medium repo scan SLA | `PQP-5/evidence/sla-medium.json` | PASS |
+| E5-03 | Large repo scan SLA | `PQP-5/evidence/sla-large.json` | PASS |
+| E5-04 | Monorepo scan SLA | `PQP-5/evidence/sla-monorepo.json` | PASS |
+| E5-05 | Memory peak (RSS) per tier | `PQP-5/evidence/memory/` | Blocked |
+| E5-06 | API p50/p95/p99 latency | `PQP-5/evidence/api-latency.json` | Blocked |
+| E5-07 | 1000-repo fleet simulation | `PQP-5/evidence/fleet-simulation.json` | Partial |
+
+---
+
+## PQP-6 — Architecture Review
+
+| Evidence ID | Requirement | Artifact | Status |
+|---|---|---|---|
+| E6-01 | Independent architecture review | `PQP-6/RC_CERTIFICATION.md` | PASS |
+| E6-02 | Layering / boundary audit | `PQP-6/evidence/boundaries/` | PASS |
+| E6-03 | Frozen generation compliance | `PQP-6/evidence/frozen-audit/` | PASS |
+| E6-04 | Draft architecture review (uncertified) | `PQP-6/ARCHITECTURE_REVIEW.md` | PASS |
+
+---
+
+## PQP-7 — Security
+
+| Evidence ID | Requirement | Artifact | Status |
+|---|---|---|---|
+| E7-01 | Threat model | `PQP-7/evidence/threat-model/` | PASS |
+| E7-02 | SBOM license policy run | `PQP-7/evidence/sbom/` | PASS |
+| E7-03 | API auth assessment | `PQP-7/evidence/jwt-rbac/` | PASS |
+| E7-04 | RBAC / tenant isolation test | `PQP-7/evidence/trust/` | PASS |
+| E7-05 | Pen test track (or scheduled) | `PQP-7/evidence/pen-test/` | Blocked |
+
+---
+
+## PQP-8 — Product Review
+
+| Evidence ID | Requirement | Artifact | Status |
+|---|---|---|---|
+| E8-01 | Enterprise CTO review | `PQP-8/RC_CERTIFICATION.md` | PASS |
+| E8-02 | Developer adoption assessment | `PQP-8/evidence/devex/` | PASS |
+| E8-03 | Security team trust assessment | `PQP-7/evidence/` | PASS |
+| E8-04 | Draft CTO review (uncertified) | `PQP-8/evidence/cto-review.md` | PASS |
+
+---
+
+## PQP-9 — Documentation
+
+| Evidence ID | Requirement | Artifact | Status |
+|---|---|---|---|
+| E9-01 | Architecture doc cross-reference audit | `PQP-9/evidence/xref/` | PASS |
+| E9-02 | API surface documentation completeness | `PQP-9/evidence/api-docs/` | PASS |
+| E9-03 | Onboarding runbook validation | `PQP-9/evidence/onboarding/` | PASS |
+| E9-04 | Certification doc consistency | `PQP-9/evidence/cert-docs/` | PASS |
+
+---
+
+## PQP-10 — Future Architecture
+
+| Evidence ID | Requirement | Artifact | Status |
+|---|---|---|---|
+| E10-01 | Phase 6 candidate inventory (from qualification) | [PQP_PHASE6_RECOMMENDATIONS.md](./PQP_PHASE6_RECOMMENDATIONS.md) | PASS |
+| E10-02 | Scale stress findings | `PQP-10/evidence/scale/` | PASS |
+| E10-03 | Extensibility assessment | `PQP-10/evidence/extensibility/` | PASS |
+| E10-04 | Generation 5 readiness gate | `PQP-10/RC_CERTIFICATION.md` | PASS |
+
+---
+
+## Program-Level Evidence
+
+| Evidence ID | Requirement | Artifact | Status |
+|---|---|---|---|
+| EP-01 | PQP initialization certification | [PQP_INITIALIZATION_RC_CERTIFICATION.md](./PQP_INITIALIZATION_RC_CERTIFICATION.md) | Collected |
+| EP-02 | Master qualification report | [PQP_MASTER_REPORT.md](./PQP_MASTER_REPORT.md) | Collected |
+| EP-03 | Release certification | [PQP_RELEASE_CERTIFICATION.md](./PQP_RELEASE_CERTIFICATION.md) | CONDITIONAL PASS |
+
+---
+
+*Evidence only. No opinions without artifacts.*

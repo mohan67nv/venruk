@@ -1,18 +1,18 @@
-# CodeCTO Project Guide
+# Venruk Project Guide
 
-Welcome to the **CodeCTO** Project Guide! This document lists all the implemented features and commands available in the platform, providing short descriptions and proper usage examples for developers.
+Welcome to the **Venruk** Project Guide! This document lists all the implemented features and commands available in the platform, providing short descriptions and proper usage examples for developers.
 
 ---
 
 ## 🚀 Installation & Quick Start
 
-CodeCTO is built for speed and ease of use. You can install it globally via our installation script.
+Venruk is built for speed and ease of use. You can install it globally via our installation script.
 
 ### 1. Fast Installation (Recommended)
-This method installs CodeCTO and sets up a global alias using `uv` (the fast python package installer).
+This method installs Venruk and sets up a global alias using `uv` (the fast python package installer).
 ```bash
 # Download and run the install script
-curl -sL https://install.codecto.ai | bash
+curl -sL https://install.venruk.ai | bash
 # Or run the local script if cloned
 ./install.sh
 
@@ -22,8 +22,8 @@ source ~/.bashrc
 
 ### 2. Manual Installation
 ```bash
-git clone https://github.com/mohan67nv/codeCTO.git
-cd codeCTO
+git clone https://github.com/mohan67nv/venruk.git
+cd venruk
 uv venv
 source .venv/bin/activate
 uv pip install -e .
@@ -33,205 +33,205 @@ uv pip install -e .
 
 ## 🛠️ Available Commands
 
-CodeCTO is operated via a unified Typer CLI interface. Below is the list of fully implemented commands.
+Venruk is operated via a unified Typer CLI interface. Below is the list of fully implemented commands.
 
-### 1. `codecto init`
-**Description**: Initializes CodeCTO in your project directory by generating a default configuration file (`.codecto.yml`).
+### 1. `venruk init`
+**Description**: Initializes Venruk in your project directory by generating a default configuration file (`.venruk.yml`).
 **Usage**:
 ```bash
 cd my-project
-codecto init
+venruk init
 ```
 
-### 2. `codecto config view`
-**Description**: Dumps the currently resolved configuration. It merges your local `.codecto.yml` with the default settings so you can see exactly how the engine is configured.
+### 2. `venruk config view`
+**Description**: Dumps the currently resolved configuration. It merges your local `.venruk.yml` with the default settings so you can see exactly how the engine is configured.
 **Usage**:
 ```bash
-codecto config view
+venruk config view
 ```
 
-### 3. `codecto config generate`
-**Description**: Generates a fresh `.codecto.yml` configuration file in the current directory.
+### 3. `venruk config generate`
+**Description**: Generates a fresh `.venruk.yml` configuration file in the current directory.
 **Usage**:
 ```bash
-codecto config generate
+venruk config generate
 ```
 
-### 4. `codecto scan`
+### 4. `venruk scan`
 **Description**: The primary entrypoint for scanning your project. It automatically detects the language/framework, discovers files, and runs all configured scanners (SAST, secrets, architecture, quality, dependencies).
 **Usage**:
 ```bash
 # Scan the current directory
-codecto scan
+venruk scan
 
 # Run ONLY specific engines
-codecto scan --secrets
-codecto scan --sast
-codecto scan --quality
-codecto scan --dependencies (or --deps)
-codecto scan --docker
-codecto scan --k8s
-codecto scan --terraform (or --tf)
-codecto scan --architecture (or --arch)
+venruk scan --secrets
+venruk scan --sast
+venruk scan --quality
+venruk scan --dependencies (or --deps)
+venruk scan --docker
+venruk scan --k8s
+venruk scan --terraform (or --tf)
+venruk scan --architecture (or --arch)
 
 # Use Pre-configured Enterprise Profiles
-codecto scan --profile developer    # Fast: Secrets, SAST, Quality, Dependencies
-codecto scan --profile devops       # Infrastructure: Docker, K8s, Terraform
-codecto scan --profile security     # Deep scan: Vulnerabilities, SAST, Supply Chain
-codecto scan --profile compliance   # Audits: GDPR, SOC2, ISO27001
-codecto scan --profile enterprise   # Runs everything (Nightly / CI)
+venruk scan --profile developer    # Fast: Secrets, SAST, Quality, Dependencies
+venruk scan --profile devops       # Infrastructure: Docker, K8s, Terraform
+venruk scan --profile security     # Deep scan: Vulnerabilities, SAST, Supply Chain
+venruk scan --profile compliance   # Audits: GDPR, SOC2, ISO27001
+venruk scan --profile enterprise   # Runs everything (Nightly / CI)
 
 # Advanced scanning options
-codecto scan --explain               # Ask AI to explain high/critical findings
-codecto scan --block-critical        # Exit with a non-zero code if critical findings exist (CI/CD)
-codecto scan --git-history           # Scan deep into git history for buried secrets
-codecto scan --verify-secrets        # Ping APIs to check if secrets are active
-codecto scan --auto-fix              # Apply deterministic safe patches
-codecto scan --changed -c            # Fast-path: Only scan files modified in git
+venruk scan --explain               # Ask AI to explain high/critical findings
+venruk scan --block-critical        # Exit with a non-zero code if critical findings exist (CI/CD)
+venruk scan --git-history           # Scan deep into git history for buried secrets
+venruk scan --verify-secrets        # Ping APIs to check if secrets are active
+venruk scan --auto-fix              # Apply deterministic safe patches
+venruk scan --changed -c            # Fast-path: Only scan files modified in git
 
 # Formatting Output
-codecto scan --format json --output results.json
-codecto scan --format sarif --output report.sarif
+venruk scan --format json --output results.json
+venruk scan --format sarif --output report.sarif
 ```
 
-### 5. `codecto ask` (AI Layer)
-**Description**: Queries the CodeCTO AI Layer. It communicates with local LLMs (via Ollama) to answer codebase queries, explain security findings, or suggest automated patches.
+### 5. `venruk ask` (AI Layer)
+**Description**: Queries the Venruk AI Layer. It communicates with local LLMs (via Ollama) to answer codebase queries, explain security findings, or suggest automated patches.
 **Usage**:
 ```bash
 # Ask a question using the auto-detected provider
-codecto ask "How do I mitigate a SQL injection in this project?"
+venruk ask "How do I mitigate a SQL injection in this project?"
 
 # Generate a Compliance Audit (Maps findings to SOC2/GDPR)
-codecto ask "Are we SOC2 compliant?" --compliance
+venruk ask "Are we SOC2 compliant?" --compliance
 
 # Force a specific Provider (deepseek, glm, or local)
-codecto ask "Explain this code" --provider deepseek
+venruk ask "Explain this code" --provider deepseek
 
 # Specify a custom Ollama model for local air-gapped instances
-codecto ask "Explain Cognitive Complexity" --provider local --model llama3
+venruk ask "Explain Cognitive Complexity" --provider local --model llama3
 ```
 
-### 6. `codecto report`
+### 6. `venruk report`
 **Description**: Generates standalone static reports (HTML, SARIF, JSON, Markdown) instantly from the latest cached scan results without needing to re-scan the codebase.
 **Usage**:
 ```bash
 # Generate an HTML report
-codecto report --format html --output report.html
+venruk report --format html --output report.html
 
 # Generate a SARIF report for GitHub Advanced Security
-codecto report --format sarif --output gl_report.sarif
+venruk report --format sarif --output gl_report.sarif
 ```
 
-### 7. `codecto review-pr`
+### 7. `venruk review-pr`
 **Description**: A strict scan tailored for Pull Requests. Automatically exits with code `1` (failing the CI build) if any `CRITICAL` or `HIGH` findings are detected.
 **Usage**:
 ```bash
 # Block PR if any CRITICAL or HIGH issues are found (default CI gate)
-codecto review-pr .
+venruk review-pr .
 
 # Block PR ONLY on CRITICAL issues (ignore HIGH issues)
-codecto review-pr . --no-fail-on-high
+venruk review-pr . --no-fail-on-high
 
 # Enable AI-powered PR review (Generates human-readable feedback on the PR)
-codecto review-pr . --ai
+venruk review-pr . --ai
 ```
 
-### 8. `codecto release-check`
+### 8. `venruk release-check`
 **Description**: A very strict gate designed for production deployments. It completely blocks the deployment (exit code `1`) unless the codebase achieves an `A+` or `A` grade AND has exactly `0` security vulnerabilities.
 **Usage**:
 ```bash
-codecto release-check
+venruk release-check
 ```
 
-### 9. `codecto dashboard start`
+### 9. `venruk dashboard start`
 **Description**: Launches the FastAPI Enterprise Dashboard. It serves a stunning web UI on localhost to visualize technical debt, severity distribution, and project maintainability.
 **Usage**:
 ```bash
 # Start the dashboard on the default port (8000)
-codecto dashboard start
+venruk dashboard start
 
 # Or just run the alias:
-codecto dashboard
+venruk dashboard
 ```
 
-### 10. `codecto fix`
+### 10. `venruk fix`
 **Description**: A dedicated command that scans your codebase, locally applies all deterministic safe fixes (e.g. patching hardcoded secrets, repairing insecure configurations), and optionally automatically creates a GitHub Pull Request with the fixes.
 **Usage**:
 ```bash
 # Apply fixes locally
-codecto fix
+venruk fix
 
 # Apply fixes locally and create a GitHub Pull Request (requires GITHUB_TOKEN)
-codecto fix --create-pr --repo owner/repo
+venruk fix --create-pr --repo owner/repo
 ```
 
-### 11. `codecto graph`
+### 11. `venruk graph`
 **Description**: Generates a Knowledge Graph of the codebase, tracking relationships between files, functions, dependencies, and vulnerabilities. Computes reachability/attack paths to filter out unreachable vulnerabilities.
 **Usage**:
 ```bash
 # Generate the graph and export to JSON (default)
-codecto graph .
+venruk graph .
 
 # Generate a Mermaid.js diagram for visual rendering
-codecto graph . --format mermaid --output graph.mmd
+venruk graph . --format mermaid --output graph.mmd
 ```
 
-### 12. `codecto sbom`
+### 12. `venruk sbom`
 **Description**: Scans the project's dependencies and generates a Software Bill of Materials (SBOM) in the industry-standard CycloneDX format. Essential for Supply Chain Security compliance.
 **Usage**:
 ```bash
 # Generate SBOM
-codecto sbom . --output sbom.json
+venruk sbom . --output sbom.json
 ```
 
-### 13. `codecto ingest`
-**Description**: Ingests JSON output from external industry-standard scanners (like Trivy or Semgrep) and normalizes it into CodeCTO's unified intelligence graph.
+### 13. `venruk ingest`
+**Description**: Ingests JSON output from external industry-standard scanners (like Trivy or Semgrep) and normalizes it into Venruk's unified intelligence graph.
 **Usage**:
 ```bash
 # Ingest Trivy container scan results
-codecto ingest trivy-results.json --format trivy
+venruk ingest trivy-results.json --format trivy
 
 # Ingest Semgrep SAST results
-codecto ingest semgrep-results.json --format semgrep
+venruk ingest semgrep-results.json --format semgrep
 ```
 
-### 14. `codecto blast-radius` (Attack Simulation Engine)
-**Description**: Simulates the impact of a compromised component (file, service, or vulnerability ID) by traversing the CodeCTO Knowledge Graph. Displays a visual representation of all affected downstream systems.
+### 14. `venruk blast-radius` (Attack Simulation Engine)
+**Description**: Simulates the impact of a compromised component (file, service, or vulnerability ID) by traversing the Venruk Knowledge Graph. Displays a visual representation of all affected downstream systems.
 **Usage**:
 ```bash
 # Display visual terminal tree
-codecto blast-radius finding SEC-ENTROPY-001
+venruk blast-radius finding SEC-ENTROPY-001
 
 # Export as Mermaid diagram
-codecto blast-radius file src/auth.py --format mermaid
+venruk blast-radius file src/auth.py --format mermaid
 
 # Export as JSON for dashboards
-codecto blast-radius service auth-service --format json
+venruk blast-radius service auth-service --format json
 ```
 
-### 15. `codecto attack-path` (Attack Path Generator)
+### 15. `venruk attack-path` (Attack Path Generator)
 **Description**: Shows the inverse of Blast Radius. Calculates how an external attacker can chain nodes to reach a specific vulnerability.
 **Usage**:
 ```bash
-codecto attack-path SEC-ENTROPY-001
+venruk attack-path SEC-ENTROPY-001
 ```
 
-### 16. `codecto copilot` (Engineering Copilot)
+### 16. `venruk copilot` (Engineering Copilot)
 **Description**: An interactive AI REPL loop that acts as your DevSecOps assistant. It feeds off your local Knowledge Graph, recent scan findings, session memory, and git history to answer deep architectural questions. Features slash commands like `/help`, `/risk`, and `/ownership`.
 **Usage**:
 ```bash
 # Launch Copilot session
-codecto copilot
+venruk copilot
 
 # Use a specific provider
-codecto copilot --provider deepseek
+venruk copilot --provider deepseek
 ```
 
 ---
 
 ## 🛠️ Implemented Scanner Capabilities
 
-CodeCTO automatically discovers your project language and applies the following engines:
+Venruk automatically discovers your project language and applies the following engines:
 
 - **Secrets Engine**: Detects high-entropy strings and hardcoded keys (AWS, GCP, Azure, GitHub).
 - **Quality Engine**: Analyzes Cyclomatic Complexity, Cognitive Complexity, Duplication, and calculates the Maintainability Index.
@@ -244,16 +244,16 @@ CodeCTO automatically discovers your project language and applies the following 
 
 ## 🛡️ Allowlisting & Ignoring Findings
 
-If CodeCTO flags a false positive, you can suppress it:
+If Venruk flags a false positive, you can suppress it:
 
 **1. Inline Comments**
-Add `# codecto:ignore` or `# nosec` at the end of the flagged line or the line immediately preceding it.
+Add `# venruk:ignore` or `# nosec` at the end of the flagged line or the line immediately preceding it.
 ```python
-password = "super_secret_password"  # codecto:ignore
+password = "super_secret_password"  # venruk:ignore
 ```
 
-**2. `.codectoignore` File**
-Create a `.codectoignore` file in your project root using standard glob patterns to completely ignore specific files or directories:
+**2. `.venrukignore` File**
+Create a `.venrukignore` file in your project root using standard glob patterns to completely ignore specific files or directories:
 ```text
 tests/fixtures/**
 **/*.min.js
@@ -264,13 +264,13 @@ tests/fixtures/**
 ### Real-Time Watch Mode
 Watch your project directory for file changes and trigger fast, incremental scans instantly:
 ```bash
-codecto watch
+venruk watch
 ```
 
 ### Enterprise Dashboard
 Launch the standalone Enterprise Dashboard to visualize your CTO score, view findings by severity, and monitor metrics:
 ```bash
-codecto dashboard start --port 8000
+venruk dashboard start --port 8000
 ```
 This boots a FastAPI server backed by a SQLite database mapped locally.
 

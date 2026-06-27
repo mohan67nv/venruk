@@ -1,0 +1,26 @@
+Platform Core
+        │
+        ▼
+Repository Intelligence
+(Knowledge, Memory, Capability, Impact, Explainability)
+        │
+        ▼
+Organization Intelligence
+(Fabric, Knowledge Federation, Organization Reasoning)
+        │
+        ▼
+Organization Decision Layer
+(Recommendations, Risk, Standards, Governance)
+        │
+        ▼
+Future AI Layer
+(Copilot, Learning, Autonomous Engineering)
+
+
+Now I think Venruk has matured enough that you should think in terms of Generations instead:
+
+Generation 1 — Repository Intelligence (completed)
+Generation 2 — Organization Intelligence (completed)
+Generation 3 — Engineering Learning (next)
+Generation 4 — AI Engineering Copilot
+Generation 5 — Autonomous Engineering

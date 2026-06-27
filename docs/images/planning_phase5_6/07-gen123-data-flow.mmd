@@ -1,0 +1,13 @@
+flowchart TB
+    Store[IntelligenceStore]
+    Ctx[IntelligenceContextProvider]
+    IC[IntelligenceContext]
+    G1[EngineeringIntelligencePlatform]
+    PR[PlatformResult]
+    Mem[RepositoryMemory]
+    G2[EngineeringIntelligenceFabric]
+    G3[LearningFabric]
+
+    Store --> Ctx --> IC --> G1 --> PR --> Mem
+    Mem --> G2
+    G2 --> G3

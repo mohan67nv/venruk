@@ -1,0 +1,27 @@
+{
+  "timestamp": "2026-06-27T13:45:26.541098+00:00",
+  "draft_scores": {
+    "architecture": 86,
+    "implementation": 78,
+    "infrastructure": 29
+  },
+  "boundary_tests": {
+    "label": "platform-boundary-tests",
+    "command": "/home/mnvgowda/MNVProjects/codeCTO/.venv/bin/python -m pytest tests/unit/platform/core/ -q --tb=short",
+    "exit_code": 0,
+    "duration_s": 3.074,
+    "timestamp": "2026-06-27T13:45:24.482319+00:00",
+    "stdout_path": "PQP-6/evidence/boundaries/platform-boundary-tests.stdout.txt",
+    "stderr_path": "PQP-6/evidence/boundaries/platform-boundary-tests.stderr.txt"
+  },
+  "pipeline_tests": {
+    "label": "pipeline-integration",
+    "command": "/home/mnvgowda/MNVProjects/codeCTO/.venv/bin/python -m pytest tests/integration/test_intelligence_pipeline.py -q --tb=short",
+    "exit_code": 0,
+    "duration_s": 2.057,
+    "timestamp": "2026-06-27T13:45:26.540599+00:00",
+    "stdout_path": "PQP-6/evidence/frozen-audit/pipeline-integration.stdout.txt",
+    "stderr_path": "PQP-6/evidence/frozen-audit/pipeline-integration.stderr.txt"
+  },
+  "architecture_verdict": "CONDITIONAL PASS \u2014 boundary hardening required before Phase 6"
+}

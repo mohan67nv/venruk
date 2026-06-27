@@ -1,22 +1,22 @@
-# CodeCTO Architecture
+# Venruk Architecture
 
 ## High-Level Design
 
-CodeCTO follows a **plugin-based architecture** with a clear separation of concerns:
+Venruk follows a **plugin-based architecture** with a clear separation of concerns:
 
 ```
-codecto scan → Discovery → Orchestrator → [Scanner Plugins] → Scoring → Reports
+venruk scan → Discovery → Orchestrator → [Scanner Plugins] → Scoring → Reports
 ```
 
 ## Core Components
 
-### 1. CLI Layer (`src/codecto/cli/`)
+### 1. CLI Layer (`src/venruk/cli/`)
 
 - Built with **Typer** (type-safe CLI framework)
 - Rendered with **Rich** (beautiful terminal output)
 - Commands: `scan`, `init`, `config`, `report`, `watch`, `ask`
 
-### 2. Core Engine (`src/codecto/core/`)
+### 2. Core Engine (`src/venruk/core/`)
 
 - **Orchestrator**: Coordinates scan execution
 - **Discovery**: Auto-detects languages, frameworks, package managers
@@ -24,13 +24,13 @@ codecto scan → Discovery → Orchestrator → [Scanner Plugins] → Scoring �
 - **Git**: Diff-aware incremental scanning
 - **Models**: Canonical data models (Finding, ScoreCard, ScanResult)
 
-### 3. Plugin System (`src/codecto/plugins/`)
+### 3. Plugin System (`src/venruk/plugins/`)
 
 - **Protocol-based**: Uses Python's structural subtyping (PEP 544)
 - **Entry point discovery**: Plugins are auto-discovered via `pyproject.toml` entry points
 - **Registry**: Central store for all loaded plugins
 
-### 4. Scanner Plugins (`src/codecto/scanners/`)
+### 4. Scanner Plugins (`src/venruk/scanners/`)
 
 Each scanner is a self-contained plugin:
 
@@ -43,7 +43,7 @@ Each scanner is a self-contained plugin:
 | Architecture | `architecture` | Coupling, SOLID, anti-patterns |
 | Config Audit | `config_audit` | Insecure configurations |
 
-### 5. Scoring Engine (`src/codecto/scoring/`)
+### 5. Scoring Engine (`src/venruk/scoring/`)
 
 Calculates weighted multi-dimensional scores:
 
@@ -54,7 +54,7 @@ Calculates weighted multi-dimensional scores:
 - Compliance Score (10%)
 - Overall CTO Score → Letter Grade (A+ to F)
 
-### 6. Reports (`src/codecto/reports/`)
+### 6. Reports (`src/venruk/reports/`)
 
 Generates output in:
 - Console (Rich-formatted)

@@ -1,0 +1,30 @@
+flowchart TB
+    G4[Gen4 frozen]
+    W123[Gen1-3 wiring marathon]
+    P4[Phase 4 JWKS + billing]
+    BP[Phase 5 blueprint doc]
+
+    E1[P5-E1 Static + SBOM]
+    E2[P5-E2 Arch UI + search]
+    E3[P5-E3 AI review + DORA]
+    E4[P5-E4 Runtime bridge]
+    E5[P5-E5 GitHub App]
+    E6[P5-E6 Full dashboard]
+    E7[P5-E7 IDE extensions]
+    RC[P5-E8 RC certify]
+
+    G4 --> BP
+    BP --> E1
+    BP --> E4
+    W123 --> E6
+    W123 --> E5
+    P4 --> E5
+    E1 --> E3
+    E2 --> E6
+    E3 --> E5
+    E4 --> E6
+    E5 --> RC
+    E6 --> RC
+    E7 --> RC
+    G4 --> E3
+    G4 --> E7

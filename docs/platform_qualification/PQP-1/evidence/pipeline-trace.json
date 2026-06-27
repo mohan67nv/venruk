@@ -1,0 +1,96 @@
+{
+  "pipeline_stages": [
+    "scan",
+    "store",
+    "specialist",
+    "governance",
+    "review",
+    "workspace"
+  ],
+  "fixtures": {
+    "small-python-app": {
+      "scan_id": "23251b57",
+      "finding_count": 6,
+      "critical": 3,
+      "high": 2,
+      "stored_scan_id": "23251b57",
+      "store_ok": true,
+      "review_id": "review.15e52b36672ffd1a",
+      "review_status": "block",
+      "workspace_id": "workspace.4c13423905b1bb94",
+      "dashboard_count": 9,
+      "timings_s": {
+        "scan": 0.464,
+        "store": 0.001,
+        "specialist": 0.001,
+        "governance": 0.002,
+        "review": 0.0,
+        "workspace": 0.074,
+        "total": 0.543
+      }
+    },
+    "medium-python-app": {
+      "scan_id": "5bdc9808",
+      "finding_count": 2,
+      "critical": 1,
+      "high": 1,
+      "stored_scan_id": "5bdc9808",
+      "store_ok": true,
+      "review_id": "review.1ee0cdc1bed301bb",
+      "review_status": "approval_required",
+      "workspace_id": "workspace.40897d3dfe13e04f",
+      "dashboard_count": 9,
+      "timings_s": {
+        "scan": 0.713,
+        "store": 0.002,
+        "specialist": 0.002,
+        "governance": 0.002,
+        "review": 0.0,
+        "workspace": 0.217,
+        "total": 0.936
+      }
+    },
+    "large-python-app": {
+      "scan_id": "5214e17b",
+      "finding_count": 0,
+      "critical": 0,
+      "high": 0,
+      "stored_scan_id": "5214e17b",
+      "store_ok": true,
+      "review_id": "review.76d2e24f89dda585",
+      "review_status": "pass",
+      "workspace_id": "workspace.64ff335fa5ec475d",
+      "dashboard_count": 9,
+      "timings_s": {
+        "scan": 1.525,
+        "store": 0.001,
+        "specialist": 0.001,
+        "governance": 0.001,
+        "review": 0.0,
+        "workspace": 0.421,
+        "total": 1.95
+      }
+    },
+    "monorepo-mixed": {
+      "scan_id": "dc1cedc5",
+      "finding_count": 6,
+      "critical": 3,
+      "high": 3,
+      "stored_scan_id": "dc1cedc5",
+      "store_ok": true,
+      "review_id": "review.b89e98364c5b52e8",
+      "review_status": "block",
+      "workspace_id": "workspace.8b399fd08dbf69c3",
+      "dashboard_count": 9,
+      "timings_s": {
+        "scan": 0.56,
+        "store": 0.001,
+        "specialist": 0.002,
+        "governance": 0.003,
+        "review": 0.0,
+        "workspace": 0.187,
+        "total": 0.753
+      }
+    }
+  }
+}

@@ -1,4 +1,4 @@
-"""Shared test fixtures for CodeCTO."""
+"""Shared test fixtures for Venruk."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from codecto.core.models import (
+from venruk.core.models import (
     ConfidenceLevel,
     Finding,
     FindingCategory,
@@ -16,7 +16,7 @@ from codecto.core.models import (
     ScanMode,
     Severity,
 )
-from codecto.plugins.registry import PluginRegistry, reset_registry
+from venruk.plugins.registry import PluginRegistry, reset_registry
 
 
 @pytest.fixture

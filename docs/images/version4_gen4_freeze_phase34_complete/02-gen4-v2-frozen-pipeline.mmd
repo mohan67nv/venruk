@@ -1,0 +1,47 @@
+flowchart LR
+    subgraph input [Input]
+        Q[User_Query]
+        PR[PR_Findings_Summary]
+    end
+
+    subgraph frozen [Gen4_FROZEN_Pipeline]
+        P1[ConversationPolicy]
+        P2[CopilotPlanner]
+        P3[ContextBuilder]
+        P4[SkillRegistry]
+        P5[PromptAssembler]
+        P6[ModelRouter]
+        P7[ModelProvider]
+        P8[ResponseComposer]
+        P9[CopilotExecution]
+    end
+
+    subgraph outputs [Structured_Output]
+        MD[MARKDOWN]
+        PRF[PR_COMMENT]
+        IDE[IDE_OBJECT]
+        DASH[DASHBOARD]
+        CLI[CLI]
+    end
+
+    subgraph integrations [Integration_Surface]
+        GH[GitHubPRIntegration]
+        GL[GitLabMRIntegration]
+        API[ask_via_api]
+        IDEC[ask_via_ide]
+    end
+
+    Q --> P1
+    PR --> P1
+    P1 --> P2 --> P3 --> P4 --> P5 --> P6 --> P7 --> P8 --> P9
+    P8 --> MD
+    P8 --> PRF
+    P8 --> IDE
+    P8 --> DASH
+    P8 --> CLI
+    PRF --> GH
+    PRF --> GL
+    MD --> API
+    IDE --> IDEC
+
+    style frozen fill:#d4edda,stroke:#28a745

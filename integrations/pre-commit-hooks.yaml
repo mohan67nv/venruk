@@ -1,8 +1,8 @@
-- id: codecto-scan
-  name: CodeCTO Security Scan
+- id: venruk-scan
+  name: Venruk Security Scan
   description: "Scans your project for security vulnerabilities and secrets before committing."
-  entry: codecto scan --changed --block-critical
+  entry: venruk scan --changed --block-critical
   language: python
   types: [python, yaml, json, toml, text]
-  pass_filenames: false # CodeCTO handles file resolution
+  pass_filenames: false # Venruk handles file resolution
   always_run: true

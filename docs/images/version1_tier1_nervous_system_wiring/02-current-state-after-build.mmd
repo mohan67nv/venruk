@@ -1,0 +1,48 @@
+flowchart TB
+    subgraph cli [CLI_Surfaces]
+        scanCmd["venruk scan"]
+        intelCmd["venruk intelligence run"]
+        fleetCmd["venruk fleet"]
+        reviewCmd["venruk review-pr"]
+        legacyCopilot["venruk copilot LEGACY"]
+    end
+
+    subgraph iro [IMPLEMENTED_Orchestrator]
+        OR[IntelligenceRuntimeOrchestrator]
+        DP[DeploymentProfile]
+    end
+
+    subgraph write [WritePlane]
+        SS[ScanService]
+        ST[IntelligenceStore]
+    end
+
+    subgraph read [ReadPlane_FROZEN_NO_CHANGES]
+        G1[Gen1_Platform]
+        G2[Gen2_Fabric]
+        G3[Gen3_Learning]
+    end
+
+    subgraph scaffold [SCAFFOLD_Not_Fully_Wired]
+        trustMod[trust_policy_compliance]
+        apiMod[api_FastAPI_partial]
+        copilotNew[copilot_GA10A_mock]
+        dashLegacy[dashboard_cache_json]
+    end
+
+    scanCmd --> SS
+    SS -->|"persist default"| ST
+    intelCmd --> OR
+    OR --> SS
+    OR --> ST
+    OR --> G1
+    OR -->|"Team plus registry"| G2
+    OR -->|"Org plus flag"| G3
+    DP --> OR
+    fleetCmd --> G2
+    reviewCmd --> SS
+    legacyCopilot --> cacheJson[(cache_and_memory_json)]
+    dashLegacy --> cacheJson
+    apiMod -.-> ST
+    trustMod -.-> ST
+    copilotNew -.-> G1

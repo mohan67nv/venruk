@@ -1,5 +1,5 @@
 """
-End-to-end integration tests for the CodeCTO CLI.
+End-to-end integration tests for the Venruk CLI.
 """
 
 import json
@@ -7,28 +7,28 @@ from pathlib import Path
 
 from typer.testing import CliRunner
 
-from codecto.cli.app import app
-from codecto.core.constants import CONFIG_FILE_NAME
+from venruk.cli.app import app
+from venruk.core.constants import CONFIG_FILE_NAME
 
 runner = CliRunner()
 
 
 def test_cli_version():
-    """Test 'codecto --version' output."""
+    """Test 'venruk --version' output."""
     result = runner.invoke(app, ["version"])
     assert result.exit_code == 0
-    assert "codecto" in result.output
+    assert "venruk" in result.output
 
 
 def test_cli_info():
-    """Test 'codecto info' command."""
+    """Test 'venruk info' command."""
     result = runner.invoke(app, ["info"])
     assert result.exit_code == 0
     assert "Loaded Plugins" in result.output
 
 
 def test_init_command(tmp_path: Path):
-    """Test 'codecto init' creates a config file."""
+    """Test 'venruk init' creates a config file."""
     result = runner.invoke(app, ["init", str(tmp_path)])
     assert result.exit_code == 0
     assert "Created" in result.output
@@ -39,7 +39,7 @@ def test_init_command(tmp_path: Path):
 
 
 def test_init_force(tmp_path: Path):
-    """Test 'codecto init --force' overwrites an existing config."""
+    """Test 'venruk init --force' overwrites an existing config."""
     config_file = tmp_path / CONFIG_FILE_NAME
     config_file.write_text("old_content")
     
@@ -56,7 +56,7 @@ def test_init_force(tmp_path: Path):
 
 
 def test_config_view_command(tmp_path: Path):
-    """Test 'codecto config view'."""
+    """Test 'venruk config view'."""
     result = runner.invoke(app, ["config", "view", str(tmp_path)])
     assert result.exit_code == 0
     # Output should be YAML string of resolved config
@@ -65,7 +65,7 @@ def test_config_view_command(tmp_path: Path):
 
 
 def test_scan_command_json_output(tmp_path: Path):
-    """Test 'codecto scan' generates valid JSON output."""
+    """Test 'venruk scan' generates valid JSON output."""
     # Create a dummy python file
     (tmp_path / "app.py").write_text("def hello():\n    pass\n")
     
@@ -96,7 +96,7 @@ def test_scan_caching_layer(tmp_path: Path):
     assert result1.exit_code == 0
     
     # Cache file should exist
-    cache_file = tmp_path / ".codecto" / "cache.json"
+    cache_file = tmp_path / ".venruk" / "cache.json"
     assert cache_file.exists()
     
     # Second run should read from cache
@@ -108,7 +108,7 @@ def test_scan_caching_layer(tmp_path: Path):
     assert "src/app.py" in data["files"]
 
 def test_scan_command_explain_flag(tmp_path: Path):
-    """Test 'codecto scan --explain' execution."""
+    """Test 'venruk scan --explain' execution."""
     # Write a vulnerable python file to trigger a high finding
     vuln_code = "import os\naws_key = 'AKIAIOSFODNN7EXAMPLE'\n"
     (tmp_path / "app.py").write_text(vuln_code)
@@ -124,7 +124,7 @@ def test_scan_command_explain_flag(tmp_path: Path):
 
 
 def test_review_pr_command(tmp_path: Path):
-    """Test 'codecto review-pr' command."""
+    """Test 'venruk review-pr' command."""
     # Write a safe python file
     (tmp_path / "app.py").write_text("def hello():\n    pass\n")
     

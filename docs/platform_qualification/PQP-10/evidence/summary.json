@@ -1,0 +1,38 @@
+{
+  "timestamp": "2026-06-27T13:46:18.982564+00:00",
+  "extensibility_tests": {
+    "label": "plugin-pipeline-tests",
+    "command": "/home/mnvgowda/MNVProjects/codeCTO/.venv/bin/python -m pytest tests/unit/test_plugins.py tests/unit/pipeline/ -q --tb=short",
+    "exit_code": 0,
+    "duration_s": 9.148,
+    "timestamp": "2026-06-27T13:46:18.980525+00:00",
+    "stdout_path": "PQP-10/evidence/extensibility/plugin-pipeline-tests.stdout.txt",
+    "stderr_path": "PQP-10/evidence/extensibility/plugin-pipeline-tests.stderr.txt"
+  },
+  "phase6_candidates": [
+    {
+      "id": "DR-P6-001",
+      "candidate": "WorkspaceService execution seam",
+      "evidence": "PQP-6/ARCHITECTURE_REVIEW.md A-RC1-1",
+      "priority": "P0"
+    },
+    {
+      "id": "DR-P6-002",
+      "candidate": "Job orchestration for fleet scale",
+      "evidence": "PQP-5/fleet-simulation.json",
+      "priority": "P1"
+    },
+    {
+      "id": "CAP-P6-001",
+      "candidate": "Multi-tenant store isolation",
+      "evidence": "PQP-4/enterprise-readiness.json",
+      "priority": "P1"
+    },
+    {
+      "id": "CAP-P6-002",
+      "candidate": "Observability stack (metrics/traces)",
+      "evidence": "PQP-6/INFRASTRUCTURE_REVIEW.md",
+      "priority": "P0"
+    }
+  ]
+}

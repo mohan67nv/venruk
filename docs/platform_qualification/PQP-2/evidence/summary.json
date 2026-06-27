@@ -1,0 +1,65 @@
+{
+  "timestamp": "2026-06-27T12:57:27.446216+00:00",
+  "fixture": "medium-python-app",
+  "venruk": {
+    "scan_id": "be22af14",
+    "finding_count": 2,
+    "critical": 1,
+    "high": 1,
+    "stored_scan_id": "be22af14",
+    "store_ok": true,
+    "review_id": "review.55853eb517e1f017",
+    "review_status": "approval_required",
+    "workspace_id": "workspace.b56fe7cdd9bc73be",
+    "dashboard_count": 9,
+    "timings_s": {
+      "scan": 1.012,
+      "store": 0.001,
+      "specialist": 0.001,
+      "governance": 0.001,
+      "review": 0.0,
+      "workspace": 0.12,
+      "total": 1.135
+    }
+  },
+  "competitors": {
+    "semgrep": {
+      "tool": "semgrep",
+      "run": {
+        "label": "semgrep",
+        "command": "/home/mnvgowda/MNVProjects/codeCTO/.venv/bin/semgrep --config=auto --json /home/mnvgowda/MNVProjects/codeCTO/docs/platform_qualification/fixtures/medium-python-app",
+        "exit_code": 0,
+        "duration_s": 11.105,
+        "timestamp": "2026-06-27T12:58:05.211547+00:00",
+        "stdout_path": "PQP-2/evidence/semgrep/semgrep.stdout.txt",
+        "stderr_path": "PQP-2/evidence/semgrep/semgrep.stderr.txt"
+      },
+      "finding_count": 0,
+      "available": true
+    },
+    "sonarqube": {
+      "available": false,
+      "note": "Not installed in qualification environment"
+    },
+    "codeql": {
+      "available": false,
+      "note": "Not installed in qualification environment"
+    },
+    "trivy": {
+      "available": false,
+      "note": "Not installed in qualification environment"
+    },
+    "snyk": {
+      "available": false,
+      "note": "Not installed in qualification environment"
+    },
+    "coderabbit": {
+      "available": false,
+      "note": "SaaS-only; no local CLI in environment"
+    },
+    "sourcegraph": {
+      "available": false,
+      "note": "SaaS-only; no local instance in environment"
+    }
+  }
+}

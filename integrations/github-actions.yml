@@ -1,4 +1,4 @@
-name: CodeCTO Security Scan
+name: Venruk Security Scan
 
 on:
   pull_request:
@@ -7,8 +7,8 @@ on:
     branches: [ "main", "master" ]
 
 jobs:
-  codecto-scan:
-    name: CodeCTO Audit
+  venruk-scan:
+    name: Venruk Audit
     runs-on: ubuntu-latest
     
     steps:
@@ -22,29 +22,29 @@ jobs:
         with:
           python-version: "3.11"
           
-      - name: Install CodeCTO
+      - name: Install Venruk
         run: |
-          # Assuming codecto is published to PyPI
-          pip install codecto
+          # Assuming venruk is published to PyPI
+          pip install venruk
           
-      - name: Run CodeCTO PR Review Gate
+      - name: Run Venruk PR Review Gate
         if: github.event_name == 'pull_request'
         run: |
-          codecto review-pr --fail-on-high
+          venruk review-pr --fail-on-high
           
-      - name: Run CodeCTO Release Check
+      - name: Run Venruk Release Check
         if: github.event_name == 'push'
         run: |
-          codecto release-check
+          venruk release-check
           
       - name: Generate SARIF Report
         if: always() # Generate report even if the gate fails
         run: |
-          codecto report --format sarif --output codecto.sarif
+          venruk report --format sarif --output venruk.sarif
           
       - name: Upload SARIF file to GitHub Security Tab
         if: always()
         uses: github/codeql-action/upload-sarif@v3
         with:
-          sarif_file: codecto.sarif
-          category: codecto
+          sarif_file: venruk.sarif
+          category: venruk

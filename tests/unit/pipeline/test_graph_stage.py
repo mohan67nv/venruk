@@ -35,8 +35,8 @@ from pathlib import Path
 
 import pytest
 
-from codecto.core.config import CodeCTOConfig
-from codecto.core.models import (
+from venruk.core.config import VenrukConfig
+from venruk.core.models import (
     ConfidenceLevel,
     Finding,
     FindingCategory,
@@ -45,15 +45,15 @@ from codecto.core.models import (
     ScanContext,
     Severity,
 )
-from codecto.intelligence.graph import EdgeType, KnowledgeGraph, NodeType
-from codecto.pipeline.context import PipelineContext
-from codecto.pipeline.pipeline import ScanPipeline
-from codecto.plugins.base import BaseScannerPlugin
-from codecto.plugins.registry import PluginRegistry
-from codecto.stages.correlation import CorrelationStage
-from codecto.stages.discovery import DiscoveryStage
-from codecto.stages.graph import GraphStage
-from codecto.stages.scanning import ScannerStage
+from venruk.intelligence.graph import EdgeType, KnowledgeGraph, NodeType
+from venruk.pipeline.context import PipelineContext
+from venruk.pipeline.pipeline import ScanPipeline
+from venruk.plugins.base import BaseScannerPlugin
+from venruk.plugins.registry import PluginRegistry
+from venruk.stages.correlation import CorrelationStage
+from venruk.stages.discovery import DiscoveryStage
+from venruk.stages.graph import GraphStage
+from venruk.stages.scanning import ScannerStage
 
 
 # ── Shared helpers ─────────────────────────────────────────────────────────────
@@ -83,7 +83,7 @@ def _make_context_with_findings(
     """Return a PipelineContext pre-populated for GraphStage input."""
     ctx = PipelineContext(
         root_path=tmp_path,
-        config=CodeCTOConfig(),
+        config=VenrukConfig(),
         registry=PluginRegistry(),
     )
     ctx.manifest = ProjectManifest(root_path=str(tmp_path))
@@ -363,13 +363,13 @@ def _run_four_stage_pipeline(
 
     ctx = PipelineContext(
         root_path=tmp_path,
-        config=CodeCTOConfig(),
+        config=VenrukConfig(),
         registry=registry,
         modules=["stub"],
     )
     ScanPipeline([
-        DiscoveryStage(CodeCTOConfig()),
-        ScannerStage(CodeCTOConfig()),
+        DiscoveryStage(VenrukConfig()),
+        ScannerStage(VenrukConfig()),
         CorrelationStage(),
         GraphStage(),
     ]).execute(ctx)
@@ -427,8 +427,8 @@ class TestFourStagePipelineIntegration:
         self, tmp_path: Path
     ) -> None:
         """ScanService.last_graph must be the same object as context.graph."""
-        from codecto.app.scan_service import ScanService
-        from codecto.plugins.registry import reset_registry
+        from venruk.app.scan_service import ScanService
+        from venruk.plugins.registry import reset_registry
         reset_registry()
         service = ScanService(root_path=tmp_path)
         service.scan()

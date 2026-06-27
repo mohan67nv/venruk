@@ -1,0 +1,216 @@
+{
+  "repo_count": 10,
+  "total_duration_s": 17.488,
+  "repos": {
+    "53f8d821": {
+      "scan_id": "53f8d821",
+      "finding_count": 2,
+      "critical": 1,
+      "high": 1,
+      "stored_scan_id": "53f8d821",
+      "store_ok": true,
+      "review_id": "review.7d21180fc1545b5e",
+      "review_status": "approval_required",
+      "workspace_id": "workspace.f5b570717c1104ef",
+      "dashboard_count": 9,
+      "timings_s": {
+        "scan": 0.999,
+        "store": 0.002,
+        "specialist": 0.004,
+        "governance": 0.004,
+        "review": 0.001,
+        "workspace": 0.167,
+        "total": 1.177
+      }
+    },
+    "e96921cc": {
+      "scan_id": "e96921cc",
+      "finding_count": 2,
+      "critical": 1,
+      "high": 1,
+      "stored_scan_id": "e96921cc",
+      "store_ok": true,
+      "review_id": "review.70f3cf4305f527cd",
+      "review_status": "approval_required",
+      "workspace_id": "workspace.8167cffad7869016",
+      "dashboard_count": 9,
+      "timings_s": {
+        "scan": 0.505,
+        "store": 0.001,
+        "specialist": 0.001,
+        "governance": 0.002,
+        "review": 0.0,
+        "workspace": 0.082,
+        "total": 0.591
+      }
+    },
+    "d82e30f3": {
+      "scan_id": "d82e30f3",
+      "finding_count": 2,
+      "critical": 1,
+      "high": 1,
+      "stored_scan_id": "d82e30f3",
+      "store_ok": true,
+      "review_id": "review.e88c8f4ef5403094",
+      "review_status": "approval_required",
+      "workspace_id": "workspace.086ffdc53d1d0f3f",
+      "dashboard_count": 9,
+      "timings_s": {
+        "scan": 0.463,
+        "store": 0.001,
+        "specialist": 0.001,
+        "governance": 0.002,
+        "review": 0.0,
+        "workspace": 0.079,
+        "total": 0.545
+      }
+    },
+    "86b97504": {
+      "scan_id": "86b97504",
+      "finding_count": 2,
+      "critical": 1,
+      "high": 1,
+      "stored_scan_id": "86b97504",
+      "store_ok": true,
+      "review_id": "review.cabb4b35fbd650bb",
+      "review_status": "approval_required",
+      "workspace_id": "workspace.5c30690625e8a657",
+      "dashboard_count": 9,
+      "timings_s": {
+        "scan": 0.926,
+        "store": 0.001,
+        "specialist": 0.002,
+        "governance": 0.002,
+        "review": 0.0,
+        "workspace": 0.11,
+        "total": 1.041
+      }
+    },
+    "7a4542fd": {
+      "scan_id": "7a4542fd",
+      "finding_count": 2,
+      "critical": 1,
+      "high": 1,
+      "stored_scan_id": "7a4542fd",
+      "store_ok": true,
+      "review_id": "review.23a592a168ad4766",
+      "review_status": "approval_required",
+      "workspace_id": "workspace.6888380cc3d16410",
+      "dashboard_count": 9,
+      "timings_s": {
+        "scan": 0.414,
+        "store": 0.001,
+        "specialist": 0.001,
+        "governance": 0.001,
+        "review": 0.0,
+        "workspace": 0.078,
+        "total": 0.495
+      }
+    },
+    "c41cc595": {
+      "scan_id": "c41cc595",
+      "finding_count": 2,
+      "critical": 1,
+      "high": 1,
+      "stored_scan_id": "c41cc595",
+      "store_ok": true,
+      "review_id": "review.dcaa575dfd1a870d",
+      "review_status": "approval_required",
+      "workspace_id": "workspace.5829f5e18195980f",
+      "dashboard_count": 9,
+      "timings_s": {
+        "scan": 0.684,
+        "store": 0.001,
+        "specialist": 0.008,
+        "governance": 0.006,
+        "review": 0.0,
+        "workspace": 0.173,
+        "total": 0.873
+      }
+    },
+    "8ea58772": {
+      "scan_id": "8ea58772",
+      "finding_count": 2,
+      "critical": 1,
+      "high": 1,
+      "stored_scan_id": "8ea58772",
+      "store_ok": true,
+      "review_id": "review.5b566cb904c17c39",
+      "review_status": "approval_required",
+      "workspace_id": "workspace.82ad9954841180e1",
+      "dashboard_count": 9,
+      "timings_s": {
+        "scan": 0.392,
+        "store": 0.001,
+        "specialist": 0.001,
+        "governance": 0.002,
+        "review": 0.0,
+        "workspace": 0.072,
+        "total": 0.469
+      }
+    },
+    "d7bda69a": {
+      "scan_id": "d7bda69a",
+      "finding_count": 2,
+      "critical": 1,
+      "high": 1,
+      "stored_scan_id": "d7bda69a",
+      "store_ok": true,
+      "review_id": "review.7f4446fa6fa70411",
+      "review_status": "approval_required",
+      "workspace_id": "workspace.1be991ca5ccf3e4b",
+      "dashboard_count": 9,
+      "timings_s": {
+        "scan": 0.701,
+        "store": 0.001,
+        "specialist": 0.002,
+        "governance": 0.002,
+        "review": 0.0,
+        "workspace": 0.109,
+        "total": 0.815
+      }
+    },
+    "ddb8ab6f": {
+      "scan_id": "ddb8ab6f",
+      "finding_count": 2,
+      "critical": 1,
+      "high": 1,
+      "stored_scan_id": "ddb8ab6f",
+      "store_ok": true,
+      "review_id": "review.cd9590ed55c7040b",
+      "review_status": "approval_required",
+      "workspace_id": "workspace.f2d22975c83fe034",
+      "dashboard_count": 9,
+      "timings_s": {
+        "scan": 0.651,
+        "store": 0.001,
+        "specialist": 0.002,
+        "governance": 0.003,
+        "review": 0.0,
+        "workspace": 0.101,
+        "total": 0.758
+      }
+    },
+    "3614e67a": {
+      "scan_id": "3614e67a",
+      "finding_count": 2,
+      "critical": 1,
+      "high": 1,
+      "stored_scan_id": "3614e67a",
+      "store_ok": true,
+      "review_id": "review.70545b548aa65768",
+      "review_status": "approval_required",
+      "workspace_id": "workspace.518d39c0285d672c",
+      "dashboard_count": 9,
+      "timings_s": {
+        "scan": 0.777,
+        "store": 0.001,
+        "specialist": 0.003,
+        "governance": 0.004,
+        "review": 0.0,
+        "workspace": 0.183,
+        "total": 0.969
+      }
+    }
+  }
+}
