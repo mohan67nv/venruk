@@ -1,6 +1,6 @@
 # OSS Runners Design — ES4 (MRP-03)
 
-**Status:** Design (implementation MRP-04)  
+**Status:** Implemented (MRP-04)  
 **ADR:** [ADR-011 OSS Integration Hub](../adr/ADR-011-oss-integration-hub.md)
 
 ## CLI contract

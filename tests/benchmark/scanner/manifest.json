@@ -1,7 +1,7 @@
 {
-  "version": 3,
-  "description": "OWASP Python benchmark corpus v2 with taint T1 (MRP-03 / ES2)",
-  "min_recall_pct": 50,
+  "version": 4,
+  "description": "OWASP corpus v3 — GATE-A1 native recall ≥60% (MRP-04)",
+  "min_recall_pct": 60,
   "samples": [
     {"file": "hardcoded_secret.py", "expected_rule_ids": ["CC-CRY-001"], "min_findings": 1},
     {"file": "sql_injection_concat.py", "expected_rule_ids": ["CC-INJ-001"], "min_findings": 1},

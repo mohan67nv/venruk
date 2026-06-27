@@ -246,6 +246,11 @@ def scan(
     quiet: bool = typer.Option(False, "--quiet", "-q", help="Suppress all output except findings."),
     json_logs: bool = typer.Option(False, "--json-logs", help="Output logs as JSON (for CI/CD)."),
     no_store: bool = typer.Option(False, "--no-store", help="Do not persist scan to Intelligence Store."),
+    with_runners: str | None = typer.Option(
+        None,
+        "--with",
+        help="Compose OSS scanners before native scan: semgrep,trivy,gitleaks.",
+    ),
 ) -> None:
     """
     Scan your project for security issues, code quality problems, and more.
@@ -260,6 +265,7 @@ def scan(
         venruk scan --profile security  # Security-focused scan
         venruk scan --changed           # Only scan changed files
         venruk scan --all               # Run everything
+        venruk scan . --with semgrep,trivy,gitleaks  # Compose OSS scanners
     """
     setup_logging(verbose=verbose, json_output=json_logs)
 
@@ -290,6 +296,10 @@ def scan(
         if verify_secrets:
             service.config.secrets.verify_live = True
 
+        runner_list: list[str] | None = None
+        if with_runners:
+            runner_list = [r.strip() for r in with_runners.split(",") if r.strip()]
+
         result = service.scan(
             modules=modules,
             profile=profile,
@@ -297,6 +307,7 @@ def scan(
             changed_only=changed,
             ai_filter=ai_filter,
             persist=not no_store,
+            with_runners=runner_list,
         )
 
         _maybe_apply_auto_fixes(auto_fix, path, result)

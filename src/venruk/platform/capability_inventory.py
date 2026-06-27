@@ -1,4 +1,8 @@
-"""Capability inventory — names only, no stable IDs (Wave D)."""
+"""Capability inventory — names only, no stable IDs (Wave D).
+
+Canonical names and aliasing: see ``docs/architecture/CAPABILITY_TAXONOMY_RFC.md``
+and ``venruk.platform.capability_taxonomy.resolve_capability_alias``.
+"""
 from __future__ import annotations
 
 from dataclasses import dataclass

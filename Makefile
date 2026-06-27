@@ -64,8 +64,13 @@ benchmark-scanner: ## OWASP scanner benchmark + recall gate (Wave A)
 lint-gate: ## Ruff essential rules on MRP-02 deliverables
 	ruff check --select F,E,W,I \
 		src/venruk/app/workspace_service.py \
+		src/venruk/app/scan_service.py \
+		src/venruk/stages/scanning.py \
+		src/venruk/scanners/external/ \
+		src/venruk/platform/capability_taxonomy.py \
 		src/venruk/workspace/api.py \
 		tests/benchmark/scanner \
+		tests/unit/scanners/test_oss_runners.py \
 		tests/unit/app/test_workspace_service.py \
 		tests/unit/app/conftest.py \
 		tests/integration/devex
@@ -77,6 +82,8 @@ test-gate: ## Wave A regression tests (scoped)
 		tests/unit/app/test_workspace_service.py \
 		tests/unit/workspace/test_workspace_foundation.py \
 		tests/unit/scanners/test_large_fixture_seeded.py \
+		tests/unit/scanners/test_oss_runners.py \
+		tests/unit/platform/test_capability_taxonomy.py \
 		tests/unit/integrations/test_mcp_server.py \
 		tests/unit/workflow/test_workflow_publishers.py \
 		tests/unit/plugins/test_loader_parity.py \
