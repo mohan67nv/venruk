@@ -92,6 +92,9 @@ tests/performance/test_fleet_2000_p6_5.py
 tests/performance/test_p6_5_scale_gates.py
 tests/unit/saas/test_residency_cells_p6_6.py
 tests/performance/test_gdpr_erasure_scale_p6_6.py
+tests/unit/ecosystem/test_marketplace_signing_p6_7.py
+tests/unit/ecosystem/test_connector_certification_p6_7.py
+tests/unit/integrations/test_siem_export_p6_7.py
 tests/unit/workflow/test_publish_rate_limit.py
 tests/unit/platform/test_snapshot_integrity_green.py
 tests/unit/platform/test_face_cache_telemetry_green.py
