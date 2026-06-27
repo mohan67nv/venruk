@@ -27,6 +27,22 @@ def test_cli_info():
     assert "Loaded Plugins" in result.output
 
 
+def test_cli_info_with_path(tmp_path: Path):
+    """Test 'venruk info <path>' (PQP-3 / R-B-V1-8)."""
+    result = runner.invoke(app, ["info", str(tmp_path)])
+    assert result.exit_code == 0
+    assert str(tmp_path) in result.output
+    assert "Loaded Plugins" in result.output
+
+
+def test_config_show_command(tmp_path: Path):
+    """Test 'venruk config show' alias (PQP-3 / P3-G3-01)."""
+    result = runner.invoke(app, ["config", "show", str(tmp_path)])
+    assert result.exit_code == 0
+    assert "scan:" in result.output
+    assert "default_profile:" in result.output
+
+
 def test_init_command(tmp_path: Path):
     """Test 'venruk init' creates a config file."""
     result = runner.invoke(app, ["init", str(tmp_path)])
