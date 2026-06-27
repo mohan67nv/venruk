@@ -192,7 +192,7 @@ flowchart TB
 
 ---
 
-### Sprint P6-4 (Weeks 7–8) — Worker queue + SaaS jobs
+### Sprint P6-4 (Weeks 7–8) — Worker queue + SaaS jobs ✅
 
 | Work | Epic | Deliverables |
 |---|---|---|
@@ -201,7 +201,8 @@ flowchart TB
 | Hourly fleet snapshot (Enterprise) | P6-E2 | Cron via control plane |
 | Gen3 scheduled snapshots production | P6-E2 | Ties to wiring W-E5 |
 
-**Dependencies:** P6-3; Phase 4 billing for metered jobs
+**Dependencies:** P6-3; Phase 4 billing for metered jobs  
+**Evidence:** [phase6/P6-4_EVIDENCE.md](phase6/P6-4_EVIDENCE.md)
 
 ---
 
