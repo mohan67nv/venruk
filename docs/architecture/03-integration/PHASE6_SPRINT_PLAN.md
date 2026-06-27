@@ -265,7 +265,7 @@ flowchart TB
 
 ---
 
-### Sprint P6-9 (Weeks 17–18) — Outcome benchmark dataset
+### Sprint P6-9 (Weeks 17–18) — Outcome benchmark dataset ✅
 
 | Work | Epic | Deliverables |
 |---|---|---|
@@ -274,7 +274,8 @@ flowchart TB
 | Engineering Benchmark production | P6-E6 | Close Phase 4G.4 |
 | ISO 27001 gap assessment doc | P6-E4 | 70% overlap with SOC2 |
 
-**Dependencies:** P6-6 GDPR; legal review on anonymization
+**Dependencies:** P6-6 GDPR; legal review on anonymization  
+**Evidence:** [phase6/P6-9_EVIDENCE.md](phase6/P6-9_EVIDENCE.md)
 
 ---
 

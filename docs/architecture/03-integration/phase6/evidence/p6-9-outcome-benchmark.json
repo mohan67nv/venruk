@@ -1,0 +1,8 @@
+{
+  "sprint": "P6-9",
+  "metric": "health_score",
+  "sample_size": 10,
+  "improvement_pct": 12.0,
+  "cohort_key": "python|medium|fintech",
+  "status": "passed"
+}

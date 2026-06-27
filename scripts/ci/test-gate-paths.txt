@@ -98,6 +98,9 @@ tests/unit/integrations/test_siem_export_p6_7.py
 tests/unit/dashboard/test_marketplace_api_p6_8.py
 tests/unit/scanners/rulepack/test_custom_rule_sdk_p6_8.py
 tests/unit/scanners/rulepack/test_rule_pack_publish_p6_8.py
+tests/unit/saas/test_outcome_benchmark_p6_9.py
+tests/unit/dashboard/test_benchmark_api_p6_9.py
+tests/unit/compliance/test_iso27001_gap_p6_9.py
 tests/unit/workflow/test_publish_rate_limit.py
 tests/unit/platform/test_snapshot_integrity_green.py
 tests/unit/platform/test_face_cache_telemetry_green.py
