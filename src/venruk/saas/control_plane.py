@@ -115,19 +115,63 @@ class SaaSControlPlane:
         name: str,
         *,
         region: str = "us-east-1",
-        data_residency: str = "us",
+        data_residency: str | None = None,
     ) -> Tenant:
-        if region not in self.SUPPORTED_REGIONS:
+        from venruk.saas.region_cells import default_residency_for_region, resolve_cell
+
+        if region not in self.SUPPORTED_REGIONS and region != "on-prem":
             raise ValueError(f"Region '{region}' not supported")
+        residency = data_residency or default_residency_for_region(region)
+        cell = resolve_cell(region)
+        from venruk.store.residency import normalize_residency
+
+        if normalize_residency(residency) != cell.residency and region != "on-prem":
+            raise ValueError(
+                f"data_residency={residency!r} incompatible with region={region!r} "
+                f"(cell residency={cell.residency!r})"
+            )
         tenant = Tenant(
             tenant_id=tenant_id,
             name=name,
             region=region,
-            data_residency=data_residency,
+            data_residency=residency,
         )
         self._tenants[tenant_id] = tenant
         self._persist_tenant(tenant)
         return tenant
+
+    def provision_eu(self, tenant_id: str, name: str) -> Tenant:
+        """Provision tenant in EU cell — data residency locked to ``eu`` (P6-6)."""
+        return self.provision(tenant_id, name, region="eu-west-1", data_residency="eu")
+
+    def provision_private_cell(
+        self,
+        tenant_id: str,
+        name: str,
+        *,
+        data_residency: str = "other",
+    ) -> Tenant:
+        """Dedicated/on-prem cell provisioning."""
+        return self.provision(
+            tenant_id,
+            name,
+            region="on-prem",
+            data_residency=data_residency,
+        )
+
+    def assert_tenant_cell(self, tenant_id: str, active_cloud_region: str) -> None:
+        """Reject operations when tenant residency does not match deployment cell."""
+        from venruk.saas.region_cells import assert_tenant_in_cell, resolve_cell
+
+        tenant = self._require(tenant_id)
+        cell = resolve_cell(active_cloud_region)
+        assert_tenant_in_cell(tenant.data_residency, cell)
+
+    def residency_demo(self, tenant_id: str, *, cloud_region: str) -> dict[str, object]:
+        from venruk.saas.region_cells import residency_demo_payload
+
+        self._require(tenant_id)
+        return residency_demo_payload(tenant_id, cloud_region=cloud_region)
 
     def configure_sso(self, tenant_id: str, provider: str, config: dict[str, Any]) -> Tenant:
         if provider not in self.SSO_PROVIDERS:
