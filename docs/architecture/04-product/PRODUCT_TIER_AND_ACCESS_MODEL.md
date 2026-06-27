@@ -8,11 +8,11 @@
 
 **Related documents:**
 
-- [PRODUCT_VISION.md](PRODUCT_VISION.md) — product vision and use cases by audience
+- [PRODUCT_VISION.md](../00-platform/PRODUCT_VISION.md) — product vision and use cases by audience
 - [ENTERPRISE_ARCHITECTURE_ASSESSMENT.md](ENTERPRISE_ARCHITECTURE_ASSESSMENT.md) — Principal Architect review and roadmap
 - [GENERATIONS_AND_COMPETITIVE_POSITION.md](GENERATIONS_AND_COMPETITIVE_POSITION.md) — generation model and competitive analysis
 - [VENRUK_PRODUCT_ARCHITECTURE.md](VENRUK_PRODUCT_ARCHITECTURE.md) — technical architecture map
-- [PLATFORM_ENGINEERING_CONSTITUTION.md](PLATFORM_ENGINEERING_CONSTITUTION.md) — permanent engineering principles
+- [PLATFORM_ENGINEERING_CONSTITUTION.md](../00-platform/PLATFORM_ENGINEERING_CONSTITUTION.md) — permanent engineering principles
 
 ---
 
@@ -262,7 +262,7 @@ No competitor ships all four together today. These pillars are **mandatory for c
 
 ### 5.3 Layer C — Platform Trust & Ecosystem (Launch-Blockers if Missing)
 
-From [TRUST_FOUNDATION.md](TRUST_FOUNDATION.md) and enterprise procurement checklists. Without these, F500 deals fail even if intelligence is brilliant.
+From [TRUST_FOUNDATION.md](../01-core/TRUST_FOUNDATION.md) and enterprise procurement checklists. Without these, F500 deals fail even if intelligence is brilliant.
 
 | # | Pillar | What it means | Venruk lever | Solo | Team | Org | Enterprise |
 |---|---|---|---|---|---|---|---|
@@ -913,12 +913,12 @@ Use this before claiming "enterprise-ready" or "category leader." Target: **no p
 
 | Document | Purpose |
 |---|---|
-| [PRODUCT_VISION.md](PRODUCT_VISION.md) | Problem, audiences, use cases |
+| [PRODUCT_VISION.md](../00-platform/PRODUCT_VISION.md) | Problem, audiences, use cases |
 | [ENTERPRISE_ARCHITECTURE_ASSESSMENT.md](ENTERPRISE_ARCHITECTURE_ASSESSMENT.md) | Scores, flaws, Tier 1–3 roadmap |
 | [GENERATIONS_AND_COMPETITIVE_POSITION.md](GENERATIONS_AND_COMPETITIVE_POSITION.md) | Gen1–5 and competitive analysis |
 | [VENRUK_PRODUCT_ARCHITECTURE.md](VENRUK_PRODUCT_ARCHITECTURE.md) | Technical package map |
-| [GA10_ARCH_BLUEPRINT.md](GA10_ARCH_BLUEPRINT.md) | Gen4 Copilot architecture |
-| [TRUST_FOUNDATION.md](TRUST_FOUNDATION.md) | 17 trust pillars |
+| [GA10_ARCH_BLUEPRINT.md](../02-generations/GA10_ARCH_BLUEPRINT.md) | Gen4 Copilot architecture |
+| [TRUST_FOUNDATION.md](../01-core/TRUST_FOUNDATION.md) | 17 trust pillars |
 
 ---
 

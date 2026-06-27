@@ -6,9 +6,9 @@
 **Goal:** F500 procurement-complete  
 
 **References:**
-- [venruk_master_plan.md](venruk_master_plan.md) — Phase 6 (Months 28–36)
-- [BUILD_STATUS_GAP_MATRIX.md](BUILD_STATUS_GAP_MATRIX.md)
-- [Must_pauseF500_SOC2_PenTest_Full_roadMap.md](Must_pauseF500_SOC2_PenTest_Full_roadMap.md)
+- [PLATFORM_ROADMAP.md](../00-platform/PLATFORM_ROADMAP.md) — Phase 6 (Months 28–36)
+- [BUILD_STATUS_GAP_MATRIX.md](../00-platform/BUILD_STATUS_GAP_MATRIX.md)
+- [Must_pauseF500_SOC2_PenTest_Full_roadMap.md](../00-platform/Must_pauseF500_SOC2_PenTest_Full_roadMap.md)
 - [PHASE5_SPRINT_PLAN.md](PHASE5_SPRINT_PLAN.md)
 
 **Team assumption:** 10–14 engineers + compliance lead + ops
@@ -429,5 +429,5 @@ gantt
 |---|---|
 | [PHASE5_SPRINT_PLAN.md](PHASE5_SPRINT_PLAN.md) | Prerequisite phase |
 | [GEN1_3_WIRING_SPRINT_PLAN.md](GEN1_3_WIRING_SPRINT_PLAN.md) | W-E1 required before scale |
-| [Must_pauseF500_SOC2_PenTest_Full_roadMap.md](Must_pauseF500_SOC2_PenTest_Full_roadMap.md) | External gates |
+| [Must_pauseF500_SOC2_PenTest_Full_roadMap.md](../00-platform/Must_pauseF500_SOC2_PenTest_Full_roadMap.md) | External gates |
 | [GA11_ARCH_BLUEPRINT.md](GA11_ARCH_BLUEPRINT.md) | Gen5 + SaaS foundation |

@@ -5,7 +5,7 @@
 **Governs:** GA-10A through GA-10E  
 **Depends on:** Platform Core v1 (Frozen), Gen1 (Frozen), Gen2 (Frozen), Gen3 (Frozen), Trust Foundation  
 **Supersedes:** GA-10 Blueprint v1.0 (refined, not replaced)  
-**ADR:** [ADR-004](../adr/ADR-004-generation4-copilot-architecture-freeze.md)
+**ADR:** [ADR-004](../../adr/ADR-004-generation4-copilot-architecture-freeze.md)
 
 > **No production code in this document.** Architecture only. Implementation follows GDL after freeze sign-off.
 
@@ -663,7 +663,7 @@ Begin Generation Development Lifecycle:
 - [GA10_ARCHITECTURE_CHANGELOG.md](GA10_ARCHITECTURE_CHANGELOG.md)
 - [GA10_ARCHITECTURE_DECISION_SUMMARY.md](GA10_ARCHITECTURE_DECISION_SUMMARY.md)
 - [GA10_ARCHITECTURE_SELF_REVIEW.md](GA10_ARCHITECTURE_SELF_REVIEW.md)
-- [ADR-004](../adr/ADR-004-generation4-copilot-architecture-freeze.md)
-- [GENERATION_DEVELOPMENT_LIFECYCLE.md](../processes/GENERATION_DEVELOPMENT_LIFECYCLE.md)
-- [TRUST_FOUNDATION.md](TRUST_FOUNDATION.md)
-- [GEN1_3_WIRING_GUIDE.md](GEN1_3_WIRING_GUIDE.md)
+- [ADR-004](../../adr/ADR-004-generation4-copilot-architecture-freeze.md)
+- [GENERATION_DEVELOPMENT_LIFECYCLE.md](../../processes/GENERATION_DEVELOPMENT_LIFECYCLE.md)
+- [TRUST_FOUNDATION.md](../01-core/TRUST_FOUNDATION.md)
+- [GEN1_3_WIRING_GUIDE.md](../03-integration/GEN1_3_WIRING_GUIDE.md)

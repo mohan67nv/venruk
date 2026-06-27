@@ -2,7 +2,7 @@
 
 **Date:** 2026-06-26  
 **Status:** **RC1 CERTIFIED — eligible for freeze v2.0.0**  
-**ADR:** [ADR-004](../../adr/ADR-004-generation4-copilot-architecture-freeze.md)  
+**ADR:** [ADR-004](../../../adr/ADR-004-generation4-copilot-architecture-freeze.md)  
 **RC Report:** [G4_RC_CERTIFICATION_REPORT.md](G4_RC_CERTIFICATION_REPORT.md)
 
 ---

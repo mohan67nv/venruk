@@ -535,7 +535,7 @@ trends = lf.trends(org_id)
 | GA-8C | Organization Reasoning | `fabric/reasoning_engine.py` |
 | GA-8D | Org Intelligence Platform | `fabric/{health,portfolio,risk,search,completion}.py` |
 | GA-9 | Learning Platform | `learning/` |
-| GA-10 | Copilot (planned) | `docs/architecture/GA10_ARCH_BLUEPRINT.md` |
+| GA-10 | Copilot (planned) | `docs/architecture/02-generations/GA10_ARCH_BLUEPRINT.md` |
 
 ---
 

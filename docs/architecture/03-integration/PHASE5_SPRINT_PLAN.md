@@ -6,9 +6,9 @@
 **Goal:** Retire specialist tools in the daily dev workflow  
 
 **References:**
-- [venruk_master_plan.md](venruk_master_plan.md) — Phase 5 (Months 22–27)
-- [BUILD_STATUS_GAP_MATRIX.md](BUILD_STATUS_GAP_MATRIX.md)
-- [Must_pauseF500_SOC2_PenTest_Full_roadMap.md](Must_pauseF500_SOC2_PenTest_Full_roadMap.md)
+- [PLATFORM_ROADMAP.md](../00-platform/PLATFORM_ROADMAP.md) — Phase 5 (Months 22–27)
+- [BUILD_STATUS_GAP_MATRIX.md](../00-platform/BUILD_STATUS_GAP_MATRIX.md)
+- [Must_pauseF500_SOC2_PenTest_Full_roadMap.md](../00-platform/Must_pauseF500_SOC2_PenTest_Full_roadMap.md)
 - [GEN1_3_WIRING_SPRINT_PLAN.md](GEN1_3_WIRING_SPRINT_PLAN.md)
 
 **Team assumption:** 10–14 engineers (platform 3, backend 4, frontend 2, integrations 2, security 1, PM 1)
@@ -24,7 +24,7 @@
 | Gen4 RC1 certified + frozen | ✅ Done | — |
 | Gen1–Gen3 wiring marathon (recommended) | ⚠️ Not started | Soft block for Layer 3 dashboard; hard block for ScanService persist |
 | Phase 4 billing + production JWKS SSO | ⚠️ ~68% | Blocks SaaS GitHub App multi-tenant; not solo/on-prem |
-| Phase 5 blueprint doc (`PHASE5_ARCH_BLUEPRINT.md`) | ❌ Not created | **Hard block Sprint 1** — same discipline as GA-10 |
+| Phase 5 blueprint doc (`PHASE5_ARCH_BLUEPRINT.md`) | ✅ **Frozen v1.0.0** (P5-1) | — |
 | Pen test vendor engaged | ❌ Process | Soft block Sprint 9 (before GitHub App GA) |
 
 ---
@@ -358,4 +358,4 @@ gantt
 | [PHASE6_SPRINT_PLAN.md](PHASE6_SPRINT_PLAN.md) | Next phase after RC |
 | [GEN1_3_WIRING_SPRINT_PLAN.md](GEN1_3_WIRING_SPRINT_PLAN.md) | Prerequisite wiring |
 | [gen4/G4_RC_CERTIFICATION_REPORT.md](gen4/G4_RC_CERTIFICATION_REPORT.md) | Gen4 entry gate |
-| [PRODUCT_TIER_AND_ACCESS_MODEL.md](PRODUCT_TIER_AND_ACCESS_MODEL.md) | Layers 1–3 profiles |
+| [PRODUCT_TIER_AND_ACCESS_MODEL.md](../04-product/PRODUCT_TIER_AND_ACCESS_MODEL.md) | Layers 1–3 profiles |

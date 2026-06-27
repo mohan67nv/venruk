@@ -9,10 +9,10 @@
 **Related documents:**
 
 - [VENRUK_PRODUCT_ARCHITECTURE.md](VENRUK_PRODUCT_ARCHITECTURE.md) — technical architecture map
-- [PRODUCT_VISION.md](PRODUCT_VISION.md) — product vision and use cases
+- [PRODUCT_VISION.md](../00-platform/PRODUCT_VISION.md) — product vision and use cases
 - [GENERATIONS_AND_COMPETITIVE_POSITION.md](GENERATIONS_AND_COMPETITIVE_POSITION.md) — generations and competitive analysis
-- [PLATFORM_ENGINEERING_CONSTITUTION.md](PLATFORM_ENGINEERING_CONSTITUTION.md) — permanent engineering principles
-- [TRUST_FOUNDATION.md](TRUST_FOUNDATION.md) — 17-pillar trust architecture
+- [PLATFORM_ENGINEERING_CONSTITUTION.md](../00-platform/PLATFORM_ENGINEERING_CONSTITUTION.md) — permanent engineering principles
+- [TRUST_FOUNDATION.md](../01-core/TRUST_FOUNDATION.md) — 17-pillar trust architecture
 - [V1_STABILIZATION_ROADMAP.md](V1_STABILIZATION_ROADMAP.md) — production readiness blockers
 
 ---
@@ -104,7 +104,7 @@ Venruk's Gen1–3 architecture maps uniquely to items 2–4. Item 1 (CI gate) ex
 | Repository intelligence | DNA, patterns, knowledge, reasoning, correlation, evolution, memory, capabilities, impact, explainability | `EngineeringIntelligencePlatform` |
 | Organization intelligence | Federation, org reasoning, health, portfolio, risk, search, reports | `EngineeringIntelligenceFabric` |
 | Learning / time | Snapshots, timeline, patterns, trends, outcomes, evidence graph, feedback | `LearningFabric` |
-| Trust design | 17-pillar Trust Foundation RFC with enterprise regulatory mapping | [TRUST_FOUNDATION.md](TRUST_FOUNDATION.md) |
+| Trust design | 17-pillar Trust Foundation RFC with enterprise regulatory mapping | [TRUST_FOUNDATION.md](../01-core/TRUST_FOUNDATION.md) |
 | Documentation | Constitution, blueprints, product vision, architecture map, generation guide | `docs/architecture/` |
 | Engineering discipline | 2400+ tests, TDD certifications per generation, ADR process | Test suite, generation certs |
 
@@ -121,7 +121,7 @@ These capabilities exist in code today and have **no direct competitor offering 
 
 ### 3.3 What the Constitution Got Right
 
-From [PLATFORM_ENGINEERING_CONSTITUTION.md](PLATFORM_ENGINEERING_CONSTITUTION.md):
+From [PLATFORM_ENGINEERING_CONSTITUTION.md](../00-platform/PLATFORM_ENGINEERING_CONSTITUTION.md):
 
 - Trust before speed
 - Vocabulary stability as architectural contract
@@ -278,7 +278,7 @@ All items are **additive**. No frozen generation redesign required.
 
 | # | Initiative | Notes |
 |---|---|---|
-| 13 | **Gen4 Copilot** | Evidence-grounded NL — [GA10_ARCH_BLUEPRINT.md](GA10_ARCH_BLUEPRINT.md) |
+| 13 | **Gen4 Copilot** | Evidence-grounded NL — [GA10_ARCH_BLUEPRINT.md](../02-generations/GA10_ARCH_BLUEPRINT.md) |
 | 14 | **Gen5 Autonomous Engineering** | Governed actions with human approval; after Gen4 frozen |
 | 15 | **Cloud SaaS (GA-11)** | Multi-tenant, billing, data residency regions |
 | 16 | **Engineering Benchmark** | Opt-in anonymous cross-industry comparison — compound moat data |
@@ -419,14 +419,14 @@ Venruk has the architectural DNA to become a category-defining Engineering Intel
 | Document | Purpose |
 |---|---|
 | [VENRUK_PRODUCT_ARCHITECTURE.md](VENRUK_PRODUCT_ARCHITECTURE.md) | Technical package map and data flows |
-| [PRODUCT_VISION.md](PRODUCT_VISION.md) | Problem, audiences, use cases |
+| [PRODUCT_VISION.md](../00-platform/PRODUCT_VISION.md) | Problem, audiences, use cases |
 | [GENERATIONS_AND_COMPETITIVE_POSITION.md](GENERATIONS_AND_COMPETITIVE_POSITION.md) | Generation model and competitive analysis |
-| [PLATFORM_CORE_V1_CERTIFICATION.md](PLATFORM_CORE_V1_CERTIFICATION.md) | Platform Core freeze certification |
-| [TRUST_FOUNDATION.md](TRUST_FOUNDATION.md) | 17 trust pillars (design) |
+| [PLATFORM_CORE_V1_CERTIFICATION.md](../01-core/PLATFORM_CORE_V1_CERTIFICATION.md) | Platform Core freeze certification |
+| [TRUST_FOUNDATION.md](../01-core/TRUST_FOUNDATION.md) | 17 trust pillars (design) |
 | [V1_STABILIZATION_ROADMAP.md](V1_STABILIZATION_ROADMAP.md) | Production readiness P0/P1/P2 |
-| [GA10_ARCH_BLUEPRINT.md](GA10_ARCH_BLUEPRINT.md) | Gen4 Copilot architecture |
-| [GA9_ARCH_BLUEPRINT.md](GA9_ARCH_BLUEPRINT.md) | Gen3 Learning architecture |
-| [GA8_ARCH_BLUEPRINT.md](GA8_ARCH_BLUEPRINT.md) | Gen2 Fabric architecture |
+| [GA10_ARCH_BLUEPRINT.md](../02-generations/GA10_ARCH_BLUEPRINT.md) | Gen4 Copilot architecture |
+| [GA9_ARCH_BLUEPRINT.md](../02-generations/GA9_ARCH_BLUEPRINT.md) | Gen3 Learning architecture |
+| [GA8_ARCH_BLUEPRINT.md](../02-generations/GA8_ARCH_BLUEPRINT.md) | Gen2 Fabric architecture |
 
 ---
 

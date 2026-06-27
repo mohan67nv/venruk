@@ -1,6 +1,6 @@
 # Venruk Architecture Diagrams — Versioned Sprint History
 
-Each folder is an **architectural upgrade** over the previous version. Use alongside [BUILD_STATUS_GAP_MATRIX.md](../architecture/BUILD_STATUS_GAP_MATRIX.md) — update both after every implementation sprint.
+Each folder is an **architectural upgrade** over the previous version. Use alongside [BUILD_STATUS_GAP_MATRIX.md](../architecture/00-platform/BUILD_STATUS_GAP_MATRIX.md) — update both after every implementation sprint.
 
 ## Version folders
 
