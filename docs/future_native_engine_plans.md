@@ -169,6 +169,8 @@ Beta regex proved the corpus hook; next step is proper parsers, not unbounded `C
 
 | Document | Purpose |
 |----------|---------|
+| [architecture/04-product/FACE_OF_VENRUK_INDEX.md](architecture/04-product/FACE_OF_VENRUK_INDEX.md) | Face / Workspace doc lookup |
+| [architecture/04-product/FACE_FREEZE_v3_ARB_REPORT.md](architecture/04-product/FACE_FREEZE_v3_ARB_REPORT.md) | Face architecture freeze ARB (8.4/10) |
 | `docs/rules/rule-catalogue.md` | CC-* rule inventory |
 | `docs/enterprise/GATE_A1_SCANNER_REPORT.md` | Wave A scanner gate evidence |
 | `tests/benchmark/scanner/manifest.json` | OWASP recall corpus v4 |
