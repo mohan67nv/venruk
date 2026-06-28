@@ -30,6 +30,6 @@ pytest tests/unit/ecosystem/test_marketplace_revocation_p6_13.py \
 
 Internal procurement demo scenarios verified for Business + Enterprise tiers; marketplace revocation drill green; full test suite ≥ 2400 tests.
 
-## Next: P6-14
+## Next: P6-15
 
-Governance evidence pack — procurement RFP scorecard, privacy/audit/security officer packs.
+Observation buffer + scale tuning — SOC2 gap remediation, worker autoscaling, ModelRouter cost caps.

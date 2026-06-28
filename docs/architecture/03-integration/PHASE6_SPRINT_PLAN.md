@@ -345,7 +345,7 @@ flowchart TB
 
 ---
 
-### Sprint P6-14 (Weeks 27–28) — Governance evidence pack
+### Sprint P6-14 (Weeks 27–28) — Governance evidence pack ✅
 
 | Work | Epic | Deliverables |
 |---|---|---|
@@ -356,6 +356,7 @@ flowchart TB
 | 2031 privacy + memory sign-off | P6-E9 | Memory anonymisation + conversation grounding review |
 
 **Dependencies:** Must-pause items (SOC2, F500 refs) — **cannot fake in code**  
+**Evidence:** [phase6/P6-14_EVIDENCE.md](phase6/P6-14_EVIDENCE.md)  
 **Exit (P6-E9):** FINAL_VENRUK_2031 success criteria verified in production config
 
 ---

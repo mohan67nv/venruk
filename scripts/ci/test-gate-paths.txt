@@ -125,6 +125,12 @@ tests/performance/test_connector_soak_p6_13.py
 tests/unit/platform/test_characterization_suite_p6_13.py
 tests/integration/phase6/test_p6_13_scenarios.py
 tests/architecture/test_2031_persona_matrix_staging_p6_13.py
+tests/unit/platform/test_rfp_scorecard_p6_14.py
+tests/unit/compliance/test_privacy_officer_pack_p6_14.py
+tests/unit/compliance/test_audit_officer_pack_p6_14.py
+tests/unit/compliance/test_security_officer_pack_p6_14.py
+tests/unit/compliance/test_2031_privacy_memory_signoff_p6_14.py
+tests/unit/platform/test_governance_packs_p6_14.py
 tests/unit/workflow/test_publish_rate_limit.py
 tests/unit/platform/test_snapshot_integrity_green.py
 tests/unit/platform/test_face_cache_telemetry_green.py
