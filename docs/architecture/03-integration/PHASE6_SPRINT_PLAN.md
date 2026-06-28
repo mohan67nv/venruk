@@ -361,7 +361,7 @@ flowchart TB
 
 ---
 
-### Sprint P6-15 (Weeks 29–30) — Observation buffer + scale tuning
+### Sprint P6-15 (Weeks 29–30) — Observation buffer + scale tuning ✅
 
 | Work | Epic | Deliverables |
 |---|---|---|
@@ -371,6 +371,7 @@ flowchart TB
 | ModelRouter cost caps per tenant | P6-E9 | Enterprise AI budget enforcement |
 
 **Dependencies:** P6-14 governance packs submitted  
+**Evidence:** [phase6/P6-15_EVIDENCE.md](phase6/P6-15_EVIDENCE.md)  
 **Note:** Sign-off may wait on auditor calendar — engineering continues.
 
 ---

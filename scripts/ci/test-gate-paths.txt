@@ -131,6 +131,10 @@ tests/unit/compliance/test_audit_officer_pack_p6_14.py
 tests/unit/compliance/test_security_officer_pack_p6_14.py
 tests/unit/compliance/test_2031_privacy_memory_signoff_p6_14.py
 tests/unit/platform/test_governance_packs_p6_14.py
+tests/unit/compliance/test_soc2_gap_remediation_p6_15.py
+tests/unit/platform/test_scale_tuning_p6_15.py
+tests/unit/platform/test_worker_autoscaling_p6_15.py
+tests/unit/ai/test_model_router_budget_p6_15.py
 tests/unit/workflow/test_publish_rate_limit.py
 tests/unit/platform/test_snapshot_integrity_green.py
 tests/unit/platform/test_face_cache_telemetry_green.py
