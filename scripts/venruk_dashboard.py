@@ -1151,6 +1151,11 @@ class _AsciiBox:
 
 
 
+def _col_label_w(col_w: int) -> int:
+    """Label width tuned for split-column panels."""
+    return min(18, max(10, col_w // 3))
+
+
 def _kv_row(
     label: str,
     value: str,
@@ -1219,11 +1224,11 @@ def _render_burndown_compact(box: _AsciiBox, current: int, *, color: bool = Fals
     lines = [box.top("Burn-down Progress")]
     lines.append(box.row(f"Current lint debt: {current}"))
 
-    next_name, next_target, gap = "Wave C", 0, current
+    next_name, _next_target, gap = "Wave C", 0, current
     for name, target in BURN_MILESTONES:
         g = max(0, current - target)
         if g > 0:
-            next_name, next_target, gap = name, target, g
+            next_name, _next_target, gap = name, target, g
             break
 
     bar_w = max(16, box.width - 32)
@@ -1254,15 +1259,21 @@ def _render_burndown_compact(box: _AsciiBox, current: int, *, color: bool = Fals
 def _scanner_panel_rows(s: Snapshot, *, width: int, color: bool = False) -> list[str]:
     recall_ok = s.benchmark.recall_pct >= s.benchmark.min_recall_pct
     gate = "PASS" if recall_ok else "FAIL"
+    label_w = _col_label_w(width)
+    if width < 44:
+        rules = f"{s.benchmark.native_rule_count}r @ {s.benchmark.recall_pct:.0f}%"
+    else:
+        rules = f"{s.benchmark.native_rule_count} rules, recall {s.benchmark.recall_pct:.0f}%"
     rows = [
         _kv_row(
             "Native rules",
-            f"{s.benchmark.native_rule_count} rules, recall {s.benchmark.recall_pct:.0f}%",
+            rules,
             width,
+            label_w=label_w,
             color=_TermColor.GREEN if recall_ok else _TermColor.YELLOW,
             enabled=color,
         ),
-        _kv_row("Recall gate", gate, width, color=_pass_fail_color(gate), enabled=color),
+        _kv_row("Recall gate", gate, width, label_w=label_w, color=_pass_fail_color(gate), enabled=color),
     ]
     for r in s.runners:
         st = "installed" if r.installed else "missing"
@@ -1271,6 +1282,7 @@ def _scanner_panel_rows(s: Snapshot, *, width: int, color: bool = False) -> list
                 r.name,
                 st,
                 width,
+                label_w=label_w,
                 color=_TermColor.GREEN if r.installed else _TermColor.YELLOW,
                 enabled=color,
             )
@@ -1279,20 +1291,22 @@ def _scanner_panel_rows(s: Snapshot, *, width: int, color: bool = False) -> list
 
 
 def _benchmark_panel_rows(s: Snapshot, *, width: int, color: bool = False) -> list[str]:
+    label_w = _col_label_w(width)
     taint = f"{s.taint.covered_paths}/{s.taint.reachable_paths} ({s.taint.coverage_pct:.0f}%)"
     pairs: list[tuple[str, str, str]] = [
         ("OWASP recall", f"{s.benchmark.recall_pct:.0f}%", _TermColor.GREEN if s.benchmark.recall_pct >= s.benchmark.min_recall_pct else _TermColor.RED),
         ("Precision", f"{s.benchmark.precision_pct:.0f}%", _TermColor.GREEN),
-        ("Taint coverage", taint, _TermColor.GREEN if s.taint.coverage_pct >= 80 else _TermColor.YELLOW),
+        ("Taint cov.", taint if width >= 44 else f"{s.taint.coverage_pct:.0f}%", _TermColor.GREEN if s.taint.coverage_pct >= 80 else _TermColor.YELLOW),
         ("Java corpus", "PASS" if s.benchmark.java_corpus else "FAIL", _pass_fail_color("PASS" if s.benchmark.java_corpus else "FAIL")),
         ("Go corpus", "PASS" if s.benchmark.go_corpus else "FAIL", _pass_fail_color("PASS" if s.benchmark.go_corpus else "FAIL")),
         ("Manifest", f"v{s.benchmark.manifest_version} ({s.benchmark.sample_count})", _TermColor.DIM),
     ]
-    return [_kv_row(k, v, width, color=c, enabled=color) for k, v, c in pairs]
+    return [_kv_row(k, v, width, label_w=label_w, color=c, enabled=color) for k, v, c in pairs]
 
 
 def _ci_panel_rows(s: Snapshot, *, width: int, color: bool = False) -> list[str]:
     ran = s.gates.executed
+    label_w = _col_label_w(width)
     rows: list[str] = []
     for label, ok in [
         ("lint-gate", s.gates.lint_gate),
@@ -1302,10 +1316,10 @@ def _ci_panel_rows(s: Snapshot, *, width: int, color: bool = False) -> list[str]
         ("benchmark", s.gates.benchmark),
     ]:
         gl = _gate_label(ok, ran)
-        rows.append(_kv_row(label, gl, width, color=_pass_fail_color(gl), enabled=color))
+        rows.append(_kv_row(label, gl, width, label_w=label_w, color=_pass_fail_color(gl), enabled=color))
     mk = "PASS" if s.ci_pass else ("FAIL" if ran else "skip")
-    rows.append(_kv_row("make check", mk, width, color=_pass_fail_color(mk), enabled=color))
-    rows.append(_kv_row("check-full", "Pending (Wave B)", width, color=_TermColor.YELLOW, enabled=color))
+    rows.append(_kv_row("make check", mk, width, label_w=label_w, color=_pass_fail_color(mk), enabled=color))
+    rows.append(_kv_row("check-full", "Pending (Wave B)", width, label_w=label_w, color=_TermColor.YELLOW, enabled=color))
     return rows
 
 
@@ -1327,16 +1341,19 @@ def _workspace_panel_rows(s: Snapshot, *, width: int, color: bool = False) -> li
     autofix_c = _TermColor.GREEN if s.lint.auto_fixable else _TermColor.DIM
     action = s.decisions[0].command if s.decisions and s.decisions[0].command else "Review queue"
     health = f"{s.risk_score}/100 {_health_stars(s.risk_score)}"
+    label_w = _col_label_w(width)
+    if width < 44:
+        top = _truncate_disp(top, max(8, width - label_w - 2))
     return [
-        _kv_row("Health", health, width, color=_risk_color(s.risk_score), enabled=color),
-        _kv_row("Eng. trend", eng, width, color=eng_c, enabled=color),
-        _kv_row("Risk delta", f"+{d.introduced}/-{d.fixed}", width, color=_TermColor.DIM, enabled=color),
-        _kv_row("Risk trend", risk, width, color=risk_c, enabled=color),
-        _kv_row("Architecture", arch, width, color=arch_c, enabled=color),
-        _kv_row("Top priority", top, width, color=_TermColor.YELLOW if s.decisions else _TermColor.DIM, enabled=color),
-        _kv_row("Fix ETA", eta, width, color=_TermColor.DIM, enabled=color),
-        _kv_row("Auto-fix", autofix, width, color=autofix_c, enabled=color),
-        _kv_row("Action", action, width, color=_TermColor.CYAN, enabled=color),
+        _kv_row("Health", health, width, label_w=label_w, color=_risk_color(s.risk_score), enabled=color),
+        _kv_row("Eng. trend", eng, width, label_w=label_w, color=eng_c, enabled=color),
+        _kv_row("Risk delta", f"+{d.introduced}/-{d.fixed}", width, label_w=label_w, color=_TermColor.DIM, enabled=color),
+        _kv_row("Risk trend", risk, width, label_w=label_w, color=risk_c, enabled=color),
+        _kv_row("Architecture", arch, width, label_w=label_w, color=arch_c, enabled=color),
+        _kv_row("Priority" if width < 44 else "Top priority", top, width, label_w=label_w, color=_TermColor.YELLOW if s.decisions else _TermColor.DIM, enabled=color),
+        _kv_row("Fix ETA", eta, width, label_w=label_w, color=_TermColor.DIM, enabled=color),
+        _kv_row("Auto-fix", autofix, width, label_w=label_w, color=autofix_c, enabled=color),
+        _kv_row("Action", action, width, label_w=label_w, color=_TermColor.CYAN, enabled=color),
     ]
 
 
@@ -1438,9 +1455,9 @@ def render_ascii(s: Snapshot, *, width: int | None = None, hyperlinks: bool = Fa
     limit = 10 if s.density == Density.forensic else 8
     cats = list(s.lint.top_categories[:limit])
     mid = (len(cats) + 1) // 2
-    lw, _rw = box.split_cols()
+    lw, rw = box.split_cols()
     debt_left = _debt_rows(tuple(cats[:mid]), prev_cats, col_w=lw, color=color)
-    debt_right = _debt_rows(tuple(cats[mid:]), prev_cats, col_w=lw, color=color) if cats[mid:] else [""]
+    debt_right = _debt_rows(tuple(cats[mid:]), prev_cats, col_w=rw, color=color) if cats[mid:] else [""]
 
     out.extend(
         box.split(
@@ -1453,13 +1470,26 @@ def render_ascii(s: Snapshot, *, width: int | None = None, hyperlinks: bool = Fa
     )
     out.append("")
 
-    out.extend(box.panel_rows("Scanner Health", _scanner_panel_rows(s, width=box.width, color=color)))
+    out.extend(
+        box.split(
+            "Scanner and Benchmark",
+            "Scanner health",
+            _scanner_panel_rows(s, width=lw, color=color),
+            "Benchmark quality",
+            _benchmark_panel_rows(s, width=rw, color=color),
+        )
+    )
     out.append("")
-    out.extend(box.panel_rows("Benchmark Quality", _benchmark_panel_rows(s, width=box.width, color=color)))
-    out.append("")
-    out.extend(box.panel_rows("CI Status", _ci_panel_rows(s, width=box.width, color=color)))
-    out.append("")
-    out.extend(box.panel_rows("Engineering Workspace", _workspace_panel_rows(s, width=box.width, color=color)))
+
+    out.extend(
+        box.split(
+            "CI and Workspace",
+            "CI status",
+            _ci_panel_rows(s, width=lw, color=color),
+            "Engineering workspace",
+            _workspace_panel_rows(s, width=rw, color=color),
+        )
+    )
     out.append("")
 
     out.extend(_render_burndown_compact(box, s.lint.total, color=color))
