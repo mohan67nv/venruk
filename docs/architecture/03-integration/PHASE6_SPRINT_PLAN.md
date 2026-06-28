@@ -328,7 +328,7 @@ flowchart TB
 
 ---
 
-### Sprint P6-13 (Weeks 25–26) — Integration hardening
+### Sprint P6-13 (Weeks 25–26) — Integration hardening ✅
 
 | Work | Epic | Deliverables |
 |---|---|---|
@@ -340,6 +340,7 @@ flowchart TB
 | Persona matrix re-run (5 personas × all tiers) | P6-E9 | `test_2031_persona_matrix_green.py` on staging |
 
 **Dependencies:** P6-8, P6-11  
+**Evidence:** [phase6/P6-13_EVIDENCE.md](phase6/P6-13_EVIDENCE.md)  
 **Exit:** Internal procurement demo passes 2031 scenarios (Business + Enterprise tiers)
 
 ---

@@ -45,7 +45,8 @@
 | P6-10 | ✅ GTM trust engineering | SLA monitor, IR runbook, JWKS, patch SSE, compose metrics |
 | P6-11 | ✅ Security cycle 2 | Pen test #2, bug bounty, threat/watch SLO soak |
 | P6-12 | ✅ FedRAMP path + enterprise ops | pgvector memory, fleet privacy, on-prem parity |
-| P6-13 … P6-18 | 🔜 Next | Integration hardening, procurement |
+| P6-13 | ✅ Integration hardening | Revocation, connector soak, procurement demo |
+| P6-14 … P6-18 | 🔜 Next | Governance evidence, procurement sign-off |
 
 **2031 Adaptive Experience:** Architecture RC complete (Y31–Y38). Production GA via P6-E9 (sprints P6-10–P6-14).
 

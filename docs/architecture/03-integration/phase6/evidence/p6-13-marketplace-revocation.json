@@ -1,0 +1,7 @@
+{
+  "sprint": "P6-13",
+  "revocation_api": true,
+  "auto_disable_on_revoke": true,
+  "enable_blocked_when_revoked": true,
+  "status": "passed"
+}

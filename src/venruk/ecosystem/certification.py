@@ -6,6 +6,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from venruk.ecosystem.manifest import ConnectorManifest, validate_manifest
+from venruk.ecosystem.revocation import RevocationStore
 from venruk.ecosystem.signing import verify_manifest_signature
 
 
@@ -30,7 +31,7 @@ class CertificationResult:
 class ConnectorCertificationPipeline:
     """Certify marketplace connectors (Backstage, Jira, PagerDuty, Slack)."""
 
-    REQUIRED_CHECKS = ("manifest_valid", "signature_valid", "integration_smoke")
+    REQUIRED_CHECKS = ("manifest_valid", "signature_valid", "integration_smoke", "not_revoked")
 
     def certify(
         self,
@@ -38,6 +39,7 @@ class ConnectorCertificationPipeline:
         *,
         public_key: Any,
         smoke_ok: bool = True,
+        revocation_store: RevocationStore | None = None,
     ) -> CertificationResult:
         checks: list[str] = []
         failed: list[str] = []
@@ -57,6 +59,11 @@ class ConnectorCertificationPipeline:
         else:
             failed.append("integration_smoke")
 
+        if revocation_store is not None and revocation_store.is_revoked(manifest.plugin_id):
+            failed.append("not_revoked")
+        else:
+            checks.append("not_revoked")
+
         passed = not failed
         certified_at = datetime.now(UTC).isoformat() if passed else ""
         return CertificationResult(
@@ -73,6 +80,7 @@ class ConnectorCertificationPipeline:
         *,
         public_key: Any,
         smoke_results: dict[str, bool] | None = None,
+        revocation_store: RevocationStore | None = None,
     ) -> tuple[CertificationResult, ...]:
         smoke = smoke_results or {}
         return tuple(
@@ -80,6 +88,7 @@ class ConnectorCertificationPipeline:
                 manifest,
                 public_key=public_key,
                 smoke_ok=smoke.get(manifest.plugin_id, True),
+                revocation_store=revocation_store,
             )
             for manifest in manifests
         )

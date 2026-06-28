@@ -32,6 +32,6 @@ pytest tests/unit/compliance/test_fedramp_path_p6_12.py \
 - Fleet learning privacy auditor green with cohort size gate
 - Privacy officer review scheduled in `FLEET_LEARNING_PRIVACY_AUDIT.md`
 
-## Next: P6-13
+## Next: P6-14
 
-Integration hardening — connector soak, marketplace revocation, full-stack characterization.
+Governance evidence pack — procurement RFP scorecard, privacy/audit/security officer packs.
