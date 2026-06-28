@@ -48,8 +48,16 @@ def test_workspace_aggregates_pipeline(small_repo) -> None:
     assert ws.repository_summary.repo_id
     assert ws.review is not None
     assert ws.content_hash
-    assert ws.platform_version.platform_api_version == "workspace/1.0"
-    assert len(ws.dashboards) >= 6
+    assert ws.platform_version.platform_api_version == "workspace/2.0"
+    assert ws.snapshot_id
+
+
+def test_all_view_kinds_render(small_repo) -> None:
+    ws = create_workspace(small_repo, persist=False, notify_runtime=False)
+    for kind in DashboardKind:
+        dash = render_dashboard_view(ws, kind)
+        assert dash["kind"] == kind.value
+        assert dash["widgets"]
 
 
 def test_workspace_assemble_from_orchestrator(small_repo) -> None:
@@ -62,7 +70,7 @@ def test_workspace_assemble_from_orchestrator(small_repo) -> None:
         assert ws.review is not None
 
 
-def test_dashboards_from_workspace_only(small_repo) -> None:
+def test_dashboards_from_projections_only(small_repo) -> None:
     ws = create_workspace(small_repo, persist=False, notify_runtime=False)
     for kind in DashboardKind:
         dash = render_dashboard_view(ws, kind)
@@ -75,7 +83,7 @@ def test_ide_uses_review_renderer(small_repo) -> None:
     for client in (IDEClient.VSCODE, IDEClient.CURSOR, IDEClient.JETBRAINS):
         out = render_ide_view(ws, client)
         assert isinstance(out, dict)
-        assert out["workspace_id"] == ws.workspace_id
+        assert out.get("snapshot_id") or out.get("schema_version")
     cli = render_ide_view(ws, IDEClient.CLI)
     assert isinstance(cli, str)
 

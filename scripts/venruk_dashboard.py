@@ -2015,6 +2015,11 @@ def main() -> None:
     )
     parser.add_argument("--skip-gates", action="store_true", help="Skip running CI gates (faster)")
     parser.add_argument("--no-print", action="store_true", help="Write files but do not print to stdout")
+    parser.add_argument(
+        "--face",
+        action="store_true",
+        help="Export Face ScanReport + persona views (ScanReport v1 contract)",
+    )
     args = parser.parse_args()
 
     snapshot = build_snapshot(
@@ -2038,6 +2043,27 @@ def main() -> None:
 
     if not args.no_print and args.format in ("all", "terminal"):
         render_terminal(snapshot)
+
+    if args.face:
+        _write_face_exports(ROOT)
+
+
+def _write_face_exports(root: Path) -> None:
+    """Export ScanReport + persona View DTOs alongside dogfood dashboard."""
+    from venruk.app.face_service import FaceService
+    from venruk.projections.personas import PersonaKind
+
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    svc = FaceService()
+    bundle = svc.build(root, persist=True, persona=PersonaKind.REPO)
+    report_path = OUT_DIR / "face_scan_report.json"
+    report_path.write_text(json.dumps(bundle.report.to_dict(), indent=2), encoding="utf-8")
+    pr_view = svc.render_persona(bundle.workspace, PersonaKind.PR, intelligence=bundle.intelligence)
+    (OUT_DIR / "face_pr_view.json").write_text(json.dumps(pr_view, indent=2), encoding="utf-8")
+    if bundle.diff:
+        (OUT_DIR / "face_diff.json").write_text(json.dumps(bundle.diff.to_dict(), indent=2), encoding="utf-8")
+    print(f"Wrote Face exports: {report_path}", file=sys.stderr)
+
 
 if __name__ == "__main__":
     main()

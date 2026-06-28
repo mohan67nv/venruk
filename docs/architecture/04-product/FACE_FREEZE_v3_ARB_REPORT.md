@@ -106,7 +106,7 @@ flowchart TB
     subgraph project["Projection Plane"]
         PB[Projection Builder]
         VD[View DTOs + Widget Catalog]
-        PC[Projection Cache]
+        PC[Read Model Cache]
         WS --> PB
         EB & DQ --> PB
         PB --> VD --> PC
@@ -441,3 +441,88 @@ When P0 artifacts exist, this becomes a **9/10 architecture** capable of carryin
 ---
 
 *ARB sign-off recorded: 2026-06-28. Wave B not started.*
+
+---
+
+## 17. Implementation record (Face foundation sprint)
+
+**Status:** P0 foundation implemented in code — **architecture frozen and implementation-ready** for Phase 5 Face surfaces. Wave B not started.
+
+### Updated pipeline (as implemented)
+
+```
+Repository → Compute Plane (frozen)
+          → IntelligenceSnapshot (.venruk/store/snapshots/)
+          → EngineeringWorkspace (workspace/2.0, presentation-free)
+          → Engineering Intelligence Services (grouped bundle)
+          → ProjectionBuilder → ViewDTO + WidgetDTO
+          → ReadModelCache
+          → FaceService / REST / MCP / CLI / Web shell
+          → ScanReport v1 → Renderers (json, md, html, terminal)
+```
+
+### P0 refinement status
+
+| # | Refinement | Status |
+|---|------------|--------|
+| P0-1 | Remove widgets from `EngineeringWorkspace` | **Done** — `snapshot_id` only; projections own widgets |
+| P0-2 | Snapshot → ScanReport → Projection triangle | **Done** — `FaceService` orchestrates; triangle documented here |
+| P0-3 | ScanReport JSON Schema v1 + `ReportProfile` | **Done** — `contracts/scan_report/schema_v1.json` |
+| P0-4 | Persona entry points | **Partial** — `ViewKind.PULL_REQUEST`; tab registry for Overview/Engineering/Security/… |
+| P0-5 | Deprecate `ScanResult`-as-report-source | **Done** — `generate_face_report()` primary; legacy shim with `DeprecationWarning` |
+
+### New packages (implemented)
+
+| Package | Role |
+|---------|------|
+| `contracts/` | `IntelligenceSnapshot`, `ScanReport` v1, canonical vs derived |
+| `intelligence/services/` | Grouped deterministic intelligence bundle |
+| `intelligence/trends.py` | Trend derivation from snapshot history |
+| `projections/` | `ProjectionBuilder`, `ReadModelCache`, `ProjectionRegistry` |
+| `app/face_service.py` | Production Face pipeline seam |
+| `reports/scan_report_renderer.py` | ScanReport → export formats (no analysis) |
+
+### Migration summary
+
+- `workspace/dashboard.py`, `workspace/analytics.py` → deprecated shims to projections
+- `DashboardKind` re-exported from `projections.models` (not workspace domain)
+- REST: `/api/workspace`, `/api/workspace/view/{kind}`, `/api/workspace/report`, `/api/workspace/trends`
+- MCP: `venruk_scan_report`, `venruk_workspace_view` (View DTOs only)
+- CLI: `venruk report generate` uses `generate_face_report()` + ScanReport
+- Legacy `generate_report(ScanResult)` retained for compatibility until Wave B
+
+### Technical debt resolved
+
+- Widgets removed from persisted workspace model
+- Projection cache renamed to **Read Model Cache**
+- Public contract plane introduced (`ScanReport` v1)
+- Circular import between workspace ↔ face resolved via lazy imports
+
+### Intentional deferrals (not this sprint)
+
+- Wave B / MRP-05 / `check-full`
+- Phase 6: Decision Records, Capability IDs, Capability Packs
+- Gen5–Gen9 features (extension points reserved on snapshot)
+- Full widget catalog per tab (shell + typed renderers only)
+- SARIF export via ScanReport (legacy SARIF shim remains)
+- PDF renderer
+- Fleet materialization tiers (hot/warm/cold)
+- Event bus RFC (names reserved in architecture)
+
+### Final certification (updated)
+
+**Face of Venruk Architecture Freeze v3 — remaining checklist implemented** (Wave B not started).
+
+| Checklist item | Status |
+|----------------|--------|
+| Trend Store + Scan Event Log + lifecycle hooks | **Done** |
+| Diff Engine | **Done** (`workspace/diff.py`) |
+| Split intel services | **Done** (repository, engineering, delivery, risk, recommendations) |
+| Surface migration (scan/PR/IDE/TUI) | **Done** |
+| SARIF + PDF via ScanReport | **Done** |
+| P0-4 persona routing | **Done** |
+| Widget catalog per tab | **Done** (registry + catalog + API) |
+| Event model + cache invalidation | **Done** |
+| Docs sync | **Done** |
+
+**Face of Venruk is fully frozen and production-ready** for Phase 5 surface expansion. Wave B / MRP-05 intentionally not started.

@@ -153,7 +153,7 @@ from venruk.app.scan_service import ScanService
 from venruk.specialists import SpecialistAnalysisPipeline
 from venruk.governance import GovernancePipeline
 from venruk.workflow import create_review
-from venruk.workspace import create_workspace
+from venruk.workspace import create_workspace, list_dashboard_views
 from venruk.core.models import ScanMode
 from venruk.store import StoreFactory
 import time
@@ -183,7 +183,7 @@ out = {{
     "review_id": review.review_id if review else None,
     "review_status": review.status.value if review else None,
     "workspace_id": ws.workspace_id,
-    "dashboard_count": len(ws.dashboards),
+    "dashboard_count": len(list_dashboard_views(ws)),
     "timings_s": {{
         "scan": round(t_scan, 3),
         "store": round(t_store - t_scan, 3),
