@@ -55,7 +55,15 @@ class ScannerStage:
     def run(self, context: PipelineContext) -> PipelineContext:
         self._ensure_plugins_loaded(context)
 
+        if context.oss_runners:
+            from venruk.scanners.external.runners import run_oss_runners
+
+            runner_msgs = run_oss_runners(context.oss_runners, context.root_path)
+            context.errors.extend(runner_msgs)
+
         scanner_names = self._resolve_modules(context)
+        if context.oss_runners and "external" not in scanner_names:
+            scanner_names = list(scanner_names) + ["external"]
         context.scanner_names = scanner_names
 
         scan_context = ScanContext(
@@ -72,9 +80,8 @@ class ScannerStage:
 
         if self._config.scan.cache_enabled:
             from venruk.core.cache import CacheManager
-            CacheManager(context.root_path).save(
-                context.original_source_files, all_findings
-            )
+
+            CacheManager(context.root_path).save(context.original_source_files, all_findings)
 
         context.scanner_findings = all_findings
         return context
@@ -124,9 +131,7 @@ class ScannerStage:
 
         if workers <= 1 or len(scanner_names) <= 1:
             for name in scanner_names:
-                all_findings.extend(
-                    self._run_single_scanner(name, scan_context, pipeline_context)
-                )
+                all_findings.extend(self._run_single_scanner(name, scan_context, pipeline_context))
         else:
             with ThreadPoolExecutor(max_workers=workers) as executor:
                 futures = {

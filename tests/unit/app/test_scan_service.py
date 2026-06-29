@@ -38,7 +38,7 @@ from venruk.core.models import (
     Severity,
 )
 from venruk.core.orchestrator import Orchestrator
-from venruk.plugins.registry import PluginRegistry, reset_registry
+from venruk.plugins.registry import reset_registry
 
 
 @pytest.fixture(autouse=True)

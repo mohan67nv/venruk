@@ -1,0 +1,51 @@
+%% Venruk — Platform builds data · Face shapes experience · Surfaces deliver
+%% Horizontal map: LEFT platform · CENTER face · RIGHT surfaces
+%%{init: {'flowchart': {'curve': 'linear', 'padding': 30, 'nodeSpacing': 60, 'rankSpacing': 50, 'useMaxWidth': false, 'htmlLabels': true}}}%%
+flowchart LR
+
+    subgraph PLATFORM["PLATFORM frozen"]
+        direction TB
+        PL1["Compute<br/>Scanners · Correlation · Governance"]
+        PL2["Persist<br/>Store · Snapshot"]
+        PL3["Generations<br/>Gen1 → Gen2 → Gen3 → Gen4"]
+        PL1 --> PL2 --> PL3
+    end
+
+    subgraph FACE["FACE product pipeline"]
+        direction TB
+        FC1["Workspace<br/>canonical context"]
+        FC2["Projection ⭐<br/>EngineeringProjection"]
+        FC3["Reasoning<br/>insights + decisions"]
+        FC4["Experience<br/>modes + widgets + VDS"]
+        FC1 --> FC2 --> FC3 --> FC4
+    end
+
+    subgraph SURFACES["SURFACES deliver"]
+        direction TB
+        SV1["Web<br/>Engineering Workspace"]
+        SV2["PR<br/>delta markdown"]
+        SV3["MCP<br/>agents"]
+        SV4["CLI<br/>reports"]
+    end
+
+    PL2 ==>|snapshot| FC1
+    PL3 -.->|intel feeds| FC3
+    FC4 ==>|ViewDTO ScanReport| SV1
+    FC4 ==> SV2
+    FC4 ==> SV3
+    FC4 ==> SV4
+    PL2 -.->|diff only| SV2
+
+    classDef plat fill:#dbeafe,stroke:#2563eb,stroke-width:2px
+    classDef handoff fill:#fed7aa,stroke:#ea580c,stroke-width:3px
+    classDef face fill:#bbf7d0,stroke:#16a34a,stroke-width:2px
+    classDef surf fill:#99f6e4,stroke:#0d9488,stroke-width:2px
+
+    class PL1,PL2,PL3 plat
+    class FC2 handoff
+    class FC1,FC3,FC4 face
+    class SV1,SV2,SV3,SV4 surf
+
+    style PLATFORM fill:#eff6ff,stroke:#2563eb,stroke-width:3px
+    style FACE fill:#f0fdf4,stroke:#16a34a,stroke-width:3px
+    style SURFACES fill:#f0fdfa,stroke:#0d9488,stroke-width:3px

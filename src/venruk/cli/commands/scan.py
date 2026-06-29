@@ -27,7 +27,7 @@ from venruk.fixes.engine import FixEngine
 from venruk.ai.providers import DeepSeekProvider, GLMProvider, LocalProvider
 from venruk.ai.reviewer import AIReviewer
 from venruk.ai.reviewer_arch import ArchitectureReviewer
-from venruk.reports.generator import generate_report, infer_format_from_path
+from venruk.reports.generator import generate_face_report, generate_report, infer_format_from_path
 from venruk.utils.logger import setup_logging
 
 
@@ -106,7 +106,7 @@ def _display_results(result, quiet: bool, path_resolved_str: str) -> None:
     print_summary(result)
 
 
-def _handle_output_generation(result, output_format, output_file, quiet: bool) -> None:
+def _handle_output_generation(path: Path, result, output_format, output_file, quiet: bool) -> None:
     if not (output_format or output_file):
         return
 
@@ -117,7 +117,23 @@ def _handle_output_generation(result, output_format, output_file, quiet: bool) -
     else:
         fmt = "json"
 
-    report_content = generate_report(result, format=fmt, output_path=output_file)
+    if fmt == "console":
+        return
+
+    try:
+        report_content = generate_face_report(
+            path.resolve(),
+            format=fmt if fmt != "md" else "markdown",
+            output_path=output_file,
+            persist=True,
+        )
+    except Exception:
+        report_content = generate_report(
+            result,
+            format=fmt if fmt != "md" else "markdown",
+            output_path=output_file,
+            project_root=path.resolve(),
+        )
 
     if output_file:
         if not quiet:
@@ -246,6 +262,11 @@ def scan(
     quiet: bool = typer.Option(False, "--quiet", "-q", help="Suppress all output except findings."),
     json_logs: bool = typer.Option(False, "--json-logs", help="Output logs as JSON (for CI/CD)."),
     no_store: bool = typer.Option(False, "--no-store", help="Do not persist scan to Intelligence Store."),
+    with_runners: str | None = typer.Option(
+        None,
+        "--with",
+        help="Compose OSS scanners before native scan: semgrep,trivy,gitleaks.",
+    ),
 ) -> None:
     """
     Scan your project for security issues, code quality problems, and more.
@@ -260,6 +281,7 @@ def scan(
         venruk scan --profile security  # Security-focused scan
         venruk scan --changed           # Only scan changed files
         venruk scan --all               # Run everything
+        venruk scan . --with semgrep,trivy,gitleaks  # Compose OSS scanners
     """
     setup_logging(verbose=verbose, json_output=json_logs)
 
@@ -290,6 +312,10 @@ def scan(
         if verify_secrets:
             service.config.secrets.verify_live = True
 
+        runner_list: list[str] | None = None
+        if with_runners:
+            runner_list = [r.strip() for r in with_runners.split(",") if r.strip()]
+
         result = service.scan(
             modules=modules,
             profile=profile,
@@ -297,6 +323,7 @@ def scan(
             changed_only=changed,
             ai_filter=ai_filter,
             persist=not no_store,
+            with_runners=runner_list,
         )
 
         _maybe_apply_auto_fixes(auto_fix, path, result)
@@ -304,7 +331,7 @@ def scan(
         _run_ai_arch_review(result, ai_arch, service.last_manifest)
 
         _display_results(result, quiet, str(path.resolve()))
-        _handle_output_generation(result, output_format, output_file, quiet)
+        _handle_output_generation(path, result, output_format, output_file, quiet)
 
         if block_critical and result.has_critical():
             raise GateFailure(

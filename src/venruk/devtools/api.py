@@ -4,15 +4,14 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from venruk.app.workspace_service import WorkspaceService
 from venruk.platform import (
     PlatformConfidence,
     PlatformLifecycle,
     PlatformProvenance,
     PlatformScope,
     PlatformVersion,
-    generate_id,
 )
-from venruk.workspace import create_workspace
 from venruk.workspace.models import EngineeringWorkspace
 
 
@@ -119,7 +118,7 @@ def _workspace(
         return workspace
     if project_root is None:
         raise ValueError("workspace or project_root required")
-    return create_workspace(project_root, persist=False, notify_runtime=False)
+    return WorkspaceService().build(project_root, persist=False, notify_runtime=False)
 
 
 def _find_finding(ws: EngineeringWorkspace, finding_id: str) -> Any | None:

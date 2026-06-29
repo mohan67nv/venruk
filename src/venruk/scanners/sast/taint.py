@@ -244,6 +244,87 @@ def _walk_body(stmts: list[ast.stmt], taint: TaintSet) -> None:
                 _walk_body(handler.body, taint)
 
 
+# ── Coverage metrics (MRP-04 / Wave B engineering) ───────────────────────
+
+@dataclass
+class TaintCoverageReport:
+    """Measurable taint analysis coverage for benchmark dashboards."""
+
+    sources_discovered: int = 0
+    sinks_discovered: int = 0
+    reachable_paths: int = 0
+    covered_paths: int = 0
+
+    @property
+    def coverage_pct(self) -> float:
+        if not self.reachable_paths:
+            return 0.0
+        return self.covered_paths / self.reachable_paths * 100.0
+
+
+def collect_taint_coverage(source: str, file_path: str) -> TaintCoverageReport:
+    """
+    Count taint sources, sinks, and covered flows without emitting findings.
+
+    Used by benchmark reporting and ``scripts/tech_debt_dashboard.py``.
+    """
+    report = TaintCoverageReport()
+    try:
+        tree = ast.parse(source, filename=file_path)
+    except SyntaxError:
+        return report
+
+    for func_node in ast.walk(tree):
+        if not isinstance(func_node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+
+        taint: TaintSet = set()
+        for arg in func_node.args.args:
+            taint.add(arg.arg)
+            report.sources_discovered += 1
+        for arg in func_node.args.posonlyargs:
+            taint.add(arg.arg)
+            report.sources_discovered += 1
+        for arg in func_node.args.kwonlyargs:
+            taint.add(arg.arg)
+            report.sources_discovered += 1
+        if func_node.args.vararg:
+            taint.add(func_node.args.vararg.arg)
+            report.sources_discovered += 1
+        if func_node.args.kwarg:
+            taint.add(func_node.args.kwarg.arg)
+            report.sources_discovered += 1
+
+        if not taint:
+            continue
+
+        _walk_body(func_node.body, taint)
+
+        for node in ast.walk(func_node):
+            if not isinstance(node, ast.Call):
+                continue
+            func = node.func
+            sink_name = None
+            if isinstance(func, ast.Name):
+                sink_name = func.id
+            elif isinstance(func, ast.Attribute):
+                sink_name = func.attr
+            if not sink_name or sink_name not in _SINK_MAP:
+                continue
+
+            report.sinks_discovered += 1
+            tainted_args = any(_expr_is_tainted(arg, taint) for arg in node.args)
+            tainted_kwargs = any(
+                kw.arg and kw.value and _expr_is_tainted(kw.value, taint)
+                for kw in node.keywords
+            )
+            if tainted_args or tainted_kwargs:
+                report.reachable_paths += 1
+                report.covered_paths += 1
+
+    return report
+
+
 # ── Main taint analysis entry point ────────────────────────────────────────
 
 def check_taint_flows(

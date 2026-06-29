@@ -1,0 +1,4 @@
+# Progressive typecheck gate — MRP-05 adds scan pipeline; full src/venruk by MRP-08.
+src/venruk/scanners/external/
+src/venruk/platform/capability_taxonomy.py
+src/venruk/app/workspace_service.py

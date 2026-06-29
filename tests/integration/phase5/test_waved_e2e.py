@@ -18,7 +18,7 @@ from venruk.platform.capability_inventory import inventory_as_dict
 from venruk.platform.decision_candidates import DecisionCandidateRegistry
 from venruk.sbom.license_policy import SBOMLicensePolicyEngine
 from venruk.sbom.models import SBOMComponent, SBOMDocument, SBOMMetadata
-from venruk.workspace import create_workspace
+from venruk.workspace import create_workspace, list_dashboard_views
 
 
 @pytest.fixture
@@ -32,7 +32,7 @@ def repo(tmp_path: Path) -> Path:
 
 def test_e2e_extended_dashboards(repo: Path) -> None:
     ws = create_workspace(repo, persist=False, notify_runtime=False)
-    kinds = {d.kind.value for d in ws.dashboards}
+    kinds = {d["kind"] for d in list_dashboard_views(ws)}
     assert "trends" in kinds
     assert "compliance" in kinds
     assert "policy" in kinds

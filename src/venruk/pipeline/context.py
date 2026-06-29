@@ -26,7 +26,7 @@ Field ownership per stage (each stage only writes fields it owns):
 Construction-time fields (set once by ScanService, treated as read-only
 by stages):
   root_path, config, registry, modules, profile, scan_mode, changed_only,
-  ai_filter
+  ai_filter, oss_runners
 
 Diagnostics (any stage can append):
   timings, errors
@@ -66,6 +66,7 @@ class PipelineContext:
     scan_mode: ScanMode = ScanMode.QUICK
     changed_only: bool = False
     ai_filter: bool = False
+    oss_runners: list[str] | None = None
 
     # ── Populated by DiscoveryStage ───────────────────────────────────────────
     manifest: ProjectManifest | None = None

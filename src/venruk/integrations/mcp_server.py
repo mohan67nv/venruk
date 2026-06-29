@@ -39,8 +39,38 @@ def mcp_tool_catalog() -> list[dict[str, Any]]:
             },
         },
         {
-            "name": "venruk_workspace_dashboard",
-            "description": "Render a dashboard view from EngineeringWorkspace",
+            "name": "venruk_persona",
+            "description": "Persona entry (pr/repo/fleet/audit) — ScanReport + View DTO",
+            "input_schema": {
+                "type": "object",
+                "properties": {
+                    "project_root": {"type": "string", "default": "."},
+                    "persona": {
+                        "type": "string",
+                        "enum": ["pr", "repo", "fleet", "audit"],
+                        "default": "repo",
+                    },
+                },
+            },
+        },
+        {
+            "name": "venruk_scan_report",
+            "description": "Export ScanReport v1 — public contract for all external surfaces",
+            "input_schema": {
+                "type": "object",
+                "properties": {
+                    "project_root": {"type": "string", "default": "."},
+                    "profile": {
+                        "type": "string",
+                        "enum": ["developer", "security", "executive", "compliance", "minimal"],
+                        "default": "developer",
+                    },
+                },
+            },
+        },
+        {
+            "name": "venruk_workspace_view",
+            "description": "Render derived View DTO from projection plane (never raw workspace widgets)",
             "input_schema": {
                 "type": "object",
                 "properties": {
@@ -57,6 +87,7 @@ def mcp_tool_catalog() -> list[dict[str, Any]]:
                             "trends",
                             "compliance",
                             "policy",
+                            "pull_request",
                         ],
                         "default": "engineering",
                     },
@@ -184,17 +215,47 @@ def invoke_tool(name: str, arguments: dict[str, Any] | None = None) -> dict[str,
         }
 
     if name == "venruk_workspace":
-        from venruk.workspace import create_workspace, export_workspace_json
+        from venruk.app.workspace_service import WorkspaceService
+        from venruk.workspace import export_workspace_json
 
-        ws = create_workspace(root, persist=False, notify_runtime=False)
+        ws = WorkspaceService().build(root, persist=False, notify_runtime=False)
         return export_workspace_json(ws)
 
-    if name == "venruk_workspace_dashboard":
-        from venruk.workspace import create_workspace, render_dashboard_view
+    if name == "venruk_persona":
+        from venruk.app.face_service import FaceService
+        from venruk.projections.personas import PersonaKind
 
-        ws = create_workspace(root, persist=False, notify_runtime=False)
+        persona = args.get("persona", "repo")
+        try:
+            PersonaKind(persona.lower())
+        except ValueError:
+            return {"error": f"Unknown persona: {persona}"}
+        bundle = FaceService().build(root, persist=False, persona=persona)
+        view = FaceService().render_persona(bundle.workspace, persona, intelligence=bundle.intelligence)
+        return {
+            "report": bundle.report.to_dict(),
+            "view": view,
+            "diff": bundle.diff.to_dict() if bundle.diff else None,
+        }
+
+    if name == "venruk_scan_report":
+        from venruk.app.face_service import FaceService
+        from venruk.contracts.scan_report.v1 import ReportProfile
+
+        profile = args.get("profile", "developer")
+        try:
+            prof = ReportProfile(profile)
+        except ValueError:
+            return {"error": f"Unknown profile: {profile}"}
+        bundle = FaceService().build(root, persist=False, report_profile=prof)
+        return bundle.report.to_dict()
+
+    if name == "venruk_workspace_view" or name == "venruk_workspace_dashboard":
+        from venruk.app.face_service import FaceService
+
+        bundle = FaceService().build(root, persist=False)
         kind = args.get("kind", "engineering")
-        return render_dashboard_view(ws, kind)
+        return FaceService().render_view(bundle.workspace, kind, intelligence=bundle.intelligence)
 
     if name == "venruk_search":
         from venruk.search import search_workspace

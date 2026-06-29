@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "updated": "2026-06-27",
+  "wave": "A",
+  "sprint": "MRP-01",
+  "fixtures": [
+    "docs/platform_qualification/fixtures/medium-python-app",
+    "docs/platform_qualification/fixtures/large-python-app"
+  ],
+  "tools": [
+    {
+      "id": "venruk",
+      "command": "venruk scan",
+      "version_target": "workspace",
+      "status": "ready"
+    },
+    {
+      "id": "semgrep",
+      "command": "semgrep scan",
+      "version_target": "1.95.0",
+      "status": "bootstrap"
+    },
+    {
+      "id": "sonarqube",
+      "command": "sonar-scanner",
+      "version_target": "6.2.1",
+      "status": "bootstrap"
+    },
+    {
+      "id": "codeql",
+      "command": "codeql database analyze",
+      "version_target": "2.19.0",
+      "status": "bootstrap"
+    },
+    {
+      "id": "trivy",
+      "command": "trivy fs",
+      "version_target": "0.58.0",
+      "status": "bootstrap"
+    },
+    {
+      "id": "snyk",
+      "command": "snyk code test",
+      "version_target": "1.1294.0",
+      "status": "bootstrap"
+    }
+  ]
+}
