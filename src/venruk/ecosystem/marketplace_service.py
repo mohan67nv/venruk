@@ -6,6 +6,7 @@ from typing import Any
 
 from venruk.ecosystem.manifest import ConnectorManifest
 from venruk.ecosystem.marketplace_installs import MarketplaceInstallStore
+from venruk.ecosystem.marketplace_v11 import enrich_connector_payload
 from venruk.ecosystem.registry import MarketplaceRegistry, default_connector_catalog
 from venruk.ecosystem.revocation import RevocationStore
 
@@ -34,7 +35,7 @@ class MarketplaceService:
             payload["enabled"] = manifest.plugin_id in enabled
             payload["installed"] = manifest.certified or manifest.plugin_id in enabled
             payload["revoked"] = self._revocations.is_revoked(manifest.plugin_id)
-            items.append(payload)
+            items.append(enrich_connector_payload(payload))
         return items
 
     def enable_connector(self, plugin_id: str) -> dict[str, Any]:
@@ -109,4 +110,4 @@ class MarketplaceService:
         payload = manifest.to_dict()
         payload["enabled"] = enabled
         payload["installed"] = True
-        return payload
+        return enrich_connector_payload(payload)

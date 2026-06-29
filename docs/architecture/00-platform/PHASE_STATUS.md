@@ -48,7 +48,8 @@
 | P6-13 | ✅ Integration hardening | Revocation, connector soak, procurement demo |
 | P6-14 | ✅ Governance evidence pack | RFP scorecard, officer packs, 2031 privacy sign-off |
 | P6-15 | ✅ Observation buffer + scale tuning | SOC2 gaps, HPA, ModelRouter cost caps |
-| P6-16 … P6-18 | 🔜 Next | Marketplace v1.1, procurement sign-off |
+| P6-16 | ✅ Marketplace v1.1 + outcome metrics | Slack/PagerDuty GA, Helm cells, VDS audit |
+| P6-17 … P6-18 | 🔜 Next | Phase 6 audit, procurement sign-off |
 
 **2031 Adaptive Experience:** Architecture RC complete (Y31–Y38). Production GA via P6-E9 (sprints P6-10–P6-14).
 

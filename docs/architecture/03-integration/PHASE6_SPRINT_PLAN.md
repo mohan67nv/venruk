@@ -376,7 +376,7 @@ flowchart TB
 
 ---
 
-### Sprint P6-16 (Weeks 31–32) — Marketplace v1.1 + outcome metrics
+### Sprint P6-16 (Weeks 31–32) — Marketplace v1.1 + outcome metrics ✅
 
 | Work | Epic | Deliverables |
 |---|---|---|
@@ -386,6 +386,7 @@ flowchart TB
 | Deployable cell Helm chart v1 | P6-E2 | Independent CLI/API/Dashboard/Worker replicas |
 
 **Dependencies:** P6-15  
+**Evidence:** [phase6/P6-16_EVIDENCE.md](phase6/P6-16_EVIDENCE.md)  
 **Exit:** Outcome benchmark widget live for ≥1 design partner
 
 ---

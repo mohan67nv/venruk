@@ -1,0 +1,28 @@
+{{- if .Values.cells.worker.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: venruk-worker
+  namespace: {{ .Values.global.namespace }}
+spec:
+  replicas: {{ .Values.cells.worker.replicas }}
+  selector:
+    matchLabels:
+      app: venruk-worker
+  template:
+    metadata:
+      labels:
+        app: venruk-worker
+        venruk.dev/cell: worker
+    spec:
+      containers:
+        - name: worker
+          image: "{{ .Values.global.image.repository }}:{{ .Values.global.image.tag }}"
+          imagePullPolicy: {{ .Values.global.image.pullPolicy }}
+          command: {{ toJson .Values.cells.worker.command }}
+          env:
+            - name: VENRUK_WORKER_MODE
+              value: {{ .Values.config.VENRUK_WORKER_MODE | quote }}
+            - name: VENRUK_QUEUE_BACKEND
+              value: {{ .Values.config.VENRUK_QUEUE_BACKEND | quote }}
+{{- end }}
