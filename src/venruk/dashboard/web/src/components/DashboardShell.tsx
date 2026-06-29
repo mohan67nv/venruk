@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import type { TabRegistration, ViewDTO } from "@/lib/types";
+import { isViewKind } from "@/lib/types";
 import WidgetRenderer from "@/components/widgets/WidgetRenderer";
 
 interface DashboardShellProps {
@@ -32,8 +33,14 @@ export default function DashboardShell({
       setLoading(false);
       return;
     }
+    if (!isViewKind(tab.view_kind)) {
+      setView(null);
+      setLoading(false);
+      return;
+    }
+    const viewKind = tab.view_kind;
     setLoading(true);
-    fetch(`/api/workspace/view/${tab.view_kind}`)
+    fetch(`/api/workspace/view/${viewKind}`)
       .then((res) => res.json())
       .then((data) => setView(data.view ?? null))
       .catch(() => setView(null))
