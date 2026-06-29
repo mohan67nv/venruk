@@ -182,10 +182,21 @@ def get_workspace(project_root: str | None = None) -> dict:
 @app.get("/api/workspace/view/{kind}")
 def get_workspace_view(kind: str, project_root: str | None = None, density: str = "standard") -> dict:
     """Derived View DTO — projection plane only."""
+    from venruk.projections.builder import Density
+
     root = _project_root(project_root)
     bundle = FaceService().build(root, persist=False)
     try:
-        view = FaceService().render_view(bundle.workspace, kind, intelligence=bundle.intelligence)
+        target_density = Density(density)
+    except ValueError:
+        return {"status": "error", "message": f"Unknown density: {density}"}
+    try:
+        view = FaceService().render_view(
+            bundle.workspace,
+            kind,
+            intelligence=bundle.intelligence,
+            density=target_density,
+        )
     except ValueError:
         return {"status": "error", "message": f"Unknown view kind: {kind}"}
     return {"status": "ok", "view": view}

@@ -14,7 +14,7 @@ export default function Header({ modeLabel, profile, density }: HeaderProps) {
   return (
     <header
       className="glass-header flex items-center justify-between"
-      style={{ padding: "1rem 2rem", position: "sticky", top: 0, zIndex: 10 }}
+      style={{ padding: "1rem 2rem" }}
     >
       <div>
         <h1 className="text-xl font-bold">{modeLabel}</h1>

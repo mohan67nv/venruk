@@ -1,0 +1,32 @@
+flowchart TB
+    subgraph today["Today — Face RC path"]
+        LOCAL["Local BFF · single tenant default"]
+        STATIC["StaticModeComposition all tiers"]
+    end
+
+    subgraph fnd["Foundation FND3 — planned"]
+        AUTH["Login · JWT · tenant_id"]
+        AUDIT["Audit trail every workspace access"]
+        RBAC["RBAC scopes"]
+    end
+
+    subgraph y31["2031 Y31 — planned"]
+        GATE["TierFeatureGate"]
+        BUS["Business / Enterprise → AdaptiveCompositionEngine"]
+        FREE["Community–Team → StaticModeComposition"]
+    end
+
+    subgraph surfaces["Surfaces after auth"]
+        WEB["Web dashboard"]
+        PR["PR markdown · DiffEngine"]
+        MCP["MCP tools · ReportProfile.mcp"]
+    end
+
+    LOCAL --> WEB
+    LOCAL --> PR
+    LOCAL --> MCP
+
+    AUTH -.-> WEB
+    GATE -.-> WEB
+    BUS -.-> GATE
+    FREE -.-> GATE

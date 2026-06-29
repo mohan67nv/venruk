@@ -1,0 +1,41 @@
+flowchart LR
+    subgraph sidebar["Sidebar — 9 static modes"]
+        E["Engineering"]
+        X["Executive"]
+        S["Security"]
+        P["Platform"]
+        F["Fleet"]
+        R["Repository"]
+        C["Compliance"]
+        T["Trends"]
+        B["Benchmarks"]
+    end
+
+    subgraph batches["Widget batches — agreement §7.3"]
+        BA["Batch A S5–S6<br/>18 widgets<br/>Engineering hero + Security core"]
+        BB["Batch B S7<br/>18 widgets<br/>Executive · Repository · Platform · Fleet"]
+        BC["Batch C S7<br/>15 widgets<br/>Quality · Delivery · Compliance · Workflow"]
+        BD["Batch D S8<br/>14 widgets<br/>AI · Explainability · Portfolio"]
+    end
+
+    subgraph status["Implementation status — 2026-06-29"]
+        LIVE["Full React + DTO"]
+        PART["Backend ViewDTO only<br/>structured fallback card"]
+    end
+
+    E --> BA
+    S --> BA
+    BA --> LIVE
+
+    X --> BB
+    P --> BB
+    F --> BB
+    R --> BB
+    BB --> PART
+
+    C --> BC
+    T --> BC
+    BC --> PART
+
+    B --> BD
+    BD --> PART
