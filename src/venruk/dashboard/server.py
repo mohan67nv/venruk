@@ -373,6 +373,70 @@ def dora_export(project_root: str | None = None, fmt: str = "json") -> dict:
     return {"status": "ok", "metrics": metrics.to_dict()}
 
 
+@app.get("/api/workspace/meta")
+def get_workspace_meta(project_root: str | None = None) -> dict:
+    """Topbar context — repo id, branch, health status, scan age, active PR."""
+    import subprocess
+    import time
+
+    root = _project_root(project_root)
+
+    # Git branch (best-effort)
+    branch = "main"
+    try:
+        result = subprocess.run(
+            ["git", "rev-parse", "--abbrev-ref", "HEAD"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            timeout=2,
+        )
+        if result.returncode == 0:
+            branch = result.stdout.strip() or "main"
+    except Exception:
+        pass
+
+    # Repo remote slug (best-effort)
+    repo_slug = root.name
+    try:
+        result = subprocess.run(
+            ["git", "remote", "get-url", "origin"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            timeout=2,
+        )
+        if result.returncode == 0:
+            url = result.stdout.strip()
+            # "git@github.com:owner/repo.git" or "https://github.com/owner/repo.git"
+            for prefix in ("git@github.com:", "https://github.com/"):
+                if url.startswith(prefix):
+                    repo_slug = url[len(prefix):].rstrip(".git")
+                    break
+    except Exception:
+        pass
+
+    # Load health from cached workspace (fast path — no re-scan)
+    health_status = "unknown"
+    last_scan_at: str | None = None
+    try:
+        ws = WorkspaceService().build(root, persist=False, notify_runtime=False)
+        health_status = ws.health.status
+        if ws.produced_at:
+            last_scan_at = ws.produced_at.isoformat()
+    except Exception:
+        pass
+
+    return {
+        "status": "ok",
+        "repo_slug": repo_slug,
+        "branch": branch,
+        "health_status": health_status,
+        "last_scan_at": last_scan_at,
+        "active_pr_url": None,  # Foundation scope: real PR detection via GitHub App
+    }
+
+
 @app.get("/api/platform/capabilities")
 def capability_inventory() -> dict:
     from venruk.platform.capability_inventory import inventory_as_dict

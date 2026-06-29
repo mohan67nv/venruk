@@ -140,13 +140,16 @@ def _engineering_brief_payload(projection: EngineeringProjection) -> dict[str, A
     eng = projection.intelligence.engineering
     brief = eng.get("engineering_brief", {})
     top_item = ctx.decision_items[0] if ctx.decision_items else {}
+    # Use severity-sorted top item
+    sorted_items = sorted(ctx.decision_items, key=_severity_rank)
+    top_item = sorted_items[0] if sorted_items else {}
     top_decision = projection.decisions[0] if projection.decisions else {}
     top_option = (top_decision.get("options") or [{}])[0] if top_decision else {}
 
     if ctx.critical_count:
         opening = (
             f"This morning, {projection.repo_id} has {ctx.critical_count} critical "
-            f"finding{'s' if ctx.critical_count != 1 else ''} that should land before anything else."
+            f"finding{'s' if ctx.critical_count != 1 else ''} that require immediate attention before release."
         )
         priority_reason = "Critical exposure can block release and widen blast radius if deferred."
     elif ctx.blocked_recommendations:
@@ -169,31 +172,50 @@ def _engineering_brief_payload(projection: EngineeringProjection) -> dict[str, A
         priority_reason = "No open findings; maintain readiness before the next change lands."
 
     why = (
-        f"That matters because risk is {ctx.risk_classification} and the repository grades "
+        f"That matters because risk is {ctx.risk_classification} and repository health is "
         f"{ctx.grade} ({ctx.overall_score:.0f}/100)."
     )
 
-    if top_option.get("title"):
-        next_action = f"Do this first: {top_option['title']}"
-    elif top_item.get("title"):
-        next_action = f"Do this first: {top_item['title']}"
+    # Build a compact next-action label: "Fix <title> — effort XS · confidence high"
+    top_title = top_item.get("title") or (top_option.get("title") if top_option else None) or ""
+    finding_id = top_item.get("finding_id") or ""
+    effort = str(top_item.get("effort_band") or "").upper() or "XS"
+    conf_raw = float(top_item.get("confidence") or 0.9)
+    confidence_label = "high" if conf_raw >= 0.85 else ("medium" if conf_raw >= 0.65 else "low")
+
+    if top_title:
+        next_action = f"Fix {top_title} — effort {effort} · confidence {confidence_label}"
     else:
         next_action = "Review the Decision Queue once new scan findings arrive."
 
-    owner_line = (
-        "Ownership and evidence for each item sit in the Decision Queue — "
-        "compare fix-now vs defer there."
-    )
     fix_command = str(top_item.get("command") or "")
 
-    body = [why, next_action, owner_line]
+    body = [why, next_action]
     if fix_command:
         body.append(f"Fix path: {fix_command}")
+
+    # Time-aware kicker — produced_at carries the hour when the projection was built.
+    kicker = "Engineering brief"
+    try:
+        from datetime import datetime, timezone
+        ts = datetime.now(tz=timezone.utc)
+        hour = ts.hour
+        if 5 <= hour < 12:
+            kicker = "Morning brief"
+        elif 12 <= hour < 17:
+            kicker = "Afternoon brief"
+        elif 17 <= hour < 21:
+            kicker = "Evening brief"
+        else:
+            kicker = "Night brief"
+    except Exception:
+        pass
 
     return {
         "dto_type": "EngineeringBriefDTO",
         "headline": opening,
         "body": body,
+        "kicker": kicker,
         "narrative": " ".join([opening, why, next_action]),
         "next_action": next_action,
         "priority_reason": priority_reason,
@@ -215,15 +237,32 @@ def _reachability_grade(reach: dict[str, Any]) -> str:
     return "low"
 
 
+_SEVERITY_RANK: dict[str, int] = {
+    "blocker": 0,
+    "critical": 1,
+    "high": 2,
+    "medium": 3,
+    "low": 4,
+}
+
+
+def _severity_rank(item: dict[str, Any]) -> int:
+    sev = str(item.get("severity", "medium")).lower()
+    return _SEVERITY_RANK.get(sev, 3)
+
+
 def build_engineering_widgets_from_projection(
     projection: EngineeringProjection,
 ) -> tuple[WidgetDTO, ...]:
     ctx = projection.workspace
     eng = projection.intelligence.engineering
     risk = projection.intelligence.risk
-    decisions = list(ctx.decision_items[:5])
-    comparative = list(projection.decisions[:5])
-    all_recommendations = list(ctx.decision_items)
+    decisions = sorted(ctx.decision_items, key=_severity_rank)[:5]
+    comparative = sorted(
+        projection.decisions,
+        key=lambda d: _SEVERITY_RANK.get(str(d.get("severity", "medium")).lower(), 3),
+    )[:5]
+    all_recommendations = sorted(ctx.decision_items, key=_severity_rank)
     debt = eng.get("technical_debt_summary", {})
     momentum = eng.get("engineering_momentum", {})
     series = risk.get("risk_trends", {}).get("series") or [
