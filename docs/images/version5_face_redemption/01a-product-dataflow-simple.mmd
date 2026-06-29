@@ -1,0 +1,36 @@
+%% Venruk — Core product dataflow (read LEFT → RIGHT)
+%% The single spine every engineer should memorize
+%%{init: {'flowchart': {'curve': 'linear', 'padding': 24, 'nodeSpacing': 55, 'rankSpacing': 40, 'useMaxWidth': false}}}%%
+flowchart LR
+
+    N1["① Scan<br/>Compute Plane"]
+    N2["② Store<br/>Intelligence Store"]
+    N3["③ Snapshot<br/>IntelligenceSnapshot"]
+    N4["④ Workspace<br/>EngineeringWorkspace"]
+    N5["⑤ Projection<br/>EngineeringProjection"]
+    N6["⑥ Reason<br/>Insight · Decide · Explain"]
+    N7["⑦ Compose<br/>Modes · Widgets · VDS"]
+    N8["⑧ Deliver<br/>Web · PR · MCP · CLI"]
+
+    N1 ==>|write| N2
+    N2 ==> N3
+    N3 ==> N4
+    N4 ==>|HANDOFF| N5
+    N5 ==> N6
+    N6 ==> N7
+    N7 ==>|same data| N8
+
+    N3 -.->|PR only| PR["Δ DiffEngine<br/>delta comment"]
+
+    classDef frozen fill:#d4edda,stroke:#28a745,stroke-width:2px
+    classDef handoff fill:#fff3cd,stroke:#f59e0b,stroke-width:3px
+    classDef face fill:#dbeafe,stroke:#2563eb,stroke-width:2px
+    classDef surface fill:#dcfce7,stroke:#16a34a,stroke-width:2px
+    classDef branch fill:#fce7f3,stroke:#db2777,stroke-width:2px
+
+    class N1,N2 frozen
+    class N3,N4 frozen
+    class N5 handoff
+    class N6,N7 face
+    class N8 surface
+    class PR branch
