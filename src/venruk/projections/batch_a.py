@@ -257,10 +257,18 @@ def build_engineering_widgets_from_projection(
     eng = projection.intelligence.engineering
     risk = projection.intelligence.risk
     decisions = sorted(ctx.decision_items, key=_severity_rank)[:5]
-    comparative = sorted(
+    # Inject command into each comparative decision and sort by severity then risk_score
+    raw_comparative = sorted(
         projection.decisions,
         key=lambda d: _SEVERITY_RANK.get(str(d.get("severity", "medium")).lower(), 3),
-    )[:5]
+    )
+    comparative = []
+    for d in raw_comparative:
+        d_copy = dict(d)
+        fid = d_copy.get("finding_id", "")
+        if fid and projection.scan_id and not d_copy.get("command"):
+            d_copy["command"] = f"venruk fix --scan {projection.scan_id} --finding {fid}"
+        comparative.append(d_copy)
     all_recommendations = sorted(ctx.decision_items, key=_severity_rank)
     debt = eng.get("technical_debt_summary", {})
     momentum = eng.get("engineering_momentum", {})
@@ -282,6 +290,7 @@ def build_engineering_widgets_from_projection(
                 "items": decisions,
                 "decisions": comparative,
                 "count": len(comparative) or len(decisions),
+                "scan_id": projection.scan_id or "",
             },
         ),
         WidgetDTO(

@@ -32,6 +32,7 @@ export interface ComparativeDecision {
   recommendation_id?: string;
   options: DecisionOption[];
   explainability_id?: string;
+  command?: string;
 }
 
 export interface IndicatorItem {
@@ -60,6 +61,7 @@ export interface DecisionQueueDTO {
   items: DecisionItem[];
   decisions?: ComparativeDecision[];
   count: number;
+  scan_id?: string;
 }
 
 export interface RiskDeltaDTO {
