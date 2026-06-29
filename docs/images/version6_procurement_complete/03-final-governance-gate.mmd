@@ -1,0 +1,30 @@
+flowchart LR
+    subgraph Officers["Final Governance Gate P6-18"]
+        Privacy[Privacy Officer]
+        Audit[Audit Officer]
+        CISO[CISO]
+        Proc[Procurement]
+    end
+
+    subgraph Evidence["Evidence packs"]
+        GDPR[GDPR erasure + DPA]
+        SOC2[SOC2 observation exception]
+        Pentest[Pen test + bug bounty]
+        RFP[RFP scorecard 100%]
+    end
+
+    subgraph NorthStar["North-star retirement"]
+        S[SonarQube]
+        SG[Sourcegraph]
+        B[Backstage]
+        L[LinearB]
+        CR[CodeRabbit]
+        V[Vanta]
+    end
+
+    Privacy --> GDPR
+    Audit --> SOC2
+    CISO --> Pentest
+    Proc --> RFP
+    RFP --> NorthStar
+    NorthStar --> Signoff[Procurement PASS 97.92/100]

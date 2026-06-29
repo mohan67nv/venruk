@@ -2,6 +2,28 @@
 
 **Status:** Complete  
 **Last updated:** 2026-07-01  
+**Decision:** **PASS** (v3 — P6-18 procurement-complete)
+
+---
+
+## v3 — Procurement complete (P6-18)
+
+| Field | Value |
+|---|---|
+| **Version** | v3 |
+| **Date** | 2026-07-01 |
+| **Prior score (v2)** | 90.92 (MRP-16 GATE-D1) |
+| **Procurement score** | **97.92/100** |
+| **Decision** | **PASS** — Phase 6 procurement-complete |
+
+**Evidence:** [phase6/P6-18_EVIDENCE.md](../architecture/03-integration/phase6/P6-18_EVIDENCE.md) · [PHASE6_PROCUREMENT_SIGNOFF.md](../architecture/03-integration/phase6/PHASE6_PROCUREMENT_SIGNOFF.md)
+
+Phase 6 engineering complete. Must-pause items (SOC2 Type II certificate, F500 reference logos) remain on external calendar — documented exceptions in procurement sign-off.
+
+---
+
+## v2 — Platform qualification (MRP-16)
+
 **Decision:** **PASS** (v2 — MRP-16 GATE-D1)
 
 ---
@@ -26,7 +48,7 @@
 
 | Decision | Status |
 |---|---|
-| **PASS** | **Approved** — score 90.92 ≥ 85; 181/181 findings closed |
+| **PASS** | **Approved** — procurement-complete score **97.92/100** (v3, P6-18) |
 | **CONDITIONAL PASS** | Superseded by v2 (2026-06-27 baseline) |
 | **FAIL** | Not applicable |
 

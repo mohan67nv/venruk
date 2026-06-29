@@ -407,7 +407,7 @@ flowchart TB
 
 ---
 
-### Sprint P6-18 (Weeks 35–36) — Procurement complete sign-off
+### Sprint P6-18 (Weeks 35–36) — Procurement complete sign-off ✅
 
 | Work | Epic | Deliverables |
 |---|---|---|
@@ -418,6 +418,7 @@ flowchart TB
 | Update `PQP_RELEASE_CERTIFICATION.md` v3 | P6-E8 | Procurement-complete score |
 | `docs/images/version6_procurement_complete/` final | P6-E8 | Architecture + workflow diagrams |
 
+**Evidence:** [phase6/P6-18_EVIDENCE.md](phase6/P6-18_EVIDENCE.md)  
 **Exit criteria (master plan):**
 - SOC2 Type II report in hand (or documented exception with Type I + observation end date)
 - 3+ F500 references (GTM)
