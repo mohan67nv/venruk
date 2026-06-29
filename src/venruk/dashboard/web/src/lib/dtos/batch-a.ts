@@ -10,6 +10,30 @@ export interface DecisionItem {
   command?: string;
 }
 
+export interface DecisionOption {
+  option_id: string;
+  label: string;
+  title: string;
+  impact: string;
+  risk: string;
+  cost: string;
+  delay: string;
+  confidence: number;
+  evidence: string[];
+  recommended?: boolean;
+  explainability_id?: string;
+}
+
+export interface ComparativeDecision {
+  decision_id: string;
+  title: string;
+  severity?: string;
+  finding_id?: string;
+  recommendation_id?: string;
+  options: DecisionOption[];
+  explainability_id?: string;
+}
+
 export interface IndicatorItem {
   name: string;
   value: string;
@@ -28,6 +52,7 @@ export interface EngineeringBriefDTO {
 
 export interface DecisionQueueDTO {
   items: DecisionItem[];
+  decisions?: ComparativeDecision[];
   count: number;
 }
 
