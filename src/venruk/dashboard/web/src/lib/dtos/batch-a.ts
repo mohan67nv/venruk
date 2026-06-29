@@ -54,6 +54,7 @@ export interface EngineeringBriefDTO {
   repo_id?: string;
   finding_count?: number;
   health_status?: string;
+  last_scan_at?: string | null;
   source?: string;
 }
 

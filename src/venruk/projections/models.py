@@ -15,6 +15,7 @@ class ViewKind(str, Enum):
     REPOSITORY = "repository"
     TRENDS = "trends"
     COMPLIANCE = "compliance"
+    WORKFLOW = "workflow"
     BENCHMARKS = "benchmarks"
     POLICY = "policy"
     PULL_REQUEST = "pull_request"

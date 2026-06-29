@@ -1,6 +1,6 @@
 "use client";
 
-import React, { memo, useMemo, useState } from "react";
+import React, { memo, useEffect, useMemo, useState } from "react";
 
 import type {
   BatchAWidgetProps,
@@ -8,6 +8,8 @@ import type {
   DecisionItem,
   DecisionQueueDTO,
 } from "@/lib/dtos/batch-a";
+import type { Density } from "@/lib/types";
+import { useWorkspaceDensityOptional } from "@/lib/workspace-density-context";
 import SeverityBadge from "@/vds/components/SeverityBadge";
 import WidgetFrame from "@/vds/primitives/WidgetFrame";
 
@@ -327,9 +329,9 @@ function DecisionCard({
               fontSize: "0.75rem",
               fontWeight: 600,
               borderRadius: "6px",
-              border: "none",
-              background: "var(--primary-default)",
-              color: "#fff",
+              border: "1px solid var(--primary-default)",
+              background: "rgba(36, 180, 126, 0.08)",
+              color: "var(--primary-default)",
               cursor: "pointer",
             }}
           >
@@ -350,38 +352,34 @@ function DecisionCard({
           >
             Defer →
           </button>
-          {profile !== "executive" ? (
-            <>
-              <button
-                type="button"
-                style={{
-                  padding: "0.3rem 0.7rem",
-                  fontSize: "0.75rem",
-                  borderRadius: "6px",
-                  border: "1px solid var(--border-default)",
-                  background: "transparent",
-                  color: "var(--text-muted)",
-                  cursor: "pointer",
-                }}
-              >
-                Assign
-              </button>
-              <button
-                type="button"
-                style={{
-                  padding: "0.3rem 0.7rem",
-                  fontSize: "0.75rem",
-                  borderRadius: "6px",
-                  border: "1px solid var(--border-default)",
-                  background: "transparent",
-                  color: "var(--text-muted)",
-                  cursor: "pointer",
-                }}
-              >
-                Dismiss
-              </button>
-            </>
-          ) : null}
+          <button
+            type="button"
+            style={{
+              padding: "0.3rem 0.7rem",
+              fontSize: "0.75rem",
+              borderRadius: "6px",
+              border: "1px solid var(--border-default)",
+              background: "transparent",
+              color: "var(--text-muted)",
+              cursor: "pointer",
+            }}
+          >
+            Assign
+          </button>
+          <button
+            type="button"
+            style={{
+              padding: "0.3rem 0.7rem",
+              fontSize: "0.75rem",
+              borderRadius: "6px",
+              border: "1px solid var(--border-default)",
+              background: "transparent",
+              color: "var(--text-muted)",
+              cursor: "pointer",
+            }}
+          >
+            Dismiss
+          </button>
         </div>
       ) : null}
 
@@ -468,9 +466,29 @@ function SimpleItemCard({ item }: { item: DecisionItem }) {
 
 // ─── Widget ──────────────────────────────────────────────────────────────────
 
-const VISIBLE_MAX = 5;
+const FORENSIC_PAGE_SIZE = 10;
 
-function DecisionQueueWidget({ dto, profile }: BatchAWidgetProps<DecisionQueueDTO>) {
+function densityVisibleLimit(density: Density): number | null {
+  switch (density) {
+    case "summary":
+      return 3;
+    case "standard":
+      return 5;
+    case "forensic":
+      return null;
+    default:
+      return 5;
+  }
+}
+
+function DecisionQueueWidget({ dto, profile, density }: BatchAWidgetProps<DecisionQueueDTO>) {
+  const densityCtx = useWorkspaceDensityOptional();
+  const [forensicPage, setForensicPage] = useState(0);
+
+  useEffect(() => {
+    setForensicPage(0);
+  }, [density]);
+
   const sortedComparative = useMemo(
     () =>
       [...(dto.decisions ?? [])].sort((a, b) => {
@@ -491,11 +509,26 @@ function DecisionQueueWidget({ dto, profile }: BatchAWidgetProps<DecisionQueueDT
 
   const hasComparative = sortedComparative.length > 0;
   const totalCount = hasComparative ? sortedComparative.length : sortedItems.length;
-  const visible = hasComparative
-    ? sortedComparative.slice(0, VISIBLE_MAX)
-    : sortedItems.slice(0, VISIBLE_MAX);
+  const visibleLimit = densityVisibleLimit(density);
+  const isForensic = density === "forensic";
 
-  const subtitle = `${Math.min(VISIBLE_MAX, totalCount)} of ${totalCount} decision${totalCount === 1 ? "" : "s"}`;
+  const visibleStart = isForensic ? forensicPage * FORENSIC_PAGE_SIZE : 0;
+  const visibleEnd = isForensic
+    ? Math.min(totalCount, visibleStart + FORENSIC_PAGE_SIZE)
+    : visibleLimit ?? totalCount;
+
+  const visible = hasComparative
+    ? sortedComparative.slice(visibleStart, visibleEnd)
+    : sortedItems.slice(visibleStart, visibleEnd);
+
+  const subtitle = isForensic
+    ? `${totalCount} decision${totalCount === 1 ? "" : "s"}`
+    : `${Math.min(visibleLimit ?? totalCount, totalCount)} of ${totalCount} decision${totalCount === 1 ? "" : "s"}`;
+
+  const showViewAll =
+    !isForensic && visibleLimit !== null && totalCount > visibleLimit && densityCtx !== null;
+
+  const forensicPageCount = Math.ceil(totalCount / FORENSIC_PAGE_SIZE);
   const scanId = dto.scan_id;
 
   return (
@@ -511,21 +544,82 @@ function DecisionQueueWidget({ dto, profile }: BatchAWidgetProps<DecisionQueueDT
               />
             ))
           : (visible as DecisionItem[]).map((item, idx) => (
-              <SimpleItemCard key={idx} item={item} />
+              <SimpleItemCard key={`${visibleStart}-${idx}`} item={item} />
             ))}
 
-        {totalCount > VISIBLE_MAX ? (
-          <p
+        {showViewAll ? (
+          <button
+            type="button"
+            onClick={() => {
+              densityCtx?.setDensity("forensic");
+              setForensicPage(0);
+            }}
             style={{
-              textAlign: "center",
+              alignSelf: "center",
+              marginTop: "0.25rem",
+              padding: "0.35rem 0.75rem",
               fontSize: "0.75rem",
-              color: "var(--text-muted)",
-              padding: "0.4rem 0",
-              margin: 0,
+              fontWeight: 500,
+              borderRadius: "6px",
+              border: "none",
+              background: "transparent",
+              color: "var(--primary-default)",
+              cursor: "pointer",
             }}
           >
-            +{totalCount - VISIBLE_MAX} more — use CLI or full report to view all
-          </p>
+            View all →
+          </button>
+        ) : null}
+
+        {isForensic && forensicPageCount > 1 ? (
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "0.75rem",
+              paddingTop: "0.35rem",
+            }}
+          >
+            <button
+              type="button"
+              disabled={forensicPage === 0}
+              onClick={() => setForensicPage((page) => Math.max(0, page - 1))}
+              style={{
+                padding: "0.25rem 0.55rem",
+                fontSize: "0.72rem",
+                borderRadius: "6px",
+                border: "1px solid var(--border-default)",
+                background: "transparent",
+                color: forensicPage === 0 ? "var(--text-muted)" : "var(--text-default)",
+                cursor: forensicPage === 0 ? "not-allowed" : "pointer",
+              }}
+            >
+              ← Prev
+            </button>
+            <span style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>
+              Page {forensicPage + 1} of {forensicPageCount}
+            </span>
+            <button
+              type="button"
+              disabled={forensicPage >= forensicPageCount - 1}
+              onClick={() => setForensicPage((page) => Math.min(forensicPageCount - 1, page + 1))}
+              style={{
+                padding: "0.25rem 0.55rem",
+                fontSize: "0.72rem",
+                borderRadius: "6px",
+                border: "1px solid var(--border-default)",
+                background: "transparent",
+                color:
+                  forensicPage >= forensicPageCount - 1
+                    ? "var(--text-muted)"
+                    : "var(--text-default)",
+                cursor: forensicPage >= forensicPageCount - 1 ? "not-allowed" : "pointer",
+              }}
+            >
+              Next →
+            </button>
+          </div>
         ) : null}
       </div>
     </WidgetFrame>

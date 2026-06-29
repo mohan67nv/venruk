@@ -19,6 +19,7 @@ import {
   loadModePreferences,
   saveModePreferences,
 } from "@/lib/workspace-prefs";
+import { WorkspaceDensityProvider } from "@/lib/workspace-density-context";
 import {
   DEFAULT_FACE_MODE,
   FACE_MODES,
@@ -309,11 +310,13 @@ export default function WorkspaceShell() {
           onScroll={handleContentScroll}
         >
           <div className="container animate-fade-in">
-            <DashboardShell
-              viewKind={activeMode.viewKind}
-              profile={profile}
-              density={density}
-            />
+            <WorkspaceDensityProvider density={density} setDensity={handleDensityChange}>
+              <DashboardShell
+                viewKind={activeMode.viewKind}
+                profile={profile}
+                density={density}
+              />
+            </WorkspaceDensityProvider>
           </div>
         </div>
       </div>

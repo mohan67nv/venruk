@@ -28,6 +28,8 @@ export function fetchWorkspaceView(viewKind: ViewKind, density: Density): Promis
       return fetch("/api/workspace/view/trends", densityInit(density));
     case "compliance":
       return fetch("/api/workspace/view/compliance", densityInit(density));
+    case "workflow":
+      return fetch("/api/workspace/view/workflow", densityInit(density));
     case "benchmarks":
       return fetch("/api/workspace/view/benchmarks", densityInit(density));
     case "policy":

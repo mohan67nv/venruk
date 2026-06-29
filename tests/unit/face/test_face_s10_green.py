@@ -80,7 +80,7 @@ def test_thirty_second_benchmark_fields_on_engineering_hero(actionable_repo) -> 
     assert queue.data.get("decisions") or queue.data.get("items")
 
 
-def test_all_nine_face_modes_routable(actionable_repo) -> None:
+def test_all_ten_face_modes_routable(actionable_repo) -> None:
     ws = create_workspace(actionable_repo, persist=False, notify_runtime=False)
     intel = derive_intelligence(ws)
     service = FaceService()

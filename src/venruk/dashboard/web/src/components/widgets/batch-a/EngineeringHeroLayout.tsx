@@ -22,13 +22,15 @@ function HeroCell({
   widget,
   profile,
   density,
+  className,
 }: {
   widget: WidgetDTO;
   profile: ReportProfile;
   density: Density;
+  className?: string;
 }) {
   return (
-    <div className="dashboard-widget-cell">
+    <div className={`dashboard-widget-cell${className ? ` ${className}` : ""}`}>
       <WidgetRenderer widget={widget} profile={profile} density={density} />
     </div>
   );
@@ -38,7 +40,9 @@ function EngineeringHeroLayout({ widgets, profile, density }: EngineeringHeroLay
   const brief = pickWidget(widgets, "engineering-brief");
   const queue = pickWidget(widgets, "decision-queue");
   const delta = pickWidget(widgets, "risk-delta");
+  const debt = pickWidget(widgets, "technical-debt");
   const strip = pickWidget(widgets, "indicator-strip");
+  const recommendations = pickWidget(widgets, "recommendation-list");
 
   return (
     <section
@@ -46,11 +50,39 @@ function EngineeringHeroLayout({ widgets, profile, density }: EngineeringHeroLay
       style={{ display: "grid", gap: "1rem", marginBottom: "1.5rem", minWidth: 0 }}
     >
       {brief ? <HeroCell widget={brief} profile={profile} density={density} /> : null}
-      <div className="dashboard-hero-row">
-        {queue ? <HeroCell widget={queue} profile={profile} density={density} /> : null}
-        {delta ? <HeroCell widget={delta} profile={profile} density={density} /> : null}
+      <div className="dashboard-engineering-hero-grid">
+        {queue ? (
+          <div className="dashboard-engineering-hero-grid__queue">
+            <HeroCell widget={queue} profile={profile} density={density} />
+          </div>
+        ) : null}
+        <div className="dashboard-engineering-hero-grid__right">
+          {(delta || debt) ? (
+            <div className="dashboard-engineering-hero-grid__metrics">
+              {delta ? (
+                <div className="dashboard-engineering-hero-grid__delta">
+                  <HeroCell widget={delta} profile={profile} density={density} />
+                </div>
+              ) : null}
+              {debt ? (
+                <div className="dashboard-engineering-hero-grid__debt">
+                  <HeroCell widget={debt} profile={profile} density={density} />
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+          {strip ? (
+            <div className="dashboard-engineering-hero-grid__strip">
+              <HeroCell widget={strip} profile={profile} density={density} />
+            </div>
+          ) : null}
+          {recommendations ? (
+            <div className="dashboard-engineering-hero-grid__recommendations">
+              <HeroCell widget={recommendations} profile={profile} density={density} />
+            </div>
+          ) : null}
+        </div>
       </div>
-      {strip ? <HeroCell widget={strip} profile={profile} density={density} /> : null}
     </section>
   );
 }

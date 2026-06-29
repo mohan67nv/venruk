@@ -22,6 +22,7 @@ export const GOTO_MODE_ACTIONS: GotoModeAction[] = [
   { modeId: "fleet", label: "Fleet mode", keys: "g f" },
   { modeId: "repository", label: "Repository mode", keys: "g r" },
   { modeId: "compliance", label: "Compliance mode", keys: "g c" },
+  { modeId: "workflow", label: "Workflow mode", keys: "g w" },
   { modeId: "trends", label: "Trends mode", keys: "g t" },
   { modeId: "benchmarks", label: "Benchmarks mode", keys: "g b" },
 ];
@@ -35,6 +36,7 @@ export const SHORTCUT_HELP_ROWS: { keys: string; action: string }[] = [
   { keys: "g then f", action: "Fleet mode" },
   { keys: "g then r", action: "Repository mode" },
   { keys: "g then c", action: "Compliance mode" },
+  { keys: "g then w", action: "Workflow mode" },
   { keys: "g then t", action: "Trends mode" },
   { keys: "g then b", action: "Benchmarks mode" },
   { keys: "d", action: "Cycle density (summary → standard → forensic)" },
