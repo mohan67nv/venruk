@@ -15,6 +15,7 @@ class ViewKind(str, Enum):
     REPOSITORY = "repository"
     TRENDS = "trends"
     COMPLIANCE = "compliance"
+    BENCHMARKS = "benchmarks"
     POLICY = "policy"
     PULL_REQUEST = "pull_request"
 
@@ -59,6 +60,15 @@ class ViewDTO:
             "density": self.density,
             "widgets": legacy_widgets,
         }
+
+    def widget_index(self) -> dict[str, WidgetDTO]:
+        return {w.id: w for w in self.widgets}
+
+    def get_widget(self, widget_id: str) -> WidgetDTO | None:
+        return self.widget_index().get(widget_id)
+
+    def has_widget(self, widget_id: str) -> bool:
+        return widget_id in self.widget_index()
 
 
 # Backward-compatible alias

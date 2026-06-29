@@ -15,7 +15,7 @@ from venruk.core.config import load_config
 from venruk.dashboard.copilot_panel import build_copilot_panel
 from venruk.dashboard.models.db import DBFinding, get_db, init_db
 from venruk.dashboard.store_sync import sync_store_to_db
-from venruk.projections.registry import get_projection_registry
+from venruk.projections.face_modes import list_face_modes
 from venruk.reports.scan_report_renderer import generate_from_scan_report
 from venruk.search import search_workspace
 from venruk.workspace import DashboardKind, list_dashboard_views, render_dashboard_view
@@ -255,17 +255,10 @@ def get_workspace_persona(persona: str, project_root: str | None = None) -> dict
 
 @app.get("/api/workspace/dashboards")
 def list_workspace_dashboards() -> dict:
-    reg = get_projection_registry()
-    tabs = []
-    for t in reg.tabs():
-        tabs.append({
-            "id": t.id,
-            "label": t.label,
-            "view_kind": t.view_kind.value,
-            "widgets": [{"type": w.widget_type.value, "id": w.builder_id} for w in reg.widgets_for_tab(t.id)],
-        })
+    modes = list_face_modes()
+    tabs = [m.to_tab_dict() for m in modes]
     return {
-        "kinds": [k.value for k in DashboardKind],
+        "kinds": [m.view_kind.value for m in modes],
         "tabs": tabs,
     }
 

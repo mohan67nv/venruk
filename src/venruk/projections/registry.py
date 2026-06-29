@@ -5,6 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from venruk.projections.catalog import TAB_WIDGET_CATALOG, catalog_for_tab
+from venruk.projections.face_modes import FACE_MODES, get_face_mode
+from venruk.projections.face_modes import FACE_MODES
 from venruk.projections.models import ViewKind, WidgetType
 
 
@@ -31,21 +33,13 @@ class ProjectionRegistry:
         self._seed_defaults()
 
     def _seed_defaults(self) -> None:
-        defaults = [
-            ("overview", "Overview", ViewKind.EXECUTIVE, 0),
-            ("engineering", "Engineering", ViewKind.ENGINEERING, 1),
-            ("security", "Security", ViewKind.SECURITY, 2),
-            ("architecture", "Architecture", ViewKind.PLATFORM, 3),
-            ("technical_debt", "Technical Debt", ViewKind.ENGINEERING, 4),
-            ("repository", "Repository", ViewKind.REPOSITORY, 5),
-            ("workflow", "Workflow", ViewKind.PULL_REQUEST, 6),
-            ("benchmarks", "Benchmarks", ViewKind.TRENDS, 7),
-            ("ai", "AI", ViewKind.EXECUTIVE, 8),
-            ("insights", "Insights", ViewKind.TRENDS, 9),
-        ]
-        for tid, label, kind, order in defaults:
-            self.register_tab(TabRegistration(tid, label, kind, order))
+        for mode in FACE_MODES:
+            self.register_tab(
+                TabRegistration(mode.mode_id, mode.label, mode.view_kind, mode.order)
+            )
         for tab_id, widgets in TAB_WIDGET_CATALOG.items():
+            if get_face_mode(tab_id) is None:
+                continue
             for widget_type, builder_id in widgets:
                 self.register_widget(WidgetRegistration(widget_type, f"{tab_id}:{builder_id}"))
 

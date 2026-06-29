@@ -41,6 +41,7 @@ class ProjectionBuilder:
             ViewKind.FLEET: self._fleet,
             ViewKind.REPOSITORY: self._repository,
             ViewKind.TRENDS: self._trends,
+            ViewKind.BENCHMARKS: self._benchmarks,
             ViewKind.COMPLIANCE: self._compliance,
             ViewKind.POLICY: self._policy,
             ViewKind.PULL_REQUEST: self._pull_request,
@@ -205,7 +206,25 @@ class ProjectionBuilder:
                     "architecture_trend",
                     intel.engineering.architecture_summary,
                 ),
+            ),
+            density.value,
+        )
+
+    def _benchmarks(
+        self, ws: EngineeringWorkspace, intel: IntelligenceBundle, *, density: Density
+    ) -> ViewDTO:
+        trends = intel.risk.risk_trends.get("series", [])
+        return ViewDTO(
+            ViewKind.BENCHMARKS,
+            "Benchmarks Dashboard",
+            (
                 WidgetDTO(WidgetType.KPI, "benchmark_score", {"score": ws.repository_summary.overall_score}),
+                WidgetDTO(WidgetType.TREND, "benchmark_trends", {"points": trends}),
+                WidgetDTO(
+                    WidgetType.CHART,
+                    "architecture_benchmark",
+                    intel.engineering.architecture_summary,
+                ),
             ),
             density.value,
         )
