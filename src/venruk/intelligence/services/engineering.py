@@ -32,9 +32,9 @@ def derive_engineering_intelligence(workspace: EngineeringWorkspace) -> Engineer
     }
     return EngineeringIntelligence(
         engineering_brief={
-            "headline": f"Repository {repo.repo_id} — grade {repo.grade}",
             "finding_count": repo.finding_count,
             "health_status": workspace.health.status,
+            "source": "deterministic-v1",
         },
         engineering_momentum={
             "trend": "stable",
