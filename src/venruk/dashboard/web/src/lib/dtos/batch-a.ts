@@ -86,6 +86,32 @@ export interface ReachabilityDTO {
   reachable_findings: number;
   total_findings: number;
   coverage_pct: number;
+  grade?: string;
+}
+
+export interface ExecutiveSummaryDTO {
+  headline: string;
+  body: string[];
+}
+
+export interface ExecutiveKPIStripDTO {
+  grade: string;
+  score: number;
+  health_status: string;
+  blocked_items: number;
+  approval_required: number;
+}
+
+export interface ExecutiveRiskPostureDTO {
+  classification: string;
+  reachable_issues: number;
+  total_issues: number;
+  trend: string;
+}
+
+export interface ExecutiveDecisionsDTO {
+  items: DecisionItem[];
+  count: number;
 }
 
 export interface RiskDistributionDTO {

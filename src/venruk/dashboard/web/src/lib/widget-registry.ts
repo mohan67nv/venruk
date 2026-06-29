@@ -8,6 +8,10 @@ import AttackSurfaceWidget from "@/components/widgets/batch-a/AttackSurfaceWidge
 import BenchmarkWidget from "@/components/widgets/batch-a/BenchmarkWidget";
 import ComplianceWidget from "@/components/widgets/batch-a/ComplianceWidget";
 import DecisionQueueWidget from "@/components/widgets/batch-a/DecisionQueueWidget";
+import ExecutiveDecisionsWidget from "@/components/widgets/batch-a/ExecutiveDecisionsWidget";
+import ExecutiveKPIStripWidget from "@/components/widgets/batch-a/ExecutiveKPIStripWidget";
+import ExecutiveRiskPostureWidget from "@/components/widgets/batch-a/ExecutiveRiskPostureWidget";
+import ExecutiveSummaryWidget from "@/components/widgets/batch-a/ExecutiveSummaryWidget";
 import DependencyRiskWidget from "@/components/widgets/batch-a/DependencyRiskWidget";
 import EngineeringBriefWidget from "@/components/widgets/batch-a/EngineeringBriefWidget";
 import ExploitabilityWidget from "@/components/widgets/batch-a/ExploitabilityWidget";
@@ -41,6 +45,10 @@ export const BATCH_A_WIDGET_IDS = [
   "exploitability",
   "attack-surface",
   "compliance",
+  "executive-summary",
+  "executive-kpi-strip",
+  "executive-risk-posture",
+  "executive-decisions",
 ] as const;
 
 export type BatchAWidgetId = (typeof BATCH_A_WIDGET_IDS)[number];
@@ -50,6 +58,12 @@ export const ENGINEERING_HERO_WIDGET_IDS: BatchAWidgetId[] = [
   "decision-queue",
   "risk-delta",
   "indicator-strip",
+];
+
+export const SECURITY_HERO_WIDGET_IDS: BatchAWidgetId[] = [
+  "security-brief",
+  "security-reachability",
+  "risk-distribution",
 ];
 
 type RegistryEntry = ComponentType<{
@@ -77,6 +91,10 @@ export const BATCH_A_WIDGET_REGISTRY: Record<BatchAWidgetId, RegistryEntry> = {
   exploitability: ExploitabilityWidget as unknown as RegistryEntry,
   "attack-surface": AttackSurfaceWidget as unknown as RegistryEntry,
   compliance: ComplianceWidget as unknown as RegistryEntry,
+  "executive-summary": ExecutiveSummaryWidget as unknown as RegistryEntry,
+  "executive-kpi-strip": ExecutiveKPIStripWidget as unknown as RegistryEntry,
+  "executive-risk-posture": ExecutiveRiskPostureWidget as unknown as RegistryEntry,
+  "executive-decisions": ExecutiveDecisionsWidget as unknown as RegistryEntry,
 };
 
 export function resolveBatchAWidgetId(widget: WidgetDTO): BatchAWidgetId | null {
