@@ -375,9 +375,12 @@ def dora_export(project_root: str | None = None, fmt: str = "json") -> dict:
 
 @app.get("/api/workspace/meta")
 def get_workspace_meta(project_root: str | None = None) -> dict:
-    """Topbar context — repo id, branch, health status, scan age, active PR."""
+    """Topbar context — repo id, branch, health status, scan age, active PR.
+
+    Intentionally lightweight: reads git metadata and snapshot store only.
+    Never triggers a scan or workspace build.
+    """
     import subprocess
-    import time
 
     root = _project_root(project_root)
 
@@ -408,7 +411,6 @@ def get_workspace_meta(project_root: str | None = None) -> dict:
         )
         if result.returncode == 0:
             url = result.stdout.strip()
-            # "git@github.com:owner/repo.git" or "https://github.com/owner/repo.git"
             for prefix in ("git@github.com:", "https://github.com/"):
                 if url.startswith(prefix):
                     repo_slug = url[len(prefix):].rstrip(".git")
@@ -416,14 +418,20 @@ def get_workspace_meta(project_root: str | None = None) -> dict:
     except Exception:
         pass
 
-    # Load health from cached workspace (fast path — no re-scan)
+    # Health + last scan from snapshot store (read-only, no scan)
     health_status = "unknown"
     last_scan_at: str | None = None
     try:
-        ws = WorkspaceService().build(root, persist=False, notify_runtime=False)
-        health_status = ws.health.status
-        if ws.produced_at:
-            last_scan_at = ws.produced_at.isoformat()
+        from venruk.contracts.snapshot import SnapshotStore
+        snapshot = SnapshotStore(root).load_latest()
+        if snapshot is not None:
+            ws_dict = snapshot.workspace or {}
+            health_status = (
+                ws_dict.get("health", {}).get("status", None)
+                or ws_dict.get("health_status", None)
+                or "unknown"
+            )
+            last_scan_at = snapshot.produced_at.isoformat()
     except Exception:
         pass
 
@@ -433,7 +441,7 @@ def get_workspace_meta(project_root: str | None = None) -> dict:
         "branch": branch,
         "health_status": health_status,
         "last_scan_at": last_scan_at,
-        "active_pr_url": None,  # Foundation scope: real PR detection via GitHub App
+        "active_pr_url": None,
     }
 
 
