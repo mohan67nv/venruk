@@ -6,9 +6,9 @@ import warnings
 from pathlib import Path
 from typing import Any
 
+from venruk.projections.models import DashboardKind
 from venruk.workspace.builder import WorkspaceBuilder
-from venruk.workspace.ide import IDEClient, render_for_ide, render_for_ide_workspace
-from venruk.projections.models import DashboardKind, ViewKind
+from venruk.workspace.ide import IDEClient, render_for_ide_workspace
 from venruk.workspace.models import EngineeringWorkspace
 from venruk.workspace.runtime import RuntimeSyncRegistry, get_runtime_registry
 
