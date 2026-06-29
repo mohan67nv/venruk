@@ -21,7 +21,12 @@ export function displayTitle(value: unknown, max = 160): string {
     }
     return "Recommendation";
   }
-  return text.slice(0, max);
+  // Strip internal governance/specialist prefixes that must never reach the UI
+  if (text.startsWith("Governance assessment for")) {
+    return "—";
+  }
+  const stripped = text.replace(/^\[[^\]]+Specialist\]\s*/i, "");
+  return stripped.slice(0, max);
 }
 
 /** Normalize enum repr like "RecommendationPriority.P2: 'p2'" → "p2". */
