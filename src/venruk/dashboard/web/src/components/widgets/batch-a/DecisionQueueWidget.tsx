@@ -55,12 +55,13 @@ function FixCommandPanel({ command }: { command: string }) {
     <div
       style={{
         marginTop: "0.6rem",
-        padding: "0.6rem 0.75rem",
-        borderRadius: "6px",
-        background: "rgba(255,255,255,0.04)",
+        padding: "0.55rem 0.9rem",
+        borderLeft: "3px solid var(--primary-default)",
+        background: "rgba(36, 180, 126, 0.08)",
+        borderRadius: "0 6px 6px 0",
         display: "flex",
-        alignItems: "flex-start",
-        gap: "0.5rem",
+        alignItems: "center",
+        gap: "0.6rem",
       }}
     >
       <code
@@ -68,9 +69,9 @@ function FixCommandPanel({ command }: { command: string }) {
           flex: 1,
           fontSize: "0.75rem",
           fontFamily: "monospace",
-          lineHeight: 1.6,
           color: "var(--text-default)",
           wordBreak: "break-all",
+          lineHeight: 1.5,
         }}
       >
         $ {command}
@@ -83,14 +84,15 @@ function FixCommandPanel({ command }: { command: string }) {
           padding: "0.2rem 0.55rem",
           fontSize: "0.7rem",
           borderRadius: "4px",
-          border: "1px solid var(--border-default)",
-          background: "var(--bg-surface)",
-          color: copied ? "#1D9E75" : "var(--text-muted)",
+          border: "1px solid var(--primary-default)",
+          background: "transparent",
+          color: copied ? "#1D9E75" : "var(--primary-default)",
           cursor: "pointer",
           transition: "color 0.15s",
+          fontWeight: 500,
         }}
       >
-        {copied ? "✓" : "Copy"}
+        {copied ? "✓ Copied" : "Copy"}
       </button>
     </div>
   );
@@ -261,9 +263,10 @@ function DecisionCard({
 
   const displayId = extractDisplayId(decision.finding_id);
   const command =
-    decision.command ??
-    (scanId && decision.finding_id
-      ? `venruk fix --scan ${scanId} --finding ${decision.finding_id}`
+    // Use || not ?? — backend may return "" which is falsy but not nullish
+    decision.command ||
+    (decision.finding_id
+      ? `venruk fix${scanId ? ` --scan ${scanId}` : ""} --finding ${decision.finding_id}`
       : "");
 
   const impact = fixOption?.impact ?? "";
