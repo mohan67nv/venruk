@@ -21,7 +21,7 @@ export interface ViewDTO {
   widgets: WidgetDTO[];
 }
 
-/** Must stay aligned with ViewKind in src/venruk/projections/models.py */
+/** Face sidebar + persona-only view kinds (policy/PR hidden from sidebar). */
 export const VIEW_KINDS = [
   "executive",
   "engineering",
@@ -31,6 +31,7 @@ export const VIEW_KINDS = [
   "repository",
   "trends",
   "compliance",
+  "benchmarks",
   "policy",
   "pull_request",
 ] as const;
@@ -45,6 +46,9 @@ export interface TabRegistration {
   id: string;
   label: string;
   view_kind: string;
+  default_profile?: string;
+  default_density?: string;
+  order?: number;
 }
 
 export interface ScanReportSummary {
@@ -60,4 +64,17 @@ export interface ScanReport {
   profile: string;
   snapshot_id: string;
   summary: ScanReportSummary;
+}
+
+export type ReportProfile = "developer" | "lead" | "executive" | "compliance";
+export type Density = "summary" | "standard" | "forensic";
+
+export interface WorkspaceWidgetProps<T> {
+  dto: T;
+  profile: ReportProfile;
+  density: Density;
+  loading?: boolean;
+  error?: Error | null;
+  onDrillDown?: (evidenceId: string) => void;
+  className?: string;
 }

@@ -8,6 +8,9 @@ from typing import Any
 
 SCAN_REPORT_SCHEMA_VERSION = "scan_report/1.0"
 
+EXECUTIVE_MAX_DECISIONS = 3
+DEVELOPER_ONLY_INTELLIGENCE_KEYS = frozenset({"auto_fix_prioritizer", "sprint_recommendations"})
+
 
 class ReportProfile(str, Enum):
     DEVELOPER = "developer"

@@ -1,4 +1,8 @@
 import type { ViewKind } from "@/lib/types";
+import { fetchWorkspaceView } from "@/lib/bff-fetch";
+import type { Density } from "@/lib/workspace-modes";
+
+export { BFF_DENSITY_HEADER } from "@/lib/bff-fetch";
 
 /** Static workspace view endpoints — must match ViewKind in projections/models.py */
 export const VIEW_API_PATHS: Record<ViewKind, string> = {
@@ -10,6 +14,11 @@ export const VIEW_API_PATHS: Record<ViewKind, string> = {
   repository: "/api/workspace/view/repository",
   trends: "/api/workspace/view/trends",
   compliance: "/api/workspace/view/compliance",
+  benchmarks: "/api/workspace/view/benchmarks",
   policy: "/api/workspace/view/policy",
   pull_request: "/api/workspace/view/pull_request",
 };
+
+export function fetchViewProjection(viewKind: ViewKind, density: Density) {
+  return fetchWorkspaceView(viewKind, density);
+}

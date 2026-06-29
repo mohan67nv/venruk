@@ -1,0 +1,33 @@
+flowchart TB
+    subgraph entry["Entry — Face MVP (no login)"]
+        DEV["Developer"]
+        CLI["venruk dashboard --port 8001"]
+        BFF["FastAPI BFF<br/>scans project_root"]
+        BROWSER["Browser GET /"]
+    end
+
+    subgraph session["Session state"]
+        MODE["Active mode<br/>default: engineering"]
+        PROF["ReportProfile<br/>developer | lead | executive | compliance"]
+        DENS["Density<br/>summary | standard | forensic"]
+        URL["URL ?mode=&profile=&density="]
+        LS["localStorage per mode"]
+    end
+
+    subgraph shell["Workspace shell"]
+        SB["Fixed sidebar<br/>9 Face modes"]
+        HDR["Sticky top bar"]
+        MAIN["Scrollable widget canvas"]
+    end
+
+    DEV --> CLI --> BFF --> BROWSER
+    BROWSER --> MODE
+    BROWSER --> SB
+    BROWSER --> HDR
+    BROWSER --> MAIN
+    MODE --> URL
+    MODE --> LS
+    PROF --> URL
+    PROF --> LS
+    DENS --> URL
+    DENS --> LS
