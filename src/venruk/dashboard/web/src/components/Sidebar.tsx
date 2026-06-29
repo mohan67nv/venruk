@@ -5,6 +5,19 @@ import React from "react";
 import type { Density, ReportProfile } from "@/lib/types";
 import type { FaceModeId, FaceModeRegistration } from "@/lib/workspace-modes";
 
+const MODE_ICONS: Record<FaceModeId, string> = {
+  engineering: "E",
+  executive: "X",
+  security: "S",
+  platform: "P",
+  fleet: "F",
+  repository: "R",
+  compliance: "C",
+  workflow: "W",
+  trends: "T",
+  benchmarks: "B",
+};
+
 interface SidebarProps {
   modes: readonly FaceModeRegistration[];
   activeModeId: FaceModeId;
@@ -52,7 +65,7 @@ export default function Sidebar({
             <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
           </svg>
         </div>
-        <span className="font-bold text-lg">Venruk</span>
+        <span className="font-bold text-lg sidebar-brand-label">Venruk</span>
       </div>
 
       <nav
@@ -72,6 +85,7 @@ export default function Sidebar({
             key={mode.modeId}
             active={mode.modeId === activeModeId}
             onClick={() => onModeChange(mode.modeId)}
+            icon={MODE_ICONS[mode.modeId]}
           >
             {mode.label}
           </SidebarLink>
@@ -123,10 +137,12 @@ export default function Sidebar({
 
 function SidebarLink({
   children,
+  icon,
   active = false,
   onClick,
 }: {
   children: React.ReactNode;
+  icon: string;
   active?: boolean;
   onClick: () => void;
 }) {
@@ -137,6 +153,8 @@ function SidebarLink({
     <button
       type="button"
       onClick={onClick}
+      title={String(children)}
+      className="sidebar-mode-link"
       style={{
         display: "flex",
         alignItems: "center",
@@ -153,7 +171,10 @@ function SidebarLink({
         width: "100%",
       }}
     >
-      {children}
+      <span className="sidebar-mode-icon" aria-hidden="true">
+        {icon}
+      </span>
+      <span className="sidebar-mode-label">{children}</span>
     </button>
   );
 }

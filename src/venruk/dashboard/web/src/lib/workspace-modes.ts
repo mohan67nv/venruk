@@ -24,7 +24,8 @@ export interface FaceModeRegistration {
   order: number;
 }
 
-/** Ten static Face sidebar modes — policy/PR are persona-only (no sidebar slot). */
+/** Ten static Face mode definitions — policy/PR are persona-only (no sidebar slot).
+ *  Sidebar visibility is controlled by WorkspaceModeRegistry (S10: all modes). */
 export const FACE_MODES: readonly FaceModeRegistration[] = [
   { modeId: "engineering", label: "Engineering", viewKind: "engineering", defaultProfile: "developer", defaultDensity: "standard", order: 0 },
   { modeId: "executive", label: "Executive", viewKind: "executive", defaultProfile: "executive", defaultDensity: "summary", order: 1 },
