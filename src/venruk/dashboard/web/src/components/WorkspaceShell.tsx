@@ -1,12 +1,19 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import DashboardShell from "@/components/DashboardShell";
 import Header from "@/components/Header";
 import Sidebar from "@/components/Sidebar";
 import type { Density, ReportProfile } from "@/lib/types";
+import {
+  GOTO_MODE_ACTIONS,
+  isMetaK,
+  isTypingTarget,
+  type CommandAction,
+} from "@/lib/keyboard-shortcuts";
 import {
   buildWorkspaceSearchParams,
   loadModePreferences,
@@ -20,9 +27,14 @@ import {
   type FaceModeId,
 } from "@/lib/workspace-modes";
 
+const CommandPalette = dynamic(() => import("@/components/CommandPalette"), { ssr: false });
+const ShortcutHelpSheet = dynamic(() => import("@/components/ShortcutHelpSheet"), { ssr: false });
+const ScanConfirmDialog = dynamic(() => import("@/components/ScanConfirmDialog"), { ssr: false });
+
 const PROFILES: ReportProfile[] = ["developer", "lead", "executive", "compliance"];
 const DENSITIES: Density[] = ["summary", "standard", "forensic"];
 const SCROLL_HIDE_THRESHOLD = 64;
+const GOTO_WINDOW_MS = 900;
 
 function cycleValue<T extends string>(values: readonly T[], current: T): T {
   const index = values.indexOf(current);
@@ -34,8 +46,13 @@ export default function WorkspaceShell() {
   const searchParams = useSearchParams();
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastScrollTop = useRef(0);
+  const gotoBuffer = useRef("");
+  const gotoTimer = useRef<number | null>(null);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [sidebarPinned, setSidebarPinned] = useState(true);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [scanConfirmOpen, setScanConfirmOpen] = useState(false);
 
   const initialMode = useMemo(() => {
     const fromUrl = searchParams.get("mode");
@@ -70,31 +87,40 @@ export default function WorkspaceShell() {
     [router],
   );
 
-  const handleModeChange = (modeId: FaceModeId) => {
-    const mode = getFaceMode(modeId) ?? DEFAULT_FACE_MODE;
-    const prefs = loadModePreferences(modeId, {
-      profile: mode.defaultProfile,
-      density: mode.defaultDensity,
-    });
-    setActiveModeId(modeId);
-    setProfile(prefs.profile);
-    setDensity(prefs.density);
-    saveModePreferences(modeId, prefs);
-    syncUrl(modeId, prefs.profile, prefs.density);
-    scrollRef.current?.scrollTo({ top: 0, behavior: "smooth" });
-  };
+  const handleModeChange = useCallback(
+    (modeId: FaceModeId) => {
+      const mode = getFaceMode(modeId) ?? DEFAULT_FACE_MODE;
+      const prefs = loadModePreferences(modeId, {
+        profile: mode.defaultProfile,
+        density: mode.defaultDensity,
+      });
+      setActiveModeId(modeId);
+      setProfile(prefs.profile);
+      setDensity(prefs.density);
+      saveModePreferences(modeId, prefs);
+      syncUrl(modeId, prefs.profile, prefs.density);
+      scrollRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+    },
+    [syncUrl],
+  );
 
-  const handleProfileChange = (nextProfile: ReportProfile) => {
-    setProfile(nextProfile);
-    saveModePreferences(activeModeId, { profile: nextProfile, density });
-    syncUrl(activeModeId, nextProfile, density);
-  };
+  const handleProfileChange = useCallback(
+    (nextProfile: ReportProfile) => {
+      setProfile(nextProfile);
+      saveModePreferences(activeModeId, { profile: nextProfile, density });
+      syncUrl(activeModeId, nextProfile, density);
+    },
+    [activeModeId, density, syncUrl],
+  );
 
-  const handleDensityChange = (nextDensity: Density) => {
-    setDensity(nextDensity);
-    saveModePreferences(activeModeId, { profile, density: nextDensity });
-    syncUrl(activeModeId, profile, nextDensity);
-  };
+  const handleDensityChange = useCallback(
+    (nextDensity: Density) => {
+      setDensity(nextDensity);
+      saveModePreferences(activeModeId, { profile, density: nextDensity });
+      syncUrl(activeModeId, profile, nextDensity);
+    },
+    [activeModeId, profile, syncUrl],
+  );
 
   const handleContentScroll = useCallback(() => {
     if (sidebarPinned) {
@@ -115,8 +141,136 @@ export default function WorkspaceShell() {
     }
   }, [sidebarPinned]);
 
-  const showSidebar = sidebarPinned || !sidebarCollapsed;
+  const closeOverlays = useCallback(() => {
+    setPaletteOpen(false);
+    setHelpOpen(false);
+    setScanConfirmOpen(false);
+  }, []);
 
+  const paletteActions = useMemo<CommandAction[]>(() => {
+    const modeActions = GOTO_MODE_ACTIONS.map((item) => ({
+      id: `mode-${item.modeId}`,
+      label: item.label,
+      hint: item.keys,
+      keywords: item.modeId,
+      run: () => handleModeChange(item.modeId),
+    }));
+    return [
+      ...modeActions,
+      {
+        id: "cycle-density",
+        label: "Cycle density",
+        hint: "d",
+        run: () => handleDensityChange(cycleValue(DENSITIES, density)),
+      },
+      {
+        id: "cycle-profile",
+        label: "Cycle profile",
+        hint: "p",
+        run: () => handleProfileChange(cycleValue(PROFILES, profile)),
+      },
+      {
+        id: "scan",
+        label: "Run scan",
+        hint: "s",
+        run: () => setScanConfirmOpen(true),
+      },
+      {
+        id: "shortcuts",
+        label: "Keyboard shortcuts",
+        hint: "?",
+        run: () => setHelpOpen(true),
+      },
+    ];
+  }, [density, handleDensityChange, handleModeChange, handleProfileChange, profile]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (isMetaK(event)) {
+        event.preventDefault();
+        setPaletteOpen((open) => !open);
+        setHelpOpen(false);
+        setScanConfirmOpen(false);
+        return;
+      }
+
+      if (paletteOpen || helpOpen || scanConfirmOpen) {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          closeOverlays();
+        }
+        return;
+      }
+
+      if (isTypingTarget(event.target)) {
+        return;
+      }
+
+      if (event.key === "?") {
+        event.preventDefault();
+        setHelpOpen(true);
+        return;
+      }
+
+      if (event.key === "d" || event.key === "D") {
+        event.preventDefault();
+        handleDensityChange(cycleValue(DENSITIES, density));
+        return;
+      }
+
+      if (event.key === "p" || event.key === "P") {
+        event.preventDefault();
+        handleProfileChange(cycleValue(PROFILES, profile));
+        return;
+      }
+
+      if (event.key === "s" || event.key === "S") {
+        event.preventDefault();
+        setScanConfirmOpen(true);
+        return;
+      }
+
+      if (event.key === "g" || event.key === "G") {
+        event.preventDefault();
+        gotoBuffer.current = "g";
+        if (gotoTimer.current) {
+          window.clearTimeout(gotoTimer.current);
+        }
+        gotoTimer.current = window.setTimeout(() => {
+          gotoBuffer.current = "";
+        }, GOTO_WINDOW_MS);
+        return;
+      }
+
+      if (gotoBuffer.current === "g") {
+        const match = GOTO_MODE_ACTIONS.find((item) => item.keys === `g ${event.key.toLowerCase()}`);
+        gotoBuffer.current = "";
+        if (gotoTimer.current) {
+          window.clearTimeout(gotoTimer.current);
+          gotoTimer.current = null;
+        }
+        if (match) {
+          event.preventDefault();
+          handleModeChange(match.modeId);
+        }
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [
+    closeOverlays,
+    density,
+    handleDensityChange,
+    handleModeChange,
+    handleProfileChange,
+    helpOpen,
+    paletteOpen,
+    profile,
+    scanConfirmOpen,
+  ]);
+
+  const showSidebar = sidebarPinned || !sidebarCollapsed;
   const activeMode = getFaceMode(activeModeId) ?? DEFAULT_FACE_MODE;
 
   return (
@@ -133,6 +287,7 @@ export default function WorkspaceShell() {
             onDensityChange={handleDensityChange}
             onCycleProfile={() => handleProfileChange(cycleValue(PROFILES, profile))}
             onCycleDensity={() => handleDensityChange(cycleValue(DENSITIES, density))}
+            onOpenCommandPalette={() => setPaletteOpen(true)}
           />
         </aside>
       ) : (
@@ -147,7 +302,12 @@ export default function WorkspaceShell() {
         className={`workspace-main${showSidebar ? "" : " workspace-main--sidebar-collapsed"}`}
       >
         <div className="workspace-header">
-          <Header modeLabel={activeMode.label} profile={profile} density={density} />
+          <Header
+            modeLabel={activeMode.label}
+            profile={profile}
+            density={density}
+            onOpenCommandPalette={() => setPaletteOpen(true)}
+          />
         </div>
         <div
           ref={scrollRef}
@@ -184,6 +344,17 @@ export default function WorkspaceShell() {
       >
         {showSidebar ? "◧" : "☰"}
       </button>
+
+      <CommandPalette open={paletteOpen} actions={paletteActions} onClose={() => setPaletteOpen(false)} />
+      <ShortcutHelpSheet open={helpOpen} onClose={() => setHelpOpen(false)} />
+      <ScanConfirmDialog
+        open={scanConfirmOpen}
+        onClose={() => setScanConfirmOpen(false)}
+        onConfirm={() => {
+          void navigator.clipboard?.writeText("venruk scan .");
+          setScanConfirmOpen(false);
+        }}
+      />
     </div>
   );
 }

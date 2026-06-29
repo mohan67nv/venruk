@@ -45,9 +45,14 @@ export interface IndicatorItem {
 export interface EngineeringBriefDTO {
   headline: string;
   body: string[];
+  narrative?: string;
+  next_action?: string;
+  priority_reason?: string;
+  fix_command?: string;
   repo_id?: string;
   finding_count?: number;
   health_status?: string;
+  source?: string;
 }
 
 export interface DecisionQueueDTO {

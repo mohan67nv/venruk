@@ -93,16 +93,6 @@ def catalog_slug(catalog_name: str) -> str:
     return catalog_slug_for(catalog_name)
 
 
-def _reachability_grade(reach: dict[str, Any]) -> str:
-    coverage = float(reach.get("coverage_pct", 0.0) or 0.0)
-    reachable = int(reach.get("reachable_findings", 0) or 0)
-    if reachable > 0 and coverage >= 50:
-        return "high"
-    if reachable > 0:
-        return "medium"
-    return "low"
-
-
 def _indicator_strip(projection: EngineeringProjection) -> list[dict[str, Any]]:
     ctx = projection.workspace
     eng = projection.intelligence.engineering
@@ -144,6 +134,87 @@ def _indicator_strip(projection: EngineeringProjection) -> list[dict[str, Any]]:
     ]
 
 
+def _engineering_brief_payload(projection: EngineeringProjection) -> dict[str, Any]:
+    """Narrative stand-up brief — answers the 30-second benchmark without clicks."""
+    ctx = projection.workspace
+    eng = projection.intelligence.engineering
+    brief = eng.get("engineering_brief", {})
+    top_item = ctx.decision_items[0] if ctx.decision_items else {}
+    top_decision = projection.decisions[0] if projection.decisions else {}
+    top_option = (top_decision.get("options") or [{}])[0] if top_decision else {}
+
+    if ctx.critical_count:
+        opening = (
+            f"This morning, {projection.repo_id} has {ctx.critical_count} critical "
+            f"finding{'s' if ctx.critical_count != 1 else ''} that should land before anything else."
+        )
+        priority_reason = "Critical exposure can block release and widen blast radius if deferred."
+    elif ctx.blocked_recommendations:
+        opening = (
+            f"Release readiness is blocked on {ctx.blocked_recommendations} governed "
+            f"recommendation{'s' if ctx.blocked_recommendations != 1 else ''} — clear those first."
+        )
+        priority_reason = "Policy gates are holding the release window open."
+    elif ctx.finding_count:
+        opening = (
+            f"{projection.repo_id} is in {ctx.health_status} health with {ctx.finding_count} open "
+            f"findings — start with the highest-value item in the Decision Queue."
+        )
+        priority_reason = "Open findings still outweigh the current health grade."
+    else:
+        opening = (
+            f"{projection.repo_id} looks clear after the latest scan — keep an eye on drift "
+            f"and review the Decision Queue before the next release."
+        )
+        priority_reason = "No open findings; maintain readiness before the next change lands."
+
+    why = (
+        f"That matters because risk is {ctx.risk_classification} and the repository grades "
+        f"{ctx.grade} ({ctx.overall_score:.0f}/100)."
+    )
+
+    if top_option.get("title"):
+        next_action = f"Do this first: {top_option['title']}"
+    elif top_item.get("title"):
+        next_action = f"Do this first: {top_item['title']}"
+    else:
+        next_action = "Review the Decision Queue once new scan findings arrive."
+
+    owner_line = (
+        "Ownership and evidence for each item sit in the Decision Queue — "
+        "compare fix-now vs defer there."
+    )
+    fix_command = str(top_item.get("command") or "")
+
+    body = [why, next_action, owner_line]
+    if fix_command:
+        body.append(f"Fix path: {fix_command}")
+
+    return {
+        "dto_type": "EngineeringBriefDTO",
+        "headline": opening,
+        "body": body,
+        "narrative": " ".join([opening, why, next_action]),
+        "next_action": next_action,
+        "priority_reason": priority_reason,
+        "fix_command": fix_command,
+        "repo_id": projection.repo_id,
+        "finding_count": ctx.finding_count,
+        "health_status": ctx.health_status,
+        "source": brief.get("source", "deterministic-v1"),
+    }
+
+
+def _reachability_grade(reach: dict[str, Any]) -> str:
+    coverage = float(reach.get("coverage_pct", 0.0) or 0.0)
+    reachable = int(reach.get("reachable_findings", 0) or 0)
+    if reachable > 0 and coverage >= 50:
+        return "high"
+    if reachable > 0:
+        return "medium"
+    return "low"
+
+
 def build_engineering_widgets_from_projection(
     projection: EngineeringProjection,
 ) -> tuple[WidgetDTO, ...]:
@@ -155,7 +226,6 @@ def build_engineering_widgets_from_projection(
     all_recommendations = list(ctx.decision_items)
     debt = eng.get("technical_debt_summary", {})
     momentum = eng.get("engineering_momentum", {})
-    brief = eng.get("engineering_brief", {})
     series = risk.get("risk_trends", {}).get("series") or [
         {"at": projection.produced_at or "now", "value": ctx.overall_score}
     ]
@@ -164,17 +234,7 @@ def build_engineering_widgets_from_projection(
         WidgetDTO(
             WidgetType.SUMMARY,
             "engineering-brief",
-            {
-                "dto_type": "EngineeringBriefDTO",
-                "headline": brief.get("headline", f"Repository {projection.repo_id}"),
-                "body": [
-                    f"{ctx.finding_count} open findings across the repository.",
-                    f"Health status: {ctx.health_status} · risk {ctx.risk_classification}.",
-                ],
-                "repo_id": projection.repo_id,
-                "finding_count": ctx.finding_count,
-                "health_status": ctx.health_status,
-            },
+            _engineering_brief_payload(projection),
         ),
         WidgetDTO(
             WidgetType.RECOMMENDATION,

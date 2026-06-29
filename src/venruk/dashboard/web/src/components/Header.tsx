@@ -8,9 +8,10 @@ interface HeaderProps {
   modeLabel: string;
   profile: ReportProfile;
   density: Density;
+  onOpenCommandPalette?: () => void;
 }
 
-export default function Header({ modeLabel, profile, density }: HeaderProps) {
+export default function Header({ modeLabel, profile, density, onOpenCommandPalette }: HeaderProps) {
   return (
     <header
       className="glass-header flex items-center justify-between"
@@ -24,6 +25,15 @@ export default function Header({ modeLabel, profile, density }: HeaderProps) {
       </div>
 
       <div className="flex items-center gap-4">
+        <button
+          type="button"
+          className="btn btn-secondary"
+          aria-label="Open command palette"
+          title="Command palette (⌘K)"
+          onClick={onOpenCommandPalette}
+        >
+          ⌘K
+        </button>
         <div style={{ position: "relative" }}>
           <svg
             width="16"

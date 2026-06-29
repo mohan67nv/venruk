@@ -1,84 +1,46 @@
 "use client";
 
 import type { ComponentType } from "react";
+import dynamic from "next/dynamic";
 
 import type { ReportProfile, WidgetDTO, Density } from "@/lib/types";
-import ArchitectureHealthWidget from "@/components/widgets/batch-a/ArchitectureHealthWidget";
-import AttackSurfaceWidget from "@/components/widgets/batch-a/AttackSurfaceWidget";
-import BenchmarkWidget from "@/components/widgets/batch-a/BenchmarkWidget";
-import ComplianceWidget from "@/components/widgets/batch-a/ComplianceWidget";
 import DecisionQueueWidget from "@/components/widgets/batch-a/DecisionQueueWidget";
-import ExecutiveDecisionsWidget from "@/components/widgets/batch-a/ExecutiveDecisionsWidget";
-import ExecutiveKPIStripWidget from "@/components/widgets/batch-a/ExecutiveKPIStripWidget";
-import ExecutiveRiskPostureWidget from "@/components/widgets/batch-a/ExecutiveRiskPostureWidget";
-import ExecutiveSummaryWidget from "@/components/widgets/batch-a/ExecutiveSummaryWidget";
-import DependencyRiskWidget from "@/components/widgets/batch-a/DependencyRiskWidget";
 import EngineeringBriefWidget from "@/components/widgets/batch-a/EngineeringBriefWidget";
-import ExploitabilityWidget from "@/components/widgets/batch-a/ExploitabilityWidget";
-import HotspotWidget from "@/components/widgets/batch-a/HotspotWidget";
 import IndicatorStripWidget from "@/components/widgets/batch-a/IndicatorStripWidget";
-import RecommendationListWidget from "@/components/widgets/batch-a/RecommendationListWidget";
 import RiskDeltaWidget from "@/components/widgets/batch-a/RiskDeltaWidget";
-import RiskDistributionWidget from "@/components/widgets/batch-a/RiskDistributionWidget";
-import SecretDetectionWidget from "@/components/widgets/batch-a/SecretDetectionWidget";
-import SecurityBriefWidget from "@/components/widgets/batch-a/SecurityBriefWidget";
-import SecurityReachabilityWidget from "@/components/widgets/batch-a/SecurityReachabilityWidget";
-import TechnicalDebtWidget from "@/components/widgets/batch-a/TechnicalDebtWidget";
-import TrendChartWidget from "@/components/widgets/batch-a/TrendChartWidget";
-import {
-  AuditTrailWidget,
-  BenchmarkAgainstFleetWidget,
-  ConfidenceWidget,
-  DependencyGraphWidget,
-  DeploymentHealthWidget,
-  EvidenceTrailWidget,
-  FleetHealthWidget,
-  LanguageDistributionWidget,
-  LicenseComplianceWidget,
-  MilestoneProgressWidget,
-  OwnershipWidget,
-  PipelineHealthWidget,
-  PolicyViolationWidget,
-  PortfolioTrendWidget,
-  RecommendationCardWidget,
-  RepositoryRankingWidget,
-  StatusGateWidget,
-  TrendSparklineWidget,
-  VulnerabilityTrendWidget,
-} from "@/components/widgets/batch-bc/BatchBCWidgets";
-import {
-  BlastRadiusWidget,
-  BugDensityWidget,
-  BusFactorWidget,
-  ChangeFailureWidget,
-  CircularDependencyWidget,
-  CodeSmellWidget,
-  ComplexityHeatmapWidget,
-  ConfidenceBreakdownWidget,
-  ContributorWidget,
-  CorrelationWidget,
-  DuplicationWidget,
-  EvidenceWidget,
-  ExplainabilityWidget,
-  KPIWidget,
-  LayerViolationWidget,
-  LeadTimeWidget,
-  MTTRWidget,
-  MaintainabilityWidget,
-  MutationTestingWidget,
-  PredictionWidget,
-  RecommendationImpactWidget,
-  ReleaseReadinessWidget,
-  ReliabilityWidget,
-  ReviewerLoadWidget,
-  RootCauseWidget,
-  SimilarIssueWidget,
-  SourceAttributionWidget,
-  TeamHealthWidget,
-  TestCoverageWidget,
-  TimelineWidget,
-  WorkflowEfficiencyWidget,
-} from "@/components/widgets/batch-d/BatchDWidgets";
+import { createLazyBatchWidget } from "@/components/widgets/LazyBatchWidget";
+
+type RegistryEntry = ComponentType<{
+  dto: Record<string, unknown>;
+  profile: ReportProfile;
+  density: Density;
+}>;
+
+function lazyFaceWidget(loader: () => Promise<{ default: ComponentType<never> }>) {
+  return dynamic(loader as () => Promise<{ default: ComponentType<unknown> }>, {
+    ssr: false,
+    loading: () => null,
+  }) as unknown as RegistryEntry;
+}
+
+const ArchitectureHealthWidget = lazyFaceWidget(() => import("@/components/widgets/batch-a/ArchitectureHealthWidget"));
+const AttackSurfaceWidget = lazyFaceWidget(() => import("@/components/widgets/batch-a/AttackSurfaceWidget"));
+const BenchmarkWidget = lazyFaceWidget(() => import("@/components/widgets/batch-a/BenchmarkWidget"));
+const ComplianceWidget = lazyFaceWidget(() => import("@/components/widgets/batch-a/ComplianceWidget"));
+const ExecutiveDecisionsWidget = lazyFaceWidget(() => import("@/components/widgets/batch-a/ExecutiveDecisionsWidget"));
+const ExecutiveKPIStripWidget = lazyFaceWidget(() => import("@/components/widgets/batch-a/ExecutiveKPIStripWidget"));
+const ExecutiveRiskPostureWidget = lazyFaceWidget(() => import("@/components/widgets/batch-a/ExecutiveRiskPostureWidget"));
+const ExecutiveSummaryWidget = lazyFaceWidget(() => import("@/components/widgets/batch-a/ExecutiveSummaryWidget"));
+const DependencyRiskWidget = lazyFaceWidget(() => import("@/components/widgets/batch-a/DependencyRiskWidget"));
+const ExploitabilityWidget = lazyFaceWidget(() => import("@/components/widgets/batch-a/ExploitabilityWidget"));
+const HotspotWidget = lazyFaceWidget(() => import("@/components/widgets/batch-a/HotspotWidget"));
+const RecommendationListWidget = lazyFaceWidget(() => import("@/components/widgets/batch-a/RecommendationListWidget"));
+const RiskDistributionWidget = lazyFaceWidget(() => import("@/components/widgets/batch-a/RiskDistributionWidget"));
+const SecretDetectionWidget = lazyFaceWidget(() => import("@/components/widgets/batch-a/SecretDetectionWidget"));
+const SecurityBriefWidget = lazyFaceWidget(() => import("@/components/widgets/batch-a/SecurityBriefWidget"));
+const SecurityReachabilityWidget = lazyFaceWidget(() => import("@/components/widgets/batch-a/SecurityReachabilityWidget"));
+const TechnicalDebtWidget = lazyFaceWidget(() => import("@/components/widgets/batch-a/TechnicalDebtWidget"));
+const TrendChartWidget = lazyFaceWidget(() => import("@/components/widgets/batch-a/TrendChartWidget"));
 
 export const FACE_WIDGET_IDS = [
   "engineering-brief",
@@ -177,12 +139,6 @@ export const SECURITY_HERO_WIDGET_IDS: FaceWidgetId[] = [
   "risk-distribution",
 ];
 
-type RegistryEntry = ComponentType<{
-  dto: Record<string, unknown>;
-  profile: ReportProfile;
-  density: Density;
-}>;
-
 export const FACE_WIDGET_REGISTRY: Record<FaceWidgetId, RegistryEntry> = {
   "engineering-brief": EngineeringBriefWidget as unknown as RegistryEntry,
   "decision-queue": DecisionQueueWidget as unknown as RegistryEntry,
@@ -206,56 +162,56 @@ export const FACE_WIDGET_REGISTRY: Record<FaceWidgetId, RegistryEntry> = {
   "executive-kpi-strip": ExecutiveKPIStripWidget as unknown as RegistryEntry,
   "executive-risk-posture": ExecutiveRiskPostureWidget as unknown as RegistryEntry,
   "executive-decisions": ExecutiveDecisionsWidget as unknown as RegistryEntry,
-  "fleet-health": FleetHealthWidget as unknown as RegistryEntry,
-  "pipeline-health": PipelineHealthWidget as unknown as RegistryEntry,
-  "deployment-health": DeploymentHealthWidget as unknown as RegistryEntry,
-  "repository-ranking": RepositoryRankingWidget as unknown as RegistryEntry,
-  "portfolio-trend": PortfolioTrendWidget as unknown as RegistryEntry,
-  "benchmark-against-fleet": BenchmarkAgainstFleetWidget as unknown as RegistryEntry,
-  "language-distribution": LanguageDistributionWidget as unknown as RegistryEntry,
-  "dependency-graph": DependencyGraphWidget as unknown as RegistryEntry,
-  ownership: OwnershipWidget as unknown as RegistryEntry,
-  "status-gate": StatusGateWidget as unknown as RegistryEntry,
-  "milestone-progress": MilestoneProgressWidget as unknown as RegistryEntry,
-  "recommendation-card": RecommendationCardWidget as unknown as RegistryEntry,
-  "trend-sparkline": TrendSparklineWidget as unknown as RegistryEntry,
-  "policy-violation": PolicyViolationWidget as unknown as RegistryEntry,
-  "license-compliance": LicenseComplianceWidget as unknown as RegistryEntry,
-  "audit-trail": AuditTrailWidget as unknown as RegistryEntry,
-  "evidence-trail": EvidenceTrailWidget as unknown as RegistryEntry,
-  "vulnerability-trend": VulnerabilityTrendWidget as unknown as RegistryEntry,
-  confidence: ConfidenceWidget as unknown as RegistryEntry,
-  correlation: CorrelationWidget as unknown as RegistryEntry,
-  "root-cause": RootCauseWidget as unknown as RegistryEntry,
-  "blast-radius": BlastRadiusWidget as unknown as RegistryEntry,
-  prediction: PredictionWidget as unknown as RegistryEntry,
-  evidence: EvidenceWidget as unknown as RegistryEntry,
-  "similar-issue": SimilarIssueWidget as unknown as RegistryEntry,
-  explainability: ExplainabilityWidget as unknown as RegistryEntry,
-  "confidence-breakdown": ConfidenceBreakdownWidget as unknown as RegistryEntry,
-  "source-attribution": SourceAttributionWidget as unknown as RegistryEntry,
-  "recommendation-impact": RecommendationImpactWidget as unknown as RegistryEntry,
-  "kpi-widget": KPIWidget as unknown as RegistryEntry,
-  timeline: TimelineWidget as unknown as RegistryEntry,
-  "release-readiness": ReleaseReadinessWidget as unknown as RegistryEntry,
-  "test-coverage": TestCoverageWidget as unknown as RegistryEntry,
-  "circular-dependency": CircularDependencyWidget as unknown as RegistryEntry,
-  "layer-violation": LayerViolationWidget as unknown as RegistryEntry,
-  "complexity-heatmap": ComplexityHeatmapWidget as unknown as RegistryEntry,
-  "mutation-testing": MutationTestingWidget as unknown as RegistryEntry,
-  duplication: DuplicationWidget as unknown as RegistryEntry,
-  "code-smell": CodeSmellWidget as unknown as RegistryEntry,
-  maintainability: MaintainabilityWidget as unknown as RegistryEntry,
-  reliability: ReliabilityWidget as unknown as RegistryEntry,
-  "bug-density": BugDensityWidget as unknown as RegistryEntry,
-  "lead-time": LeadTimeWidget as unknown as RegistryEntry,
-  "change-failure": ChangeFailureWidget as unknown as RegistryEntry,
-  mttr: MTTRWidget as unknown as RegistryEntry,
-  "workflow-efficiency": WorkflowEfficiencyWidget as unknown as RegistryEntry,
-  "team-health": TeamHealthWidget as unknown as RegistryEntry,
-  "reviewer-load": ReviewerLoadWidget as unknown as RegistryEntry,
-  contributor: ContributorWidget as unknown as RegistryEntry,
-  "bus-factor": BusFactorWidget as unknown as RegistryEntry,
+  "fleet-health": createLazyBatchWidget("bc", "fleet-health") as unknown as RegistryEntry,
+  "pipeline-health": createLazyBatchWidget("bc", "pipeline-health") as unknown as RegistryEntry,
+  "deployment-health": createLazyBatchWidget("bc", "deployment-health") as unknown as RegistryEntry,
+  "repository-ranking": createLazyBatchWidget("bc", "repository-ranking") as unknown as RegistryEntry,
+  "portfolio-trend": createLazyBatchWidget("bc", "portfolio-trend") as unknown as RegistryEntry,
+  "benchmark-against-fleet": createLazyBatchWidget("bc", "benchmark-against-fleet") as unknown as RegistryEntry,
+  "language-distribution": createLazyBatchWidget("bc", "language-distribution") as unknown as RegistryEntry,
+  "dependency-graph": createLazyBatchWidget("bc", "dependency-graph") as unknown as RegistryEntry,
+  ownership: createLazyBatchWidget("bc", "ownership") as unknown as RegistryEntry,
+  "status-gate": createLazyBatchWidget("bc", "status-gate") as unknown as RegistryEntry,
+  "milestone-progress": createLazyBatchWidget("bc", "milestone-progress") as unknown as RegistryEntry,
+  "recommendation-card": createLazyBatchWidget("bc", "recommendation-card") as unknown as RegistryEntry,
+  "trend-sparkline": createLazyBatchWidget("bc", "trend-sparkline") as unknown as RegistryEntry,
+  "policy-violation": createLazyBatchWidget("bc", "policy-violation") as unknown as RegistryEntry,
+  "license-compliance": createLazyBatchWidget("bc", "license-compliance") as unknown as RegistryEntry,
+  "audit-trail": createLazyBatchWidget("bc", "audit-trail") as unknown as RegistryEntry,
+  "evidence-trail": createLazyBatchWidget("bc", "evidence-trail") as unknown as RegistryEntry,
+  "vulnerability-trend": createLazyBatchWidget("bc", "vulnerability-trend") as unknown as RegistryEntry,
+  confidence: createLazyBatchWidget("bc", "confidence") as unknown as RegistryEntry,
+  correlation: createLazyBatchWidget("d", "correlation") as unknown as RegistryEntry,
+  "root-cause": createLazyBatchWidget("d", "root-cause") as unknown as RegistryEntry,
+  "blast-radius": createLazyBatchWidget("d", "blast-radius") as unknown as RegistryEntry,
+  prediction: createLazyBatchWidget("d", "prediction") as unknown as RegistryEntry,
+  evidence: createLazyBatchWidget("d", "evidence") as unknown as RegistryEntry,
+  "similar-issue": createLazyBatchWidget("d", "similar-issue") as unknown as RegistryEntry,
+  explainability: createLazyBatchWidget("d", "explainability") as unknown as RegistryEntry,
+  "confidence-breakdown": createLazyBatchWidget("d", "confidence-breakdown") as unknown as RegistryEntry,
+  "source-attribution": createLazyBatchWidget("d", "source-attribution") as unknown as RegistryEntry,
+  "recommendation-impact": createLazyBatchWidget("d", "recommendation-impact") as unknown as RegistryEntry,
+  "kpi-widget": createLazyBatchWidget("d", "kpi-widget") as unknown as RegistryEntry,
+  timeline: createLazyBatchWidget("d", "timeline") as unknown as RegistryEntry,
+  "release-readiness": createLazyBatchWidget("d", "release-readiness") as unknown as RegistryEntry,
+  "test-coverage": createLazyBatchWidget("d", "test-coverage") as unknown as RegistryEntry,
+  "circular-dependency": createLazyBatchWidget("d", "circular-dependency") as unknown as RegistryEntry,
+  "layer-violation": createLazyBatchWidget("d", "layer-violation") as unknown as RegistryEntry,
+  "complexity-heatmap": createLazyBatchWidget("d", "complexity-heatmap") as unknown as RegistryEntry,
+  "mutation-testing": createLazyBatchWidget("d", "mutation-testing") as unknown as RegistryEntry,
+  duplication: createLazyBatchWidget("d", "duplication") as unknown as RegistryEntry,
+  "code-smell": createLazyBatchWidget("d", "code-smell") as unknown as RegistryEntry,
+  maintainability: createLazyBatchWidget("d", "maintainability") as unknown as RegistryEntry,
+  reliability: createLazyBatchWidget("d", "reliability") as unknown as RegistryEntry,
+  "bug-density": createLazyBatchWidget("d", "bug-density") as unknown as RegistryEntry,
+  "lead-time": createLazyBatchWidget("d", "lead-time") as unknown as RegistryEntry,
+  "change-failure": createLazyBatchWidget("d", "change-failure") as unknown as RegistryEntry,
+  mttr: createLazyBatchWidget("d", "mttr") as unknown as RegistryEntry,
+  "workflow-efficiency": createLazyBatchWidget("d", "workflow-efficiency") as unknown as RegistryEntry,
+  "team-health": createLazyBatchWidget("d", "team-health") as unknown as RegistryEntry,
+  "reviewer-load": createLazyBatchWidget("d", "reviewer-load") as unknown as RegistryEntry,
+  contributor: createLazyBatchWidget("d", "contributor") as unknown as RegistryEntry,
+  "bus-factor": createLazyBatchWidget("d", "bus-factor") as unknown as RegistryEntry,
 };
 
 /** @deprecated use FACE_WIDGET_REGISTRY */
