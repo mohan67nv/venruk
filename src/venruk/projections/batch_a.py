@@ -88,7 +88,9 @@ BATCH_A_EXECUTIVE_ORDER: tuple[str, ...] = (
 
 
 def catalog_slug(catalog_name: str) -> str:
-    return CATALOG_WIDGET_SLUGS.get(catalog_name, catalog_name)
+    from venruk.projections.widget_catalog import catalog_slug_for
+
+    return catalog_slug_for(catalog_name)
 
 
 def _reachability_grade(reach: dict[str, Any]) -> str:

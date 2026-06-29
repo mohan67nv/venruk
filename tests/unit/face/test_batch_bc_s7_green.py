@@ -11,11 +11,8 @@ from venruk.projections.batch_b import (
     BATCH_B_PLATFORM_ORDER,
     BATCH_B_REPOSITORY_ORDER,
 )
-from venruk.projections.batch_c import (
-    BATCH_C_BENCHMARKS_ORDER,
-    BATCH_C_COMPLIANCE_ORDER,
-    BATCH_C_TRENDS_ORDER,
-)
+from venruk.projections.batch_c import BATCH_C_COMPLIANCE_ORDER, BATCH_C_TRENDS_ORDER
+from venruk.projections.widget_catalog import BATCH_D_BENCHMARKS_ORDER, catalog_slug_for
 from venruk.projections.batch_a import CATALOG_WIDGET_SLUGS
 from venruk.projections.builder import Density, ProjectionBuilder
 from venruk.projections.cache import reset_read_model_cache
@@ -30,7 +27,7 @@ S7_MODES = {
     "executive": (ViewKind.EXECUTIVE, BATCH_B_EXECUTIVE_ORDER),
     "compliance": (ViewKind.COMPLIANCE, BATCH_C_COMPLIANCE_ORDER),
     "trends": (ViewKind.TRENDS, BATCH_C_TRENDS_ORDER),
-    "benchmarks": (ViewKind.BENCHMARKS, BATCH_C_BENCHMARKS_ORDER),
+    "benchmarks": (ViewKind.BENCHMARKS, BATCH_D_BENCHMARKS_ORDER),
 }
 
 
@@ -61,7 +58,7 @@ def test_s7_modes_emit_catalog_slugs_with_dto_types(small_repo, mode_id: str) ->
     view_kind, order = S7_MODES[mode_id]
     view = ProjectionBuilder().build(ws, intel, view_kind)
     assert len(view.widgets) == len(order)
-    expected_ids = [CATALOG_WIDGET_SLUGS[name] for name in order]
+    expected_ids = [catalog_slug_for(name) for name in order]
     assert [w.id for w in view.widgets] == expected_ids
     for widget in view.widgets:
         assert widget.data.get("dto_type"), f"Missing dto_type on {widget.id} in {mode_id}"
@@ -75,7 +72,7 @@ def test_s7_composition_selects_full_mode_widget_set(small_repo, mode_id: str) -
     ctx = WorkspaceContext(mode_id=mode_id, workspace=ws, intelligence=intel, density=Density.FORENSIC)
     selected = StaticModeComposition().compose(ctx)
     assert len(selected) == len(order)
-    assert [w.id for w in selected] == [CATALOG_WIDGET_SLUGS[name] for name in order]
+    assert [w.id for w in selected] == [catalog_slug_for(name) for name in order]
 
 
 def test_platform_mode_includes_fleet_health(small_repo) -> None:

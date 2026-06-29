@@ -15,8 +15,8 @@ from venruk.projections.batch_b import (
     build_platform_widgets_from_projection,
     build_repository_widgets_from_projection,
 )
+from venruk.projections.batch_d import build_benchmarks_widgets_from_projection
 from venruk.projections.batch_c import (
-    build_benchmarks_widgets_from_projection,
     build_compliance_widgets_from_projection,
     build_trends_widgets_from_projection,
 )

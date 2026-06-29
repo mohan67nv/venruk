@@ -22,10 +22,10 @@ from venruk.projections.batch_b import (
     BATCH_B_REPOSITORY_ORDER,
 )
 from venruk.projections.batch_c import (
-    BATCH_C_BENCHMARKS_ORDER,
     BATCH_C_COMPLIANCE_ORDER,
     BATCH_C_TRENDS_ORDER,
 )
+from venruk.projections.widget_catalog import BATCH_D_BENCHMARKS_ORDER
 
 # Engineering mode widget counts per density (Face S5 — agreement §profile/density).
 ENGINEERING_DENSITY_LIMITS: dict[Density, int] = {
@@ -135,7 +135,7 @@ class StaticModeComposition:
         "repository": BATCH_B_REPOSITORY_ORDER,
         "compliance": BATCH_C_COMPLIANCE_ORDER,
         "trends": BATCH_C_TRENDS_ORDER,
-        "benchmarks": BATCH_C_BENCHMARKS_ORDER,
+        "benchmarks": BATCH_D_BENCHMARKS_ORDER,
     }
 
     def __init__(self, builder: ProjectionBuilder | None = None) -> None:
