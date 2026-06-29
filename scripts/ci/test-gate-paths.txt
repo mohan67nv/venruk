@@ -21,4 +21,8 @@ tests/unit/face/test_scan_report_determinism_green.py
 tests/unit/face/test_diff_engine_determinism_green.py
 tests/unit/face/test_profile_redaction_green.py
 tests/unit/face/test_face_architecture.py
+tests/unit/face/test_batch_a_widgets_green.py
+tests/unit/intelligence/services/test_recommendation_helpers_green.py
+tests/unit/projections/test_engineering_projection_green.py
+tests/unit/face/test_pr_surface_green.py
 tests/unit/cli/test_dashboard_cli_green.py
