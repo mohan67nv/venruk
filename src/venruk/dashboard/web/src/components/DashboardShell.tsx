@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import type { TabRegistration, ViewDTO } from "@/lib/types";
+import type { TabRegistration, ViewDTO, ViewKind } from "@/lib/types";
 import { isViewKind } from "@/lib/types";
 import WidgetRenderer from "@/components/widgets/WidgetRenderer";
 
@@ -9,6 +9,31 @@ interface DashboardShellProps {
   activeTab: string;
   onTabChange: (tabId: string) => void;
   children?: React.ReactNode;
+}
+
+function fetchViewProjection(viewKind: ViewKind): Promise<Response> {
+  switch (viewKind) {
+    case "executive":
+      return fetch("/api/workspace/view/executive");
+    case "engineering":
+      return fetch("/api/workspace/view/engineering");
+    case "security":
+      return fetch("/api/workspace/view/security");
+    case "platform":
+      return fetch("/api/workspace/view/platform");
+    case "fleet":
+      return fetch("/api/workspace/view/fleet");
+    case "repository":
+      return fetch("/api/workspace/view/repository");
+    case "trends":
+      return fetch("/api/workspace/view/trends");
+    case "compliance":
+      return fetch("/api/workspace/view/compliance");
+    case "policy":
+      return fetch("/api/workspace/view/policy");
+    case "pull_request":
+      return fetch("/api/workspace/view/pull_request");
+  }
 }
 
 export default function DashboardShell({
@@ -40,7 +65,7 @@ export default function DashboardShell({
     }
     const viewKind = tab.view_kind;
     setLoading(true);
-    fetch(`/api/workspace/view/${viewKind}`)
+    fetchViewProjection(viewKind)
       .then((res) => res.json())
       .then((data) => setView(data.view ?? null))
       .catch(() => setView(null))
