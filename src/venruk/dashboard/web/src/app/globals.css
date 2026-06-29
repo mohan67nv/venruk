@@ -270,17 +270,61 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
+  font-size: 1.1rem;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-  transition: left var(--transition-normal), opacity var(--transition-fast);
+  transition: left var(--transition-normal), background var(--transition-fast);
 }
 
 .workspace-sidebar-toggle--expanded {
-  left: calc(var(--sidebar-width, 260px) - 52px);
-  opacity: 0.85;
+  /* Sit just outside the sidebar — avoids Profile/Density controls at sidebar bottom */
+  left: calc(var(--sidebar-width, 260px) + 0.75rem);
 }
 
 .workspace-sidebar-toggle:hover {
   background: var(--bg-surface-hover);
+}
+
+.vds-chart-tooltip {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+  color: var(--text-default);
+  font-size: 0.75rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.vds-chart-tooltip-label {
+  color: var(--text-muted);
+  margin-bottom: 0.35rem;
+}
+
+.vds-chart-tooltip-row {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--text-default);
+}
+
+.vds-chart-tooltip-row strong {
+  color: var(--primary-default);
+  font-weight: 600;
+}
+
+.recharts-default-tooltip {
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-strong) !important;
+  border-radius: 8px !important;
+  color: var(--text-default) !important;
+}
+
+.recharts-tooltip-label {
+  color: var(--text-muted) !important;
+}
+
+.recharts-tooltip-item {
+  color: var(--text-default) !important;
 }
 
 /* Text utilities */

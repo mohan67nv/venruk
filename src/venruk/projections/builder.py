@@ -7,8 +7,18 @@ from typing import TYPE_CHECKING, Any
 from venruk.intelligence.services.serialization import recommendation_action_item
 from venruk.projections.batch_a import (
     build_engineering_widgets_from_projection,
-    build_executive_widgets_from_projection,
     build_security_widgets_from_projection,
+)
+from venruk.projections.batch_b import (
+    build_executive_batch_b_widgets_from_projection,
+    build_fleet_widgets_from_projection,
+    build_platform_widgets_from_projection,
+    build_repository_widgets_from_projection,
+)
+from venruk.projections.batch_c import (
+    build_benchmarks_widgets_from_projection,
+    build_compliance_widgets_from_projection,
+    build_trends_widgets_from_projection,
 )
 from venruk.projections.engineering_projection import EngineeringProjection, build_engineering_projection
 from venruk.projections.models import ViewDTO, ViewKind, WidgetDTO, WidgetType
@@ -89,7 +99,7 @@ class ProjectionBuilder:
         return ViewDTO(
             ViewKind.EXECUTIVE,
             "Executive Dashboard",
-            build_executive_widgets_from_projection(projection),
+            build_executive_batch_b_widgets_from_projection(projection, ws),
             density.value,
         )
 
@@ -118,100 +128,66 @@ class ProjectionBuilder:
     def _platform(
         self, ws: EngineeringWorkspace, intel: IntelligenceBundle, *, density: Density
     ) -> ViewDTO:
-        widgets: list[WidgetDTO] = [
-            WidgetDTO(
-                WidgetType.RECOMMENDATION,
-                "recommendations",
-                {"count": len(ws.recommendations)},
-            )
-        ]
-        if ws.fleet:
-            widgets.extend(
-                [
-                    WidgetDTO(WidgetType.KPI, "specialist_runs", {"count": ws.fleet.specialist_runs}),
-                    WidgetDTO(WidgetType.KPI, "policy_evaluations", {"count": ws.fleet.policy_evaluations}),
-                    WidgetDTO(WidgetType.KPI, "rule_packs", {"count": ws.fleet.rule_pack_count}),
-                ]
-            )
-        return ViewDTO(ViewKind.PLATFORM, "Platform Dashboard", tuple(widgets), density.value)
+        projection = self.build_projection(ws, intel)
+        return ViewDTO(
+            ViewKind.PLATFORM,
+            "Platform Dashboard",
+            build_platform_widgets_from_projection(projection, ws),
+            density.value,
+        )
 
     def _fleet(
         self, ws: EngineeringWorkspace, intel: IntelligenceBundle, *, density: Density
     ) -> ViewDTO:
-        widgets: list[WidgetDTO] = []
-        if ws.fleet:
-            f = ws.fleet
-            widgets = [
-                WidgetDTO(WidgetType.KPI, "repositories", {"count": f.repository_count}),
-                WidgetDTO(WidgetType.KPI, "active", {"count": f.active_repositories}),
-                WidgetDTO(WidgetType.KPI, "stale", {"count": f.stale_repositories}),
-                WidgetDTO(WidgetType.TREND, "recommendation_trends", {"count": f.recommendation_count}),
-            ]
-        return ViewDTO(ViewKind.FLEET, "Fleet Dashboard", tuple(widgets), density.value)
+        projection = self.build_projection(ws, intel)
+        return ViewDTO(
+            ViewKind.FLEET,
+            "Fleet Dashboard",
+            build_fleet_widgets_from_projection(projection, ws),
+            density.value,
+        )
 
     def _repository(
         self, ws: EngineeringWorkspace, intel: IntelligenceBundle, *, density: Density
     ) -> ViewDTO:
-        repo = ws.repository_summary
+        projection = self.build_projection(ws, intel)
         return ViewDTO(
             ViewKind.REPOSITORY,
             "Repository Dashboard",
-            (
-                WidgetDTO(WidgetType.SUMMARY, "repo_id", {"id": repo.repo_id}),
-                WidgetDTO(WidgetType.KPI, "grade", {"value": repo.grade}),
-                WidgetDTO(WidgetType.KPI, "score", {"value": repo.overall_score}),
-                WidgetDTO(WidgetType.SUMMARY, "health", {"status": ws.health.status}),
-            ),
+            build_repository_widgets_from_projection(projection, ws),
             density.value,
         )
 
     def _trends(
         self, ws: EngineeringWorkspace, intel: IntelligenceBundle, *, density: Density
     ) -> ViewDTO:
-        trends = intel.risk.risk_trends.get("series", [])
+        projection = self.build_projection(ws, intel)
         return ViewDTO(
             ViewKind.TRENDS,
             "Trends Dashboard",
-            (
-                WidgetDTO(WidgetType.TREND, "risk_trends", {"points": trends}),
-                WidgetDTO(
-                    WidgetType.CHART,
-                    "architecture_trend",
-                    intel.engineering.architecture_summary,
-                ),
-            ),
+            build_trends_widgets_from_projection(projection),
             density.value,
         )
 
     def _benchmarks(
         self, ws: EngineeringWorkspace, intel: IntelligenceBundle, *, density: Density
     ) -> ViewDTO:
-        trends = intel.risk.risk_trends.get("series", [])
+        projection = self.build_projection(ws, intel)
         return ViewDTO(
             ViewKind.BENCHMARKS,
             "Benchmarks Dashboard",
-            (
-                WidgetDTO(WidgetType.KPI, "benchmark_score", {"score": ws.repository_summary.overall_score}),
-                WidgetDTO(WidgetType.TREND, "benchmark_trends", {"points": trends}),
-                WidgetDTO(
-                    WidgetType.CHART,
-                    "architecture_benchmark",
-                    intel.engineering.architecture_summary,
-                ),
-            ),
+            build_benchmarks_widgets_from_projection(projection, ws),
             density.value,
         )
 
     def _compliance(
         self, ws: EngineeringWorkspace, intel: IntelligenceBundle, *, density: Density
     ) -> ViewDTO:
+        projection = self.build_projection(ws, intel)
         return ViewDTO(
             ViewKind.COMPLIANCE,
             "Compliance Dashboard",
-            (
-                WidgetDTO(WidgetType.TABLE, "policy_results", {"count": len(ws.policy_results)}),
-                WidgetDTO(WidgetType.KPI, "blocked", {"count": ws.health.blocked_recommendations}),
-            ),
+            build_compliance_widgets_from_projection(projection),
             density.value,
         )
 

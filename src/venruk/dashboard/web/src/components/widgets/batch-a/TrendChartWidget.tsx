@@ -16,6 +16,8 @@ import type { BatchAWidgetProps, TrendSeriesDTO } from "@/lib/dtos/batch-a";
 import EmptyState from "@/vds/primitives/EmptyState";
 import WidgetFrame from "@/vds/primitives/WidgetFrame";
 
+import ChartTooltip from "./ChartTooltip";
+
 function TrendChartWidget({ dto }: BatchAWidgetProps<TrendSeriesDTO>) {
   const points = dto.points ?? [];
   if (!points.length) {
@@ -38,8 +40,8 @@ function TrendChartWidget({ dto }: BatchAWidgetProps<TrendSeriesDTO>) {
           <LineChart data={data}>
             <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
             <XAxis dataKey="at" tick={{ fontSize: 10 }} hide />
-            <YAxis tick={{ fontSize: 10 }} />
-            <Tooltip />
+            <YAxis tick={{ fontSize: 10, fill: "var(--text-muted)" }} />
+            <Tooltip content={<ChartTooltip />} />
             <Line type="monotone" dataKey="value" stroke="#24b47e" strokeWidth={2} dot={false} />
           </LineChart>
         </ResponsiveContainer>

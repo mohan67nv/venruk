@@ -15,6 +15,8 @@ import {
 import type { BatchAWidgetProps, RiskDistributionDTO } from "@/lib/dtos/batch-a";
 import WidgetFrame from "@/vds/primitives/WidgetFrame";
 
+import ChartTooltip from "./ChartTooltip";
+
 function RiskDistributionWidget({ dto }: BatchAWidgetProps<RiskDistributionDTO>) {
   const data = [
     { name: "Critical", value: dto.critical },
@@ -28,9 +30,9 @@ function RiskDistributionWidget({ dto }: BatchAWidgetProps<RiskDistributionDTO>)
         <ResponsiveContainer>
           <BarChart data={data}>
             <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
-            <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-            <YAxis tick={{ fontSize: 11 }} />
-            <Tooltip />
+            <XAxis dataKey="name" tick={{ fontSize: 11, fill: "var(--text-muted)" }} />
+            <YAxis tick={{ fontSize: 11, fill: "var(--text-muted)" }} />
+            <Tooltip content={<ChartTooltip />} />
             <Bar dataKey="value" fill="#24b47e" radius={[4, 4, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>

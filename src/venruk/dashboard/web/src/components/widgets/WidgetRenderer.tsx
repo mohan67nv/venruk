@@ -3,7 +3,7 @@
 import React, { memo } from "react";
 
 import type { Density, ReportProfile, WidgetDTO } from "@/lib/types";
-import { BATCH_A_WIDGET_REGISTRY, resolveBatchAWidgetId } from "@/lib/widget-registry";
+import { FACE_WIDGET_REGISTRY, resolveFaceWidgetId } from "@/lib/widget-registry";
 import KpiWidget from "@/components/widgets/KpiWidget";
 import SummaryWidget from "@/components/widgets/SummaryWidget";
 import TrendWidget from "@/components/widgets/TrendWidget";
@@ -48,9 +48,9 @@ function StructuredFallbackWidget({ widget }: { widget: WidgetDTO }) {
 }
 
 function WidgetRenderer({ widget, profile, density }: WidgetRendererProps) {
-  const batchId = resolveBatchAWidgetId(widget);
+  const batchId = resolveFaceWidgetId(widget);
   if (batchId) {
-    const Component = BATCH_A_WIDGET_REGISTRY[batchId];
+    const Component = FACE_WIDGET_REGISTRY[batchId];
     return (
       <Component
         dto={widget as Record<string, unknown>}
