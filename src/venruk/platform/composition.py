@@ -10,16 +10,13 @@ from venruk.projections.builder import Density, ProjectionBuilder
 from venruk.projections.models import ViewDTO, ViewKind, WidgetDTO
 from venruk.workspace.models import EngineeringWorkspace
 
-# Catalog widget name → ProjectionBuilder widget id (selection layer only; builder unchanged).
-WIDGET_CATALOG_ALIASES: dict[str, str] = {
-    "EngineeringBriefWidget": "review_status",
-    "DecisionQueueWidget": "recommendations",
-    "RecommendationListWidget": "recommendations",
-    "TrendChartWidget": "engineering_momentum",
-    "TechnicalDebtWidget": "findings",
-    "ArchitectureHealthWidget": "review_status",
-    "BenchmarkWidget": "benchmark_score",
-    "HotspotWidget": "findings",
+from venruk.projections.batch_a import (
+    BATCH_A_ENGINEERING_ORDER,
+    BATCH_A_SECURITY_ORDER,
+    catalog_slug,
+)
+
+LEGACY_WIDGET_ALIASES: dict[str, str] = {
     "ExecutiveSummaryWidget": "portfolio",
     "KPIWidget": "cto_score",
     "StatusWidget": "health_status",
@@ -28,13 +25,6 @@ WIDGET_CATALOG_ALIASES: dict[str, str] = {
     "ComplianceWidget": "policy_results",
     "PortfolioTrendWidget": "risk_trends",
     "RecommendationCardWidget": "recommendations",
-    "SecurityBriefWidget": "reachability",
-    "SecurityReachabilityWidget": "reachability",
-    "RiskDistributionWidget": "critical",
-    "DependencyRiskWidget": "high",
-    "SecretDetectionWidget": "blocked",
-    "ExploitabilityWidget": "findings",
-    "AttackSurfaceWidget": "risk",
     "PipelineHealthWidget": "specialist_runs",
     "DeploymentHealthWidget": "policy_evaluations",
     "RepositoryRankingWidget": "repositories",
@@ -49,8 +39,12 @@ WIDGET_CATALOG_ALIASES: dict[str, str] = {
     "ConfidenceWidget": "benchmark_score",
     "DependencyGraphWidget": "repo_id",
     "OwnershipWidget": "health",
+    "EngineeringBriefWidget": "engineering-brief",
+    "TrendChartWidget": "trend-chart",
+    "TechnicalDebtWidget": "technical-debt",
+    "HotspotWidget": "hotspot",
+    "BenchmarkWidget": "benchmark",
 }
-
 
 MODE_TO_VIEW_KIND: dict[str, ViewKind] = {
     "engineering": ViewKind.ENGINEERING,
@@ -95,16 +89,7 @@ class StaticModeComposition:
     """
 
     MODE_CONFIGS: dict[str, tuple[str, ...]] = {
-        "engineering": (
-            "EngineeringBriefWidget",
-            "DecisionQueueWidget",
-            "RecommendationListWidget",
-            "TrendChartWidget",
-            "TechnicalDebtWidget",
-            "ArchitectureHealthWidget",
-            "BenchmarkWidget",
-            "HotspotWidget",
-        ),
+        "engineering": BATCH_A_ENGINEERING_ORDER,
         "executive": (
             "ExecutiveSummaryWidget",
             "KPIWidget",
@@ -115,16 +100,7 @@ class StaticModeComposition:
             "PortfolioTrendWidget",
             "RecommendationCardWidget",
         ),
-        "security": (
-            "SecurityBriefWidget",
-            "SecurityReachabilityWidget",
-            "RiskDistributionWidget",
-            "DependencyRiskWidget",
-            "SecretDetectionWidget",
-            "ExploitabilityWidget",
-            "AttackSurfaceWidget",
-            "ComplianceWidget",
-        ),
+        "security": BATCH_A_SECURITY_ORDER,
         "platform": (
             "FleetHealthWidget",
             "PipelineHealthWidget",
@@ -187,17 +163,13 @@ class StaticModeComposition:
 
         widget_ids = self.MODE_CONFIGS[mode_id]
         selected: list[WidgetDTO] = []
-        seen_builder_ids: set[str] = set()
         for catalog_name in widget_ids:
-            builder_id = WIDGET_CATALOG_ALIASES.get(catalog_name, catalog_name)
+            builder_id = catalog_slug(catalog_name)
             if not projection.has_widget(builder_id):
-                continue
-            if builder_id in seen_builder_ids:
-                continue
+                builder_id = LEGACY_WIDGET_ALIASES.get(catalog_name, builder_id)
             widget = projection.get_widget(builder_id)
             if widget is not None:
                 selected.append(widget)
-                seen_builder_ids.add(builder_id)
         return selected
 
     def compose_view(self, context: WorkspaceContext) -> ViewDTO:

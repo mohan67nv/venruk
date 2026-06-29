@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from venruk.intelligence.services.delivery import DeliveryIntelligence, derive_delivery_intelligence
 from venruk.intelligence.services.engineering import EngineeringIntelligence, derive_engineering_intelligence
@@ -13,7 +13,9 @@ from venruk.intelligence.services.recommendations import (
 )
 from venruk.intelligence.services.repository import RepositoryIntelligence, derive_repository_intelligence
 from venruk.intelligence.services.risk import RiskIntelligence, derive_risk_intelligence
-from venruk.workspace.models import EngineeringWorkspace
+
+if TYPE_CHECKING:
+    from venruk.workspace.models import EngineeringWorkspace
 
 # Re-export types for backward compatibility
 __all__ = [

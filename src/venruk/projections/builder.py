@@ -4,8 +4,8 @@ from __future__ import annotations
 from enum import Enum
 from typing import Any
 
+from venruk.projections.batch_a import build_engineering_widgets, build_security_widgets
 from venruk.projections.models import ViewDTO, ViewKind, WidgetDTO, WidgetType
-from venruk.intelligence.services.bundle import IntelligenceBundle
 from venruk.workspace.models import (
     EngineeringWorkspace,
     FleetStatistics,
@@ -94,51 +94,20 @@ class ProjectionBuilder:
     def _engineering(
         self, ws: EngineeringWorkspace, intel: IntelligenceBundle, *, density: Density
     ) -> ViewDTO:
-        repo = ws.repository_summary
-        review = ws.review
         return ViewDTO(
             ViewKind.ENGINEERING,
             "Engineering Dashboard",
-            (
-                WidgetDTO(WidgetType.KPI, "findings", {"count": repo.finding_count}),
-                WidgetDTO(
-                    WidgetType.RECOMMENDATION,
-                    "recommendations",
-                    intel.recommendations.decision_queue,
-                ),
-                WidgetDTO(
-                    WidgetType.SUMMARY,
-                    "review_status",
-                    {"status": review.status.value if review else "none"},
-                ),
-                WidgetDTO(WidgetType.KPI, "approval_required", {"count": ws.health.approval_required}),
-                WidgetDTO(
-                    WidgetType.TREND,
-                    "engineering_momentum",
-                    intel.engineering.engineering_momentum,
-                ),
-            ),
+            build_engineering_widgets(ws, intel),
             density.value,
         )
 
     def _security(
         self, ws: EngineeringWorkspace, intel: IntelligenceBundle, *, density: Density
     ) -> ViewDTO:
-        repo = ws.repository_summary
         return ViewDTO(
             ViewKind.SECURITY,
             "Security Dashboard",
-            (
-                WidgetDTO(WidgetType.KPI, "critical", {"count": repo.critical_count}),
-                WidgetDTO(WidgetType.KPI, "high", {"count": repo.high_count}),
-                WidgetDTO(WidgetType.KPI, "blocked", {"count": ws.health.blocked_recommendations}),
-                WidgetDTO(WidgetType.KPI, "findings", {"count": len(ws.findings)}),
-                WidgetDTO(
-                    WidgetType.SUMMARY,
-                    "reachability",
-                    intel.risk.reachability_summary,
-                ),
-            ),
+            build_security_widgets(ws, intel),
             density.value,
         )
 
