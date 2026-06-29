@@ -27,6 +27,6 @@ pytest tests/unit/ecosystem/test_marketplace_v11_p6_16.py \
 
 Outcome benchmark widget live for ≥1 design partner (`design-partner-a`).
 
-## Next: P6-17
+## Next: P6-18
 
-Reject-first Phase 6 audit vs blueprint and FINAL_VENRUK_2031 success criteria.
+Procurement complete sign-off (95–98/100), formal RC report, north-star verification.

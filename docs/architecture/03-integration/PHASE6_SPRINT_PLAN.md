@@ -391,7 +391,7 @@ flowchart TB
 
 ---
 
-### Sprint P6-17 (Weeks 33–34) — Reject-first Phase 6 audit
+### Sprint P6-17 (Weeks 33–34) — Reject-first Phase 6 audit ✅
 
 | Work | Epic | Deliverables |
 |---|---|---|
@@ -402,6 +402,7 @@ flowchart TB
 | `phase6/PHASE6_RC_ARCHITECTURE_CERTIFICATION.md` | P6-E8 | PASS/FAIL with score |
 
 **Dependencies:** P6-16 feature-complete  
+**Evidence:** [phase6/P6-17_EVIDENCE.md](phase6/P6-17_EVIDENCE.md)  
 **Exit:** Zero omissions vs blueprint; gap matrix ≥95%
 
 ---
