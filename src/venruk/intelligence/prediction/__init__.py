@@ -40,6 +40,24 @@ class RiskPrediction:
         }
 
 
+@dataclass(frozen=True)
+class PortfolioRiskForecast:
+    """Aggregated risk forecast across all metrics for a tenant."""
+
+    tenant_id: str
+    forecasts: list[RiskPrediction]
+    generated_at: str
+    overall_trend: Literal["improving", "stable", "degrading"]
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "tenant_id": self.tenant_id,
+            "forecasts": [f.to_dict() for f in self.forecasts],
+            "generated_at": self.generated_at,
+            "overall_trend": self.overall_trend,
+        }
+
+
 class PredictionIntelligence:
     """
     Prediction intelligence domain — Business+ tier.
@@ -75,4 +93,28 @@ class PredictionIntelligence:
             days_to_target=f.days_to_target,
             confidence=f.confidence,
             methodology=f.methodology,
+        )
+
+    async def portfolio_forecast(
+        self,
+        *,
+        critical_history: list[float],
+        debt_history: list[float],
+        tenant_id: str = "default",
+    ) -> PortfolioRiskForecast:
+        from datetime import UTC, datetime
+        f_critical = await self.forecast_critical_findings(critical_history)
+        f_debt = await self.forecast_tech_debt(debt_history)
+        trends = [f_critical.trend_direction, f_debt.trend_direction]
+        if "degrading" in trends:
+            overall: Literal["improving", "stable", "degrading"] = "degrading"
+        elif all(t == "improving" for t in trends):
+            overall = "improving"
+        else:
+            overall = "stable"
+        return PortfolioRiskForecast(
+            tenant_id=tenant_id,
+            forecasts=[f_critical, f_debt],
+            generated_at=datetime.now(UTC).isoformat(),
+            overall_trend=overall,
         )
