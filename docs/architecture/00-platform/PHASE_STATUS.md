@@ -56,6 +56,19 @@
 
 ---
 
+## Post-Phase-6 — Maintenance + GTM scale-out
+
+| Sprint | Status | Focus |
+|---|---|---|
+| MP6-1 | ✅ Frozen baseline maintenance | Re-run P6-17/P6-18 gates; Helm/HPA/CI |
+| MP6-2 | ✅ Design partner scale-out | 3 partners registered |
+| MP6-3 | ✅ GTM production readiness | SOC2 tracker, billing, trust center |
+| MP6-4 | ✅ Combined sign-off | Maintenance + GTM PASS |
+
+**Plan:** [post_phase6/POST_PHASE6_MAINTENANCE_PLAN.md](../03-integration/post_phase6/POST_PHASE6_MAINTENANCE_PLAN.md)
+
+---
+
 ## References
 
 - [PHASE6_SPRINT_PLAN.md](../03-integration/PHASE6_SPRINT_PLAN.md)

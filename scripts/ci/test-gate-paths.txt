@@ -148,6 +148,10 @@ tests/unit/platform/test_procurement_signoff_p6_18.py
 tests/unit/platform/test_north_star_verification_p6_18.py
 tests/unit/platform/test_final_governance_gate_p6_18.py
 tests/unit/platform/test_phase6_rc_report_p6_18.py
+tests/unit/platform/test_post_phase6_maintenance_mp6_1.py
+tests/unit/platform/test_gtm_design_partners_mp6_2.py
+tests/unit/platform/test_gtm_production_readiness_mp6_3.py
+tests/unit/platform/test_post_phase6_signoff_mp6_4.py
 tests/unit/workflow/test_publish_rate_limit.py
 tests/unit/platform/test_snapshot_integrity_green.py
 tests/unit/platform/test_face_cache_telemetry_green.py

@@ -55,6 +55,21 @@
 
 ---
 
+## Post-Phase-6 — Maintenance + GTM (MP6-1 … MP6-4)
+
+| Field | Value |
+|---|---|
+| **Status** | ✅ **Complete** |
+| **Date** | 2026-07-01 |
+| **Maintenance gate** | PASS |
+| **Design partners** | 3 registered |
+| **GTM production readiness** | PASS |
+| **Certification** | **PASS** |
+
+**Reference:** [post_phase6/POST_PHASE6_GTM_SIGNOFF.md](../03-integration/post_phase6/POST_PHASE6_GTM_SIGNOFF.md) · [post_phase6/MP6_EVIDENCE.md](../03-integration/post_phase6/MP6_EVIDENCE.md)
+
+---
+
 ## Sprint P6-18 — Procurement complete sign-off
 
 | Field | Value |
@@ -381,7 +396,7 @@
 | 5 | Phase 4 Gen5 + SaaS | **68%** | Production billing, JWKS validation |
 | 6 | Phase 5 specialist parity | **35%** | Runtime bridge impl, GitHub App |
 | 7 | Phase 6 procurement | **✅ Complete** | Must-pause calendar items only |
-| — | **Overall roadmap** | **~90%** | Post-Phase-6 maintenance |
+| — | **Overall roadmap** | **~92%** | Must-pause calendar (SOC2 cert, F500 logos) |
 | — | **Product score** | **97.92/100** | Procurement-complete |
 
 ---
