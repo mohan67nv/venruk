@@ -14,8 +14,8 @@ from venruk.workflow.renderers.github import GitHubCheckRenderer, GitHubPRRender
 class GitHubReviewPublisher:
     """Publish canonical Review objects to GitHub PR comments and checks."""
 
-    def __init__(self) -> None:
-        self._http = HttpPublisherClient()
+    def __init__(self, *, client: HttpPublisherClient | None = None) -> None:
+        self._http = client or HttpPublisherClient()
 
     def publish_pr_comment(
         self,

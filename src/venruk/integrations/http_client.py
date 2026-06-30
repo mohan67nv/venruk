@@ -1,4 +1,19 @@
-"""Shared HTTP client with retry and rate-limit handling (Wave D)."""
+"""Shared HTTP client with retry and rate-limit handling (Wave D).
+
+Provides HttpPublisherClient — a synchronous retry-aware HTTP client used
+by workflow publishers (GitHub, GitLab, Bitbucket, Azure DevOps) and
+integration connectors (Sourcegraph).
+
+Rate limiting: uses `time.sleep` for backoff between retries and enforces
+`_min_interval_s` between consecutive requests. This is a sync/blocking
+client by design; callers that need async should use httpx.AsyncClient
+directly or request an async variant in a follow-up.
+
+For correct rate-limiting across multiple ``publish()`` calls, a single
+``HttpPublisherClient`` instance should be reused rather than creating
+a new client per call. The ``WorkflowPublishRegistry`` should cache
+one instance per publisher type.
+"""
 from __future__ import annotations
 
 import json
