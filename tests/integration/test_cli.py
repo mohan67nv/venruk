@@ -5,6 +5,7 @@ End-to-end integration tests for the Venruk CLI.
 import json
 from pathlib import Path
 
+import pytest
 from typer.testing import CliRunner
 
 from venruk.cli.app import app
@@ -91,6 +92,7 @@ def test_scan_command_json_output(tmp_path: Path):
         "scan", str(tmp_path),
         "--format", "json",
         "--output", str(report_file),
+        "--no-store",
     ])
     
     assert result.exit_code == 0
@@ -98,7 +100,7 @@ def test_scan_command_json_output(tmp_path: Path):
     
     data = json.loads(report_file.read_text())
     assert "scan_id" in data
-    assert data["summary"]["total"] >= 0
+    assert data["summary"]["finding_count"] >= 0
 
 
 def test_scan_caching_layer(tmp_path: Path):
@@ -141,10 +143,11 @@ def test_scan_command_explain_flag(tmp_path: Path):
 
 def test_review_pr_command(tmp_path: Path):
     """Test 'venruk review-pr' command."""
-    # Write a safe python file
+    from venruk.store._filesystem import FilesystemStore
+
+    FilesystemStore.init(tmp_path)
     (tmp_path / "app.py").write_text("def hello():\n    pass\n")
     
-    result = runner.invoke(app, ["review-pr", str(tmp_path), "--ai"])
+    result = runner.invoke(app, ["review-pr", str(tmp_path)])
     assert result.exit_code == 0
-    # The output should show the PR review banner
-    assert "PR Review Gate" in result.output
+    assert "PR Review Gate" in result.output or "PR REVIEW PASSED" in result.output

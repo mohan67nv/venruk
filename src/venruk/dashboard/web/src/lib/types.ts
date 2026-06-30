@@ -31,6 +31,7 @@ export const VIEW_KINDS = [
   "repository",
   "trends",
   "compliance",
+  "workflow",
   "benchmarks",
   "policy",
   "pull_request",

@@ -23,11 +23,19 @@ from venruk.platform.composition import (
     StaticModeComposition,
     WorkspaceContext,
 )
+from venruk.platform.tier_gate import TenantConfig, Tier, TierFeatureGate
+from venruk.platform.realtime_bridge import (
+    publish_projection_rebuilt,
+    publish_scan_completed_and_materialize,
+    publish_snapshot_persisted,
+)
 from venruk.projections.builder import Density, ProjectionBuilder
 from venruk.projections.cache import ReadModelCache, get_read_model_cache
 from venruk.projections.models import ViewKind
 from venruk.projections.personas import PersonaKind, resolve_persona
-from venruk.workspace.diff import DiffEngine, DiffResult, WorkspaceDiff
+from venruk.store.residency import org_policy_for_tenant, resolve_data_residency
+from venruk.store.tiers import StorageTier, TieredFilesystemSnapshotProvider
+from venruk.workspace.diff import DiffEngine, DiffResult, WorkspaceDiff, derive_changed_paths
 from venruk.workspace.models import EngineeringWorkspace
 
 
@@ -97,17 +105,27 @@ class FaceService:
         snapshot_store = SnapshotStore(root)
         previous = snapshot_store.load_latest()
         trend_metadata = derive_trends(root)
+        data_residency = resolve_data_residency(root, tenant_id)
 
         snapshot = IntelligenceSnapshot.from_workspace(
             workspace,
             tenant_id=tenant_id,
             trend_metadata=trend_metadata,
+            parent_snapshot_id=previous.snapshot_id if previous else None,
+            changed_paths=derive_changed_paths(previous, workspace),
+            data_residency=data_residency,
         )
         ws_diff = DiffEngine.compute(previous, snapshot)
 
         if persist:
-            snapshot_store.save(snapshot)
+            org_policy = org_policy_for_tenant(tenant_id, data_residency)
+            TieredFilesystemSnapshotProvider(root).write_snapshot(
+                snapshot,
+                StorageTier.HOT,
+                org_policy=org_policy,
+            )
             on_snapshot_persisted(root, snapshot)
+            publish_snapshot_persisted(snapshot)
             self._event_bus.publish(
                 FaceEvent(
                     event_type=FaceEventType.SNAPSHOT_PERSISTED,
@@ -176,6 +194,10 @@ class FaceService:
                     payload={"view_kind": view.kind.value},
                 )
             )
+            publish_projection_rebuilt(snapshot=snapshot, view_kind=view.kind.value)
+
+        if persist:
+            publish_scan_completed_and_materialize(root, snapshot)
 
         return FaceBundle(
             snapshot=snapshot,
@@ -207,18 +229,46 @@ class FaceService:
         tenant_id: str = "default",
     ) -> dict[str, Any]:
         """Return derived View DTO dict — never reads workspace.widgets."""
+        view, _ = self.render_view_with_cache_status(
+            workspace,
+            kind,
+            intelligence=intelligence,
+            density=density,
+            use_cache=use_cache,
+            tenant_id=tenant_id,
+        )
+        return view
+
+    def render_view_with_cache_status(
+        self,
+        workspace: EngineeringWorkspace,
+        kind: ViewKind | str,
+        *,
+        intelligence: IntelligenceBundle | None = None,
+        density: Density = Density.STANDARD,
+        use_cache: bool = True,
+        tenant_id: str = "default",
+        tenant_config: TenantConfig | None = None,
+    ) -> tuple[dict[str, Any], bool]:
+        """Return derived View DTO and whether the read-model cache was hit.
+
+        Y31: composition strategy is resolved through TierFeatureGate, not hardcoded.
+        Community/Free/Pro/Team → StaticModeComposition (unchanged Face behaviour).
+        Business/Enterprise      → AdaptiveCompositionEngine (2031 experience layer).
+        """
         target = kind if isinstance(kind, ViewKind) else ViewKind(kind)
         sid = workspace.snapshot_id or workspace.workspace_id
         if use_cache:
             cached = self._cache.get(sid, target, density=density.value, tenant_id=tenant_id)
             if cached is not None:
-                return cached
+                return cached, True
 
         intel = intelligence or derive_intelligence(workspace)
         if target in PERSONA_ONLY_VIEW_KINDS or target.value not in FACE_MODE_IDS:
             view = self._projection_builder.build(workspace, intel, target, density=density)
         else:
-            composition = StaticModeComposition(self._projection_builder)
+            config = tenant_config or TenantConfig(tenant_id=tenant_id)
+            composition = TierFeatureGate().get_composition_strategy(config)
             ctx = WorkspaceContext(
                 mode_id=target.value,
                 workspace=workspace,
@@ -226,8 +276,9 @@ class FaceService:
                 density=density,
             )
             view = composition.compose_view(ctx)
-        self._cache.put(sid, target, view.to_dict(), density=density.value, tenant_id=tenant_id)
-        return view.to_dict()
+        payload = view.to_dict()
+        self._cache.put(sid, target, payload, density=density.value, tenant_id=tenant_id)
+        return payload, False
 
     def render_pr_comment(
         self,

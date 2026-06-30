@@ -14,6 +14,7 @@ export const VIEW_API_PATHS: Record<ViewKind, string> = {
   repository: "/api/workspace/view/repository",
   trends: "/api/workspace/view/trends",
   compliance: "/api/workspace/view/compliance",
+  workflow: "/api/workspace/view/workflow",
   benchmarks: "/api/workspace/view/benchmarks",
   policy: "/api/workspace/view/policy",
   pull_request: "/api/workspace/view/pull_request",

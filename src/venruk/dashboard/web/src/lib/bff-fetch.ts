@@ -28,6 +28,8 @@ export function fetchWorkspaceView(viewKind: ViewKind, density: Density): Promis
       return fetch("/api/workspace/view/trends", densityInit(density));
     case "compliance":
       return fetch("/api/workspace/view/compliance", densityInit(density));
+    case "workflow":
+      return fetch("/api/workspace/view/workflow", densityInit(density));
     case "benchmarks":
       return fetch("/api/workspace/view/benchmarks", densityInit(density));
     case "policy":
@@ -49,4 +51,8 @@ export function fetchWorkspaceReport(profile: ReportProfile): Promise<Response> 
 
 export function fetchWorkspaceDashboards(): Promise<Response> {
   return fetch("/api/workspace/dashboards");
+}
+
+export function fetchWorkspaceMeta(): Promise<Response> {
+  return fetch("/api/workspace/meta");
 }

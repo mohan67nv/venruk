@@ -12,6 +12,7 @@ from venruk.projections.batch_b import (
     BATCH_B_REPOSITORY_ORDER,
 )
 from venruk.projections.batch_c import BATCH_C_COMPLIANCE_ORDER, BATCH_C_TRENDS_ORDER
+from venruk.projections.batch_workflow import BATCH_WORKFLOW_ORDER
 from venruk.projections.widget_catalog import BATCH_D_BENCHMARKS_ORDER, catalog_slug_for
 from venruk.projections.batch_a import CATALOG_WIDGET_SLUGS
 from venruk.projections.builder import Density, ProjectionBuilder
@@ -26,6 +27,7 @@ S7_MODES = {
     "repository": (ViewKind.REPOSITORY, BATCH_B_REPOSITORY_ORDER),
     "executive": (ViewKind.EXECUTIVE, BATCH_B_EXECUTIVE_ORDER),
     "compliance": (ViewKind.COMPLIANCE, BATCH_C_COMPLIANCE_ORDER),
+    "workflow": (ViewKind.WORKFLOW, BATCH_WORKFLOW_ORDER),
     "trends": (ViewKind.TRENDS, BATCH_C_TRENDS_ORDER),
     "benchmarks": (ViewKind.BENCHMARKS, BATCH_D_BENCHMARKS_ORDER),
 }

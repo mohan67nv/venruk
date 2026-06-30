@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Venruk — Engineering brief</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: system-ui, sans-serif;
+        background: #0f1419;
+        color: #e6edf3;
+      }
+      .text-muted {
+        color: #8b949e;
+      }
+      .engineering-brief-headline {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin: 0.5rem 0;
+      }
+      .engineering-brief-next {
+        margin-top: 1rem;
+        padding: 0.75rem;
+        border: 1px solid #30363d;
+        border-radius: 0.5rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="engineering-brief-hero glass-panel" aria-labelledby="engineering-brief-heading">
+        <p class="engineering-brief-kicker text-xs text-muted">Morning brief</p>
+        <h2 id="engineering-brief-heading" class="engineering-brief-headline">
+          This morning, demo-repo has 2 critical findings that should land before anything else.
+        </h2>
+        <p class="engineering-brief-why text-sm text-muted">
+          Critical exposure can block release and widen blast radius if deferred.
+        </p>
+        <p class="engineering-brief-line text-sm text-muted">
+          That matters because risk is elevated and the repository grades C (62/100).
+        </p>
+        <div class="engineering-brief-next" role="status">
+          <span class="text-xs text-muted">Next action</span>
+          <p class="text-base font-semibold">Do this first: Fix eval usage in app.py</p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

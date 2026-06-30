@@ -146,9 +146,18 @@ def build_engineering_projection(workspace: Any, intelligence: Any) -> Engineeri
     findings = workspace.findings
     produced_at = workspace.produced_at.isoformat() if workspace.produced_at else None
 
-    decision_items = tuple(
-        recommendation_action_item(r, scan_id=repo.scan_id) for r in workspace.recommendations[:12]
-    )
+    finding_by_id = {getattr(f, "id", ""): f for f in findings if getattr(f, "id", "")}
+    decision_items_list: list[dict[str, Any]] = []
+    for rec in workspace.recommendations[:12]:
+        item = recommendation_action_item(rec, scan_id=repo.scan_id)
+        fid = str(item.get("finding_id") or "")
+        if fid and fid in finding_by_id:
+            finding = finding_by_id[fid]
+            item["file_path"] = finding.location.file_path
+            item["line_number"] = finding.location.start_line
+            item["rule_id"] = finding.rule_id
+        decision_items_list.append(item)
+    decision_items = tuple(decision_items_list)
     comparative_decisions = tuple(
         d.to_dict()
         for d in DecisionIntelligenceEngine().evaluate(workspace, scan_id=repo.scan_id, limit=5)

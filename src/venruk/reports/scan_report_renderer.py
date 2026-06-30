@@ -27,7 +27,10 @@ def generate_from_scan_report(
     elif fmt == "terminal":
         content = _terminal(report)
     elif fmt == "sarif":
-        content = _sarif(report, project_root=project_root)
+        from venruk.platform.observability import sarif_export_latency, slo_timer
+
+        with slo_timer("sarif_export", sarif_export_latency):
+            content = _sarif(report, project_root=project_root)
     elif fmt == "pdf":
         content = _pdf(report)
     else:

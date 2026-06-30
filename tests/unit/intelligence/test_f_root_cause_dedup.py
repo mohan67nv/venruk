@@ -78,12 +78,21 @@ from venruk.core.models import (
     Location,
     Severity,
 )
-from venruk.intelligence.correlation import CorrelationEngine
+from venruk.pipeline.scan_correlation import _load_scan_correlation_module
 
 
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
+def _engine(*, hotspot_threshold: int = 3, architectural_threshold: int = 3):
+    """Scan-pipeline correlator (legacy module), not GA-6B package engine."""
+    mod = _load_scan_correlation_module()
+    return mod.CorrelationEngine(
+        hotspot_threshold=hotspot_threshold,
+        architectural_threshold=architectural_threshold,
+    )
+
 
 def _dep_finding(pkg: str, cve: str, severity: Severity = Severity.HIGH) -> Finding:
     """Minimal DEPENDENCY finding tied to a named package."""
@@ -121,7 +130,7 @@ def _code_finding(
 
 
 def _run(findings: List[Finding]) -> List[Finding]:
-    return CorrelationEngine(hotspot_threshold=3, architectural_threshold=3).correlate(findings)
+    return _engine().correlate(findings)
 
 
 def _root_causes(findings: List[Finding]) -> List[Finding]:
@@ -314,7 +323,7 @@ class TestRootCauseBackwardCompatibility:
         orig = _code_finding("src/x.py", "RULE-1")
         orig_id = orig.id
         # only 1 finding => no correlation triggers
-        result = CorrelationEngine(hotspot_threshold=99, architectural_threshold=99).correlate([orig])
+        result = _engine(hotspot_threshold=99, architectural_threshold=99).correlate([orig])
         surviving = next(f for f in result if not f.is_root_cause and f.rule_id == "RULE-1")
         assert surviving.id == orig_id
 

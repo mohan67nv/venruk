@@ -1,22 +1,139 @@
 "use client";
 
-import React, { memo } from "react";
+import React, { memo, useState } from "react";
 
 import type { BatchAWidgetProps, EngineeringBriefDTO } from "@/lib/dtos/batch-a";
-import WidgetFrame from "@/vds/primitives/WidgetFrame";
+import { briefGreetingsFromLastScan } from "@/lib/time-aware-kicker";
 
-function EngineeringBriefWidget({ dto }: BatchAWidgetProps<EngineeringBriefDTO>) {
+function MetricChip({
+  label,
+  tone = "neutral",
+}: {
+  label: string;
+  tone?: "neutral" | "good" | "warn" | "bad" | "declining" | "improving" | "stable";
+}) {
+  const colors: Record<string, string> = {
+    neutral: "var(--text-default)",
+    good: "#1D9E75",
+    warn: "#BA7517",
+    bad: "#E24B4A",
+    declining: "#E24B4A",
+    improving: "#1D9E75",
+    stable: "#888780",
+  };
   return (
-    <WidgetFrame title="Engineering Brief">
-      <p className="text-lg font-semibold" style={{ marginBottom: "0.75rem" }}>
-        {dto.headline}
-      </p>
-      {dto.body.map((line, index) => (
-        <p key={index} className="text-sm text-muted" style={{ margin: "0.35rem 0" }}>
-          {line}
+    <span className="engineering-brief-chip" style={{ color: colors[tone] ?? colors.neutral }}>
+      {label}
+    </span>
+  );
+}
+
+function CopyCommand({ command }: { command: string }) {
+  const [copied, setCopied] = useState(false);
+  const copy = () => {
+    void navigator.clipboard?.writeText(command);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+  return (
+    <div className="engineering-brief-command-row">
+      <code className="engineering-brief-command">{command}</code>
+      <button type="button" className="engineering-brief-copy" onClick={copy}>
+        {copied ? "Copied" : "Copy"}
+      </button>
+    </div>
+  );
+}
+
+function EngineeringBriefWidget({ dto, profile }: BatchAWidgetProps<EngineeringBriefDTO>) {
+  const showCommand = profile === "developer" && dto.fix_command;
+  const { kicker, headline } = briefGreetingsFromLastScan(dto.headline, dto.last_scan_at);
+  const metricsTop = dto.metrics_top;
+  const metricsAction = dto.metrics_action;
+  const [evidenceOpen, setEvidenceOpen] = useState(false);
+
+  const healthChip = metricsTop
+    ? `${metricsTop.health_grade} ${metricsTop.health_score} / 100`
+    : dto.health_grade && dto.health_score
+      ? `${dto.health_grade} ${dto.health_score} / 100`
+      : null;
+
+  const confidencePct = metricsAction?.confidence_pct;
+  const confidenceTone =
+    confidencePct === undefined ? "neutral" : confidencePct >= 80 ? "good" : confidencePct >= 60 ? "warn" : "bad";
+
+  return (
+    <section className="engineering-brief-hero glass-panel" aria-labelledby="engineering-brief-heading">
+      <p className="engineering-brief-kicker text-xs text-muted">{kicker}</p>
+      <h2 id="engineering-brief-heading" className="engineering-brief-headline">
+        {headline}
+      </h2>
+
+      {metricsTop || healthChip ? (
+        <div className="engineering-brief-metrics-row">
+          {healthChip ? <MetricChip label={healthChip} tone="neutral" /> : null}
+          {metricsTop?.health_delta_label ? (
+            <MetricChip label={metricsTop.health_delta_label} tone={metricsTop.health_delta_tone ?? "stable"} />
+          ) : null}
+          {metricsTop?.new_findings_label ? (
+            <MetricChip
+              label={metricsTop.new_findings_label}
+              tone={metricsTop.new_findings_label.startsWith("+") ? "bad" : "good"}
+            />
+          ) : null}
+          {metricsTop?.architecture_label ? (
+            <MetricChip
+              label={metricsTop.architecture_label}
+              tone={metricsTop.architecture_label.includes("stable") ? "good" : "warn"}
+            />
+          ) : null}
+          {metricsTop?.benchmark_label ? (
+            <MetricChip
+              label={metricsTop.benchmark_label}
+              tone={metricsTop.benchmark_label.startsWith("No") ? "good" : "warn"}
+            />
+          ) : null}
+        </div>
+      ) : null}
+
+      {metricsAction ? (
+        <div className="engineering-brief-metrics-row engineering-brief-metrics-row--action">
+          <MetricChip label={`Effort: ${metricsAction.effort}`} />
+          <MetricChip label={metricsAction.effort_hours} />
+          {metricsAction.savings_hours ? (
+            <MetricChip label={`Savings: ${metricsAction.savings_hours}h saved`} tone="good" />
+          ) : null}
+          {confidencePct !== undefined ? (
+            <MetricChip label={`Confidence ${confidencePct}%`} tone={confidenceTone} />
+          ) : null}
+          <button
+            type="button"
+            className="engineering-brief-evidence-toggle"
+            onClick={() => setEvidenceOpen((open) => !open)}
+            aria-expanded={evidenceOpen}
+          >
+            Evidence {evidenceOpen ? "▴" : "▾"}
+          </button>
+        </div>
+      ) : null}
+
+      {evidenceOpen && metricsAction?.evidence_sources?.length ? (
+        <p className="engineering-brief-evidence text-xs text-muted">
+          {metricsAction.evidence_sources.join(" · ")}
         </p>
-      ))}
-    </WidgetFrame>
+      ) : null}
+
+      {dto.next_action || showCommand ? (
+        <div className="engineering-brief-action-row">
+          {dto.next_action ? (
+            <div className="engineering-brief-next" role="status">
+              <p className="engineering-brief-next-text">{dto.next_action}</p>
+            </div>
+          ) : null}
+          {showCommand ? <CopyCommand command={dto.fix_command!} /> : null}
+        </div>
+      ) : null}
+    </section>
   );
 }
 

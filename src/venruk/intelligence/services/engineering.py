@@ -23,18 +23,38 @@ class EngineeringIntelligence:
         }
 
 
-def derive_engineering_intelligence(workspace: EngineeringWorkspace) -> EngineeringIntelligence:
+def _debt_by_severity(workspace: EngineeringWorkspace) -> dict[str, int]:
     repo = workspace.repository_summary
-    debt_by_severity = {
+    medium = low = 0
+    for finding in workspace.findings:
+        raw = getattr(getattr(finding, "severity", None), "value", finding.severity)
+        sev = str(raw).lower()
+        if sev == "medium":
+            medium += 1
+        elif sev == "low":
+            low += 1
+    remainder = max(0, repo.finding_count - repo.critical_count - repo.high_count - medium - low)
+    if remainder and medium == 0 and low == 0:
+        medium = remainder
+    elif remainder:
+        medium += remainder
+    counts = {
         "critical": repo.critical_count,
         "high": repo.high_count,
-        "remaining": max(0, repo.finding_count - repo.critical_count - repo.high_count),
+        "medium": medium,
+        "low": low,
     }
+    return {key: value for key, value in counts.items() if value > 0}
+
+
+def derive_engineering_intelligence(workspace: EngineeringWorkspace) -> EngineeringIntelligence:
+    repo = workspace.repository_summary
+    debt_by_severity = _debt_by_severity(workspace)
     return EngineeringIntelligence(
         engineering_brief={
-            "headline": f"Repository {repo.repo_id} — grade {repo.grade}",
             "finding_count": repo.finding_count,
             "health_status": workspace.health.status,
+            "source": "deterministic-v1",
         },
         engineering_momentum={
             "trend": "stable",

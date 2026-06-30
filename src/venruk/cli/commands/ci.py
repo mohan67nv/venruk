@@ -199,9 +199,9 @@ def release_check(
     """
     print_banner()
     console.print("🛡️ [bold magenta]Running Release Check...[/bold magenta]")
-    
-    orchestrator = Orchestrator(root_path=path.resolve())
-    result = orchestrator.run(scan_mode=ScanMode.FULL)
+
+    service = ScanService(root_path=path.resolve())
+    result = service.scan(scan_mode=ScanMode.FULL, persist=False)
 
     print_scores(result)
     print_summary(result)
