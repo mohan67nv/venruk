@@ -40,6 +40,7 @@ const SecretDetectionWidget = lazyFaceWidget(() => import("@/components/widgets/
 const SecurityBriefWidget = lazyFaceWidget(() => import("@/components/widgets/batch-a/SecurityBriefWidget"));
 const SecurityReachabilityWidget = lazyFaceWidget(() => import("@/components/widgets/batch-a/SecurityReachabilityWidget"));
 const TechnicalDebtWidget = lazyFaceWidget(() => import("@/components/widgets/batch-a/TechnicalDebtWidget"));
+const EngineeringTimelineWidget = lazyFaceWidget(() => import("@/components/widgets/batch-a/EngineeringTimelineWidget"));
 const TrendChartWidget = lazyFaceWidget(() => import("@/components/widgets/batch-a/TrendChartWidget"));
 
 export const FACE_WIDGET_IDS = [
@@ -53,6 +54,7 @@ export const FACE_WIDGET_IDS = [
   "architecture-health",
   "benchmark",
   "hotspot",
+  "engineering-timeline",
   "security-brief",
   "security-reachability",
   "risk-distribution",
@@ -152,6 +154,7 @@ export const FACE_WIDGET_REGISTRY: Record<FaceWidgetId, RegistryEntry> = {
   "architecture-health": ArchitectureHealthWidget as unknown as RegistryEntry,
   benchmark: BenchmarkWidget as unknown as RegistryEntry,
   hotspot: HotspotWidget as unknown as RegistryEntry,
+  "engineering-timeline": EngineeringTimelineWidget as unknown as RegistryEntry,
   "security-brief": SecurityBriefWidget as unknown as RegistryEntry,
   "security-reachability": SecurityReachabilityWidget as unknown as RegistryEntry,
   "risk-distribution": RiskDistributionWidget as unknown as RegistryEntry,

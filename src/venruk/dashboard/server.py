@@ -424,11 +424,44 @@ def _data_freshness(last_scan_at: str | None) -> dict[str, str | int] | None:
     }
 
 
+def _resolve_active_pr(root: Path, repo_slug: str) -> tuple[str | None, str | None]:
+    """Best-effort PR URL and label for topbar (env, gh CLI, or branch heuristic)."""
+    import os
+
+    pr_number = os.environ.get("GITHUB_PR_NUMBER") or os.environ.get("CI_PULL_REQUEST")
+    if pr_number and "/" in repo_slug:
+        return f"https://github.com/{repo_slug}/pull/{pr_number}", f"PR #{pr_number}"
+
+    try:
+        import subprocess
+
+        result = subprocess.run(
+            ["gh", "pr", "view", "--json", "url,number"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            timeout=3,
+        )
+        if result.returncode == 0 and result.stdout.strip():
+            import json
+
+            payload = json.loads(result.stdout)
+            url = payload.get("url")
+            number = payload.get("number")
+            if url:
+                return str(url), f"PR #{number}" if number else "PR ↗"
+    except Exception:
+        pass
+
+    return None, None
+
+
 def _collect_topbar_meta(root: Path) -> dict[str, str | None]:
     """Lightweight topbar fields — git metadata + snapshot/store, no full scan."""
     import subprocess
 
     branch = "main"
+    git_commit: str | None = None
     try:
         result = subprocess.run(
             ["git", "rev-parse", "--abbrev-ref", "HEAD"],
@@ -441,6 +474,27 @@ def _collect_topbar_meta(root: Path) -> dict[str, str | None]:
             branch = result.stdout.strip() or "main"
     except Exception:
         pass
+
+    try:
+        result = subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            timeout=2,
+        )
+        if result.returncode == 0:
+            git_commit = result.stdout.strip() or None
+    except Exception:
+        pass
+
+    if not git_commit:
+        try:
+            from venruk.core.git import get_current_commit
+
+            git_commit = get_current_commit(root)
+        except Exception:
+            pass
 
     repo_slug = root.name
     try:
@@ -500,13 +554,19 @@ def _collect_topbar_meta(root: Path) -> dict[str, str | None]:
         except Exception:
             pass
 
+    active_pr_url, active_pr_label = _resolve_active_pr(root, repo_slug)
+
     return {
         "repo_slug": repo_slug,
         "branch": branch,
+        "git_commit": git_commit,
         "health_status": health_status,
         "last_scan_at": last_scan_at,
-        "active_pr_url": None,
+        "active_pr_url": active_pr_url,
+        "active_pr_label": active_pr_label,
         "data_freshness": _data_freshness(last_scan_at),
+        "project_root": str(root),
+        "github_repo_url": f"https://github.com/{repo_slug}" if "/" in repo_slug else None,
     }
 
 

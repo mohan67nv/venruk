@@ -30,6 +30,9 @@ export interface ComparativeDecision {
   severity?: string;
   finding_id?: string;
   recommendation_id?: string;
+  file_path?: string;
+  line_number?: number;
+  rule_id?: string;
   options: DecisionOption[];
   explainability_id?: string;
   command?: string;
@@ -39,8 +42,28 @@ export interface IndicatorItem {
   name: string;
   value: string;
   trend: string;
+  delta_label?: string;
   severity: string;
   explanation: string;
+}
+
+export interface EngineeringBriefMetricsTop {
+  health_grade: string;
+  health_score: number;
+  health_delta_label: string;
+  health_delta_tone?: "declining" | "improving" | "stable" | "neutral";
+  new_findings_label: string;
+  architecture_label: string;
+  benchmark_label: string;
+}
+
+export interface EngineeringBriefMetricsAction {
+  effort: string;
+  effort_hours: string;
+  savings_hours?: number;
+  confidence_pct: number;
+  evidence_sources: string[];
+  top_finding_title?: string;
 }
 
 export interface EngineeringBriefDTO {
@@ -54,8 +77,12 @@ export interface EngineeringBriefDTO {
   repo_id?: string;
   finding_count?: number;
   health_status?: string;
+  health_grade?: string;
+  health_score?: number;
   last_scan_at?: string | null;
   source?: string;
+  metrics_top?: EngineeringBriefMetricsTop;
+  metrics_action?: EngineeringBriefMetricsAction;
 }
 
 export interface DecisionQueueDTO {
@@ -78,9 +105,34 @@ export interface IndicatorStripDTO {
   indicators: IndicatorItem[];
 }
 
+export interface RankedDecisionItem extends DecisionItem {
+  rank?: number;
+  group?: string;
+  roi_score?: number;
+  expected_savings_hours?: number;
+  finding_id?: string;
+}
+
 export interface RecommendationListDTO {
-  items: DecisionItem[];
+  items: RankedDecisionItem[];
   count: number;
+  scan_id?: string;
+}
+
+export interface EngineeringProgressWindow {
+  label: string;
+  value: number;
+  delta: number;
+  trend: "up" | "down" | "stable" | string;
+}
+
+export interface EngineeringProgressDTO {
+  label: string;
+  target: number;
+  score?: number;
+  trend?: string;
+  windows: EngineeringProgressWindow[];
+  points?: Array<{ at: string; value: number | string }>;
 }
 
 export interface TrendSeriesDTO {
@@ -88,17 +140,48 @@ export interface TrendSeriesDTO {
   points: Array<{ at: string; value: number | string }>;
   trend?: string;
   score?: number;
+  windows?: EngineeringProgressWindow[];
+  target?: number;
+}
+
+export interface TechnicalDebtCategory {
+  name: string;
+  count: number;
+  auto_fixable: number;
+  manual: number;
+  blocked: number;
 }
 
 export interface TechnicalDebtDTO {
   finding_count: number;
   by_severity: Record<string, number>;
+  categories?: TechnicalDebtCategory[];
+}
+
+export interface HealthDimension {
+  name: string;
+  status: string;
+  trend: string;
+  mode_id: string;
 }
 
 export interface ArchitectureHealthDTO {
   grade: string;
   score: number;
   review_status: string;
+  health_delta_pct?: number;
+  dimensions?: HealthDimension[];
+}
+
+export interface EngineeringTimelineEvent {
+  at: string;
+  label: string;
+  type: "scan" | "policy" | "security" | "debt" | "architecture" | string;
+}
+
+export interface EngineeringTimelineDTO {
+  events: EngineeringTimelineEvent[];
+  count: number;
 }
 
 export interface BenchmarkDTO {

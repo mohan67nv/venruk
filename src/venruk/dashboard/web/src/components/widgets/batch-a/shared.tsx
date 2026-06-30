@@ -4,6 +4,29 @@ import React from "react";
 
 import EmptyState from "@/vds/primitives/EmptyState";
 
+export function trendTone(trend: string): "good" | "warn" | "bad" | "neutral" {
+  const value = trend.toLowerCase();
+  if (value.includes("up") || value.includes("improv")) return "good";
+  if (value.includes("down") || value.includes("declin")) return "bad";
+  if (value.includes("warn") || value.includes("urgent")) return "warn";
+  return "neutral";
+}
+
+export function trendArrow(trend: string): string {
+  const value = trend.toLowerCase();
+  if (value.includes("up") || value.includes("improv")) return "↑";
+  if (value.includes("down") || value.includes("declin")) return "↓";
+  return "─";
+}
+
+export const RECOMMENDATION_GROUP_LABELS: Record<string, string> = {
+  quick_wins: "Quick Wins",
+  high_impact: "High Impact",
+  architecture: "Architecture",
+  security: "Security",
+  delivery: "Delivery",
+};
+
 export function widgetId(widget: Record<string, unknown>): string {
   return String(widget.widget_id ?? widget.id ?? widget.type ?? "unknown");
 }
@@ -25,8 +48,11 @@ export function displayTitle(value: unknown, max = 160): string {
   if (text.startsWith("Governance assessment for")) {
     return "—";
   }
-  const stripped = text.replace(/^\[[^\]]+Specialist\]\s*/i, "");
-  return stripped.slice(0, max);
+  let title = text.replace(/^\[[^\]]+Specialist\]\s*/i, "");
+  title = title.replace(/^Remediate dependency:\s*/i, "Remediate ");
+  title = title.replace(/^Remediate:\s*(?:Vulnerable dependency|License issue):\s*/i, "Remediate ");
+  title = title.replace(/^Remediate:\s*/i, "Remediate ");
+  return title.slice(0, max);
 }
 
 /** Normalize enum repr like "RecommendationPriority.P2: 'p2'" → "p2". */

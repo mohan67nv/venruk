@@ -115,6 +115,8 @@ def test_thirty_second_benchmark_fields_on_engineering_hero(actionable_repo) -> 
     queue = next(w for w in selected if w.id == "decision-queue")
     strip = next(w for w in selected if w.id == "indicator-strip")
     assert brief.data.get("next_action")
+    assert brief.data.get("metrics_top")
+    assert brief.data.get("metrics_action")
     assert queue.data.get("decisions") or queue.data.get("items")
     assert strip.data.get("indicators")
 

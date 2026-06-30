@@ -1,6 +1,7 @@
 "use client";
 
 import React, { memo, useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 
 import type {
   BatchAWidgetProps,
@@ -8,6 +9,15 @@ import type {
   DecisionItem,
   DecisionQueueDTO,
 } from "@/lib/dtos/batch-a";
+import {
+  buildIdeUrl,
+  getPreferredIde,
+  IDE_OPTIONS,
+  preferredIdeLabel,
+  setPreferredIde,
+  type PreferredIde,
+} from "@/lib/ide-routing";
+import { fetchWorkspaceMeta } from "@/lib/bff-fetch";
 import type { Density } from "@/lib/types";
 import { useWorkspaceDensityOptional } from "@/lib/workspace-density-context";
 import SeverityBadge from "@/vds/components/SeverityBadge";
@@ -27,11 +37,111 @@ function sevRank(s: string | undefined): number {
   return SEV_RANK[String(s ?? "medium").toLowerCase()] ?? 3;
 }
 
+function riskScoreFromDecision(decision: ComparativeDecision): number {
+  const impact = decision.options?.[0]?.impact ?? "";
+  const match = impact.match(/[−-](\d+)\s*risk/i);
+  return match ? Number(match[1]) : 0;
+}
+
+function sortDecisions(decisions: ComparativeDecision[]): ComparativeDecision[] {
+  return [...decisions].sort((a, b) => {
+    const rankDiff = sevRank(a.severity) - sevRank(b.severity);
+    if (rankDiff !== 0) return rankDiff;
+    return riskScoreFromDecision(b) - riskScoreFromDecision(a);
+  });
+}
+
+function extractRuleId(decision: ComparativeDecision): string | null {
+  if (decision.rule_id) {
+    return decision.rule_id;
+  }
+  return extractDisplayId(decision.finding_id);
+}
+
+function OpenCodePanel({
+  decision,
+  projectRoot,
+  githubRepoUrl,
+  onClose,
+}: {
+  decision: ComparativeDecision;
+  projectRoot?: string;
+  githubRepoUrl?: string | null;
+  onClose: () => void;
+}) {
+  const [preferred, setPreferred] = useState<PreferredIde | null>(() => getPreferredIde());
+  const [remember, setRemember] = useState(true);
+  const filePath = decision.file_path;
+  const lineNumber = decision.line_number ?? 1;
+
+  if (!filePath) {
+    return (
+      <p style={{ marginTop: "0.6rem", fontSize: "0.75rem", color: "var(--text-muted)" }}>
+        Location unavailable for this finding.
+        <button type="button" onClick={onClose} style={{ marginLeft: "0.5rem" }}>
+          Close
+        </button>
+      </p>
+    );
+  }
+
+  const absolutePath =
+    filePath.startsWith("/") || !projectRoot ? filePath : `${projectRoot.replace(/\/$/, "")}/${filePath}`;
+
+  const openIde = (ide: PreferredIde) => {
+    if (remember) {
+      setPreferredIde(ide);
+      setPreferred(ide);
+    }
+    const url = buildIdeUrl(ide, {
+      filePath: absolutePath,
+      lineNumber,
+      projectName: projectRoot?.split("/").pop(),
+      githubRepoUrl: githubRepoUrl ?? undefined,
+    });
+    window.open(url, "_blank", "noopener,noreferrer");
+  };
+
+  if (!preferred) {
+    return (
+      <div style={{ marginTop: "0.65rem", paddingTop: "0.65rem", borderTop: "1px solid var(--border-default)" }}>
+        <p style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: "0.5rem" }}>
+          Choose your IDE to open findings directly:
+        </p>
+        <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
+          {IDE_OPTIONS.map((ide) => (
+            <button key={ide} type="button" onClick={() => openIde(ide)} className="decision-action-btn">
+              {preferredIdeLabel(ide)}
+            </button>
+          ))}
+        </div>
+        <label style={{ display: "flex", gap: "0.35rem", marginTop: "0.5rem", fontSize: "0.72rem" }}>
+          <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+          Remember this choice
+        </label>
+        <button type="button" onClick={onClose} style={{ marginTop: "0.5rem", fontSize: "0.72rem" }}>
+          Cancel
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ marginTop: "0.5rem" }}>
+      <button type="button" onClick={() => openIde(preferred)} className="decision-action-btn">
+        Open in {preferredIdeLabel(preferred)} ↗
+      </button>
+      <button type="button" onClick={onClose} style={{ marginLeft: "0.5rem", fontSize: "0.72rem" }}>
+        Close
+      </button>
+    </div>
+  );
+}
+
 function extractDisplayId(findingId: string | undefined): string | null {
   if (!findingId) return null;
   const m = findingId.match(/(CVE-\d{4}-\d+|GHSA-[a-z0-9-]+)/i);
   if (m) return m[1].toUpperCase();
-  // Strip common verbose prefixes, return short ID
   const stripped = findingId.replace(/^(DEP-CVE-|DEP-LIC-|CC-)/, "");
   return stripped.length > 30 ? stripped.slice(0, 30) : stripped;
 }
@@ -253,17 +363,21 @@ function DecisionCard({
   decision,
   scanId,
   profile,
+  projectRoot,
+  githubRepoUrl,
 }: {
   decision: ComparativeDecision;
   scanId: string | undefined;
   profile: string;
+  projectRoot?: string;
+  githubRepoUrl?: string | null;
 }) {
-  const [mode, setMode] = useState<"default" | "fix" | "defer">("default");
+  const [mode, setMode] = useState<"default" | "fix" | "defer" | "open">("default");
 
   const fixOption = decision.options.find((o) => o.recommended) ?? decision.options[0];
   const deferOption = decision.options.find((o) => !o.recommended) ?? decision.options[1];
 
-  const displayId = extractDisplayId(decision.finding_id);
+  const displayId = extractRuleId(decision);
   const command =
     // Use || not ?? — backend may return "" which is falsy but not nullish
     decision.command ||
@@ -320,7 +434,7 @@ function DecisionCard({
 
       {/* Action buttons — only in default mode */}
       {mode === "default" ? (
-        <div style={{ display: "flex", gap: "0.4rem", marginTop: "0.6rem", flexWrap: "wrap" }}>
+        <div className="decision-action-row">
           <button
             type="button"
             onClick={() => setMode("fix")}
@@ -336,6 +450,21 @@ function DecisionCard({
             }}
           >
             Fix now ▶
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode("open")}
+            style={{
+              padding: "0.3rem 0.7rem",
+              fontSize: "0.75rem",
+              borderRadius: "6px",
+              border: "1px solid var(--border-default)",
+              background: "transparent",
+              color: "var(--text-muted)",
+              cursor: "pointer",
+            }}
+          >
+            {getPreferredIde() ? `Open in ${preferredIdeLabel(getPreferredIde())} ↗` : "Open Code ↗"}
           </button>
           <button
             type="button"
@@ -405,6 +534,15 @@ function DecisionCard({
             ✕ Close
           </button>
         </>
+      ) : null}
+
+      {mode === "open" ? (
+        <OpenCodePanel
+          decision={decision}
+          projectRoot={projectRoot}
+          githubRepoUrl={githubRepoUrl}
+          onClose={() => setMode("default")}
+        />
       ) : null}
 
       {/* Defer — expanded inline */}
@@ -490,12 +628,7 @@ function DecisionQueueWidget({ dto, profile, density }: BatchAWidgetProps<Decisi
   }, [density]);
 
   const sortedComparative = useMemo(
-    () =>
-      [...(dto.decisions ?? [])].sort((a, b) => {
-        const rankDiff = sevRank(a.severity) - sevRank(b.severity);
-        if (rankDiff !== 0) return rankDiff;
-        return 0; // same severity: keep insertion order (backend already ordered)
-      }) as ComparativeDecision[],
+    () => sortDecisions((dto.decisions ?? []) as ComparativeDecision[]),
     [dto.decisions],
   );
 
@@ -531,6 +664,21 @@ function DecisionQueueWidget({ dto, profile, density }: BatchAWidgetProps<Decisi
   const forensicPageCount = Math.ceil(totalCount / FORENSIC_PAGE_SIZE);
   const scanId = dto.scan_id;
 
+  const metaQuery = useQuery({
+    queryKey: ["workspace", "meta"],
+    queryFn: async () => {
+      const res = await fetchWorkspaceMeta();
+      if (!res.ok) {
+        throw new Error(`meta ${res.status}`);
+      }
+      return (await res.json()) as {
+        project_root?: string;
+        github_repo_url?: string | null;
+      };
+    },
+    staleTime: 30_000,
+  });
+
   return (
     <WidgetFrame title="Decision Queue" subtitle={subtitle}>
       <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
@@ -541,6 +689,8 @@ function DecisionQueueWidget({ dto, profile, density }: BatchAWidgetProps<Decisi
                 decision={decision}
                 scanId={scanId}
                 profile={profile ?? "developer"}
+                projectRoot={metaQuery.data?.project_root}
+                githubRepoUrl={metaQuery.data?.github_repo_url}
               />
             ))
           : (visible as DecisionItem[]).map((item, idx) => (
