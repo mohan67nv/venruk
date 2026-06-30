@@ -2,12 +2,14 @@
 from __future__ import annotations
 
 import json
+import time
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from venruk.platform import generate_id
+from venruk.platform.observability import record_snapshot_deser_error, record_snapshot_read_duration
 from venruk.workspace.models import WORKSPACE_API_VERSION, EngineeringWorkspace
 
 SNAPSHOT_SCHEMA_VERSION = "intelligence_snapshot/1.0"
@@ -122,16 +124,28 @@ class SnapshotStore:
         path = self._root / f"{snapshot_id}.json"
         if not path.exists():
             raise FileNotFoundError(f"Snapshot not found: {snapshot_id}")
-        return IntelligenceSnapshot.from_dict(json.loads(path.read_text(encoding="utf-8")))
+        started = time.monotonic()
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            return IntelligenceSnapshot.from_dict(payload)
+        except (json.JSONDecodeError, KeyError, TypeError) as exc:
+            record_snapshot_deser_error()
+            raise exc
+        finally:
+            record_snapshot_read_duration((time.monotonic() - started) * 1000, operation="load")
 
     def load_latest(self) -> IntelligenceSnapshot | None:
         latest = self._root / "latest.json"
         if not latest.exists():
             return None
-        meta = json.loads(latest.read_text(encoding="utf-8"))
-        sid = meta.get("snapshot_id")
-        if not sid:
-            return None
+        started = time.monotonic()
+        try:
+            meta = json.loads(latest.read_text(encoding="utf-8"))
+            sid = meta.get("snapshot_id")
+            if not sid:
+                return None
+        finally:
+            record_snapshot_read_duration((time.monotonic() - started) * 1000, operation="load_latest_meta")
         return self.load(str(sid))
 
     def list_recent(self, *, limit: int = 20) -> tuple[IntelligenceSnapshot, ...]:
@@ -148,5 +162,6 @@ class SnapshotStore:
             try:
                 out.append(IntelligenceSnapshot.from_dict(json.loads(path.read_text(encoding="utf-8"))))
             except (json.JSONDecodeError, KeyError, TypeError):
+                record_snapshot_deser_error()
                 continue
         return tuple(out)

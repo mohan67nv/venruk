@@ -38,7 +38,10 @@ When a team exhausts its error budget for a rolling window, **freeze feature wor
 ## Measurement
 
 - Latency SLOs: OpenTelemetry histograms in `observability.py`, tagged with `slo=<name>`.
-- Availability / integrity / recall: gauge or CI gate (zero tolerance where `error_budget_pct = 0`).
+- Workspace view: separate `workspace_view_cached` vs `workspace_view_cold` via read-model cache hit.
+- Snapshot reads: `venruk.snapshot.read.latency` on `SnapshotStore.load` / `load_latest`.
+- Integrity: `venruk platform verify-snapshots` (daily) → `venruk.snapshot.hash_ok` gauge.
+- Availability: BFF middleware records `venruk.api.error_rate` on 5xx responses.
 - CI validates definitions: `tests/unit/platform/test_slo_definitions_green.py`.
 
 ---

@@ -207,12 +207,33 @@ class FaceService:
         tenant_id: str = "default",
     ) -> dict[str, Any]:
         """Return derived View DTO dict — never reads workspace.widgets."""
+        view, _ = self.render_view_with_cache_status(
+            workspace,
+            kind,
+            intelligence=intelligence,
+            density=density,
+            use_cache=use_cache,
+            tenant_id=tenant_id,
+        )
+        return view
+
+    def render_view_with_cache_status(
+        self,
+        workspace: EngineeringWorkspace,
+        kind: ViewKind | str,
+        *,
+        intelligence: IntelligenceBundle | None = None,
+        density: Density = Density.STANDARD,
+        use_cache: bool = True,
+        tenant_id: str = "default",
+    ) -> tuple[dict[str, Any], bool]:
+        """Return derived View DTO and whether the read-model cache was hit."""
         target = kind if isinstance(kind, ViewKind) else ViewKind(kind)
         sid = workspace.snapshot_id or workspace.workspace_id
         if use_cache:
             cached = self._cache.get(sid, target, density=density.value, tenant_id=tenant_id)
             if cached is not None:
-                return cached
+                return cached, True
 
         intel = intelligence or derive_intelligence(workspace)
         if target in PERSONA_ONLY_VIEW_KINDS or target.value not in FACE_MODE_IDS:
@@ -226,8 +247,9 @@ class FaceService:
                 density=density,
             )
             view = composition.compose_view(ctx)
-        self._cache.put(sid, target, view.to_dict(), density=density.value, tenant_id=tenant_id)
-        return view.to_dict()
+        payload = view.to_dict()
+        self._cache.put(sid, target, payload, density=density.value, tenant_id=tenant_id)
+        return payload, False
 
     def render_pr_comment(
         self,
