@@ -730,4 +730,8 @@ class ScanService:
         if persist:
             self.persist_scan(result)
 
+        from venruk.platform.observability import record_scan_pipeline_duration
+
+        record_scan_pipeline_duration(duration * 1000, lines_scanned=result.lines_scanned or 0)
+
         return result

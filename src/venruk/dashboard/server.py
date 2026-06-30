@@ -16,6 +16,7 @@ from venruk.dashboard.copilot_panel import build_copilot_panel
 from venruk.dashboard.models.db import DBFinding, get_db, init_db
 from venruk.dashboard.store_sync import sync_store_to_db
 from venruk.projections.face_modes import list_face_modes
+from venruk.platform.observability import diff_latency, measure_slo, pr_delivery_latency, workspace_latency
 from venruk.reports.scan_report_renderer import generate_from_scan_report
 from venruk.search import search_workspace
 from venruk.workspace import DashboardKind, list_dashboard_views, render_dashboard_view
@@ -190,6 +191,7 @@ def _unknown_view_kind_message(kind: str) -> str:
 
 
 @app.get("/api/workspace/view/{kind}")
+@measure_slo("workspace_view_cold", workspace_latency)
 def get_workspace_view(
     kind: str,
     project_root: str | None = None,
@@ -289,6 +291,7 @@ def get_workspace_persona(persona: str, project_root: str | None = None) -> dict
 
 
 @app.get("/api/workspace/diff")
+@measure_slo("diff_computation", diff_latency)
 def get_workspace_diff(project_root: str | None = None) -> dict:
     """DiffResult from latest persisted snapshot vs current workspace scan."""
     from venruk.contracts.snapshot import SnapshotStore
@@ -302,6 +305,7 @@ def get_workspace_diff(project_root: str | None = None) -> dict:
 
 
 @app.get("/api/workspace/pr-comment")
+@measure_slo("pr_comment_delivery", pr_delivery_latency)
 def get_workspace_pr_comment(project_root: str | None = None) -> dict:
     """Stable PR markdown — delta-first, top-3 decisions, 60KB budget."""
     root = _project_root(project_root)
