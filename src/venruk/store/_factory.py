@@ -154,11 +154,17 @@ class StoreFactory:
             If *backend* is unknown.
         """
         resolved_backend = backend or os.environ.get("VENRUK_STORE_BACKEND", "filesystem")
+        root = cls._resolve_root(project_root)
         if resolved_backend == "filesystem":
             from venruk.store._filesystem import FilesystemStore
-            root = cls._resolve_root(project_root)
+
             return FilesystemStore.from_project(root)
-        # Future backends: delegate to their open() method
+        if resolved_backend == "postgresql":
+            from venruk.store._postgres import PostgreSQLStore
+
+            store = PostgreSQLStore(project_root)
+            store._ensure_schema()
+            return store
         raise ValueError(
             f"Backend '{resolved_backend}' does not support resolve(). "
             "Use create() for first-time setup."

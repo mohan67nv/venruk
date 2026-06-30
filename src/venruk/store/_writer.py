@@ -111,5 +111,13 @@ class StoreWriter:
             atomic_write_text(target, content)
         except Exception as exc:
             raise StoreWriteError(
-                f"Failed to write text file '{target}': {exc}"
+                f"Failed to write text to '{target}': {exc}"
             ) from exc
+
+    @staticmethod
+    def _write_json_to_file(fh, payload: dict[str, Any], *, indent: int = 2) -> None:
+        """Write *payload* as JSON to an already-open (and locked) file handle."""
+        content = json.dumps(payload, indent=indent, ensure_ascii=False)
+        fh.write(content)
+        fh.flush()
+        os.fsync(fh.fileno())
