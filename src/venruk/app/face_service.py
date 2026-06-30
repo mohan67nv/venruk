@@ -27,7 +27,9 @@ from venruk.projections.builder import Density, ProjectionBuilder
 from venruk.projections.cache import ReadModelCache, get_read_model_cache
 from venruk.projections.models import ViewKind
 from venruk.projections.personas import PersonaKind, resolve_persona
-from venruk.workspace.diff import DiffEngine, DiffResult, WorkspaceDiff
+from venruk.store.residency import org_policy_for_tenant, resolve_data_residency
+from venruk.store.tiers import StorageTier, TieredFilesystemSnapshotProvider
+from venruk.workspace.diff import DiffEngine, DiffResult, WorkspaceDiff, derive_changed_paths
 from venruk.workspace.models import EngineeringWorkspace
 
 
@@ -98,15 +100,28 @@ class FaceService:
         previous = snapshot_store.load_latest()
         trend_metadata = derive_trends(root)
 
+        snapshot_store = SnapshotStore(root)
+        previous = snapshot_store.load_latest()
+        trend_metadata = derive_trends(root)
+        data_residency = resolve_data_residency(root, tenant_id)
+
         snapshot = IntelligenceSnapshot.from_workspace(
             workspace,
             tenant_id=tenant_id,
             trend_metadata=trend_metadata,
+            parent_snapshot_id=previous.snapshot_id if previous else None,
+            changed_paths=derive_changed_paths(previous, workspace),
+            data_residency=data_residency,
         )
         ws_diff = DiffEngine.compute(previous, snapshot)
 
         if persist:
-            snapshot_store.save(snapshot)
+            org_policy = org_policy_for_tenant(tenant_id, data_residency)
+            TieredFilesystemSnapshotProvider(root).write_snapshot(
+                snapshot,
+                StorageTier.HOT,
+                org_policy=org_policy,
+            )
             on_snapshot_persisted(root, snapshot)
             self._event_bus.publish(
                 FaceEvent(

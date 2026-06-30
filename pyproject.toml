@@ -73,6 +73,7 @@ dependencies = [
     "alembic>=1.14.0",
     "networkx>=3.6.1",
     "opentelemetry-api>=1.28.0",
+    "cryptography>=44.0.0",
 ]
 
 [project.optional-dependencies]
