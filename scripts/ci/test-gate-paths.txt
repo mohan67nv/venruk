@@ -35,6 +35,7 @@ tests/unit/platform/test_face_cache_telemetry_green.py
 tests/unit/store/test_storage_tiers_fnd2_green.py
 tests/unit/platform/test_enterprise_fnd3_green.py
 tests/unit/fleet/test_realtime_fnd4_green.py
+tests/unit/platform/test_notifications_fnd5_green.py
 tests/unit/face/test_batch_d_s8_green.py
 tests/unit/face/test_decision_intelligence_s9_green.py
 tests/unit/face/test_face_s10_green.py

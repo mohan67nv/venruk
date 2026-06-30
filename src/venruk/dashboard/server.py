@@ -17,6 +17,7 @@ from venruk.contracts.scan_report.v1 import ReportProfile
 from venruk.core.config import load_config
 from venruk.dashboard.copilot_panel import build_copilot_panel
 from venruk.dashboard.enterprise import install_enterprise_layer, register_admin_routes
+from venruk.dashboard.notify_routes import register_notification_routes
 from venruk.dashboard.realtime import register_realtime_routes
 from venruk.dashboard.models.db import DBFinding, get_db, init_db
 from venruk.dashboard.store_sync import sync_store_to_db
@@ -66,6 +67,7 @@ FRONTEND_DIR.mkdir(parents=True, exist_ok=True)
 install_enterprise_layer(app, project_root=DEFAULT_PROJECT_ROOT)
 register_admin_routes(app, project_root=DEFAULT_PROJECT_ROOT)
 register_realtime_routes(app, default_project_root=DEFAULT_PROJECT_ROOT)
+register_notification_routes(app, project_root=DEFAULT_PROJECT_ROOT)
 
 
 def _project_root(project_root: str | None = None) -> Path:
