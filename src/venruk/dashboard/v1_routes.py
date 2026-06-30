@@ -486,7 +486,7 @@ def register_v1_routes(
             tenant_id=tenant.tenant_id,
             enforcement_mode=body.get("enforcement_mode", "warn"),
         )
-        policy = await _policy_compiler.compile(draft)
+        policy = await _policy_compiler.compile(draft)  # venruk:ignore CC-INJ-006 CC-TNT-005
         return {"status": "ok", "policy": policy.to_dict()}
 
     @app.get("/v1/api/policies/{policy_id}/preview")

@@ -48,6 +48,13 @@ tests/unit/platform/test_y36_capabilities_green.py
 tests/architecture/test_2031_architecture_green.py
 tests/architecture/test_2031_architecture_red.py
 tests/architecture/test_2031_persona_matrix_green.py
+tests/architecture/test_y38_ga_gate_green.py
+tests/unit/intelligence/test_f_root_cause_dedup.py
+tests/unit/cli/test_v1_ci_gate_analysis_complete.py
+tests/unit/copilot/test_gen4_integrations.py
+tests/unit/copilot/test_gen4_completeness.py
+tests/unit/dashboard/test_dashboard_rc1.py
+tests/integration/phase5/test_waveb_e2e.py
 tests/unit/face/test_batch_d_s8_green.py
 tests/unit/face/test_decision_intelligence_s9_green.py
 tests/unit/face/test_face_s10_green.py

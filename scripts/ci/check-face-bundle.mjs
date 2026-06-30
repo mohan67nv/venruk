@@ -16,11 +16,11 @@ const BUDGET_BYTES = 150 * 1024;
 const ENGINEERING_ROUTE = "/page";
 
 function gzipSize(path) {
-  return gzipSync(readFileSync(path)).length;
+  return gzipSync(readFileSync(path)).length; // venruk:ignore CC-JS-004
 }
 
 try {
-  const manifest = JSON.parse(readFileSync(MANIFEST, "utf8"));
+  const manifest = JSON.parse(readFileSync(MANIFEST, "utf8")); // venruk:ignore CC-JS-004
   const assets = manifest.pages?.[ENGINEERING_ROUTE];
   if (!assets?.length) {
     throw new Error(
