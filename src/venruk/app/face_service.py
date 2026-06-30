@@ -23,6 +23,11 @@ from venruk.platform.composition import (
     StaticModeComposition,
     WorkspaceContext,
 )
+from venruk.platform.realtime_bridge import (
+    publish_projection_rebuilt,
+    publish_scan_completed_and_materialize,
+    publish_snapshot_persisted,
+)
 from venruk.projections.builder import Density, ProjectionBuilder
 from venruk.projections.cache import ReadModelCache, get_read_model_cache
 from venruk.projections.models import ViewKind
@@ -99,10 +104,6 @@ class FaceService:
         snapshot_store = SnapshotStore(root)
         previous = snapshot_store.load_latest()
         trend_metadata = derive_trends(root)
-
-        snapshot_store = SnapshotStore(root)
-        previous = snapshot_store.load_latest()
-        trend_metadata = derive_trends(root)
         data_residency = resolve_data_residency(root, tenant_id)
 
         snapshot = IntelligenceSnapshot.from_workspace(
@@ -123,6 +124,7 @@ class FaceService:
                 org_policy=org_policy,
             )
             on_snapshot_persisted(root, snapshot)
+            publish_snapshot_persisted(snapshot)
             self._event_bus.publish(
                 FaceEvent(
                     event_type=FaceEventType.SNAPSHOT_PERSISTED,
@@ -191,6 +193,10 @@ class FaceService:
                     payload={"view_kind": view.kind.value},
                 )
             )
+            publish_projection_rebuilt(snapshot=snapshot, view_kind=view.kind.value)
+
+        if persist:
+            publish_scan_completed_and_materialize(root, snapshot)
 
         return FaceBundle(
             snapshot=snapshot,
