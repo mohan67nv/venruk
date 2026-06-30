@@ -555,16 +555,14 @@ def register_v1_routes(
 
     # ── Y36: Live status + SSE patches (all tiers) ────────────────────────────
 
-    from venruk.pipeline.continuous import ContinuousIntelligenceEngine
-
-    _watch_engine = ContinuousIntelligenceEngine(root)
+    from venruk.intelligence.watch_service import get_idle_watch_status
 
     @app.get("/v1/api/workspace/live-status")
     def get_live_status(
         x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
         x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
     ) -> dict[str, Any]:
-        return {"status": "ok", "watch_status": _watch_engine.status.to_dict()}
+        return {"status": "ok", "watch_status": get_idle_watch_status()}
 
     # ── Y36: 2031 workspace modes registry (all tiers) ────────────────────────
 

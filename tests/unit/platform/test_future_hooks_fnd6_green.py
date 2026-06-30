@@ -47,9 +47,9 @@ def test_business_impact_critical_reachable() -> None:
         is_reachable=True,
         module_context="PaymentService",
     )
-    assert impact.exposure_level == ExposureLevel.HIGH
-    assert "reachable" in impact.blast_radius_context
-    assert impact.fix_roi_estimate > 1.0
+    assert impact.exposure_level == ExposureLevel.CRITICAL  # Y34: reachable+critical → CRITICAL
+    assert "reachable" in impact.context       # Y34: renamed blast_radius_context → context
+    assert impact.fix_roi_score > 1.0          # Y34: renamed fix_roi_estimate → fix_roi_score
     assert impact.methodology == "heuristic-v1"
 
 
