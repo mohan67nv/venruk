@@ -23,6 +23,7 @@ from venruk.platform.composition import (
     StaticModeComposition,
     WorkspaceContext,
 )
+from venruk.platform.tier_gate import TenantConfig, Tier, TierFeatureGate
 from venruk.platform.realtime_bridge import (
     publish_projection_rebuilt,
     publish_scan_completed_and_materialize,
@@ -247,8 +248,14 @@ class FaceService:
         density: Density = Density.STANDARD,
         use_cache: bool = True,
         tenant_id: str = "default",
+        tenant_config: TenantConfig | None = None,
     ) -> tuple[dict[str, Any], bool]:
-        """Return derived View DTO and whether the read-model cache was hit."""
+        """Return derived View DTO and whether the read-model cache was hit.
+
+        Y31: composition strategy is resolved through TierFeatureGate, not hardcoded.
+        Community/Free/Pro/Team → StaticModeComposition (unchanged Face behaviour).
+        Business/Enterprise      → AdaptiveCompositionEngine (2031 experience layer).
+        """
         target = kind if isinstance(kind, ViewKind) else ViewKind(kind)
         sid = workspace.snapshot_id or workspace.workspace_id
         if use_cache:
@@ -260,7 +267,8 @@ class FaceService:
         if target in PERSONA_ONLY_VIEW_KINDS or target.value not in FACE_MODE_IDS:
             view = self._projection_builder.build(workspace, intel, target, density=density)
         else:
-            composition = StaticModeComposition(self._projection_builder)
+            config = tenant_config or TenantConfig(tenant_id=tenant_id)
+            composition = TierFeatureGate().get_composition_strategy(config)
             ctx = WorkspaceContext(
                 mode_id=target.value,
                 workspace=workspace,
