@@ -44,6 +44,7 @@ tests/unit/platform/test_y33_experience_engine_green.py
 tests/unit/platform/test_y34_domain_matrix_green.py
 tests/unit/intelligence/test_y35_reasoning_augmentation_green.py
 tests/unit/reasoning/test_y35_reasoning_layer_green.py
+tests/unit/platform/test_y36_capabilities_green.py
 tests/unit/face/test_batch_d_s8_green.py
 tests/unit/face/test_decision_intelligence_s9_green.py
 tests/unit/face/test_face_s10_green.py

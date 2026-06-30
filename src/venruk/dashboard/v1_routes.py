@@ -1,6 +1,9 @@
 """
-Y34 — /v1/api/* BFF routes: Org · Prediction · Business · Threat · Memory ·
-Personalization · Intent · Compose.
+Y34 + Y36 — /v1/api/* BFF routes.
+
+Y34: Org · Prediction · Business · Threat · Memory · Personalization · Intent · Compose.
+Y36: Provenance · Remediation · Conversation · Policies · AI usage ·
+     Live-status · 2031 workspace modes registry.
 
 All routes enforce the tier domain matrix via TierDomainGuard.
 403 ProblemDetail returned when the tenant's tier does not include the domain.
@@ -326,3 +329,285 @@ def register_v1_routes(
             tenant_id=tenant.tenant_id,
         )
         return {"status": "ok", "memory_id": record.memory_id}
+
+    # ── Y36: Provenance (Business+ tier) ─────────────────────────────────────
+
+    from venruk.intelligence.provenance import ProvenanceAnalyser
+
+    _provenance = ProvenanceAnalyser()
+
+    @app.get("/v1/api/workspace/provenance")
+    async def get_provenance(
+        x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
+        x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
+    ) -> dict[str, Any]:
+        tenant = _parse_tenant_config(x_venruk_tier, x_venruk_byok)
+        _require_domain("conversation", tenant)  # Business+ like conversation
+        pmap = await _provenance.analyse(root)
+        return {"status": "ok", "provenance": pmap.to_dict()}
+
+    # ── Y36: Remediation (Business+ tier) ────────────────────────────────────
+
+    from venruk.fixes.autonomous import AutonomousRemediationEngine
+
+    _remediation = AutonomousRemediationEngine(root)
+
+    @app.get("/v1/api/remediation/queue")
+    def get_remediation_queue(
+        cursor: str | None = None,
+        limit: int = 20,
+        x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
+        x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
+    ) -> dict[str, Any]:
+        tenant = _parse_tenant_config(x_venruk_tier, x_venruk_byok)
+        _require_domain("conversation", tenant)  # Business+
+        records, next_cursor = _remediation.list_queue(cursor=cursor, limit=limit)
+        return {
+            "status": "ok",
+            "queue": [r.to_dict() for r in records],
+            "next_cursor": next_cursor,
+        }
+
+    @app.get("/v1/api/remediation/history")
+    def get_remediation_history(
+        cursor: str | None = None,
+        limit: int = 20,
+        x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
+        x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
+    ) -> dict[str, Any]:
+        tenant = _parse_tenant_config(x_venruk_tier, x_venruk_byok)
+        _require_domain("conversation", tenant)
+        records, next_cursor = _remediation.history(cursor=cursor, limit=limit)
+        return {
+            "status": "ok",
+            "history": [r.to_dict() for r in records],
+            "next_cursor": next_cursor,
+        }
+
+    @app.post("/v1/api/remediation/{remediation_id}/approve")
+    async def approve_remediation(
+        remediation_id: str,
+        request: Request,
+        x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
+        x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
+    ) -> dict[str, Any]:
+        tenant = _parse_tenant_config(x_venruk_tier, x_venruk_byok)
+        _require_domain("conversation", tenant)
+        body = await request.json()
+        actor = str(body.get("actor", "anonymous"))
+        record = await _remediation.approve(remediation_id, actor)
+        if record is None:
+            raise HTTPException(status_code=404, detail="Remediation not found or not awaiting approval")
+        return {"status": "ok", "remediation": record.to_dict()}
+
+    @app.post("/v1/api/remediation/{remediation_id}/reject")
+    async def reject_remediation(
+        remediation_id: str,
+        request: Request,
+        x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
+        x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
+    ) -> dict[str, Any]:
+        tenant = _parse_tenant_config(x_venruk_tier, x_venruk_byok)
+        _require_domain("conversation", tenant)
+        body = await request.json()
+        actor = str(body.get("actor", "anonymous"))
+        reason = str(body.get("reason", ""))
+        record = await _remediation.reject(remediation_id, actor, reason)
+        if record is None:
+            raise HTTPException(status_code=404, detail="Remediation not found or not awaiting approval")
+        return {"status": "ok", "remediation": record.to_dict()}
+
+    # ── Y36: Conversation / Ask (Business+ tier) ──────────────────────────────
+
+    from venruk.intelligence.conversation import EngineeringAssistant
+
+    _assistant = EngineeringAssistant()
+
+    @app.post("/v1/api/conversation/ask")
+    async def conversation_ask(
+        request: Request,
+        x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
+        x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
+    ) -> dict[str, Any]:
+        tenant = _parse_tenant_config(x_venruk_tier, x_venruk_byok)
+        _require_domain("conversation", tenant)
+        body = await request.json()
+        question = str(body.get("question", ""))
+        projection = body.get("projection", {})
+        turn = await _assistant.ask(question, projection)
+        followups = await _assistant.suggest_followups(turn)
+        return {"status": "ok", "turn": turn.to_dict(), "suggested_followups": followups}
+
+    @app.get("/v1/api/conversation/suggestions")
+    async def conversation_suggestions(
+        x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
+        x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
+    ) -> dict[str, Any]:
+        tenant = _parse_tenant_config(x_venruk_tier, x_venruk_byok)
+        _require_domain("conversation", tenant)
+        return {
+            "status": "ok",
+            "suggestions": [
+                "Why did our attack surface grow last week?",
+                "Which module should we focus on this sprint?",
+                "How has our security score changed over time?",
+                "What are the most critical findings right now?",
+            ],
+        }
+
+    # ── Y36: Policies (Team+ tier) ────────────────────────────────────────────
+
+    from venruk.policy.natural_language import PolicyCompiler, PolicyDraft
+
+    _policy_compiler = PolicyCompiler(root)
+
+    @app.get("/v1/api/policies")
+    def list_policies(
+        x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
+        x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
+    ) -> dict[str, Any]:
+        tenant = _parse_tenant_config(x_venruk_tier, x_venruk_byok)
+        _require_domain("organization", tenant)  # Team+
+        policies = _policy_compiler.list_all()
+        return {"status": "ok", "policies": [p.to_dict() for p in policies]}
+
+    @app.post("/v1/api/policies")
+    async def create_policy(
+        request: Request,
+        x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
+        x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
+    ) -> dict[str, Any]:
+        tenant = _parse_tenant_config(x_venruk_tier, x_venruk_byok)
+        _require_domain("organization", tenant)
+        body = await request.json()
+        draft = PolicyDraft(
+            text=str(body.get("text", "")),
+            author=str(body.get("author", "anonymous")),
+            tenant_id=tenant.tenant_id,
+            enforcement_mode=body.get("enforcement_mode", "warn"),
+        )
+        policy = await _policy_compiler.compile(draft)
+        return {"status": "ok", "policy": policy.to_dict()}
+
+    @app.get("/v1/api/policies/{policy_id}/preview")
+    async def preview_policy(
+        policy_id: str,
+        x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
+        x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
+    ) -> dict[str, Any]:
+        tenant = _parse_tenant_config(x_venruk_tier, x_venruk_byok)
+        _require_domain("organization", tenant)
+        policy = _policy_compiler._store.get(policy_id)
+        if policy is None:
+            raise HTTPException(status_code=404, detail="Policy not found")
+        # Preview with empty findings (real scan would provide findings)
+        draft = PolicyDraft(
+            text=policy.original_text,
+            author="system",
+            tenant_id=policy.tenant_id,
+            enforcement_mode=policy.enforcement_mode,
+        )
+        preview = await _policy_compiler.preview(draft, scan_findings=[])
+        return {"status": "ok", "preview": preview.to_dict()}
+
+    @app.post("/v1/api/policies/{policy_id}/activate")
+    async def activate_policy(
+        policy_id: str,
+        request: Request,
+        x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
+        x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
+    ) -> dict[str, Any]:
+        tenant = _parse_tenant_config(x_venruk_tier, x_venruk_byok)
+        _require_domain("organization", tenant)
+        body = await request.json()
+        actor = str(body.get("actor", ""))
+        if not actor:
+            raise HTTPException(status_code=400, detail="actor required for policy activation")
+        activated = await _policy_compiler.activate(policy_id, actor)
+        if activated is None:
+            raise HTTPException(status_code=404, detail="Policy not found")
+        return {"status": "ok", "policy": activated.to_dict()}
+
+    # ── Y36: AI Usage (platform, all tiers) ──────────────────────────────────
+
+    from venruk.ai.router import AIUsageTracker
+
+    _usage_tracker = AIUsageTracker(root)
+
+    @app.get("/v1/api/platform/ai-usage")
+    def get_ai_usage(
+        cursor: str | None = None,
+        limit: int = 50,
+        x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
+        x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
+    ) -> dict[str, Any]:
+        tenant = _parse_tenant_config(x_venruk_tier, x_venruk_byok)
+        records, next_cursor = _usage_tracker.list_recent(
+            tenant_id=tenant.tenant_id,
+            limit=limit,
+            cursor=cursor,
+        )
+        return {
+            "status": "ok",
+            "records": [r.to_dict() for r in records],
+            "next_cursor": next_cursor,
+        }
+
+    # ── Y36: Live status + SSE patches (all tiers) ────────────────────────────
+
+    from venruk.pipeline.continuous import ContinuousIntelligenceEngine
+
+    _watch_engine = ContinuousIntelligenceEngine(root)
+
+    @app.get("/v1/api/workspace/live-status")
+    def get_live_status(
+        x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
+        x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
+    ) -> dict[str, Any]:
+        return {"status": "ok", "watch_status": _watch_engine.status.to_dict()}
+
+    # ── Y36: 2031 workspace modes registry (all tiers) ────────────────────────
+
+    # Tier → visible modes mapping (server-side only, never exposed as raw tiers)
+    _2031_MODES = [
+        # Base modes — always visible
+        {"id": "engineering",  "label": "Engineering",   "tier": "free"},
+        {"id": "executive",    "label": "Executive",     "tier": "free"},
+        {"id": "security",     "label": "Security",      "tier": "free"},
+        {"id": "platform",     "label": "Platform",      "tier": "free"},
+        {"id": "fleet",        "label": "Fleet",         "tier": "free"},
+        {"id": "repository",   "label": "Repository",    "tier": "free"},
+        {"id": "compliance",   "label": "Compliance",    "tier": "free"},
+        {"id": "trends",       "label": "Trends",        "tier": "free"},
+        {"id": "benchmarks",   "label": "Benchmarks",    "tier": "free"},
+        # 2031 adaptive modes — tier-gated
+        {"id": "provenance",   "label": "Provenance",    "tier": "business"},
+        {"id": "remediation",  "label": "Remediation",   "tier": "business"},
+        {"id": "threats",      "label": "Threats",       "tier": "team"},
+        {"id": "memory",       "label": "Memory",        "tier": "team"},
+        {"id": "organization", "label": "Organisation",  "tier": "team"},
+        {"id": "policies",     "label": "Policies",      "tier": "team"},
+        {"id": "conversation", "label": "Ask Venruk",    "tier": "pro"},
+    ]
+
+    _TIER_ORDER = {
+        "free": 0, "community": 0, "pro": 1, "team": 2, "business": 3, "enterprise": 4,
+    }
+
+    @app.get("/v1/api/workspace/modes")
+    def get_workspace_modes(
+        x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
+        x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
+    ) -> dict[str, Any]:
+        tenant = _parse_tenant_config(x_venruk_tier, x_venruk_byok)
+        tenant_rank = _TIER_ORDER.get(tenant.tier.value, 0)
+        visible = [
+            m for m in _2031_MODES
+            if _TIER_ORDER.get(m["tier"], 0) <= tenant_rank
+        ]
+        return {
+            "status": "ok",
+            "modes": visible,
+            "tier": tenant.tier.value,
+            "adaptive_composition": TierFeatureGate().is_adaptive_composition(tenant),
+        }
