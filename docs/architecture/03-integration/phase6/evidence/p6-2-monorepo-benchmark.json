@@ -1,0 +1,11 @@
+{
+  "schema": "monorepo-benchmark/1.0",
+  "sprint": "P6-2",
+  "fixture": "/home/mnvgowda/MNVProjects/venruk/docs/platform_qualification/fixtures/large-python-app",
+  "full_scan_seconds": 0.21,
+  "full_scan_budget_seconds": 300.0,
+  "incremental_budget_seconds": 120.0,
+  "finding_count": 2,
+  "parallel_workers": 4,
+  "gate_pass": true
+}

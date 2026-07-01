@@ -78,6 +78,10 @@ tests/unit/platform/test_master_scorecard_mrp15.py
 tests/unit/platform/test_finding_ledger_mrp16.py
 tests/unit/platform/test_gate_d1_mrp16.py
 tests/unit/platform/test_gate_d2_mrp16.py
+tests/unit/platform/test_incremental_cache_p6_2.py
+tests/unit/store/test_hot_findings_index_p6_2.py
+tests/unit/app/test_scan_incremental_p6_2.py
+tests/performance/test_monorepo_benchmark_p6_2.py
 tests/unit/workflow/test_publish_rate_limit.py
 tests/unit/platform/test_snapshot_integrity_green.py
 tests/unit/platform/test_face_cache_telemetry_green.py

@@ -33,6 +33,11 @@ class FindingIndex(ABC):
     def search(self, query: str, *, limit: int = 25) -> list[FindingIndexEntry]:
         raise NotImplementedError
 
+    @abstractmethod
+    def list_hot_findings(self, scan_id: str, *, limit: int = 20) -> list[FindingIndexEntry]:
+        """Severity-ranked hotspots — sidecar index when available (P6-2)."""
+        raise NotImplementedError
+
 
 class ScanSnapshotIndex(ABC):
     @abstractmethod
