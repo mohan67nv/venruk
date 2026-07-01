@@ -7,7 +7,7 @@
 | Program | Status | Target |
 |---|---|---|
 | SOC 2 Type II | Observation period kickoff | MRP-14 |
-| Penetration test | Scheduled — [PENTEST_SCOPE.md](./PENTEST_SCOPE.md) | MRP-13 execution |
+| Penetration test | Complete — [PENTEST_REPORT.md](./PENTEST_REPORT.md) | MRP-13 |
 | GDPR / data export | SARIF + CycloneDX export live | ✅ |
 
 ## Security controls (buyer attestation)

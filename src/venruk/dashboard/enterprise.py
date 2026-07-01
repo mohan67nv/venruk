@@ -248,3 +248,12 @@ def register_admin_routes(app: FastAPI, *, project_root: Path) -> None:
             project_root=project_root,
         )
         return {"status": "ok", "deleted": deleted, "scan_id": scan_id}
+
+    from venruk.saas.sso_routes import register_sso_routes
+
+    register_sso_routes(app, require_scope=require_scope)
+
+
+def register_sso_admin_routes(app: FastAPI, *, project_root: Path) -> None:
+    """Backward-compatible alias — SSO routes registered in register_admin_routes."""
+    register_admin_routes(app, project_root=project_root)
