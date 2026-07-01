@@ -56,6 +56,14 @@ tests/unit/fleet/test_fleet_100_live_mrp11.py
 tests/unit/api/test_api_rate_limit_mrp11.py
 tests/unit/platform/test_backup_cronjob_mrp11.py
 tests/unit/integrations/test_ide_mcp_mrp11.py
+tests/unit/fleet/test_fleet_1000_live_mrp12.py
+tests/unit/saas/test_oidc_jwks_mrp12.py
+tests/unit/platform/test_security_hardening_mrp12.py
+tests/unit/platform/test_otel_configure_mrp12.py
+tests/unit/platform/test_packaging_mrp12.py
+tests/unit/platform/test_scaffold_smoke_mrp12.py
+tests/unit/integrations/test_runtime_correlator_negative_mrp12.py
+tests/unit/workflow/test_publish_registry_reset_mrp12.py
 tests/unit/workflow/test_publish_rate_limit.py
 tests/unit/platform/test_snapshot_integrity_green.py
 tests/unit/platform/test_face_cache_telemetry_green.py

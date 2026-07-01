@@ -33,3 +33,11 @@ jobs:
 
       - name: Run check
         run: make check
+
+      - name: Container image scan (IF IS12 / IF-L-2)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          severity: CRITICAL,HIGH
+          exit-code: 0

@@ -74,6 +74,12 @@ class WorkflowPublishRegistry:
 _global_publish: WorkflowPublishRegistry | None = None
 
 
+def reset_publish_registry() -> None:
+    """Test helper — reset publish registry singleton (IR S9)."""
+    global _global_publish
+    _global_publish = None
+
+
 def get_publish_registry() -> WorkflowPublishRegistry:
     global _global_publish
     if _global_publish is None:

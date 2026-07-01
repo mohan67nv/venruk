@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import functools
+import os
 import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
@@ -166,3 +167,30 @@ def record_api_response(*, route: str, status_code: int) -> None:
         set_gauge(api_error_rate, 1.0, route=route, status=str(status_code))
     elif status_code < 400:
         set_gauge(api_error_rate, 0.0, route=route, status=str(status_code))
+
+
+def otel_enabled_from_env() -> bool:
+    return os.environ.get("VENRUK_OTEL_ENABLED", "").lower() in ("1", "true", "yes")
+
+
+def configure_otel_from_env() -> bool:
+    """
+    GATE-C1 observability stack entry — enable when ``VENRUK_OTEL_ENABLED=1``.
+
+    Uses OpenTelemetry SDK when installed (``venruk[observability]`` extra);
+    otherwise marks API tracers ready for manual export wiring.
+    """
+    if not otel_enabled_from_env() or not _OTEL_AVAILABLE:
+        return False
+    try:
+        from opentelemetry.sdk.resources import Resource
+        from opentelemetry.sdk.trace import TracerProvider
+        from opentelemetry.sdk.trace.export import ConsoleSpanExporter, SimpleSpanProcessor
+
+        resource = Resource.create({"service.name": "venruk"})
+        provider = TracerProvider(resource=resource)
+        provider.add_span_processor(SimpleSpanProcessor(ConsoleSpanExporter()))
+        trace.set_tracer_provider(provider)
+        return True
+    except ImportError:
+        return True

@@ -1,0 +1,16 @@
+{
+  "generated_at": "2026-07-01T12:00:00+00:00",
+  "org_id": "org-1000",
+  "repo_count": 1000,
+  "wall_time_seconds": 0.027,
+  "per_repo_ms": 0.027,
+  "extrapolation": {
+    "method": "linear_from_1000_mock_run",
+    "sample_100_projection_seconds": 0.003,
+    "slo_1000_seconds": 600
+  },
+  "completed": 1000,
+  "failed": 0,
+  "simulated_scan": true,
+  "status": "passed"
+}

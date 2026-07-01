@@ -52,12 +52,24 @@ class SaaSControlPlane:
         if not tenant.sso_configured or tenant.sso_provider != "oidc":
             raise PermissionError(f"OIDC SSO not configured for tenant '{tenant_id}'")
         sso_meta = tenant.metadata.get("sso", {})
+        jwks_raw = sso_meta.get("jwks")
+        jwks = jwks_raw if isinstance(jwks_raw, dict) else None
+        require_jwks = bool(sso_meta.get("require_jwks", False))
         try:
-            claims = verify_oidc_token(
-                id_token,
-                expected_issuer=str(sso_meta.get("issuer", issuer or "")),
-                expected_audience=str(sso_meta.get("audience", "venruk-api")),
-            )
+            if jwks is not None:
+                claims = verify_oidc_token(
+                    id_token,
+                    expected_issuer=str(sso_meta.get("issuer", issuer or "")),
+                    expected_audience=str(sso_meta.get("audience", "venruk-api")),
+                    jwks=jwks,
+                )
+            else:
+                claims = verify_oidc_token(
+                    id_token,
+                    expected_issuer=str(sso_meta.get("issuer", issuer or "")),
+                    expected_audience=str(sso_meta.get("audience", "venruk-api")),
+                    jwks_verified=require_jwks,
+                )
         except OIDCVerificationError as exc:
             raise ValueError(str(exc)) from exc
         session = SSOSession(
