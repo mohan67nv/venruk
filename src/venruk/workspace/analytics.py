@@ -12,8 +12,3 @@ def build_extended_dashboards(**kwargs: Any) -> tuple[Any, ...]:
         stacklevel=2,
     )
     return ()
-
-
-def build_trends_dashboard(**kwargs: Any) -> Any:
-    warnings.warn("build_trends_dashboard() moved to projections", DeprecationWarning, stacklevel=2)
-    return None

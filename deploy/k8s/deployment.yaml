@@ -8,6 +8,7 @@ spec:
   ports:
     - port: 8080
       targetPort: 8080
+      name: http
   selector:
     app: venruk-api
 ---
@@ -17,7 +18,8 @@ metadata:
   name: venruk-api
   namespace: venruk
 spec:
-  replicas: 2
+  # IF-CR-4: single replica until shared Postgres store is proven at scale
+  replicas: 1
   selector:
     matchLabels:
       app: venruk-api
@@ -26,6 +28,7 @@ spec:
       labels:
         app: venruk-api
     spec:
+      terminationGracePeriodSeconds: 30
       containers:
         - name: api
           image: venruk:rc1
@@ -39,16 +42,20 @@ spec:
                 name: venruk-secrets
           livenessProbe:
             httpGet:
-              path: /health
+              path: /health/live
               port: 8080
             initialDelaySeconds: 15
             periodSeconds: 20
           readinessProbe:
             httpGet:
-              path: /health
+              path: /health/ready
               port: 8080
-            initialDelaySeconds: 5
+            initialDelaySeconds: 10
             periodSeconds: 10
+          lifecycle:
+            preStop:
+              exec:
+                command: ["/bin/sh", "-c", "sleep 5"]
           resources:
             requests:
               cpu: 250m
@@ -56,3 +63,34 @@ spec:
             limits:
               cpu: "1"
               memory: 1Gi
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: venruk-api-pdb
+  namespace: venruk
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: venruk-api
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: venruk-api-hpa
+  namespace: venruk
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: venruk-api
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
