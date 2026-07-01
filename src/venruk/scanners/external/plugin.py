@@ -37,8 +37,12 @@ class ExternalScannerPlugin(BaseScannerPlugin):
 
                 # Try to guess format
                 if "runs" in data and "version" in data:
-                    # SARIF format
-                    findings.extend(self._parse_sarif(data))
+                    from venruk.scanners.external.sarif_normalizer import (
+                        deduplicate_findings,
+                        normalize_sarif_document,
+                    )
+
+                    findings.extend(deduplicate_findings(normalize_sarif_document(data)))
                 elif "results" in data and "errors" in data:
                     # Semgrep format
                     findings.extend(self._parse_semgrep(data))

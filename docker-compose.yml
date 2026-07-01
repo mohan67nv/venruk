@@ -28,6 +28,7 @@ services:
       VENRUK_JWT_SECRET: ${VENRUK_JWT_SECRET:-dev-qualification-secret-change-me}
       VENRUK_DEPLOYMENT_PROFILE: team
       VENRUK_PROJECT_ROOT: /data
+      VENRUK_STORE_BACKEND: postgresql
     ports:
       - "8080:8080"
     volumes:
@@ -50,6 +51,7 @@ services:
       VENRUK_JWT_SECRET: ${VENRUK_JWT_SECRET:-dev-qualification-secret-change-me}
       VENRUK_DEPLOYMENT_PROFILE: team
       VENRUK_PROJECT_ROOT: /data
+      VENRUK_STORE_BACKEND: postgresql
       VENRUK_CORS_ORIGINS: http://localhost:8000,http://127.0.0.1:8000
     ports:
       - "8000:8000"

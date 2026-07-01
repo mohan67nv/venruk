@@ -1,6 +1,7 @@
 """Bridge governance runtime hooks with workspace runtime sync."""
 from __future__ import annotations
 
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -26,6 +27,12 @@ from venruk.workspace.runtime import get_runtime_registry
 
 
 @dataclass
+class _WorkspaceCacheEntry:
+    workspace: Any
+    built_at: float
+
+
+@dataclass
 class RuntimeIntegrationBridge:
     """Wire live runtime providers into governance + workspace event buses."""
 
@@ -36,8 +43,10 @@ class RuntimeIntegrationBridge:
     correlator: RuntimeCorrelator = field(default_factory=RuntimeCorrelator)
     container: ContainerSigningCorrelator = field(default_factory=ContainerSigningCorrelator)
     kubernetes: KubernetesInventoryEnricher = field(default_factory=KubernetesInventoryEnricher)
+    workspace_cache_ttl_s: float = 60.0
     _registered: bool = False
     _project_root: Path | None = None
+    _workspace_cache: dict[str, _WorkspaceCacheEntry] = field(default_factory=dict)
 
     def register_defaults(self) -> None:
         if self._registered:
@@ -48,15 +57,37 @@ class RuntimeIntegrationBridge:
         reg.register_webhook(self.webhooks)
         reg.register_deployment(self.deployment)
         reg.register_container(self.container)
+        ws_reg = get_runtime_registry()
+        ws_reg.subscribe(
+            WorkspaceEventType.WORKSPACE_CREATED,
+            lambda _event: self.invalidate_workspace_cache(),
+        )
         self._registered = True
 
     def set_project_root(self, project_root: Path | str) -> None:
         self._project_root = Path(project_root).resolve()
 
+    def invalidate_workspace_cache(self, project_root: Path | str | None = None) -> None:
+        if project_root is None:
+            self._workspace_cache.clear()
+            return
+        self._workspace_cache.pop(str(Path(project_root).resolve()), None)
+
     def _workspace(self):
         if self._project_root is None:
             return None
-        return WorkspaceService().build(self._project_root, persist=False, notify_runtime=False)
+        key = str(self._project_root)
+        now = time.monotonic()
+        cached = self._workspace_cache.get(key)
+        if cached and (now - cached.built_at) < self.workspace_cache_ttl_s:
+            return cached.workspace
+        workspace = WorkspaceService().build(
+            self._project_root,
+            persist=False,
+            notify_runtime=False,
+        )
+        self._workspace_cache[key] = _WorkspaceCacheEntry(workspace=workspace, built_at=now)
+        return workspace
 
     def ingest_datadog(self, payload: dict[str, Any]) -> dict[str, Any]:
         self.register_defaults()
