@@ -16,6 +16,7 @@ class JobStatus(str, Enum):
 class JobType(str, Enum):
     WORKSPACE_BUILD = "workspace.build"
     FLEET_SCAN = "fleet.scan"
+    FLEET_ANALYZE = "fleet.analyze"
 
 
 @dataclass(frozen=True)
@@ -48,6 +49,7 @@ class FleetScanJob:
     repo_roots: tuple[str, ...]
     persist: bool = False
     scan_mode: str = "quick"
+    parallel_workers: int | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -55,6 +57,27 @@ class FleetScanJob:
             "repo_roots": list(self.repo_roots),
             "persist": self.persist,
             "scan_mode": self.scan_mode,
+            "parallel_workers": self.parallel_workers,
+        }
+
+
+@dataclass(frozen=True)
+class FleetAnalyzeJob:
+    """Re-analyze persisted scans across a fleet without re-scanning (P6-3)."""
+
+    org_id: str
+    repo_roots: tuple[str, ...]
+    scan_id: str | None = None
+    persist: bool = False
+    parallel_workers: int | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "org_id": self.org_id,
+            "repo_roots": list(self.repo_roots),
+            "scan_id": self.scan_id,
+            "persist": self.persist,
+            "parallel_workers": self.parallel_workers,
         }
 
 
@@ -83,5 +106,7 @@ class JobQueue(Protocol):
     def submit_workspace_build(self, project_root: str, *, persist: bool = False) -> JobRecord: ...
 
     def submit_fleet_scan(self, job: FleetScanJob) -> JobRecord: ...
+
+    def submit_fleet_analyze(self, job: FleetAnalyzeJob) -> JobRecord: ...
 
     def get(self, job_id: str) -> JobRecord | None: ...
