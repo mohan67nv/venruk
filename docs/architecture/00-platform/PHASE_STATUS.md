@@ -2,7 +2,7 @@
 
 **Purpose:** Sprint-level status for active platform phases.  
 **Owner:** Principal Architect  
-**Last updated:** 2026-06-27 (Phase 5 Wave D — permanently frozen)
+**Last updated:** 2026-07-01
 
 ---
 
@@ -17,32 +17,32 @@
 
 ---
 
-## Current phase
+## Platform Qualification (MRP-01 → MRP-16)
 
-**Platform Qualification** — not started (Phase 6 planning after qualification).
+| Milestone | Status | Score |
+|---|---|---:|
+| GATE-D1 PASS | ✅ MRP-16 | 90.92 |
+| GATE-D2 Phase 6 GO | ✅ MRP-16 | — |
+| PQP_RELEASE v2 | ✅ PASS | 90.92 |
 
 ---
 
-## Wave D deliverables
+## Current phase
 
-| Deliverable | Status |
-|---|---|
-| GitHub App JWT + manifest + install lifecycle | ✅ |
-| Live Azure DevOps / Bitbucket / GitLab parity | ✅ |
-| Runtime incident→finding correlation | ✅ |
-| Deploy SHA→scan snapshot mapping | ✅ |
-| DORA export + trends/compliance/policy dashboards | ✅ |
-| SBOM license policy engine | ✅ |
-| Sourcegraph connector | ✅ |
-| MCP + REST explain/impact/reachability | ✅ |
-| VS Code v0.2 + JetBrains scaffold | ✅ |
-| Capability inventory + decision candidates | ✅ |
-| Enterprise qualification tests | ✅ |
+**Phase 6 — Parity Layers 4–6 + Procurement** — authorized (GATE-D2 GO).
+
+| Sprint | Status | Focus |
+|---|---|---|
+| P6-1 | ✅ Blueprint frozen | `phase6/PHASE6_ARCH_BLUEPRINT.md` v1.0.0 |
+| P6-2 … P6-18 | 🔜 Next | Scale, marketplace, procurement sign-off |
+
+**2031 Adaptive Experience:** Architecture RC complete (Y31–Y38). Production GA via P6-E9 (sprints P6-10–P6-14).
 
 ---
 
 ## References
 
-- [PHASE5_ENTERPRISE_COMPLETION_REPORT.md](../03-integration/phase5/PHASE5_ENTERPRISE_COMPLETION_REPORT.md)
-- [PHASE5_ENTERPRISE_RC_CERTIFICATION.md](../03-integration/phase5/PHASE5_ENTERPRISE_RC_CERTIFICATION.md)
-- [PHASE5_RFP_MATRIX.md](../03-integration/phase5/PHASE5_RFP_MATRIX.md)
+- [PHASE6_SPRINT_PLAN.md](../03-integration/PHASE6_SPRINT_PLAN.md)
+- [phase6/PHASE6_ARCH_BLUEPRINT.md](../03-integration/phase6/PHASE6_ARCH_BLUEPRINT.md)
+- [FINAL_VENRUK_2031.md](../05-face(B)/FINAL_VENRUK_2031.md)
+- [PQP_MASTER_REMEDIATION_COMPLETION_REPORT.md](../../platform_qualification/PQP_MASTER_REMEDIATION_COMPLETION_REPORT.md)
