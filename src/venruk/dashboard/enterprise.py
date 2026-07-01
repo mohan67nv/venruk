@@ -96,12 +96,19 @@ def install_enterprise_layer(
         if not request.url.path.startswith("/api/"):
             return await call_next(request)
 
-        identity = resolve_identity(
-            authorization=request.headers.get("authorization"),
-            x_venruk_subject=request.headers.get("x-venruk-subject"),
-            x_venruk_roles=request.headers.get("x-venruk-roles"),
-            x_venruk_tenant=request.headers.get("x-venruk-tenant"),
-        )
+        try:
+            identity = resolve_identity(
+                authorization=request.headers.get("authorization"),
+                x_venruk_subject=request.headers.get("x-venruk-subject"),
+                x_venruk_roles=request.headers.get("x-venruk-roles"),
+                x_venruk_tenant=request.headers.get("x-venruk-tenant"),
+            )
+        except HTTPException as exc:
+            if exc.status_code == 401:
+                return _problem_response(
+                    unauthorized_problem(detail=str(exc.detail), instance=str(request.url.path))
+                )
+            raise
         route_key = normalize_route(request.method, request.url.path)
         decision = limiter.check(identity.tenant_id, route_key)
         if decision is not None and not decision.allowed:
