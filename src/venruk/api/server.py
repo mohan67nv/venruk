@@ -4,9 +4,14 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from pathlib import Path
+
 from fastapi import Depends, FastAPI, HTTPException, Header
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
+from venruk.platform.health import liveness_payload, readiness_payload
+from venruk.platform.http_middleware import install_observability_middleware, metrics_response
 from venruk.policy.engine import PolicyEngine
 from venruk.trust.identity import IdentityContext, Permission, RBACContext
 from venruk.trust.jwt_auth import JWTAuthError, JWTConfig, auth_mode, verify_token
@@ -64,10 +69,28 @@ def _store_for_project(project_root: Path, identity: IdentityContext):
 
 def create_api_app() -> FastAPI:
     app = FastAPI(title="Venruk Intelligence API", version="1.1.0")
+    install_observability_middleware(app)
 
     @app.get("/health")
     def health() -> dict[str, str]:
-        return {"status": "ok", "service": "venruk-api"}
+        return liveness_payload(service="venruk-api")
+
+    @app.get("/health/live")
+    def health_live() -> dict[str, str]:
+        return liveness_payload(service="venruk-api")
+
+    @app.get("/health/ready")
+    def health_ready(project_root: str = ".") -> JSONResponse:
+        status_code, body = readiness_payload(
+            service="venruk-api",
+            project_root=Path(project_root),
+            require_database=False,
+        )
+        return JSONResponse(content=body, status_code=status_code)
+
+    @app.get("/metrics")
+    def prometheus_metrics():
+        return metrics_response()
 
     @app.get("/fleet/health")
     def fleet_health(

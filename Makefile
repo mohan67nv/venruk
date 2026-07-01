@@ -1,4 +1,4 @@
-.PHONY: help install dev test lint format typecheck clean build docs benchmark-scanner lint-gate check check-full tech-debt-dashboard dashboard-forensic pr-check
+.PHONY: help install dev test lint format typecheck clean build docs benchmark-scanner lint-gate check check-full tech-debt-dashboard dashboard-forensic pr-check lint-imports
 
 PYTHON := python3
 UV := uv
@@ -67,10 +67,13 @@ benchmark-scanner: ## OWASP scanner benchmark + recall + taint gates
 lint-gate: ## Ruff essential rules on progressive gate paths
 	ruff check --select F,E,W,I $(GATE_LINT)
 
+lint-imports: ## Enforce architecture boundaries via import-linter
+	lint-imports
+
 test-gate: ## Wave regression tests (scoped — see EXCLUDED_TESTS.md)
 	pytest $(GATE_TEST) -v --tb=short
 
-check: lint-gate format-check-gate typecheck-gate test-gate benchmark-scanner ## PR CI gate (progressive hardening)
+check: lint-gate lint-imports format-check-gate typecheck-gate test-gate benchmark-scanner ## PR CI gate (progressive hardening)
 
 check-full: lint format-check typecheck test ## Full repo check (MRP-08 target)
 

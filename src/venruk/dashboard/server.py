@@ -1,14 +1,20 @@
 """Dashboard server — Intelligence Store + fleet + EngineeringWorkspace (Wave B)."""
+from __future__ import annotations
+
 import os
 import time
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, Header
+from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
+from starlette.requests import Request
 
 from venruk.app.face_service import FaceService
 from venruk.app.workspace_service import WorkspaceService
@@ -20,6 +26,8 @@ from venruk.dashboard.enterprise import install_enterprise_layer, register_admin
 from venruk.dashboard.notify_routes import register_notification_routes
 from venruk.dashboard.v1_routes import register_v1_routes
 from venruk.dashboard.realtime import register_realtime_routes
+from venruk.platform.health import liveness_payload, readiness_payload
+from venruk.platform.http_middleware import install_observability_middleware, metrics_response
 from venruk.platform.tier_gate import TenantConfig, Tier, TierFeatureGate
 from venruk.dashboard.models.db import DBFinding, get_db, init_db
 from venruk.dashboard.store_sync import sync_store_to_db
@@ -35,18 +43,129 @@ from venruk.platform.observability import (
 )
 from venruk.reports.scan_report_renderer import generate_from_scan_report
 from venruk.search import search_workspace
+from venruk.store import StoreFactory
+from venruk.trust.identity import IdentityContext
+from venruk.trust.scopes import Scope, has_scope
 from venruk.workspace import DashboardKind, list_dashboard_views, render_dashboard_view
 
-app = FastAPI(title="Venruk Enterprise Dashboard", version="1.5.0")
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
+    init_db()
+    try:
+        from venruk.dashboard.models.db import SessionLocal
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[
+        db = SessionLocal()
+        try:
+            sync_store_to_db(DEFAULT_PROJECT_ROOT, db)
+        finally:
+            db.close()
+    except Exception:
+        pass
+    yield
+
+
+app = FastAPI(title="Venruk Enterprise Dashboard", version="1.5.0", lifespan=lifespan)
+install_observability_middleware(app)
+
+
+@app.get("/health")
+def dashboard_health() -> dict[str, str]:
+    return liveness_payload(service="venruk-dashboard")
+
+
+@app.get("/health/live")
+def dashboard_health_live() -> dict[str, str]:
+    return liveness_payload(service="venruk-dashboard")
+
+
+@app.get("/health/ready")
+def dashboard_health_ready() -> JSONResponse:
+    status_code, body = readiness_payload(
+        service="venruk-dashboard",
+        project_root=Path(os.environ.get("VENRUK_PROJECT_ROOT", os.getcwd())),
+        require_database=True,
+    )
+    return JSONResponse(content=body, status_code=status_code)
+
+
+@app.get("/metrics")
+def dashboard_prometheus_metrics():
+    return metrics_response()
+
+
+def _resolve_identity(request: Request) -> IdentityContext:
+    """Resolve identity for dashboard API routes.
+
+    In auth_mode='production', requires a valid Bearer JWT.
+    In solo/dev mode, trusts X-Venruk-User/X-Venruk-Roles headers.
+    """
+    from venruk.trust.jwt_auth import auth_mode, JWTConfig, JWTAuthError, verify_token
+
+    mode = auth_mode()
+    if mode == "production":
+        auth_header = request.headers.get("Authorization", "")
+        if not auth_header.startswith("Bearer "):
+            raise HTTPException(status_code=401, detail="Missing Bearer token")
+        token = auth_header[len("Bearer "):]
+        try:
+            config = JWTConfig.from_env()
+            return verify_token(token, config)
+        except JWTAuthError as exc:
+            raise HTTPException(status_code=401, detail=str(exc))
+
+    # Solo/dev: trust header-based identity
+    return IdentityContext(
+        subject_id=request.headers.get("X-Venruk-User", "local-dev"),
+        tenant_id=request.headers.get("X-Venruk-Tenant", "default"),
+        roles=tuple(
+            r.strip()
+            for r in request.headers.get("X-Venruk-Roles", "developer").split(",")
+            if r.strip()
+        ),
+    )
+
+
+def require_auth(request: Request) -> IdentityContext:
+    """FastAPI dependency: require authentication for /api/* routes.
+
+    Raises 401 if identity cannot be resolved in production mode.
+    """
+    identity = _resolve_identity(request)
+    if identity.subject_id == "anon":
+        raise HTTPException(status_code=401, detail="Authentication required")
+    return identity
+
+
+def require_scope(scope: Scope):
+    """FastAPI dependency factory: require a specific scope for a route."""
+
+    def _dependency(request: Request) -> IdentityContext:
+        identity = require_auth(request)
+        if not has_scope(identity, scope):
+            raise HTTPException(
+                status_code=403,
+                detail=f"Missing required scope: {scope.value}",
+            )
+        return identity
+
+    return _dependency
+
+# CORS: configurable via VENRUK_CORS_ORIGINS env (comma-separated),
+# defaults to localhost for development.
+_cors_origins_env = os.environ.get("VENRUK_CORS_ORIGINS", "")
+_cors_origins = (
+    [o.strip() for o in _cors_origins_env.split(",") if o.strip()]
+    if _cors_origins_env
+    else [
         "http://localhost",
         "http://localhost:8000",
         "http://127.0.0.1",
         "http://127.0.0.1:8000",
-    ],
+    ]
+)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=_cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -109,6 +228,7 @@ class DashboardData(BaseModel):
 def sync_store_to_dashboard(
     project_root: str | None = None,
     db: Session = Depends(get_db),
+    _identity: IdentityContext = Depends(require_scope(Scope.REPO_WRITE)),
 ) -> dict:
     """Sync latest Intelligence Store scan into dashboard DB (preferred)."""
     return sync_store_to_db(_project_root(project_root), db)
@@ -156,7 +276,10 @@ def fleet_health(project_root: str | None = None) -> dict:
 
 
 @app.get("/api/findings")
-def get_findings(db: Session = Depends(get_db)) -> dict:
+def get_findings(
+    db: Session = Depends(get_db),
+    _identity: IdentityContext = Depends(require_scope(Scope.REPO_READ)),
+) -> dict:
     """Serve the latest scan findings from DB."""
     try:
         findings = db.query(DBFinding).all()
@@ -179,7 +302,10 @@ def get_findings(db: Session = Depends(get_db)) -> dict:
 
 
 @app.get("/api/metrics")
-def get_metrics(db: Session = Depends(get_db)) -> dict:
+def get_metrics(
+    db: Session = Depends(get_db),
+    _identity: IdentityContext = Depends(require_scope(Scope.REPO_READ)),
+) -> dict:
     """Calculate summary metrics for the dashboard from DB."""
     try:
         total = db.query(DBFinding).count()
@@ -204,7 +330,10 @@ def get_metrics(db: Session = Depends(get_db)) -> dict:
 
 
 @app.get("/api/workspace")
-def get_workspace(project_root: str | None = None) -> dict:
+def get_workspace(
+    project_root: str | None = None,
+    _identity: IdentityContext = Depends(require_scope(Scope.REPO_READ)),
+) -> dict:
     """EngineeringWorkspace intelligence read model (internal shape, no widgets)."""
     root = _project_root(project_root)
     bundle = FaceService().build(root, persist=False)
@@ -288,6 +417,7 @@ def get_workspace_report(
     project_root: str | None = None,
     profile: str = "developer",
     x_venruk_profile: str | None = Header(default=None, alias="X-Venruk-Profile"),
+    _identity: IdentityContext = Depends(require_scope(Scope.REPO_READ)),
 ) -> JSONResponse:
     """ScanReport v1 — public contract for external surfaces."""
     root = _project_root(project_root)

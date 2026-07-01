@@ -1,4 +1,4 @@
-# Venruk enterprise stack — local qualification / Team+ profile
+# Venruk enterprise stack — local qualification / Team+ profile (MRP-06 / IF IS4)
 services:
   postgres:
     image: postgres:16-alpine
@@ -22,15 +22,42 @@ services:
       postgres:
         condition: service_healthy
     environment:
+      DATABASE_URL: postgresql://venruk:venruk@postgres:5432/venruk
       SUPABASE_DB_URL: postgresql://venruk:venruk@postgres:5432/venruk
       VENRUK_AUTH_MODE: production
       VENRUK_JWT_SECRET: ${VENRUK_JWT_SECRET:-dev-qualification-secret-change-me}
       VENRUK_DEPLOYMENT_PROFILE: team
+      VENRUK_PROJECT_ROOT: /data
     ports:
       - "8080:8080"
     volumes:
       - venruk_data:/data
     working_dir: /data
+    entrypoint: ["/app/scripts/docker-entrypoint.sh"]
+    command: ["uvicorn", "venruk.api.server:app", "--host", "0.0.0.0", "--port", "8080"]
+
+  dashboard:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_started
+    environment:
+      DATABASE_URL: postgresql://venruk:venruk@postgres:5432/venruk
+      SUPABASE_DB_URL: postgresql://venruk:venruk@postgres:5432/venruk
+      VENRUK_AUTH_MODE: production
+      VENRUK_JWT_SECRET: ${VENRUK_JWT_SECRET:-dev-qualification-secret-change-me}
+      VENRUK_DEPLOYMENT_PROFILE: team
+      VENRUK_PROJECT_ROOT: /data
+      VENRUK_CORS_ORIGINS: http://localhost:8000,http://127.0.0.1:8000
+    ports:
+      - "8000:8000"
+    volumes:
+      - venruk_data:/data
+    working_dir: /data
+    entrypoint: ["/app/scripts/docker-entrypoint.sh"]
+    command: ["uvicorn", "venruk.dashboard.server:app", "--host", "0.0.0.0", "--port", "8000"]
 
 volumes:
   venruk_pgdata:

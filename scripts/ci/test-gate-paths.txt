@@ -30,6 +30,8 @@ tests/unit/face/test_executive_security_s6_green.py
 tests/unit/platform/test_tier_gate_green.py
 tests/unit/platform/test_slo_definitions_green.py
 tests/unit/platform/test_observability_fnd1_green.py
+tests/unit/platform/test_health_observability_mrp06.py
+tests/unit/workflow/test_publish_rate_limit.py
 tests/unit/platform/test_snapshot_integrity_green.py
 tests/unit/platform/test_face_cache_telemetry_green.py
 tests/unit/store/test_storage_tiers_fnd2_green.py

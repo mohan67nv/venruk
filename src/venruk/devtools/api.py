@@ -39,7 +39,7 @@ def explain_finding(
         "review_status": review.status.value if review else None,
         "workspace_id": ws.workspace_id,
         "content_hash": ws.content_hash,
-        **_trust_metadata("devtools-explain"),
+        **_trust_metadata("devtools-explain", confidence=0.95 if finding else 0.0),
     }
 
 
@@ -73,7 +73,10 @@ def analyze_impact(
         "policy_results_count": len(ws.policy_results),
         "fleet_repositories": ws.fleet.repository_count if ws.fleet else 1,
         "workspace_id": ws.workspace_id,
-        **_trust_metadata("devtools-impact"),
+        **_trust_metadata(
+            "devtools-impact",
+            confidence=0.85 if related_recs else 0.60,
+        ),
     }
 
 
@@ -98,6 +101,8 @@ def reachability_summary(
             unreachable += 1
         else:
             unknown += 1
+    total = reachable + unreachable + unknown
+    confidence = 0.90 if total > 0 and unknown == 0 else (0.60 if total > 0 and unknown < total else 0.35 if total > 0 else 0.50)
     return {
         "workspace_id": ws.workspace_id,
         "scan_id": ws.scan_id,
@@ -106,7 +111,7 @@ def reachability_summary(
         "unknown": unknown,
         "total_findings": len(ws.findings),
         "risk_classification": ws.health.risk_classification,
-        **_trust_metadata("devtools-reachability"),
+        **_trust_metadata("devtools-reachability", confidence=confidence),
     }
 
 
@@ -122,17 +127,25 @@ def _workspace(
 
 
 def _find_finding(ws: EngineeringWorkspace, finding_id: str) -> Any | None:
-    # Pass 1: exact ID match only
+    # Pass 1: exact ID match
     for finding in ws.findings:
         fd = _as_dict(finding)
         fid = str(fd.get("id") or fd.get("finding_id") or "")
         if fid == finding_id:
             return finding
-    # Pass 2: fuzzy fallback — title keyword match (for MCP/CLI convenience)
-    query = finding_id.lower()
+
+    # Pass 2: title keyword match only when query is non-trivial
+    query = finding_id.strip().lower()
+    # Reject single-char, numeric-only, or known noise queries (< 3 non-digit chars)
+    alpha = sum(1 for c in query if c.isalpha())
+    if alpha < 3 or len(query) < 3:
+        return None
+
     for finding in ws.findings:
         fd = _as_dict(finding)
-        if query in str(fd.get("title", "")).lower():
+        title = str(fd.get("title", "")).lower()
+        # Word-boundary match: avoid substring false positives ("a" matching "attack", "001" matching "SAST-001-123")
+        if f" {query} " in f" {title} " or title == query:
             return finding
     return None
 
@@ -145,10 +158,10 @@ def _as_dict(obj: Any) -> dict[str, Any]:
     return {"value": str(obj)}
 
 
-def _trust_metadata(engine: str) -> dict[str, Any]:
+def _trust_metadata(engine: str, *, confidence: float = 0.85) -> dict[str, Any]:
     pv = PlatformVersion(platform_api_version="devtools/1.0", engine_version="1.0.0")
     prov = PlatformProvenance(engine_name=engine, engine_version="1.0.0")
-    conf = PlatformConfidence(score=0.85, source=engine)
+    conf = PlatformConfidence(score=confidence, source=engine)
     life = PlatformLifecycle()
     return {
         "platform_version": pv.to_dict(),

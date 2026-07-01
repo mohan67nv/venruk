@@ -63,6 +63,22 @@ Every new surface (IDE, GitHub App, MCP) must call **IntelligenceRuntimeOrchestr
 
 ---
 
+## Addendum — workspace subdocuments (MRP-06 / AR AS6)
+
+Downstream modules must consume typed workspace subdocuments or Gen1 public APIs — **not** raw `ScanResult` field shapes:
+
+| Need | Use |
+|---|---|
+| Review status / merge gate | `workspace.subdocuments.review` or `Review` via orchestrator |
+| Runtime correlation | `workspace.subdocuments.runtime` + `RuntimeIntegrationBridge` |
+| Dashboard counts | `workspace.subdocuments.dashboard` or projection builders |
+| IDE citations | `workspace.subdocuments.ide` or copilot evidence resolver |
+| Fleet rollups | `workspace.subdocuments.fleet` or `EngineeringIntelligenceFabric` |
+
+Schema reference: [workspace_subdocuments.md](../contracts/workspace_subdocuments.md).
+
+---
+
 ## Suggested ADR before any Gen1–3 touch
 
 If wiring requires a **new public method** on Platform or Fabric (not new engine logic), file ADR-004 "Public API extension via composition" — still rare; prefer orchestrator aggregation.
