@@ -15,6 +15,13 @@ RATE_LIMITS: dict[str, str] = {
     "GET /api/workspace/search": "60/minute",
     "GET /api/admin/*": "10/minute",
     "GET /api/v1/admin/*": "10/minute",
+    # Intelligence API (MRP-11 / IF IS8)
+    "GET /scans/latest": "120/minute",
+    "POST /jobs/workspace": "10/minute",
+    "POST /jobs/fleet-scan": "5/minute",
+    "POST /copilot/ask": "30/minute",
+    "GET /fleet/health": "60/minute",
+    "POST /policy/evaluate": "30/minute",
 }
 
 

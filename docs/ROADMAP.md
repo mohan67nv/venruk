@@ -28,3 +28,4 @@ Architecture diagrams: [05-face(B)/](architecture/05-face(B)/) (`architecture.pn
 
 4. [PQP Master Remediation Plan](platform_qualification/PQP_MASTER_REMEDIATION_PLAN.md)
 5. [Phase 6 Sprint Plan](architecture/03-integration/PHASE6_SPRINT_PLAN.md)
+6. [Product assessment — July 2026 (giants comparison & Wave C status)](vision/VENRUK_PRODUCT_ASSESSMENT_2026-07.md)

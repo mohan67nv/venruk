@@ -51,5 +51,11 @@ gate:
   block_on_critical: true
   block_on_high: false
 
+# Dogfooding / CI: raise GA-3A caps so self-scan completes with analysis_complete=true
+reachability:
+  max_total_attack_paths: 20000
+  max_paths_per_finding: 256
+  max_entrypoints_bfs: 600
+
 deployment:
   profile: solo

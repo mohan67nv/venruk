@@ -8,4 +8,5 @@ data:
   VENRUK_DEPLOYMENT_PROFILE: "team"
   LOG_LEVEL: "info"
   DATABASE_URL: "postgresql://venruk:venruk@postgres:5432/venruk"
+  VENRUK_STORE_BACKEND: "postgresql"
   VENRUK_PROJECT_ROOT: "/data"

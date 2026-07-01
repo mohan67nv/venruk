@@ -93,30 +93,35 @@ class PostgreSQLStore(IntelligenceStore):
         fs = FilesystemStore.init(project_root)
         store = cls(project_root, **kwargs)
         if store._database_url:
-            store._ensure_schema()
+            store._verify_schema()
         else:
             store._fs_fallback = fs
         return store
 
-    def _ensure_schema(self) -> None:
+    def _verify_schema(self) -> None:
+        """Ensure Alembic migration 0002 has been applied — no ad hoc DDL."""
         engine = self._get_engine()
-        with engine.begin() as conn:
-            conn.execute(
+        with engine.connect() as conn:
+            self._with_tenant(conn)
+            row = conn.execute(
                 text(
                     """
-                    CREATE TABLE IF NOT EXISTS venruk_scans (
-                        tenant_id TEXT NOT NULL,
-                        scan_id TEXT NOT NULL,
-                        payload JSONB NOT NULL,
-                        created_at TIMESTAMPTZ DEFAULT NOW(),
-                        PRIMARY KEY (tenant_id, scan_id)
-                    );
-                    CREATE INDEX IF NOT EXISTS idx_venruk_scans_created_at
-                        ON venruk_scans (tenant_id, created_at DESC);
-                    ALTER TABLE venruk_scans ENABLE ROW LEVEL SECURITY;
+                    SELECT 1 FROM information_schema.tables
+                    WHERE table_schema = current_schema()
+                      AND table_name = 'venruk_scans'
                     """
                 )
+            ).fetchone()
+        if not row:
+            raise StoreNotInitializedError(
+                "venruk_scans table missing — run 'alembic upgrade head' before using PostgreSQL store"
             )
+
+    def _with_tenant(self, conn) -> None:
+        conn.execute(
+            text("SELECT set_config('venruk.tenant_id', :tenant_id, false)"),
+            {"tenant_id": self._tenant.tenant_id},
+        )
 
     def save_scan(self, result: "ScanResult", *, overwrite: bool = False) -> ScanManifest:
         if not self._database_url:
@@ -127,6 +132,7 @@ class PostgreSQLStore(IntelligenceStore):
         engine = self._get_engine()
         payload_json = json.dumps(result.to_dict())
         with engine.begin() as conn:
+            self._with_tenant(conn)
             if not overwrite:
                 existing = conn.execute(
                     text("SELECT 1 FROM venruk_scans WHERE tenant_id = :t AND scan_id = :s"),
@@ -159,6 +165,7 @@ class PostgreSQLStore(IntelligenceStore):
 
         engine = self._get_engine()
         with engine.connect() as conn:
+            self._with_tenant(conn)
             row = conn.execute(
                 text(
                     "SELECT payload FROM venruk_scans WHERE tenant_id = :t AND scan_id = :s"
@@ -175,6 +182,7 @@ class PostgreSQLStore(IntelligenceStore):
             return self._fs_fallback.has_scan(scan_id)
         engine = self._get_engine()
         with engine.connect() as conn:
+            self._with_tenant(conn)
             row = conn.execute(
                 text("SELECT 1 FROM venruk_scans WHERE tenant_id = :t AND scan_id = :s"),
                 {"t": self._tenant.tenant_id, "s": scan_id},
@@ -186,6 +194,7 @@ class PostgreSQLStore(IntelligenceStore):
             return self._fs_fallback.delete_scan(scan_id)
         engine = self._get_engine()
         with engine.begin() as conn:
+            self._with_tenant(conn)
             result = conn.execute(
                 text("DELETE FROM venruk_scans WHERE tenant_id = :t AND scan_id = :s"),
                 {"t": self._tenant.tenant_id, "s": scan_id},
@@ -207,6 +216,7 @@ class PostgreSQLStore(IntelligenceStore):
             return self._fs_fallback.list_scans()
         engine = self._get_engine()
         with engine.connect() as conn:
+            self._with_tenant(conn)
             rows = conn.execute(
                 text(
                     """

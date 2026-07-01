@@ -10,6 +10,7 @@ from venruk.app.deployment_profile import DeploymentProfile
 from venruk.app.runtime_orchestrator import IntelligenceRuntimeOrchestrator
 from venruk.core.models import ScanMode
 from venruk.workspace.builder import WorkspaceBuilder
+from venruk.workspace.cache import get_workspace_build_cache
 from venruk.workspace.models import EngineeringWorkspace
 from venruk.workspace.runtime import get_runtime_registry
 
@@ -37,6 +38,14 @@ class WorkspaceService:
         before assembly. Benchmarks may pass ``via_orchestrator=False``.
         """
         root = Path(project_root).resolve()
+        use_cache = via_orchestrator and not persist
+        cache = get_workspace_build_cache()
+        scan_mode_key = scan_mode.value if hasattr(scan_mode, "value") else str(scan_mode)
+
+        if use_cache:
+            cached = cache.get(root, scan_mode=scan_mode_key)
+            if cached is not None:
+                return cached
 
         if via_orchestrator:
             orchestrator = IntelligenceRuntimeOrchestrator(
@@ -50,6 +59,11 @@ class WorkspaceService:
 
         if notify_runtime:
             get_runtime_registry().notify_workspace_created(workspace)
+
+        if use_cache:
+            cache.set(root, workspace, scan_mode=scan_mode_key)
+        elif persist:
+            cache.invalidate(root)
         return workspace
 
     def build_from_run(

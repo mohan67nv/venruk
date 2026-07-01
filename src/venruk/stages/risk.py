@@ -115,7 +115,15 @@ class RiskStage:
         )
 
         # ── 2. Reachability analysis ──────────────────────────────────────────
-        report = ReachabilityAnalyzer(graph, csr, entrypoints).analyze_all(findings)
+        reach_cfg = context.config.reachability
+        report = ReachabilityAnalyzer(
+            graph,
+            csr,
+            entrypoints,
+            max_total_attack_paths=reach_cfg.max_total_attack_paths,
+            max_paths_per_finding=reach_cfg.max_paths_per_finding,
+            max_entrypoints_bfs=reach_cfg.max_entrypoints_bfs,
+        ).analyze_all(findings)
         context.reachability_report = report
         logger.info(
             "risk_stage_reachability",
