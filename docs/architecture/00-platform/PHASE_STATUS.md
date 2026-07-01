@@ -69,6 +69,18 @@
 
 ---
 
+## Native Engine — 2031 Scan Intelligence (NE-1 … NE-8)
+
+| Sprint | Status | Focus |
+|---|---|---|
+| NE-1 … NE-8 | 🔜 **Next** | Auth, API, AI-trust, privacy, infra, GATE-NE1 launch |
+
+**Launch target:** Native engine **8.5/10** in 16 weeks  
+**Plan:** [native_engine/NATIVE_ENGINE_SPRINT_PLAN.md](../03-integration/native_engine/NATIVE_ENGINE_SPRINT_PLAN.md)  
+**Assessment:** [NATIVE_ENGINE_2031_ASSESSMENT_VS_CURSOR_GHAS.md](../vision/NATIVE_ENGINE_2031_ASSESSMENT_VS_CURSOR_GHAS.md)
+
+---
+
 ## References
 
 - [PHASE6_SPRINT_PLAN.md](../03-integration/PHASE6_SPRINT_PLAN.md)
