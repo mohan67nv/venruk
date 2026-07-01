@@ -7,6 +7,12 @@ from venruk.scanners.rulepack.models import RuleDefinition, RulePackManifest
 
 _RULE_ID_PATTERN = re.compile(r"^CC-[A-Z0-9]+-\d{3}$")
 
+# NE-1 native engine rule families (frozen at blueprint v1.0.0)
+NATIVE_ENGINE_RULE_PREFIXES = frozenset({
+    "AUTH", "API", "DELTA", "AI", "PRV", "LOGIC", "INFRA", "HDR",
+    "INJ", "TNT", "CRY", "IMP", "CFG", "TLS", "WEB", "JS", "GO", "JVA",
+})
+
 
 class RuleValidationError(ValueError):
     pass
@@ -16,6 +22,16 @@ def validate_rule_id(rule_id: str) -> None:
     if not _RULE_ID_PATTERN.match(rule_id):
         raise RuleValidationError(
             f"Rule ID {rule_id!r} must match CC-CATEGORY-NNN namespace"
+        )
+
+
+def validate_native_engine_rule_id(rule_id: str) -> None:
+    """Validate rule ID against NE-1 extended taxonomy."""
+    validate_rule_id(rule_id)
+    category = rule_id.split("-")[1]
+    if category not in NATIVE_ENGINE_RULE_PREFIXES:
+        raise RuleValidationError(
+            f"Rule ID {rule_id!r} category {category!r} not in native engine taxonomy"
         )
 
 

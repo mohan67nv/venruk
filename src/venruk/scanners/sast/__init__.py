@@ -87,6 +87,9 @@ from .rules.web_security import (
     check_mako_injection,
     check_redos,
 )
+from .rules.header_injection import check_header_injection
+from .rules.header_injection_js import check_js_header_injection
+from .rules.privacy import check_pii_in_logs
 from .taint import check_taint_flows
 from venruk.scanners.rulepack.executor import RulePackExecutor
 
@@ -238,6 +241,8 @@ def _run_python_rules(root_node, file_path: str, scanner_name: str) -> list[Find
     f.extend(check_cors_wildcard(root_node, file_path, scanner_name, ctx))
     f.extend(check_redos(root_node, file_path, scanner_name, ctx))
     f.extend(check_log_injection(root_node, file_path, scanner_name, ctx))
+    f.extend(check_header_injection(root_node, file_path, scanner_name, ctx))
+    f.extend(check_pii_in_logs(root_node, file_path, scanner_name, ctx))
 
     return f
 
@@ -253,4 +258,5 @@ def _run_js_rules(root_node, file_path: str, scanner_name: str) -> list[Finding]
     f.extend(check_js_xss(root_node, file_path, scanner_name))
     f.extend(check_js_hardcoded_credentials(root_node, file_path, scanner_name))
     f.extend(check_js_weak_cryptography(root_node, file_path, scanner_name))
+    f.extend(check_js_header_injection(root_node, file_path, scanner_name))
     return f

@@ -1,7 +1,7 @@
 # NATIVE-ENGINE-2031 Blueprint — Venruk Native Scan Intelligence v2.0
 
-**Version:** 1.0.0 (draft — freeze at NE-1)  
-**Status:** 🔜 **Authorization pending** — post Phase 6 + MP6  
+**Version:** 1.0.0 (frozen at NE-1)  
+**Status:** ✅ **Frozen** — NE-1 blueprint freeze complete  
 **Governs:** Sprints NE-1 through NE-8  
 **Launch target:** ~16 weeks from NE-1 start  
 **Assessment:** [NATIVE_ENGINE_2031_ASSESSMENT_VS_CURSOR_GHAS.md](../../vision/NATIVE_ENGINE_2031_ASSESSMENT_VS_CURSOR_GHAS.md)
