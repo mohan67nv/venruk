@@ -174,15 +174,30 @@ class SaaSControlPlane:
         *,
         organization_id: str = "default",
         fleet_registry_path: str = "",
+        project_root: str = ".",
     ) -> dict[str, Any]:
-        """SaaS scheduler hook for Gen3 nightly snapshots (W-E5 stub)."""
+        """SaaS scheduler hook for Gen3 snapshots — enqueues ``learning.snapshot`` job (P6-4)."""
         self._require(tenant_id)
+        from venruk.app.job_contracts import LearningSnapshotJob
+        from venruk.app.job_orchestrator import get_job_orchestrator
+
+        record = get_job_orchestrator().submit_learning_snapshot(
+            LearningSnapshotJob(
+                tenant_id=tenant_id,
+                organization_id=organization_id,
+                project_root=project_root,
+                fleet_registry_path=fleet_registry_path,
+            )
+        )
         return {
             "tenant_id": tenant_id,
             "organization_id": organization_id,
             "fleet_registry_path": fleet_registry_path,
+            "project_root": project_root,
             "scheduled": True,
             "job_type": "learning.snapshot",
+            "job_id": record.job_id,
+            "status": record.status.value,
         }
 
 

@@ -85,6 +85,7 @@ tests/performance/test_monorepo_benchmark_p6_2.py
 tests/unit/app/test_fleet_batch_parallel_p6_3.py
 tests/unit/app/test_analyze_incremental_p6_3.py
 tests/unit/platform/test_fleet_staleness_p6_3.py
+tests/unit/app/test_job_queue_p6_4.py
 tests/unit/workflow/test_publish_rate_limit.py
 tests/unit/platform/test_snapshot_integrity_green.py
 tests/unit/platform/test_face_cache_telemetry_green.py
