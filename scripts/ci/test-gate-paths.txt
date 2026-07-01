@@ -45,6 +45,12 @@ tests/unit/store/test_scan_l1_cache_mrp09.py
 tests/unit/app/test_job_orchestrator_mrp09.py
 tests/unit/dashboard/test_workspace_etag_mrp09.py
 tests/unit/platform/test_backup_restore_mrp09.py
+tests/unit/app/test_job_orchestrator_mrp10.py
+tests/unit/platform/test_api_latency_mrp10.py
+tests/unit/platform/test_dr_exercise_mrp10.py
+tests/unit/saas/test_saas_persistence_mrp10.py
+tests/unit/integrations/test_jetbrains_mrp10.py
+tests/unit/sbom/test_advisory_enricher_mrp10.py
 tests/unit/workflow/test_publish_rate_limit.py
 tests/unit/platform/test_snapshot_integrity_green.py
 tests/unit/platform/test_face_cache_telemetry_green.py

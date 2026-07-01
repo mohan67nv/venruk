@@ -59,12 +59,26 @@ def require_permission(permission: Permission):
 
 
 def _store_for_project(project_root: Path, identity: IdentityContext):
+    import os
+
     from venruk.store import StoreFactory
+
+    if os.environ.get("VENRUK_ENTERPRISE_PROFILE") and identity.tenant_id not in ("", "default"):
+        from venruk.store.tenant_router import TenantStoreRouter
+
+        return TenantStoreRouter(project_root).resolve(identity.tenant_id, identity=identity)
 
     store = StoreFactory.resolve(project_root)
     if hasattr(store, "bind_identity"):
         store.bind_identity(identity)
     return store
+
+
+class FleetScanRequest(BaseModel):
+    org_id: str
+    repo_roots: list[str]
+    persist: bool = False
+    scan_mode: str = "quick"
 
 
 def create_api_app() -> FastAPI:
@@ -202,6 +216,28 @@ def create_api_app() -> FastAPI:
         record = get_job_orchestrator().submit_workspace_build(
             Path(project_root),
             persist=persist,
+        )
+        return JSONResponse(
+            content=record.to_dict(),
+            status_code=202,
+            headers={"Location": f"/jobs/{record.job_id}"},
+        )
+
+    @app.post("/jobs/fleet-scan", status_code=202)
+    def submit_fleet_scan_job(
+        body: FleetScanRequest,
+        _: IdentityContext = Depends(require_permission(Permission.FLEET_READ)),
+    ) -> JSONResponse:
+        from venruk.app.job_contracts import FleetScanJob
+        from venruk.app.job_orchestrator import get_job_orchestrator
+
+        record = get_job_orchestrator().submit_fleet_scan(
+            FleetScanJob(
+                org_id=body.org_id,
+                repo_roots=tuple(body.repo_roots),
+                persist=body.persist,
+                scan_mode=body.scan_mode,
+            )
         )
         return JSONResponse(
             content=record.to_dict(),
