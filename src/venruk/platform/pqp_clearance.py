@@ -23,6 +23,44 @@ PQP1_5_TARGETS: tuple[PQPClearanceTarget, ...] = (
     PQPClearanceTarget("PQP-5", 92, "PQP-5/PQP5_CLEARANCE.md", "PQP-5/evidence/requal-mrp14.json"),
 )
 
+PQP6_TRACK_TARGETS: tuple[PQPClearanceTarget, ...] = (
+    PQPClearanceTarget(
+        "PQP-6-IR",
+        90,
+        "PQP6_IMPLEMENTATION_CLEARANCE.md",
+        "PQP-6/evidence/requal-implementation-mrp15.json",
+    ),
+    PQPClearanceTarget(
+        "PQP-6-AR",
+        92,
+        "PQP6_PHASE6_ARCHITECTURE_CLEARANCE.md",
+        "PQP-6/evidence/requal-architecture-mrp15.json",
+    ),
+    PQPClearanceTarget(
+        "PQP-6-IF",
+        85,
+        "PQP6_INFRASTRUCTURE_CLEARANCE.md",
+        "PQP-6/evidence/requal-infrastructure-mrp15.json",
+    ),
+    PQPClearanceTarget(
+        "PQP-6-ENT",
+        85,
+        "PQP6_ENTERPRISE_CLEARANCE.md",
+        "PQP-6/evidence/requal-enterprise-mrp15.json",
+    ),
+)
+
+PQP7_10_TARGETS: tuple[PQPClearanceTarget, ...] = (
+    PQPClearanceTarget("PQP-7", 92, "PQP-7/PQP7_CLEARANCE.md", "PQP-7/evidence/requal-mrp15.json"),
+    PQPClearanceTarget("PQP-8", 85, "PQP-8/PQP8_CLEARANCE.md", "PQP-8/evidence/requal-mrp15.json"),
+    PQPClearanceTarget("PQP-9", 95, "PQP-9/PQP9_CLEARANCE.md", "PQP-9/evidence/requal-mrp15.json"),
+    PQPClearanceTarget("PQP-10", 90, "PQP-10/PQP10_CLEARANCE.md", "PQP-10/evidence/requal-mrp15.json"),
+)
+
+MRP15_CLEARANCE_TARGETS: tuple[PQPClearanceTarget, ...] = PQP6_TRACK_TARGETS + PQP7_10_TARGETS
+
+GATE_D1_MIN_SCORE = 85
+
 
 @dataclass(frozen=True)
 class ClearanceResult:
@@ -78,6 +116,27 @@ def clearance_bundle(*, repo_root: Path | None = None) -> dict[str, Any]:
     passed = sum(1 for r in results if r.passed)
     return {
         "schema": "pqp1-5-clearance/1.0",
+        "passed": passed,
+        "total": len(results),
+        "all_pass": passed == len(results),
+        "clearances": [r.to_dict() for r in results],
+    }
+
+
+def verify_mrp15_clearances(*, repo_root: Path | None = None) -> list[ClearanceResult]:
+    return [verify_pqp_clearance(t, repo_root=repo_root) for t in MRP15_CLEARANCE_TARGETS]
+
+
+def all_mrp15_clearances_pass(results: list[ClearanceResult] | None = None) -> bool:
+    items = results if results is not None else verify_mrp15_clearances()
+    return all(r.passed for r in items)
+
+
+def mrp15_clearance_bundle(*, repo_root: Path | None = None) -> dict[str, Any]:
+    results = verify_mrp15_clearances(repo_root=repo_root)
+    passed = sum(1 for r in results if r.passed)
+    return {
+        "schema": "pqp6-10-clearance/1.0",
         "passed": passed,
         "total": len(results),
         "all_pass": passed == len(results),

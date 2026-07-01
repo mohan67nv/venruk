@@ -73,6 +73,8 @@ tests/unit/platform/test_pqp_clearance_mrp14.py
 tests/unit/trust/test_sso_security_review_mrp14.py
 tests/unit/platform/test_architecture_clearance_mrp14.py
 tests/unit/platform/test_soc2_progress_mrp14.py
+tests/unit/platform/test_pqp_clearance_mrp15.py
+tests/unit/platform/test_master_scorecard_mrp15.py
 tests/unit/workflow/test_publish_rate_limit.py
 tests/unit/platform/test_snapshot_integrity_green.py
 tests/unit/platform/test_face_cache_telemetry_green.py
