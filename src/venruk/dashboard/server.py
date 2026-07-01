@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import os
 import time
+import hashlib
+import json
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -15,6 +17,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from starlette.requests import Request
+from starlette.responses import Response
 
 from venruk.app.face_service import FaceService
 from venruk.app.workspace_service import WorkspaceService
@@ -329,15 +332,26 @@ def get_metrics(
         return {"total": 0, "critical": 0, "high": 0, "medium": 0, "low": 0}
 
 
-@app.get("/api/workspace")
+@app.get("/api/workspace", response_model=None)
 def get_workspace(
+    request: Request,
     project_root: str | None = None,
     _identity: IdentityContext = Depends(require_scope(Scope.REPO_READ)),
-) -> dict:
+):
     """EngineeringWorkspace intelligence read model (internal shape, no widgets)."""
     root = _project_root(project_root)
     bundle = FaceService().build(root, persist=False)
-    return {"status": "ok", "workspace": bundle.workspace.to_dict(), "snapshot_id": bundle.snapshot.snapshot_id}
+    body = {
+        "status": "ok",
+        "workspace": bundle.workspace.to_dict(),
+        "snapshot_id": bundle.snapshot.snapshot_id,
+    }
+    etag = hashlib.sha256(
+        json.dumps(body, sort_keys=True, default=str).encode()
+    ).hexdigest()[:32]
+    if request.headers.get("if-none-match", "").strip('"') == etag:
+        return Response(status_code=304)
+    return JSONResponse(content=body, headers={"ETag": f'"{etag}"'})
 
 
 def _unknown_view_kind_message(kind: str) -> str:

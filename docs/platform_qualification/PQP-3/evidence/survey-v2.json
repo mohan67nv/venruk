@@ -1,0 +1,13 @@
+{
+  "survey_version": "v2",
+  "date": "2026-07-01",
+  "panel_size_target": 5,
+  "status": "protocol_frozen",
+  "questions": [
+    "How long from clone to first successful scan?",
+    "Which step had the most friction (install, auth, dashboard, IDE)?",
+    "Would you recommend Venruk to a peer (0-10 NPS)?"
+  ],
+  "responses": [],
+  "notes": "Recruit ≥5 developers in Wave C; populate responses before GATE-C1."
+}

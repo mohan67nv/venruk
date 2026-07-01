@@ -1,0 +1,7 @@
+# Security baseline — block critical on default branch
+rules:
+  - id: gov-sec-critical
+    match:
+      severity: critical
+    action: block
+    message: Critical findings require remediation or documented override before merge.

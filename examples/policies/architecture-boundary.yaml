@@ -1,0 +1,7 @@
+# Architecture boundary — no direct Gen1 scanner imports from copilot
+rules:
+  - id: gov-arch-import-boundary
+    match:
+      import_layer: copilot_to_scanners
+    action: block
+    message: Copilot must consume PlatformResult / WorkspaceService, not Gen1 scanners directly.

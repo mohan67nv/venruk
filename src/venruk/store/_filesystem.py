@@ -44,6 +44,7 @@ from typing import TYPE_CHECKING, Any
 from venruk.store._base import IntelligenceStore
 from venruk.store._managers import IndexManager, ManifestManager
 from venruk.store._models import ScanManifest, StoreIndex, StoreManifest
+from venruk.store._scan_cache import ScanArtifactCache
 from venruk.store._reader import StoreReader
 from venruk.store._versions import (
     CURRENT_SCAN_ARTIFACT_VERSION,
@@ -97,6 +98,7 @@ class FilesystemStore(IntelligenceStore):
         self._manifest_mgr = ManifestManager(store_root)
         self._index_mgr = IndexManager(store_root, self._latest_path)
         self._read_identity: IdentityContext | None = None
+        self._scan_cache: ScanArtifactCache[Any] = ScanArtifactCache(max_entries=32)
 
     def bind_identity(self, identity: IdentityContext | None) -> None:
         """Bind TF-3 identity for read operations (W-E6)."""
@@ -220,15 +222,21 @@ class FilesystemStore(IntelligenceStore):
         except Exception:
             pass
 
+        self._scan_cache.invalidate(result.scan_id)
         return manifest
 
     def load_scan(self, scan_id: str) -> "ScanResult":
         self._require_initialized()
         self._enforce_read_access()
+        cached = self._scan_cache.get(scan_id)
+        if cached is not None:
+            return cached
         artifact_path = self._scan_path(scan_id)
         if not artifact_path.exists():
             raise ScanNotFoundError(scan_id)
-        return StoreReader.read_scan_artifact(artifact_path)
+        result = StoreReader.read_scan_artifact(artifact_path)
+        self._scan_cache.put(scan_id, result)
+        return result
 
     def has_scan(self, scan_id: str) -> bool:
         return self._scan_path(scan_id).exists()
@@ -240,6 +248,7 @@ class FilesystemStore(IntelligenceStore):
             return False
         artifact_path.unlink()
         self._index_mgr.remove(scan_id)
+        self._scan_cache.invalidate(scan_id)
         return True
 
     def latest_scan(self) -> "ScanResult | None":
