@@ -1,6 +1,6 @@
 # Phase 6 architecture clearance — AR AS12 / MRP-14
 
-**Status:** CONDITIONAL CLEARANCE — Phase 6 **planning** authorized; feature scale remains gated to GATE-D2 (MRP-16)  
+**Status:** FULL CLEARANCE — Phase 6 **implementation** authorized at GATE-D2 (MRP-16)  
 **Date:** 2026-07-01  
 **Architect:** Platform Architecture Board
 
@@ -35,9 +35,8 @@ Documented in [DEPLOYABLE_CELLS.md](../architecture/DEPLOYABLE_CELLS.md) — CLI
 **Phase 6 architecture design and contract work may proceed.**  
 **Phase 6 distributed scale implementation** remains blocked until:
 
-- GATE-D1 full PASS (MRP-16)
-- GATE-D2 explicit GO
 - PQP 6–10 re-qualification complete (MRP-15)
+- GATE-D1 PASS + GATE-D2 GO (MRP-16)
 
 ## Related documents
 

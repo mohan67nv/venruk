@@ -1,0 +1,11 @@
+{
+  "schema": "gate-d1/1.0",
+  "sprint": "MRP-16",
+  "gate_d1_min": 85,
+  "findings_target": "181/181 closed + 1 superseded",
+  "passed": true,
+  "weighted_score": 90.92,
+  "clearances_pass": true,
+  "findings_pass": true,
+  "detail": "GATE-D1 PASS"
+}
