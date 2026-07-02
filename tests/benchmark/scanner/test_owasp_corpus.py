@@ -10,7 +10,8 @@ import json
 from pathlib import Path
 
 import pytest
-from venruk.scanners.sast.corpus_runner import rule_ids_for_source
+
+from venruk.scanners.sast.corpus_runner import rule_ids_for_corpus_path
 
 CORPUS_DIR = Path(__file__).parent / "vulnerable_samples"
 MANIFEST = Path(__file__).parent / "manifest.json"
@@ -22,8 +23,7 @@ def manifest() -> dict:
 
 
 def _rule_ids_for_file(sample_path: Path) -> set[str]:
-    source = sample_path.read_text(encoding="utf-8")
-    return rule_ids_for_source(source, str(sample_path))
+    return rule_ids_for_corpus_path(sample_path)
 
 
 @pytest.mark.parametrize(

@@ -51,9 +51,7 @@ def manifest_recall() -> dict[str, float | int]:
 
 def fp_panel_summary() -> dict[str, float | int]:
     manifest = _load_manifest()
-    panel = manifest.get("fp_panel") or [
-        s["file"] for s in manifest["samples"] if _is_fp_safe(s)
-    ]
+    panel = manifest.get("fp_panel") or [s["file"] for s in manifest["samples"] if _is_fp_safe(s)]
     false_positives = 0
     checked = 0
     for name in panel:
@@ -406,7 +404,11 @@ def taint_corpus_coverage() -> dict[str, float | int]:
     return totals
 
 
-def _manifest_recall_from_path(manifest_path: Path, *, use_corpus_path: bool = False) -> dict[str, float | int]:
+def _manifest_recall_from_path(
+    manifest_path: Path,
+    *,
+    use_corpus_path: bool = False,
+) -> dict[str, float | int]:
     if not manifest_path.is_file():
         return {"hits": 0, "samples": 0, "recall_pct": 0.0, "min_recall_pct": 90, "version": 0}
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))

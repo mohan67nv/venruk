@@ -54,3 +54,6 @@ line-ending = "auto"
 
 # Generated / vendor-adjacent fixtures — low ROI to lint (MRP-08).
 "docs/platform_qualification/fixtures/**/*.py" = ["F401", "F841"]
+
+# OWASP benchmark corpus — intentional import patterns for recall tests (NE-1).
+"tests/benchmark/scanner/vulnerable_samples/**/*.py" = ["F401", "I001"]

@@ -88,7 +88,8 @@ def main() -> None:
         ],
         "samples": samples,
     }
-    (ROOT / "gate_ne1_manifest.json").write_text(json.dumps(gate, indent=2) + "\n", encoding="utf-8")
+    gate_path = ROOT / "gate_ne1_manifest.json"
+    gate_path.write_text(json.dumps(gate, indent=2) + "\n", encoding="utf-8")
 
     vuln = [s for s in samples if not s.get("fp_safe")]
     print(f"manifest v6: {len(vuln)} vulnerable, {len(fp_panel)} fp panel entries")

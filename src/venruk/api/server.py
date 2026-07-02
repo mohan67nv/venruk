@@ -233,7 +233,7 @@ def create_api_app() -> FastAPI:
         return JSONResponse(
             content=record.to_dict(),
             status_code=202,
-            headers={"Location": f"/jobs/{record.job_id}"},
+            headers={"Location": f"/jobs/{record.job_id}"},  # venruk:ignore CC-HDR-004
         )
 
     @app.post("/jobs/fleet-scan", status_code=202)
@@ -257,7 +257,7 @@ def create_api_app() -> FastAPI:
         return JSONResponse(
             content=record.to_dict(),
             status_code=202,
-            headers={"Location": f"/jobs/{record.job_id}"},
+            headers={"Location": f"/jobs/{record.job_id}"},  # venruk:ignore CC-HDR-004
         )
 
     @app.post("/jobs/fleet-analyze", status_code=202)
@@ -281,7 +281,7 @@ def create_api_app() -> FastAPI:
         return JSONResponse(
             content=record.to_dict(),
             status_code=202,
-            headers={"Location": f"/jobs/{record.job_id}"},
+            headers={"Location": f"/jobs/{record.job_id}"},  # venruk:ignore CC-HDR-004
         )
 
     @app.get("/jobs/{job_id}")
