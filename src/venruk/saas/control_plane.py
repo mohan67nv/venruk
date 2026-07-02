@@ -1,6 +1,7 @@
 """GA-11 SaaS control plane — multi-tenant provisioning (Phase 4G)."""
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 from venruk.saas.models import BenchmarkMetric, SSOSession, Tenant
@@ -196,14 +197,61 @@ class SaaSControlPlane:
     def assert_isolation(self, request_tenant: str, resource_tenant: str) -> None:
         self._guard.check(request_tenant, resource_tenant)
 
-    def benchmark(self, metric: str, value: float) -> BenchmarkMetric:
-        """Opt-in anonymous benchmark comparison (pilot)."""
+    def benchmark(
+        self,
+        metric: str,
+        value: float,
+        *,
+        tenant_id: str = "",
+        cohort_key: str = "general|medium|tech",
+        project_root: Path | None = None,
+    ) -> BenchmarkMetric:
+        """Opt-in anonymous benchmark comparison (Phase 4G.4 production)."""
+        if project_root is not None:
+            from venruk.saas.benchmark_service import OutcomeBenchmarkService
+
+            service = OutcomeBenchmarkService(project_root)
+            return service.benchmark(
+                tenant_id=tenant_id or "default",
+                metric=metric,
+                value=value,
+                cohort_key=cohort_key,
+            )
         percentile = min(99, max(1, int(value * 10) % 100))
         return BenchmarkMetric(
             metric=metric,
             value=value,
             percentile=percentile,
             sample_size=120,
+        )
+
+    def set_benchmark_opt_in(self, tenant_id: str, enabled: bool, *, project_root: Path) -> dict[str, Any]:
+        """Enable/disable anonymized outcome contribution for a tenant."""
+        self._require(tenant_id)
+        from venruk.saas.benchmark_service import OutcomeBenchmarkService
+
+        return OutcomeBenchmarkService(project_root).set_opt_in(tenant_id, enabled)
+
+    def contribute_benchmark_outcome(
+        self,
+        tenant_id: str,
+        *,
+        cohort_key: str,
+        metric: str,
+        before: float,
+        after: float,
+        project_root: Path,
+    ) -> dict[str, Any]:
+        """Record anonymized before/after outcome for cohort aggregation."""
+        self._require(tenant_id)
+        from venruk.saas.benchmark_service import OutcomeBenchmarkService
+
+        return OutcomeBenchmarkService(project_root).contribute_outcome(
+            tenant_id=tenant_id,
+            cohort_key=cohort_key,
+            metric=metric,
+            before=before,
+            after=after,
         )
 
     def _require(self, tenant_id: str) -> Tenant:
