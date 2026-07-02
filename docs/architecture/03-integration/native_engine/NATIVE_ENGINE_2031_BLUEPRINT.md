@@ -121,6 +121,8 @@ Layer 3 — Intelligence (reachability, dedup, policy, workspace, evidence)
 | [NATIVE_ENGINE_SPRINT_PLAN.md](NATIVE_ENGINE_SPRINT_PLAN.md) | Sprint NE-1…NE-8 breakdown |
 | [NATIVE_ENGINE_2031_ASSESSMENT_VS_CURSOR_GHAS.md](../../vision/NATIVE_ENGINE_2031_ASSESSMENT_VS_CURSOR_GHAS.md) | Gap analysis |
 | [NATIVE_ENGINE_MARKET_BENCHMARK_MATRIX.md](NATIVE_ENGINE_MARKET_BENCHMARK_MATRIX.md) | SonarQube + full field comparison |
+| [NATIVE_ENGINE_AI_REVIEW_COMPETITOR_MATRIX.md](NATIVE_ENGINE_AI_REVIEW_COMPETITOR_MATRIX.md) | CodeRabbit, Qodo, Claude, Gitar, Greptile |
+| [MASTER_VENRUK_COMPETITIVE_MATRIX_OUTLINE.md](../../vision/MASTER_VENRUK_COMPETITIVE_MATRIX_OUTLINE.md) | NE-8 master comparison shell |
 | [IMPORTANT_COMPARISON_WITH_EXISTING_TOOLS.md](../../vision/IMPORTANT_COMPARISON_WITH_EXISTING_TOOLS.md) | Platform positioning |
 | [ADR-010](../../adr/ADR-010-scanner-baseline-first.md) | Baseline first |
 | [ADR-011](../../adr/ADR-011-oss-integration-hub.md) | Compose not replace |
@@ -179,4 +181,34 @@ These Sonar rows are **not** native-launch targets — compose or post-launch Ge
 | GATE-NE1 | `GATE_NE1_CERTIFICATION.md` |
 | Competitive audit | `native_engine/evidence/ne-8-competitive-audit.json` |
 | Sales matrix | `SCANNER_COMPARISON_v2.md` (NE-8) |
+| **Master competitive matrix** | `docs/vision/MASTER_VENRUK_COMPETITIVE_MATRIX.md` (Sets A–D) |
+| **AI review parity docs** | `AI_REVIEW_PARITY_VS_CLAUDE_CODERABBIT.md`, `VERIFIED_FIX_GATE.md`, `GREPTILE_ARCHITECTURE_PARITY.md` |
+
+---
+
+## Appendix B — AI review & codebase intelligence competitors
+
+**Full matrix:** [NATIVE_ENGINE_AI_REVIEW_COMPETITOR_MATRIX.md](NATIVE_ENGINE_AI_REVIEW_COMPETITOR_MATRIX.md)  
+**Master doc shell:** [MASTER_VENRUK_COMPETITIVE_MATRIX_OUTLINE.md](../../vision/MASTER_VENRUK_COMPETITIVE_MATRIX_OUTLINE.md)
+
+CodeRabbit, Qodo Merge, Claude Review, Gitar, and Greptile compete in the **PR AI review lane**, not as full Engineering Intelligence Platforms. Venruk is **ahead on platform, fleet, correlation, reachability, and governance**; **honest gaps** on PR velocity, diagram UX, and conversational learning until NE-4…NE-8 augmentations and post-NE Gen/Face tracks.
+
+### Extended goals (AI review lane)
+
+| ID | Goal | Success measure | vs AI review bots |
+|---|---|---|---|
+| G13 | **Deterministic > probabilistic-only review** | CC-AI-* + scan_bridge; evidence on every critical | Claude, CodeRabbit |
+| G14 | **Verified fix supremacy** | Fixes pass quality + security gates before merge | Gitar unverified autofix |
+| G15 | **Architecture intelligence parity** | Graph export + drift; diagram hook NE-5 | Greptile visuals |
+| G16 | **Master matrix at launch** | MASTER_VENRUK_COMPETITIVE_MATRIX MX-G1…G7 | All competitors Sets A–D |
+
+### Competitor → sprint map (append)
+
+| Competitor strength | Venruk answer | Sprint |
+|---|---|---|
+| CodeRabbit logic + loops | CC-LOGIC + CC-AI + Gen-5 memory track | NE-4, NE-5, post-NE |
+| Qodo test gaps | NE-8 coverage compose pack | NE-8 |
+| Claude 9 agents | scan_bridge + CC-AI (deterministic) | NE-4 |
+| Gitar CI autofix | VERIFIED_FIX_GATE | NE-8 |
+| Greptile diagrams | architecture_diagram_export | NE-5 |
 
