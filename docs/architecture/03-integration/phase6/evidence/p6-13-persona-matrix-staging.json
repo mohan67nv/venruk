@@ -1,0 +1,17 @@
+{
+  "sprint": "P6-13",
+  "staging_url": null,
+  "environment": "local_matrix_rerun",
+  "personas_exercised": 5,
+  "tiers_focus": [
+    "business",
+    "enterprise"
+  ],
+  "checks": {
+    "business_modes": true,
+    "enterprise_modes": true,
+    "business_intent": true,
+    "enterprise_live_status": true
+  },
+  "status": "passed"
+}

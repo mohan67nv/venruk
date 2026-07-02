@@ -119,6 +119,12 @@ tests/unit/enterprise/test_reference_case_study_p6_12.py
 tests/unit/platform/test_onprem_parity_p6_12.py
 tests/unit/intelligence/test_pgvector_memory_p6_12.py
 tests/unit/learning/test_fleet_privacy_p6_12.py
+tests/unit/ecosystem/test_marketplace_revocation_p6_13.py
+tests/unit/ecosystem/test_connector_certification_soak_p6_13.py
+tests/performance/test_connector_soak_p6_13.py
+tests/unit/platform/test_characterization_suite_p6_13.py
+tests/integration/phase6/test_p6_13_scenarios.py
+tests/architecture/test_2031_persona_matrix_staging_p6_13.py
 tests/unit/workflow/test_publish_rate_limit.py
 tests/unit/platform/test_snapshot_integrity_green.py
 tests/unit/platform/test_face_cache_telemetry_green.py

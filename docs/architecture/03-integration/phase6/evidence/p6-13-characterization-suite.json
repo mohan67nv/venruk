@@ -1,0 +1,21 @@
+{
+  "sprint": "P6-13",
+  "tests_collected": 6462,
+  "minimum_required": 2400,
+  "phase6_gate_markers": [
+    "p6_2",
+    "p6_3",
+    "p6_4",
+    "p6_5",
+    "p6_6",
+    "p6_7",
+    "p6_8",
+    "p6_9",
+    "p6_10",
+    "p6_11",
+    "p6_12",
+    "p6_13"
+  ],
+  "procurement_demo_doc": "docs/operations/PROCUREMENT_DEMO_2031.md",
+  "status": "passed"
+}
