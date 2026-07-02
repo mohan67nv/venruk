@@ -492,3 +492,7 @@ SonarSource publishes six comparison matrices positioning SonarQube ahead of GHA
 | Snyk | ⭐ quality+architecture | ⭐ all rows | Unified gate beyond security-only |
 
 **NE sprint mapping for Sonar-gap rows:** NE-2 auth · NE-3 API+delta · NE-4 AI-trust · NE-5 privacy+logic · NE-6 infra · NE-7 benchmark · NE-8 competitive RC
+
+**Market benchmark (SonarQube lens):** [NATIVE_ENGINE_MARKET_BENCHMARK_MATRIX.md](../architecture/03-integration/native_engine/NATIVE_ENGINE_MARKET_BENCHMARK_MATRIX.md)
+
+**AI review competitors:** [NATIVE_ENGINE_AI_REVIEW_COMPETITOR_MATRIX.md](../architecture/03-integration/native_engine/NATIVE_ENGINE_AI_REVIEW_COMPETITOR_MATRIX.md)

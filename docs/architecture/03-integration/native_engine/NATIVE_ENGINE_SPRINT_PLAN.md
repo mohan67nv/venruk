@@ -327,6 +327,8 @@ Maintenance: re-run GATE-NE1 on every production release (extend MP6 script).
 | Gap assessment | [NATIVE_ENGINE_2031_ASSESSMENT_VS_CURSOR_GHAS.md](../../vision/NATIVE_ENGINE_2031_ASSESSMENT_VS_CURSOR_GHAS.md) |
 | Blueprint | [NATIVE_ENGINE_2031_BLUEPRINT.md](NATIVE_ENGINE_2031_BLUEPRINT.md) |
 | **Market benchmark (Sonar lens)** | [NATIVE_ENGINE_MARKET_BENCHMARK_MATRIX.md](NATIVE_ENGINE_MARKET_BENCHMARK_MATRIX.md) |
+| **AI review competitors** | [NATIVE_ENGINE_AI_REVIEW_COMPETITOR_MATRIX.md](NATIVE_ENGINE_AI_REVIEW_COMPETITOR_MATRIX.md) |
+| **Master matrix (NE-8)** | [MASTER_VENRUK_COMPETITIVE_MATRIX_OUTLINE.md](../../vision/MASTER_VENRUK_COMPETITIVE_MATRIX_OUTLINE.md) |
 | Phase 6 (done) | [PHASE6_SPRINT_PLAN.md](../PHASE6_SPRINT_PLAN.md) |
 | Post-Phase-6 (done) | [POST_PHASE6_MAINTENANCE_PLAN.md](../post_phase6/POST_PHASE6_MAINTENANCE_PLAN.md) |
 
@@ -401,4 +403,56 @@ SonarSource publishes feature matrices positioning SonarQube as superior across 
 | NE-8 launch | **8.5/10** | ✅ **parity or win** | ⭐ **strict superset** |
 
 **2031 positioning statement:** *Venruk is what SonarQube would be if it were rebuilt today — verification without lock-in, AI-trust without probabilistic-only review, and an engineering brain that tells you what matters, not just what's wrong.*
+
+---
+
+## Appendix B — AI review competitors (CodeRabbit, Qodo, Claude, Gitar, Greptile)
+
+**Reference:** [NATIVE_ENGINE_AI_REVIEW_COMPETITOR_MATRIX.md](NATIVE_ENGINE_AI_REVIEW_COMPETITOR_MATRIX.md)  
+**Master matrix at NE-8:** [MASTER_VENRUK_COMPETITIVE_MATRIX_OUTLINE.md](../../vision/MASTER_VENRUK_COMPETITIVE_MATRIX_OUTLINE.md)
+
+### Are they real Venruk competitors?
+
+| Verdict | Detail |
+|---|---|
+| **Lane competitors** | ✅ Yes — for **PR AI review** budget (logic, diff review, autofix, diagrams) |
+| **Platform competitors** | ❌ No — none replace scan + fleet + governance + procurement + intelligence OS |
+| **Venruk ahead today** | ⭐ Platform (97.92), fleet, correlation, reachability, workspace |
+| **They ahead today** | PR velocity (CodeRabbit), agent UX (Claude), autofix speed (Gitar), diagrams (Greptile), test gaps (Qodo) |
+| **Venruk ahead at NE-8** | ⭐ Deterministic security + AI-trust SAST + delta gates + master matrix |
+
+### AI review lane score (summary)
+
+| vs Tool | Venruk Now | Venruk NE-8 | Win strategy |
+|---|---|---|---|
+| **CodeRabbit** | 🟡 review; ⭐ platform | ⭐ verification superset | CC-LOGIC + Face UX parallel |
+| **Qodo Merge** | ⭐ fleet; 🟡 test gaps | ⭐ + compose pack | Graph + reachability |
+| **Claude Review** | 🟡 agents; ⭐ verify | ⭐ CC-AI + scan_bridge | Deterministic > probabilistic-only |
+| **Gitar** | ⭐ verified path; 🟡 fix UX | ⭐ VERIFIED_FIX_GATE | Gate-backed fixes only |
+| **Greptile** | ⭐ graph; 🟡 diagrams | 🟡 Mermaid export | NE-5 hook; Face post-NE |
+
+### Sprint augmentations (append-only — existing sprint rows unchanged)
+
+| Sprint | **Added** deliverable | vs competitor |
+|---|---|---|
+| NE-2 | Auth finding → PR **evidence comment template** | CodeRabbit, Claude |
+| NE-3 | Delta gate **CI failure message** spec | Gitar |
+| NE-4 | `scan_bridge.py`, `AI_REVIEW_PARITY_VS_CLAUDE_CODERABBIT.md`, CC-AI corpus 15+ | Claude, CodeRabbit |
+| NE-5 | `architecture_diagram_export.py` (graph→Mermaid JSON), `GREPTILE_ARCHITECTURE_PARITY.md` | Greptile |
+| NE-7 | Logic/regression benchmark samples in 100+ corpus | CodeRabbit, Claude |
+| NE-8 | **`MASTER_VENRUK_COMPETITIVE_MATRIX.md`**, `VERIFIED_FIX_GATE.md`, `compose-packs/test-gap-coverage.yaml` | **All** + Sonar set |
+| Post-NE-8 | Conversational learning loops, diagram UI (Gen-5 / Face) | CodeRabbit, Greptile |
+
+### NE-8 master comparison (your requested doc)
+
+At NE-8 launch, populate **`docs/vision/MASTER_VENRUK_COMPETITIVE_MATRIX.md`** from:
+
+- Set A: Sonar/GHAS/Semgrep/Veracode/Checkmarx/Snyk  
+- Set B: CodeRabbit, Qodo, Claude Review, Gitar, Greptile  
+- Set C: Cursor Security / GHAS agent lane  
+- Set D: Venruk intelligence-only rows (no peer)
+
+Certification: **MX-G1…MX-G7** in master outline + `ne-8-competitive-audit.json`.
+
+**2031 positioning:** Competitors are **review satellites**. Venruk is the **substrate** — deterministic core, evidence, fleet, and decision layer they cannot replicate without a multi-year platform rebuild.
 

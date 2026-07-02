@@ -417,3 +417,21 @@ SonarSource publishes structured comparisons vs GHAS, Semgrep, Veracode, Checkma
 
 **Related:** [NATIVE_ENGINE_SPRINT_PLAN.md](../architecture/03-integration/native_engine/NATIVE_ENGINE_SPRINT_PLAN.md) · [NATIVE_ENGINE_2031_BLUEPRINT.md](../architecture/03-integration/native_engine/NATIVE_ENGINE_2031_BLUEPRINT.md)
 
+---
+
+# Appendix — AI review competitors (CodeRabbit, Qodo, Claude, Gitar, Greptile)
+
+**Date:** 2026-07-01  
+**Full document:** [NATIVE_ENGINE_AI_REVIEW_COMPETITOR_MATRIX.md](../architecture/03-integration/native_engine/NATIVE_ENGINE_AI_REVIEW_COMPETITOR_MATRIX.md)  
+**NE-8 master matrix:** [MASTER_VENRUK_COMPETITIVE_MATRIX_OUTLINE.md](MASTER_VENRUK_COMPETITIVE_MATRIX_OUTLINE.md)
+
+| Platform | Real competitor? | Venruk Now | Venruk NE-8 |
+|---|---|---|---|
+| CodeRabbit | Lane only (PR review) | 🟡 | ⭐ + CC-LOGIC/CC-AI |
+| Qodo Merge | Lane only (arch/test gaps) | ⭐ fleet | ⭐ + test-gap pack |
+| Claude Review | Lane only (9 agents) | 🟡 | ⭐ CC-AI + scan_bridge |
+| Gitar | Lane only (autofix) | ⭐ verify | ⭐ VERIFIED_FIX_GATE |
+| Greptile | Lane only (diagrams) | ⭐ graph | 🟡 diagram export |
+
+**Venruk is ahead** as a **platform**; **they are ahead** on narrow PR UX until NE-4…NE-8 and post-NE Face/Gen tracks.
+

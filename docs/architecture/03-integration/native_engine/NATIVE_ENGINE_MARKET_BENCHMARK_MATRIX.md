@@ -235,6 +235,8 @@ Items Sonar markets today that extend **after** NE-8 — tracked for "giants sho
 | [NATIVE_ENGINE_2031_BLUEPRINT.md](NATIVE_ENGINE_2031_BLUEPRINT.md) | Architecture freeze |
 | [IMPORTANT_COMPARISON_WITH_EXISTING_TOOLS.md](../../vision/IMPORTANT_COMPARISON_WITH_EXISTING_TOOLS.md) | Platform positioning |
 | [NATIVE_ENGINE_2031_ASSESSMENT_VS_CURSOR_GHAS.md](../../vision/NATIVE_ENGINE_2031_ASSESSMENT_VS_CURSOR_GHAS.md) | Cursor + GHAS gaps |
+| [NATIVE_ENGINE_AI_REVIEW_COMPETITOR_MATRIX.md](NATIVE_ENGINE_AI_REVIEW_COMPETITOR_MATRIX.md) | CodeRabbit, Qodo, Claude, Gitar, Greptile |
+| [MASTER_VENRUK_COMPETITIVE_MATRIX_OUTLINE.md](../../vision/MASTER_VENRUK_COMPETITIVE_MATRIX_OUTLINE.md) | NE-8 master comparison shell |
 
 ---
 

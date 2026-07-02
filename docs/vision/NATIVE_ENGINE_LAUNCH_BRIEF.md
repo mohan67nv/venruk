@@ -62,7 +62,13 @@ Venruk launches the **first engineering intelligence platform whose native scann
 
 ## Next action
 
-Start **NE-1**: freeze blueprint, expand corpus to 40, ship `CC-HDR-*` + benchmark harness v2.
+**NE-2:** `CC-AUTH-*` — authentication & authorization (10+ rules, auth corpus).
+
+---
+
+## Master comparison at NE-8
+
+After NE-8, ship **`MASTER_VENRUK_COMPETITIVE_MATRIX.md`** — full Venruk vs Sonar + GHAS + Semgrep + Veracode + Checkmarx + Snyk + CodeRabbit + Qodo + Claude Review + Gitar + Greptile + Cursor/GHAS + Venruk-only intelligence rows. Outline: [MASTER_VENRUK_COMPETITIVE_MATRIX_OUTLINE.md](MASTER_VENRUK_COMPETITIVE_MATRIX_OUTLINE.md).
 
 ---
 
@@ -82,4 +88,13 @@ Start **NE-1**: freeze blueprint, expand corpus to 40, ship `CC-HDR-*` + benchma
 **2031 headline:** Venruk is Sonar-class verification + unique AI-trust SAST + engineering intelligence — with **published** 100+ benchmark, not marketing-only claims.
 
 **Sonar rows we close in NE:** auth/IDOR (NE-2), API+delta (NE-3), AI-trust (NE-4), privacy+logic (NE-5), infra (NE-6), GATE-NE1 honesty (NE-7), competitive RC (NE-8).
+
+---
+
+## AI review lane competitors (appendix)
+
+CodeRabbit, Qodo Merge, Claude Review, Gitar, Greptile — see [NATIVE_ENGINE_AI_REVIEW_COMPETITOR_MATRIX.md](../architecture/03-integration/native_engine/NATIVE_ENGINE_AI_REVIEW_COMPETITOR_MATRIX.md).
+
+**NE sprint mapping for AI-review gaps:** NE-4 scan_bridge + CC-AI · NE-5 diagram export · NE-8 MASTER matrix + VERIFIED_FIX_GATE
+
 
