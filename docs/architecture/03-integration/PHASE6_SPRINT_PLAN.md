@@ -236,7 +236,7 @@ flowchart TB
 
 ---
 
-### Sprint P6-7 (Weeks 13–14) — Marketplace foundation
+### Sprint P6-7 (Weeks 13–14) — Marketplace foundation ✅
 
 | Work | Epic | Deliverables |
 |---|---|---|
@@ -246,7 +246,8 @@ flowchart TB
 | SIEM export connector (Splunk/Datadog logs) | P6-E5 | Audit event forward |
 
 **Dependencies:** P6-1 blueprint  
-**Exit:** 4 certified connectors with signed manifests
+**Exit:** 4 certified connectors with signed manifests  
+**Evidence:** [phase6/P6-7_EVIDENCE.md](phase6/P6-7_EVIDENCE.md)
 
 ---
 
