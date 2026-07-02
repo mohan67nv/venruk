@@ -9,6 +9,7 @@ from typing import Any
 from venruk.scanners.sast.corpus_runner import rule_ids_for_source
 
 MANIFEST_PATH = Path(__file__).parent / "manifest.json"
+AUTH_MANIFEST_PATH = Path(__file__).parent / "auth_manifest.json"
 CORPUS_DIR = Path(__file__).parent / "vulnerable_samples"
 
 
@@ -70,16 +71,72 @@ def fp_panel_summary() -> dict[str, float | int]:
     }
 
 
+def auth_corpus_recall() -> dict[str, float | int]:
+    if not AUTH_MANIFEST_PATH.is_file():
+        return {"hits": 0, "samples": 0, "recall_pct": 0.0, "min_recall_pct": 85, "version": 0}
+    manifest = json.loads(AUTH_MANIFEST_PATH.read_text(encoding="utf-8"))
+    samples = [s for s in manifest["samples"] if not s.get("fp_safe")]
+    hits = 0
+    for sample in samples:
+        path = CORPUS_DIR / sample["file"]
+        if not path.exists():
+            continue
+        found = _rule_ids_for_file(path)
+        if found & set(sample["expected_rule_ids"]):
+            hits += 1
+    recall = hits / len(samples) if samples else 0.0
+    return {
+        "hits": hits,
+        "samples": len(samples),
+        "recall_pct": round(recall * 100, 1),
+        "min_recall_pct": manifest.get("min_recall_pct", 85),
+        "version": manifest.get("version", 0),
+    }
+
+
+def auth_fp_panel_summary() -> dict[str, float | int]:
+    if not AUTH_MANIFEST_PATH.is_file():
+        return {"panel_size": 0, "false_positives": 0, "fp_rate_pct": 0.0, "max_fp_panel_pct": 15}
+    manifest = json.loads(AUTH_MANIFEST_PATH.read_text(encoding="utf-8"))
+    panel = manifest.get("fp_panel") or [s["file"] for s in manifest["samples"] if s.get("fp_safe")]
+    false_positives = 0
+    checked = 0
+    for name in panel:
+        path = CORPUS_DIR / name
+        if not path.exists():
+            continue
+        checked += 1
+        found = _rule_ids_for_file(path)
+        auth_hits = {r for r in found if r.startswith("CC-AUTH")}
+        if auth_hits:
+            false_positives += 1
+    rate = false_positives / checked * 100 if checked else 0.0
+    return {
+        "panel_size": checked,
+        "false_positives": false_positives,
+        "fp_rate_pct": round(rate, 1),
+        "max_fp_panel_pct": 15,
+    }
+
+
 def benchmark_report_v2() -> dict[str, Any]:
     recall = manifest_recall()
     fp = fp_panel_summary()
+    auth = auth_corpus_recall()
+    auth_fp = auth_fp_panel_summary()
     return {
         "schema": "native-engine-benchmark/2.0",
         "recall": recall,
         "fp_panel": fp,
+        "auth_corpus": auth,
+        "auth_fp_panel": auth_fp,
         "gate_pass": (
             recall["recall_pct"] >= recall["min_recall_pct"]
             and fp["fp_rate_pct"] <= fp["max_fp_panel_pct"]
+        ),
+        "auth_gate_pass": (
+            auth["recall_pct"] >= auth["min_recall_pct"]
+            and auth_fp["fp_rate_pct"] <= auth_fp["max_fp_panel_pct"]
         ),
     }
 

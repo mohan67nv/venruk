@@ -1,0 +1,235 @@
+{
+  "schema": "native-engine-evidence/1.0",
+  "sprint": "NE-2",
+  "generated_at": "2026-07-02T06:53:18.115588+00:00",
+  "auth_corpus": {
+    "hits": 13,
+    "samples": 13,
+    "recall_pct": 100.0,
+    "min_recall_pct": 85,
+    "version": 1
+  },
+  "auth_fp_panel": {
+    "panel_size": 1,
+    "false_positives": 0,
+    "fp_rate_pct": 0.0,
+    "max_fp_panel_pct": 15
+  },
+  "auth_gate_pass": true,
+  "blueprint_audit": {
+    "schema": "native-engine-blueprint-audit/1.0",
+    "sprint": "NE-2",
+    "audited_at": "2026-07-02T06:53:18.271162+00:00",
+    "gates_pass": true,
+    "omission_count": 0,
+    "zero_omissions": true,
+    "checks": [
+      {
+        "omission_id": "NE-BP-001",
+        "section": "NE-1",
+        "requirement": "ADR-024 native engine 2031 extension",
+        "evidence": "docs/adr/ADR-024-native-engine-2031-extension.md",
+        "sprint": "NE-1",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-002",
+        "section": "NE-1",
+        "requirement": "CC-HDR-001\u2026004 header injection rules",
+        "evidence": "src/venruk/scanners/sast/rules/header_injection.py",
+        "sprint": "NE-1",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-003",
+        "section": "NE-1",
+        "requirement": "CC-PRV-001\u2026002 PII-in-logs starter",
+        "evidence": "src/venruk/scanners/sast/rules/privacy.py",
+        "sprint": "NE-1",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-004",
+        "section": "NE-1",
+        "requirement": "OWASP corpus manifest v5 \u226540 samples",
+        "evidence": "tests/benchmark/scanner/manifest.json",
+        "sprint": "NE-1",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-005",
+        "section": "NE-1",
+        "requirement": "Benchmark harness v2 (corpus_runner + FP panel)",
+        "evidence": "src/venruk/scanners/sast/corpus_runner.py",
+        "sprint": "NE-1",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-006",
+        "section": "NE-1",
+        "requirement": "native_engine_gates.py scaffold",
+        "evidence": "src/venruk/platform/native_engine_gates.py",
+        "sprint": "NE-1",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-007",
+        "section": "NE-1",
+        "requirement": "NE-1 evidence artifact",
+        "evidence": "docs/architecture/03-integration/native_engine/NE-1_EVIDENCE.md",
+        "sprint": "NE-1",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-008",
+        "section": "NE-1",
+        "requirement": "Benchmark evidence JSON",
+        "evidence": "docs/architecture/03-integration/native_engine/evidence/ne-1-benchmark.json",
+        "sprint": "NE-1",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-009",
+        "section": "NE-2",
+        "requirement": "CC-AUTH-001\u2026010 Python auth rules",
+        "evidence": "src/venruk/scanners/sast/rules/auth_access.py",
+        "sprint": "NE-2",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-010",
+        "section": "NE-2",
+        "requirement": "CC-AUTH-JS-001\u2026004 JavaScript auth rules",
+        "evidence": "src/venruk/scanners/sast/rules/auth_access_js.py",
+        "sprint": "NE-2",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-011",
+        "section": "NE-2",
+        "requirement": "Auth corpus auth_manifest.json \u226512 samples",
+        "evidence": "tests/benchmark/scanner/auth_manifest.json",
+        "sprint": "NE-2",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-012",
+        "section": "NE-2",
+        "requirement": "AUTH_PR_EVIDENCE_TEMPLATE.md",
+        "evidence": "docs/enterprise/AUTH_PR_EVIDENCE_TEMPLATE.md",
+        "sprint": "NE-2",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-013",
+        "section": "NE-2",
+        "requirement": "NE-2 evidence artifact",
+        "evidence": "docs/architecture/03-integration/native_engine/NE-2_EVIDENCE.md",
+        "sprint": "NE-2",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-014",
+        "section": "NE-2",
+        "requirement": "Auth benchmark evidence JSON",
+        "evidence": "docs/architecture/03-integration/native_engine/evidence/ne-2-auth-benchmark.json",
+        "sprint": "NE-2",
+        "present": true
+      }
+    ],
+    "omissions": []
+  },
+  "gates": {
+    "schema": "native-engine-gates/1.0",
+    "sprint": "NE-2",
+    "passed": 12,
+    "total": 12,
+    "all_pass": true,
+    "gates": [
+      {
+        "gate_id": "NE-G1",
+        "name": "ADR-024 native engine extension",
+        "passed": true,
+        "evidence": "ADR-024",
+        "detail": "NE-1 ADR"
+      },
+      {
+        "gate_id": "NE-G2",
+        "name": "Blueprint frozen v1.0.0",
+        "passed": true,
+        "evidence": "blueprint",
+        "detail": "NE-1 freeze"
+      },
+      {
+        "gate_id": "NE-G3",
+        "name": "Corpus v5 \u226540, recall \u226590%",
+        "passed": true,
+        "evidence": "samples=40 recall=100.0%",
+        "detail": "\u226590%"
+      },
+      {
+        "gate_id": "NE-G4",
+        "name": "CC-HDR rules",
+        "passed": true,
+        "evidence": "CC-HDR",
+        "detail": "NE-1"
+      },
+      {
+        "gate_id": "NE-G5",
+        "name": "CC-PRV starter",
+        "passed": true,
+        "evidence": "CC-PRV",
+        "detail": "NE-1"
+      },
+      {
+        "gate_id": "NE-G6",
+        "name": "Benchmark harness v2",
+        "passed": true,
+        "evidence": "harness v2",
+        "detail": "NE-1"
+      },
+      {
+        "gate_id": "NE-G7",
+        "name": "Rule taxonomy extended",
+        "passed": true,
+        "evidence": "validator",
+        "detail": "NE-1"
+      },
+      {
+        "gate_id": "NE-G8",
+        "name": "CC-AUTH Python rules (\u226510)",
+        "passed": true,
+        "evidence": "auth_access.py rules=10",
+        "detail": "CC-AUTH-001\u2026010"
+      },
+      {
+        "gate_id": "NE-G9",
+        "name": "Auth corpus \u226512 samples, recall \u226585%",
+        "passed": true,
+        "evidence": "auth samples=13 recall=100.0%",
+        "detail": "\u226585%"
+      },
+      {
+        "gate_id": "NE-G10",
+        "name": "CC-AUTH-JS rules",
+        "passed": true,
+        "evidence": "auth_access_js.py",
+        "detail": "CC-AUTH-JS-001\u2026004"
+      },
+      {
+        "gate_id": "NE-G11",
+        "name": "Auth PR evidence template",
+        "passed": true,
+        "evidence": "AUTH_PR_EVIDENCE_TEMPLATE.md",
+        "detail": "NE-2 Appendix B"
+      },
+      {
+        "gate_id": "NE-G12",
+        "name": "NE-2 evidence artifact",
+        "passed": true,
+        "evidence": "NE-2_EVIDENCE.md",
+        "detail": "Sprint sign-off"
+      }
+    ]
+  }
+}
