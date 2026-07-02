@@ -47,7 +47,8 @@
 | P6-12 | ✅ FedRAMP path + enterprise ops | pgvector memory, fleet privacy, on-prem parity |
 | P6-13 | ✅ Integration hardening | Revocation, connector soak, procurement demo |
 | P6-14 | ✅ Governance evidence pack | RFP scorecard, officer packs, 2031 privacy sign-off |
-| P6-15 … P6-18 | 🔜 Next | Observation buffer, procurement sign-off |
+| P6-15 | ✅ Observation buffer + scale tuning | SOC2 gaps, HPA, ModelRouter cost caps |
+| P6-16 … P6-18 | 🔜 Next | Marketplace v1.1, procurement sign-off |
 
 **2031 Adaptive Experience:** Architecture RC complete (Y31–Y38). Production GA via P6-E9 (sprints P6-10–P6-14).
 

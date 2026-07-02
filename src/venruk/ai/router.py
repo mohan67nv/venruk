@@ -160,9 +160,19 @@ class ModelRouter:
         self,
         project_root: Path | str | None = None,
         tenant_id: str = "default",
+        *,
+        monthly_token_cap: int | None = None,
     ) -> None:
         self._tracker = AIUsageTracker(project_root or Path("."))
         self._tenant_id = tenant_id
+        self._budget_enforcer = None
+        if monthly_token_cap is not None:
+            from venruk.ai.budget import TenantAIBudget, TenantAIBudgetEnforcer
+
+            self._budget_enforcer = TenantAIBudgetEnforcer(
+                project_root or Path("."),
+                TenantAIBudget(tenant_id=tenant_id, monthly_token_cap=monthly_token_cap),
+            )
 
     async def invoke(
         self,
@@ -183,6 +193,10 @@ class ModelRouter:
 
         model_identity, model_tier = _TASK_MODEL.get(task, ("deterministic-v1", "standard"))
         invocation_id = f"inv-{uuid.uuid4().hex[:12]}"
+
+        estimated_tokens = len(prompt.split()) * 2
+        if self._budget_enforcer is not None:
+            self._budget_enforcer.assert_within_budget(additional_tokens=estimated_tokens)
 
         # Deterministic stub response (Gen6: real model call)
         content = self._stub_response(task, prompt, complexity)

@@ -31,6 +31,6 @@ FINAL_VENRUK_2031 privacy + memory controls verified in production config; RFP s
 
 **Must-pause note:** SOC 2 Type II report and privacy officer signature are external — documented with observation progress and scheduled review.
 
-## Next: P6-15
+## Next: P6-16
 
-Observation buffer + scale tuning — SOC2 gap remediation, worker autoscaling, ModelRouter cost caps.
+Marketplace v1.1, reference outcome metrics, VDS rollout audit, deployable cell Helm chart.
