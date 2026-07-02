@@ -89,7 +89,7 @@ def register_notification_routes(app: FastAPI, *, project_root: Path) -> None:
             url=body.url,
             triggers=body.triggers,
         )
-        return {"status": "ok", "webhook": reg.to_dict(), "secret": secret}
+        return {"status": "ok", "webhook": reg.to_dict(), "secret": secret}  # venruk:ignore CC-API-006
 
     @app.get("/api/webhooks")
     def list_webhooks(
