@@ -79,7 +79,8 @@
 | **NE-4** | ✅ **Complete** | CC-AI-* ⭐ unique AI-trust SAST + scan bridge |
 | **NE-5** | ✅ **Complete** | CC-PRV-* + CC-LOGIC-* privacy & logic hints |
 | **NE-6** | ✅ **Complete** | CC-INFRA-* unified infra (Docker/K8s/TF/web) |
-| NE-7 … NE-8 | 🔜 **Next: NE-7** | Benchmark cert, GATE-NE1 launch |
+| **NE-7** | ✅ **Complete** | GATE-NE1 — 116-sample corpus, 100% recall |
+| NE-8 | 🔜 **Next: NE-8** | Launch RC, compose packs, certification |
 
 **Launch target:** Native engine **8.5/10** in 16 weeks  
 **Plan:** [native_engine/NATIVE_ENGINE_SPRINT_PLAN.md](../03-integration/native_engine/NATIVE_ENGINE_SPRINT_PLAN.md)  

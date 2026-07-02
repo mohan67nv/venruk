@@ -112,7 +112,9 @@ def check_js_auth_access(root: AstNode, file_path: str, scanner: str) -> list[Fi
                 node,
                 "Always verify JWT signatures with a trusted secret or JWKS.",
             )
-        if _ADMIN_ROUTE_OPEN_RE.search(text) and "admin" not in text.lower().split("auth")[0]:
+        if _ADMIN_ROUTE_OPEN_RE.search(text) and not re.search(
+            r"\b(auth|requireAdmin|requireRole|isAdmin)\b", text, re.IGNORECASE
+        ):
             emit(
                 "CC-AUTH-JS-003",
                 "Admin route without role guard",

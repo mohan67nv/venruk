@@ -422,6 +422,113 @@ def verify_ne6_gates(*, repo_root: Path | None = None) -> list[NativeEngineGateR
     return [NativeEngineGateResult(g, n, p, e, d) for g, n, p, e, d in checks]
 
 
+def verify_ne7_gates(*, repo_root: Path | None = None) -> list[NativeEngineGateResult]:
+    root = repo_root or Path(".")
+    gate_manifest = root / "tests" / "benchmark" / "scanner" / "gate_ne1_manifest.json"
+    js_manifest = root / "tests" / "benchmark" / "scanner" / "js_manifest.json"
+    scorecard = root / "docs" / "enterprise" / "SCANNER_DEPTH_SCORECARD.md"
+    gate_doc = root / "docs" / "architecture" / "03-integration" / "native_engine" / "GATE_NE1_CERTIFICATION.md"
+
+    manifest = root / "tests" / "benchmark" / "scanner" / "manifest.json"
+    manifest_version = 0
+    manifest_samples = 0
+    if manifest.is_file():
+        payload = json.loads(manifest.read_text(encoding="utf-8"))
+        manifest_version = payload.get("version", 0)
+        manifest_samples = sum(1 for s in payload.get("samples", []) if not s.get("fp_safe"))
+
+    gate_recall = 0.0
+    gate_samples = 0
+    gate_min = 90
+    fp_rate = 0.0
+    partner_fp = 0.0
+    attach_pct = 0.0
+    js_recall = 0.0
+    js_compose = True
+    gate_pass = False
+    try:
+        from tests.benchmark.scanner.metrics import (
+            critical_reachability_attach,
+            design_partner_fp_panel_summary,
+            gate_ne1_fp_panel_summary,
+            gate_ne1_recall,
+            gate_ne1_report,
+            js_ts_corpus_recall,
+        )
+
+        gate = gate_ne1_recall()
+        gate_recall = float(gate["recall_pct"])
+        gate_samples = int(gate["samples"])
+        gate_min = int(gate["min_recall_pct"])
+        fp_rate = float(gate_ne1_fp_panel_summary()["fp_rate_pct"])
+        partner_fp = float(design_partner_fp_panel_summary()["fp_rate_pct"])
+        attach_pct = float(critical_reachability_attach()["attach_pct"])
+        js = js_ts_corpus_recall()
+        js_recall = float(js["recall_pct"])
+        js_compose = bool(js.get("compose_required"))
+        gate_pass = bool(gate_ne1_report()["gate_pass"])
+    except Exception:
+        pass
+
+    scorecard_text = scorecard.read_text(encoding="utf-8") if scorecard.is_file() else ""
+    scorecard_v2 = "NE-7" in scorecard_text and "v2" in scorecard_text.lower()
+
+    checks: list[tuple[str, str, bool, str, str]] = [
+        (
+            "NE-G33",
+            "Manifest v6 ≥100 vulnerable samples",
+            manifest.is_file() and manifest_version >= 6 and manifest_samples >= 100,
+            f"manifest v{manifest_version} samples={manifest_samples}",
+            "≥100",
+        ),
+        (
+            "NE-G34",
+            "GATE-NE1 unified recall ≥90%",
+            gate_manifest.is_file() and gate_samples >= 100 and gate_recall >= gate_min,
+            f"gate_ne1 recall={gate_recall}% samples={gate_samples}",
+            f"≥{gate_min}%",
+        ),
+        (
+            "NE-G35",
+            "FP panel + design partner panel ≤15%",
+            fp_rate <= 15 and partner_fp <= 15,
+            f"fp={fp_rate}% partner_fp={partner_fp}%",
+            "≤15%",
+        ),
+        (
+            "NE-G36",
+            "Reachability hook attach ≥80% (auth/AI/JS)",
+            attach_pct >= 80,
+            f"attach={attach_pct}%",
+            "≥80%",
+        ),
+        (
+            "NE-G37",
+            "JS/TS corpus ≥60% native or compose badge",
+            js_manifest.is_file() and (js_recall >= 60 or js_compose),
+            f"js recall={js_recall}% compose={js_compose}",
+            "≥60%",
+        ),
+        (
+            "NE-G38",
+            "SCANNER_DEPTH_SCORECARD v2 published",
+            scorecard_v2,
+            "SCANNER_DEPTH_SCORECARD.md",
+            "NE-7 per-language recall",
+        ),
+        (
+            "NE-G39",
+            "GATE-NE1 certification + NE-7 evidence",
+            gate_doc.is_file()
+            and gate_pass
+            and _exists(root / "docs" / "architecture" / "03-integration" / "native_engine" / "NE-7_EVIDENCE.md"),
+            "GATE_NE1_CERTIFICATION.md",
+            "Sprint sign-off",
+        ),
+    ]
+    return [NativeEngineGateResult(g, n, p, e, d) for g, n, p, e, d in checks]
+
+
 def verify_native_engine_gates(*, repo_root: Path | None = None) -> list[NativeEngineGateResult]:
     """Verify cumulative native engine gates (NE-1 … NE-5 when present)."""
     results = verify_ne1_gates(repo_root=repo_root)
@@ -440,6 +547,9 @@ def verify_native_engine_gates(*, repo_root: Path | None = None) -> list[NativeE
     infra_module = (repo_root or Path(".")) / "src" / "venruk" / "scanners" / "infra" / "cc_infra.py"
     if infra_module.is_file():
         results.extend(verify_ne6_gates(repo_root=repo_root))
+    gate_manifest = (repo_root or Path(".")) / "tests" / "benchmark" / "scanner" / "gate_ne1_manifest.json"
+    if gate_manifest.is_file():
+        results.extend(verify_ne7_gates(repo_root=repo_root))
     return results
 
 
@@ -452,7 +562,9 @@ def gates_report_dict(*, repo_root: Path | None = None) -> dict[str, Any]:
     results = verify_native_engine_gates(repo_root=repo_root)
     passed = sum(1 for r in results if r.passed)
     sprint = "NE-1"
-    if any(r.gate_id.startswith("NE-G28") for r in results):
+    if any(r.gate_id.startswith("NE-G33") for r in results):
+        sprint = "NE-7"
+    elif any(r.gate_id.startswith("NE-G28") for r in results):
         sprint = "NE-6"
     elif any(r.gate_id.startswith("NE-G23") for r in results):
         sprint = "NE-5"

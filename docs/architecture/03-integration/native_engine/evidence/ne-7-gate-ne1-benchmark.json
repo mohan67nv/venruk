@@ -1,0 +1,724 @@
+{
+  "schema": "native-engine-evidence/1.0",
+  "sprint": "NE-7",
+  "generated_at": "2026-07-02T12:18:52.267835+00:00",
+  "manifest_v6": {
+    "hits": 116,
+    "samples": 116,
+    "recall_pct": 100.0,
+    "min_recall_pct": 90,
+    "version": 6,
+    "harness": "v2"
+  },
+  "gate_ne1": {
+    "schema": "gate-ne1-certification/1.0",
+    "gate_ne1_recall": {
+      "hits": 116,
+      "samples": 116,
+      "recall_pct": 100.0,
+      "min_recall_pct": 90,
+      "version": 1,
+      "harness": "v2"
+    },
+    "fp_panel": {
+      "panel_size": 9,
+      "false_positives": 0,
+      "fp_rate_pct": 0.0,
+      "max_fp_panel_pct": 15
+    },
+    "design_partner_fp_panel": {
+      "panel_size": 3,
+      "false_positives": 0,
+      "fp_rate_pct": 0.0,
+      "max_fp_panel_pct": 15
+    },
+    "js_ts_corpus": {
+      "hits": 10,
+      "samples": 10,
+      "recall_pct": 100.0,
+      "min_recall_pct": 60,
+      "version": 1,
+      "harness": "v2",
+      "compose_required": false,
+      "status": "native_pass",
+      "prefix": "CC-JS|CC-AUTH-JS"
+    },
+    "reachability_attach": {
+      "critical_findings": 11,
+      "reachability_hook_attached": 11,
+      "attach_pct": 100.0,
+      "min_attach_pct": 80
+    },
+    "taint_coverage": {
+      "sources_discovered": 3,
+      "sinks_discovered": 3,
+      "reachable_paths": 3,
+      "covered_paths": 3,
+      "coverage_pct": 100.0
+    },
+    "gate_pass": true
+  },
+  "gate_ne1_pass": true,
+  "blueprint_audit": {
+    "schema": "native-engine-blueprint-audit/1.0",
+    "sprint": "NE-7",
+    "audited_at": "2026-07-02T12:18:53.332101+00:00",
+    "gates_pass": true,
+    "omission_count": 1,
+    "zero_omissions": false,
+    "checks": [
+      {
+        "omission_id": "NE-BP-001",
+        "section": "NE-1",
+        "requirement": "ADR-024 native engine 2031 extension",
+        "evidence": "docs/adr/ADR-024-native-engine-2031-extension.md",
+        "sprint": "NE-1",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-002",
+        "section": "NE-1",
+        "requirement": "CC-HDR-001\u2026004 header injection rules",
+        "evidence": "src/venruk/scanners/sast/rules/header_injection.py",
+        "sprint": "NE-1",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-003",
+        "section": "NE-1",
+        "requirement": "CC-PRV-001\u2026002 PII-in-logs starter",
+        "evidence": "src/venruk/scanners/sast/rules/privacy.py",
+        "sprint": "NE-1",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-004",
+        "section": "NE-1",
+        "requirement": "OWASP corpus manifest v5 \u226540 samples",
+        "evidence": "tests/benchmark/scanner/manifest.json",
+        "sprint": "NE-1",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-005",
+        "section": "NE-1",
+        "requirement": "Benchmark harness v2 (corpus_runner + FP panel)",
+        "evidence": "src/venruk/scanners/sast/corpus_runner.py",
+        "sprint": "NE-1",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-006",
+        "section": "NE-1",
+        "requirement": "native_engine_gates.py scaffold",
+        "evidence": "src/venruk/platform/native_engine_gates.py",
+        "sprint": "NE-1",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-007",
+        "section": "NE-1",
+        "requirement": "NE-1 evidence artifact",
+        "evidence": "docs/architecture/03-integration/native_engine/NE-1_EVIDENCE.md",
+        "sprint": "NE-1",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-008",
+        "section": "NE-1",
+        "requirement": "Benchmark evidence JSON",
+        "evidence": "docs/architecture/03-integration/native_engine/evidence/ne-1-benchmark.json",
+        "sprint": "NE-1",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-009",
+        "section": "NE-2",
+        "requirement": "CC-AUTH-001\u2026010 Python auth rules",
+        "evidence": "src/venruk/scanners/sast/rules/auth_access.py",
+        "sprint": "NE-2",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-010",
+        "section": "NE-2",
+        "requirement": "CC-AUTH-JS-001\u2026004 JavaScript auth rules",
+        "evidence": "src/venruk/scanners/sast/rules/auth_access_js.py",
+        "sprint": "NE-2",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-011",
+        "section": "NE-2",
+        "requirement": "Auth corpus auth_manifest.json \u226512 samples",
+        "evidence": "tests/benchmark/scanner/auth_manifest.json",
+        "sprint": "NE-2",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-012",
+        "section": "NE-2",
+        "requirement": "AUTH_PR_EVIDENCE_TEMPLATE.md",
+        "evidence": "docs/enterprise/AUTH_PR_EVIDENCE_TEMPLATE.md",
+        "sprint": "NE-2",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-013",
+        "section": "NE-2",
+        "requirement": "NE-2 evidence artifact",
+        "evidence": "docs/architecture/03-integration/native_engine/NE-2_EVIDENCE.md",
+        "sprint": "NE-2",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-014",
+        "section": "NE-2",
+        "requirement": "Auth benchmark evidence JSON",
+        "evidence": "docs/architecture/03-integration/native_engine/evidence/ne-2-auth-benchmark.json",
+        "sprint": "NE-2",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-015",
+        "section": "NE-3",
+        "requirement": "CC-API-001\u2026008 Python API rules",
+        "evidence": "src/venruk/scanners/sast/rules/api_security.py",
+        "sprint": "NE-3",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-016",
+        "section": "NE-3",
+        "requirement": "Delta auth surface scanner",
+        "evidence": "src/venruk/scanners/delta/api_surface.py",
+        "sprint": "NE-3",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-017",
+        "section": "NE-3",
+        "requirement": "API corpus api_manifest.json \u22658 samples",
+        "evidence": "tests/benchmark/scanner/api_manifest.json",
+        "sprint": "NE-3",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-018",
+        "section": "NE-3",
+        "requirement": "NE-3 evidence artifact",
+        "evidence": "docs/architecture/03-integration/native_engine/NE-3_EVIDENCE.md",
+        "sprint": "NE-3",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-019",
+        "section": "NE-3",
+        "requirement": "Delta auth gate evidence JSON",
+        "evidence": "docs/architecture/03-integration/native_engine/evidence/ne-3-delta-auth-gate.json",
+        "sprint": "NE-3",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-020",
+        "section": "NE-4",
+        "requirement": "CC-AI-001\u2026010 Python AI trust rules",
+        "evidence": "src/venruk/scanners/sast/rules/ai_trust.py",
+        "sprint": "NE-4",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-021",
+        "section": "NE-4",
+        "requirement": "Scan bridge to prompt_guard",
+        "evidence": "src/venruk/copilot/security/scan_bridge.py",
+        "sprint": "NE-4",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-022",
+        "section": "NE-4",
+        "requirement": "AI corpus ai_manifest.json \u226515 samples",
+        "evidence": "tests/benchmark/scanner/ai_manifest.json",
+        "sprint": "NE-4",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-023",
+        "section": "NE-4",
+        "requirement": "AI_TRUST_SCANNING.md",
+        "evidence": "docs/enterprise/AI_TRUST_SCANNING.md",
+        "sprint": "NE-4",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-024",
+        "section": "NE-4",
+        "requirement": "NE-4 evidence artifact",
+        "evidence": "docs/architecture/03-integration/native_engine/NE-4_EVIDENCE.md",
+        "sprint": "NE-4",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-025",
+        "section": "NE-4",
+        "requirement": "AI trust benchmark evidence JSON",
+        "evidence": "docs/architecture/03-integration/native_engine/evidence/ne-4-ai-trust-benchmark.json",
+        "sprint": "NE-4",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-026",
+        "section": "NE-5",
+        "requirement": "CC-PRV-001\u2026010 privacy rules",
+        "evidence": "src/venruk/scanners/sast/rules/privacy.py",
+        "sprint": "NE-5",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-027",
+        "section": "NE-5",
+        "requirement": "CC-LOGIC-001\u2026006 logic pattern rules",
+        "evidence": "src/venruk/scanners/sast/rules/logic_flaws.py",
+        "sprint": "NE-5",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-028",
+        "section": "NE-5",
+        "requirement": "Privacy corpus privacy_manifest.json",
+        "evidence": "tests/benchmark/scanner/privacy_manifest.json",
+        "sprint": "NE-5",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-029",
+        "section": "NE-5",
+        "requirement": "Logic hints + compose pack",
+        "evidence": "src/venruk/intelligence/logic_hints.py",
+        "sprint": "NE-5",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-030",
+        "section": "NE-5",
+        "requirement": "NE-5 evidence artifact",
+        "evidence": "docs/architecture/03-integration/native_engine/NE-5_EVIDENCE.md",
+        "sprint": "NE-5",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-031",
+        "section": "NE-5",
+        "requirement": "Privacy/logic benchmark evidence JSON",
+        "evidence": "docs/architecture/03-integration/native_engine/evidence/ne-5-privacy-logic-benchmark.json",
+        "sprint": "NE-5",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-032",
+        "section": "NE-6",
+        "requirement": "CC-INFRA unified namespace (\u226515 rules)",
+        "evidence": "src/venruk/scanners/infra/cc_infra.py",
+        "sprint": "NE-6",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-033",
+        "section": "NE-6",
+        "requirement": "Docker/K8s/Terraform scanners on CC-INFRA",
+        "evidence": "src/venruk/scanners/docker/scanner.py",
+        "sprint": "NE-6",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-034",
+        "section": "NE-6",
+        "requirement": "Infra corpus infra_manifest.json",
+        "evidence": "tests/benchmark/scanner/infra_manifest.json",
+        "sprint": "NE-6",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-035",
+        "section": "NE-6",
+        "requirement": "config_audit CC-INFRA web header alignment",
+        "evidence": "src/venruk/scanners/config_audit/__init__.py",
+        "sprint": "NE-6",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-036",
+        "section": "NE-6",
+        "requirement": "Trivy compose infra documentation",
+        "evidence": "docs/enterprise/TRIVY_COMPOSE_INFRA.md",
+        "sprint": "NE-6",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-037",
+        "section": "NE-6",
+        "requirement": "NE-6 evidence artifact",
+        "evidence": "docs/architecture/03-integration/native_engine/NE-6_EVIDENCE.md",
+        "sprint": "NE-6",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-038",
+        "section": "NE-6",
+        "requirement": "Infra benchmark evidence JSON",
+        "evidence": "docs/architecture/03-integration/native_engine/evidence/ne-6-infra-benchmark.json",
+        "sprint": "NE-6",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-039",
+        "section": "NE-7",
+        "requirement": "GATE-NE1 unified manifest gate_ne1_manifest.json",
+        "evidence": "tests/benchmark/scanner/gate_ne1_manifest.json",
+        "sprint": "NE-7",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-040",
+        "section": "NE-7",
+        "requirement": "Manifest v6 (100+ samples)",
+        "evidence": "tests/benchmark/scanner/manifest.json",
+        "sprint": "NE-7",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-041",
+        "section": "NE-7",
+        "requirement": "JS/TS corpus js_manifest.json",
+        "evidence": "tests/benchmark/scanner/js_manifest.json",
+        "sprint": "NE-7",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-042",
+        "section": "NE-7",
+        "requirement": "GATE-NE1 certification document",
+        "evidence": "docs/architecture/03-integration/native_engine/GATE_NE1_CERTIFICATION.md",
+        "sprint": "NE-7",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-043",
+        "section": "NE-7",
+        "requirement": "SCANNER_DEPTH_SCORECARD v2",
+        "evidence": "docs/enterprise/SCANNER_DEPTH_SCORECARD.md",
+        "sprint": "NE-7",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-044",
+        "section": "NE-7",
+        "requirement": "NE-7 evidence artifact",
+        "evidence": "docs/architecture/03-integration/native_engine/NE-7_EVIDENCE.md",
+        "sprint": "NE-7",
+        "present": true
+      },
+      {
+        "omission_id": "NE-BP-045",
+        "section": "NE-7",
+        "requirement": "GATE-NE1 benchmark evidence JSON",
+        "evidence": "docs/architecture/03-integration/native_engine/evidence/ne-7-gate-ne1-benchmark.json",
+        "sprint": "NE-7",
+        "present": false
+      }
+    ],
+    "omissions": [
+      {
+        "omission_id": "NE-BP-045",
+        "section": "NE-7",
+        "requirement": "GATE-NE1 benchmark evidence JSON",
+        "evidence": "docs/architecture/03-integration/native_engine/evidence/ne-7-gate-ne1-benchmark.json",
+        "sprint": "NE-7",
+        "present": false
+      }
+    ]
+  },
+  "gates": {
+    "schema": "native-engine-gates/1.0",
+    "sprint": "NE-7",
+    "passed": 39,
+    "total": 39,
+    "all_pass": true,
+    "gates": [
+      {
+        "gate_id": "NE-G1",
+        "name": "ADR-024 native engine extension",
+        "passed": true,
+        "evidence": "ADR-024",
+        "detail": "NE-1 ADR"
+      },
+      {
+        "gate_id": "NE-G2",
+        "name": "Blueprint frozen v1.0.0",
+        "passed": true,
+        "evidence": "blueprint",
+        "detail": "NE-1 freeze"
+      },
+      {
+        "gate_id": "NE-G3",
+        "name": "Corpus v5 \u226540, recall \u226590%",
+        "passed": true,
+        "evidence": "samples=116 recall=100.0%",
+        "detail": "\u226590%"
+      },
+      {
+        "gate_id": "NE-G4",
+        "name": "CC-HDR rules",
+        "passed": true,
+        "evidence": "CC-HDR",
+        "detail": "NE-1"
+      },
+      {
+        "gate_id": "NE-G5",
+        "name": "CC-PRV starter",
+        "passed": true,
+        "evidence": "CC-PRV",
+        "detail": "NE-1"
+      },
+      {
+        "gate_id": "NE-G6",
+        "name": "Benchmark harness v2",
+        "passed": true,
+        "evidence": "harness v2",
+        "detail": "NE-1"
+      },
+      {
+        "gate_id": "NE-G7",
+        "name": "Rule taxonomy extended",
+        "passed": true,
+        "evidence": "validator",
+        "detail": "NE-1"
+      },
+      {
+        "gate_id": "NE-G8",
+        "name": "CC-AUTH Python rules (\u226510)",
+        "passed": true,
+        "evidence": "auth_access.py rules=10",
+        "detail": "CC-AUTH-001\u2026010"
+      },
+      {
+        "gate_id": "NE-G9",
+        "name": "Auth corpus \u226512 samples, recall \u226585%",
+        "passed": true,
+        "evidence": "auth samples=13 recall=100.0%",
+        "detail": "\u226585%"
+      },
+      {
+        "gate_id": "NE-G10",
+        "name": "CC-AUTH-JS rules",
+        "passed": true,
+        "evidence": "auth_access_js.py",
+        "detail": "CC-AUTH-JS-001\u2026004"
+      },
+      {
+        "gate_id": "NE-G11",
+        "name": "Auth PR evidence template",
+        "passed": true,
+        "evidence": "AUTH_PR_EVIDENCE_TEMPLATE.md",
+        "detail": "NE-2 Appendix B"
+      },
+      {
+        "gate_id": "NE-G12",
+        "name": "NE-2 evidence artifact",
+        "passed": true,
+        "evidence": "NE-2_EVIDENCE.md",
+        "detail": "Sprint sign-off"
+      },
+      {
+        "gate_id": "NE-G13",
+        "name": "CC-API Python rules (\u22658)",
+        "passed": true,
+        "evidence": "api_security.py rules=8",
+        "detail": "CC-API-001\u2026008"
+      },
+      {
+        "gate_id": "NE-G14",
+        "name": "API corpus \u22658 samples, recall \u226585%",
+        "passed": true,
+        "evidence": "api samples=8 recall=100.0%",
+        "detail": "\u226585%"
+      },
+      {
+        "gate_id": "NE-G15",
+        "name": "Delta auth surface scanner",
+        "passed": true,
+        "evidence": "scanners/delta/api_surface.py",
+        "detail": "CC-DELTA-001\u2026004"
+      },
+      {
+        "gate_id": "NE-G16",
+        "name": "review-pr --delta-auth flag",
+        "passed": true,
+        "evidence": "cli/commands/ci.py",
+        "detail": "PR delta gate"
+      },
+      {
+        "gate_id": "NE-G17",
+        "name": "NE-3 evidence artifact",
+        "passed": true,
+        "evidence": "NE-3_EVIDENCE.md",
+        "detail": "Sprint sign-off"
+      },
+      {
+        "gate_id": "NE-G18",
+        "name": "CC-AI Python rules (\u226510)",
+        "passed": true,
+        "evidence": "ai_trust.py rules=10",
+        "detail": "CC-AI-001\u2026010"
+      },
+      {
+        "gate_id": "NE-G19",
+        "name": "AI corpus \u226515 samples, recall \u226585%",
+        "passed": true,
+        "evidence": "ai samples=16 recall=100.0%",
+        "detail": "\u226585%"
+      },
+      {
+        "gate_id": "NE-G20",
+        "name": "Scan bridge to prompt_guard",
+        "passed": true,
+        "evidence": "copilot/security/scan_bridge.py",
+        "detail": "CC-AI runtime bridge"
+      },
+      {
+        "gate_id": "NE-G21",
+        "name": "AI trust scanning marketing doc",
+        "passed": true,
+        "evidence": "AI_TRUST_SCANNING.md",
+        "detail": "NE-4 positioning"
+      },
+      {
+        "gate_id": "NE-G22",
+        "name": "NE-4 evidence artifact",
+        "passed": true,
+        "evidence": "NE-4_EVIDENCE.md",
+        "detail": "Sprint sign-off"
+      },
+      {
+        "gate_id": "NE-G23",
+        "name": "CC-PRV rules (\u226510)",
+        "passed": true,
+        "evidence": "privacy.py rules=10",
+        "detail": "CC-PRV-001\u2026010"
+      },
+      {
+        "gate_id": "NE-G24",
+        "name": "CC-LOGIC rules (\u22656)",
+        "passed": true,
+        "evidence": "logic_flaws.py rules=6",
+        "detail": "CC-LOGIC-001\u2026006"
+      },
+      {
+        "gate_id": "NE-G25",
+        "name": "Privacy corpus \u226510 samples, recall \u226585%",
+        "passed": true,
+        "evidence": "privacy samples=10 recall=100.0%",
+        "detail": "\u226585%"
+      },
+      {
+        "gate_id": "NE-G26",
+        "name": "Logic corpus + hints + compose pack",
+        "passed": true,
+        "evidence": "logic recall=100.0% pilot_patterns=6",
+        "detail": "\u22653 pilot patterns"
+      },
+      {
+        "gate_id": "NE-G27",
+        "name": "NE-5 evidence artifact",
+        "passed": true,
+        "evidence": "NE-5_EVIDENCE.md",
+        "detail": "Sprint sign-off"
+      },
+      {
+        "gate_id": "NE-G28",
+        "name": "CC-INFRA rules (\u226515)",
+        "passed": true,
+        "evidence": "cc_infra.py rules=18",
+        "detail": "CC-INFRA-001\u2026018"
+      },
+      {
+        "gate_id": "NE-G29",
+        "name": "Unified infra scanners (Docker/K8s/TF)",
+        "passed": true,
+        "evidence": "docker + kubernetes + terraform scanners",
+        "detail": "CC-INFRA namespace"
+      },
+      {
+        "gate_id": "NE-G30",
+        "name": "Infra corpus \u226515 samples, recall \u226585%",
+        "passed": true,
+        "evidence": "infra samples=15 recall=100.0%",
+        "detail": "\u226585%"
+      },
+      {
+        "gate_id": "NE-G31",
+        "name": "config_audit CC-INFRA alignment + Trivy compose doc",
+        "passed": true,
+        "evidence": "config_audit aligned fp=0.0%",
+        "detail": "TRIVY_COMPOSE_INFRA.md"
+      },
+      {
+        "gate_id": "NE-G32",
+        "name": "NE-6 evidence artifact",
+        "passed": true,
+        "evidence": "NE-6_EVIDENCE.md",
+        "detail": "Sprint sign-off"
+      },
+      {
+        "gate_id": "NE-G33",
+        "name": "Manifest v6 \u2265100 vulnerable samples",
+        "passed": true,
+        "evidence": "manifest v6 samples=116",
+        "detail": "\u2265100"
+      },
+      {
+        "gate_id": "NE-G34",
+        "name": "GATE-NE1 unified recall \u226590%",
+        "passed": true,
+        "evidence": "gate_ne1 recall=100.0% samples=116",
+        "detail": "\u226590%"
+      },
+      {
+        "gate_id": "NE-G35",
+        "name": "FP panel + design partner panel \u226415%",
+        "passed": true,
+        "evidence": "fp=0.0% partner_fp=0.0%",
+        "detail": "\u226415%"
+      },
+      {
+        "gate_id": "NE-G36",
+        "name": "Reachability hook attach \u226580% (auth/AI/JS)",
+        "passed": true,
+        "evidence": "attach=100.0%",
+        "detail": "\u226580%"
+      },
+      {
+        "gate_id": "NE-G37",
+        "name": "JS/TS corpus \u226560% native or compose badge",
+        "passed": true,
+        "evidence": "js recall=100.0% compose=False",
+        "detail": "\u226560%"
+      },
+      {
+        "gate_id": "NE-G38",
+        "name": "SCANNER_DEPTH_SCORECARD v2 published",
+        "passed": true,
+        "evidence": "SCANNER_DEPTH_SCORECARD.md",
+        "detail": "NE-7 per-language recall"
+      },
+      {
+        "gate_id": "NE-G39",
+        "name": "GATE-NE1 certification + NE-7 evidence",
+        "passed": true,
+        "evidence": "GATE_NE1_CERTIFICATION.md",
+        "detail": "Sprint sign-off"
+      }
+    ]
+  }
+}

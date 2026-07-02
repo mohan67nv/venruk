@@ -466,6 +466,7 @@ def _check_broken_access_control(
                         "CWE-862",
                         "A01:2021",
                         "Add role-based access control before executing privileged operations.",
+                        reachability_hook=True,
                     )
                 )
     return findings

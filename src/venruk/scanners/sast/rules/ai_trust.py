@@ -79,7 +79,7 @@ def _finding(
         cwe_id=cwe,
         owasp_id=owasp,
         fix_suggestion=fix,
-        metadata={"ai_trust_surface": True, "reachability_hook": sev == Severity.CRITICAL},
+        metadata={"ai_trust_surface": True, "reachability_hook": True},
     )
 
 
