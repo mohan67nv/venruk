@@ -311,7 +311,7 @@ flowchart TB
 
 ---
 
-### Sprint P6-12 (Weeks 23–24) — FedRAMP path + enterprise ops
+### Sprint P6-12 (Weeks 23–24) — FedRAMP path + enterprise ops ✅
 
 | Work | Epic | Deliverables |
 |---|---|---|
@@ -323,6 +323,7 @@ flowchart TB
 | Fleet learning privacy audit | P6-E9 | Anonymisation review per FINAL_VENRUK_2031 |
 
 **Dependencies:** GTM track (sales); not blocking code RC  
+**Evidence:** [phase6/P6-12_EVIDENCE.md](phase6/P6-12_EVIDENCE.md)  
 **Exit (P6-E9):** Memory recall working on production Postgres; privacy officer review scheduled
 
 ---

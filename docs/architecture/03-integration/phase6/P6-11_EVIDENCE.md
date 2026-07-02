@@ -30,6 +30,6 @@ pytest tests/unit/compliance/test_pentest_cycle2_p6_11.py \
 
 Threat SLO and watch patch SLO green — verified in soak tests.
 
-## Next: P6-12
+## Next: P6-13
 
-FedRAMP path document, 24/7 support runbook, pgvector memory production.
+Integration hardening — connector soak, marketplace revocation, full-stack characterization.

@@ -44,7 +44,8 @@
 | P6-9 | ✅ Outcome benchmark dataset | Opt-in aggregation, peer widget, ISO 27001 gap |
 | P6-10 | ✅ GTM trust engineering | SLA monitor, IR runbook, JWKS, patch SSE, compose metrics |
 | P6-11 | ✅ Security cycle 2 | Pen test #2, bug bounty, threat/watch SLO soak |
-| P6-12 … P6-18 | 🔜 Next | FedRAMP path, enterprise ops, procurement |
+| P6-12 | ✅ FedRAMP path + enterprise ops | pgvector memory, fleet privacy, on-prem parity |
+| P6-13 … P6-18 | 🔜 Next | Integration hardening, procurement |
 
 **2031 Adaptive Experience:** Architecture RC complete (Y31–Y38). Production GA via P6-E9 (sprints P6-10–P6-14).
 

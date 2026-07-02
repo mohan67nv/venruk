@@ -1,0 +1,8 @@
+{
+  "sprint": "P6-12",
+  "document": "docs/compliance/FEDRAMP_PATH.md",
+  "fedramp_authorized": false,
+  "stance": "private_cloud_first",
+  "sponsor_agency": null,
+  "status": "path_document_complete"
+}
