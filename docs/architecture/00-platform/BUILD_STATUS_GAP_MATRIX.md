@@ -2,7 +2,7 @@
 
 **Reference:** [PLATFORM_ROADMAP.md](PLATFORM_ROADMAP.md)  
 **Team assumption:** 20–25 engineers, 30–36 month calendar to 95–98/100  
-**Last updated:** 2026-06-27 (Sprint P5-5 — developer workflow integration platform)  
+**Last updated:** 2026-07-01 (Sprint P6-17 — reject-first Phase 6 audit)  
 **Gen1–Gen3 wiring:** ✅ Complete — [GEN1_3_WIRING_REVIEW.md](../03-integration/GEN1_3_WIRING_REVIEW.md)  
 **Platform integration RC:** [platform_integration/PLATFORM_INTEGRATION_RC_CERTIFICATION.md](../03-integration/platform_integration/PLATFORM_INTEGRATION_RC_CERTIFICATION.md)  
 **Architecture diagrams:** [docs/images/README.md](../../images/README.md) — versioned per sprint  
@@ -44,14 +44,30 @@
 | 3 | 88 | **~92%** / **✅ FROZEN** | GitHub Check App UI (Phase 5) |
 | 4 | 90–92 | **~68%** | Production billing, live IdP JWKS |
 | 5 | 93–95 | **~92%** | Wave D complete — Platform Qualification next |
-| 6 | 95–98 | **~3%** | SOC2 observation, scale proof, GTM — see [Must_pause doc](Must_pauseF500_SOC2_PenTest_Full_roadMap.md) |
+| 6 | 95–98 | **~96%** (code items) | SOC2 Type II observation, F500 logos (must-pause) |
 
-**Weighted overall implementation: ~78–82%**  
-**Estimated product score if shipped today: ~90–92/100** (Team+ profile; Phase 5 complete)
+**Weighted overall implementation: ~82–86%**  
+**Estimated product score if shipped today: ~93–95/100** (Enterprise profile; Phase 6 RC architecture PASS)
 
 ---
 
-**Last updated:** 2026-06-27 (Wave D — Phase 5 permanently frozen)
+**Last updated:** 2026-07-01 (Sprint P6-17 — Phase 6 RC architecture PASS)
+
+---
+
+## Sprint P6-17 — Reject-first Phase 6 audit
+
+| Field | Value |
+|---|---|
+| **Status** | ✅ **Complete** |
+| **Version** | phase6-p6-17-v1.0.0 |
+| **Date** | 2026-07-01 |
+| **RC** | 100/100 |
+| **RC1 (blueprint omissions)** | 0 |
+| **Gap matrix (code items)** | 100% (15/15) |
+| **Certification** | **PASS** |
+
+**Reference:** [phase6/PHASE6_RC_ARCHITECTURE_CERTIFICATION.md](../03-integration/phase6/PHASE6_RC_ARCHITECTURE_CERTIFICATION.md) · [phase6/P6-17_EVIDENCE.md](../03-integration/phase6/P6-17_EVIDENCE.md)
 
 ---
 
@@ -309,13 +325,18 @@
 
 ## Phase 6 — Parity + procurement
 
-| Item | Can code? | Notes |
-|---|---|---|
-| SOC 2 Type II | ❌ Process | [Must_pause doc](Must_pauseF500_SOC2_PenTest_Full_roadMap.md) |
-| F500 references | ❌ GTM | Start pilots Phase 4 |
-| Pen test / bug bounty | ❌ Process | Phase 5 |
-| 2000 repos / sub-5min scan | ⚠️ Engineering | Phase 5+ |
-| Marketplace connectors | ⚠️ Partial | Registry stub |
+| Item | Can code? | Status | Notes |
+|---|---|---|---|
+| Incremental scan + monorepo gate (P6-2) | ✅ | ✅ Done | ADR-017, hot findings index |
+| Worker queue + sharding (P6-4–5) | ✅ | ✅ Done | 2000-repo proof attached |
+| Data residency EU/US (P6-6) | ✅ | ✅ Done | GDPR 10k purge benchmark |
+| Marketplace + connectors (P6-7–8, P6-16) | ✅ | ✅ Done | Signed manifests, Slack/PagerDuty GA |
+| GTM trust + pen test cycle 2 (P6-10–11) | ✅ | ✅ Done | SLA, JWKS, threat/watch SLO |
+| 2031 production GA (P6-E9) | ✅ | ✅ Done | P6-17 production criteria 8/8 |
+| RC architecture certification (P6-17) | ✅ | ✅ PASS | 0 blueprint omissions |
+| SOC 2 Type II | ❌ Process | ⚠️ Observation | [Must_pause doc](Must_pauseF500_SOC2_PenTest_Full_roadMap.md) |
+| F500 references | ❌ GTM | ⚠️ Pilots | Sales-owned logos |
+| Procurement complete (P6-18) | ✅ | 🔜 Next | 95–98/100 sign-off |
 
 ---
 
@@ -344,9 +365,9 @@
 | 4 | Phase 3 Gen4 + trust | **92% / ✅ FROZEN** | GitHub Check App (Phase 5) |
 | 5 | Phase 4 Gen5 + SaaS | **68%** | Production billing, JWKS validation |
 | 6 | Phase 5 specialist parity | **35%** | Runtime bridge impl, GitHub App |
-| 7 | Phase 6 procurement | **3%** | Auditor engagement (parallel) |
-| — | **Overall roadmap** | **~60%** | Phase 5 IDE + GitHub App |
-| — | **Product score (est.)** | **~85/100** | Target 95–98 by Phase 6 |
+| 7 | Phase 6 procurement | **96%** (code) | P6-18 procurement sign-off |
+| — | **Overall roadmap** | **~84%** | P6-18 final governance gate |
+| — | **Product score (est.)** | **~93–95/100** | Target 95–98 at P6-18 |
 
 ---
 

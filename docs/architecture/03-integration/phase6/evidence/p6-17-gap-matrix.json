@@ -1,0 +1,161 @@
+{
+  "schema": "phase6-gap-matrix/1.0",
+  "generated_at": "2026-07-02T02:50:48.652277+00:00",
+  "sprint": "P6-17",
+  "target_pct": 95.0,
+  "code_items_total": 15,
+  "code_items_complete": 15,
+  "completion_pct": 100.0,
+  "meets_target": true,
+  "items": [
+    {
+      "item_id": "P6-C01",
+      "sprint": "P6-2",
+      "label": "Incremental scan cache + monorepo gate",
+      "evidence_paths": [
+        "src/venruk/store/_hot_findings.py",
+        "src/venruk/app/scan_service.py",
+        "docs/architecture/03-integration/phase6/evidence/p6-2-monorepo-benchmark.json"
+      ],
+      "complete": true
+    },
+    {
+      "item_id": "P6-C02",
+      "sprint": "P6-3",
+      "label": "Parallel fleet analyze + staleness monitor",
+      "evidence_paths": [
+        "docs/architecture/03-integration/phase6/evidence/p6-3-fleet-load-report.json"
+      ],
+      "complete": true
+    },
+    {
+      "item_id": "P6-C03",
+      "sprint": "P6-4",
+      "label": "Worker queue + tenant job isolation",
+      "evidence_paths": [
+        "src/venruk/app/job_orchestrator.py",
+        "docs/architecture/03-integration/phase6/evidence/p6-4-worker-queue-report.json"
+      ],
+      "complete": true
+    },
+    {
+      "item_id": "P6-C04",
+      "sprint": "P6-5",
+      "label": "Store sharding + 2000-repo scale proof",
+      "evidence_paths": [
+        "docs/architecture/03-integration/phase6/P6-5_SCALE_PROOF.md",
+        "docs/architecture/03-integration/phase6/evidence/p6-5-fleet-2000-proof.json"
+      ],
+      "complete": true
+    },
+    {
+      "item_id": "P6-C05",
+      "sprint": "P6-6",
+      "label": "EU/US residency + GDPR erasure benchmark",
+      "evidence_paths": [
+        "docs/architecture/03-integration/phase6/evidence/p6-6-gdpr-erasure-benchmark.json"
+      ],
+      "complete": true
+    },
+    {
+      "item_id": "P6-C06",
+      "sprint": "P6-7",
+      "label": "Marketplace signing + connector certification",
+      "evidence_paths": [
+        "docs/architecture/03-integration/phase6/evidence/p6-7-marketplace-certification.json"
+      ],
+      "complete": true
+    },
+    {
+      "item_id": "P6-C07",
+      "sprint": "P6-8",
+      "label": "Marketplace GA + custom rule SDK",
+      "evidence_paths": [
+        "docs/architecture/03-integration/phase6/evidence/p6-8-rule-pack-publish.json"
+      ],
+      "complete": true
+    },
+    {
+      "item_id": "P6-C08",
+      "sprint": "P6-9",
+      "label": "Outcome benchmark dataset",
+      "evidence_paths": [
+        "docs/architecture/03-integration/phase6/evidence/p6-9-outcome-benchmark.json"
+      ],
+      "complete": true
+    },
+    {
+      "item_id": "P6-C09",
+      "sprint": "P6-10",
+      "label": "GTM trust engineering (SLA, JWKS, compose metrics)",
+      "evidence_paths": [
+        "docs/architecture/03-integration/phase6/evidence/p6-10-sla-status.json",
+        "docs/architecture/03-integration/phase6/evidence/p6-10-jwks-hardening.json"
+      ],
+      "complete": true
+    },
+    {
+      "item_id": "P6-C10",
+      "sprint": "P6-11",
+      "label": "Security cycle 2 + threat/watch SLO soak",
+      "evidence_paths": [
+        "docs/architecture/03-integration/phase6/evidence/p6-11-threat-intel-soak.json",
+        "docs/architecture/03-integration/phase6/evidence/p6-11-watch-soak.json"
+      ],
+      "complete": true
+    },
+    {
+      "item_id": "P6-C11",
+      "sprint": "P6-12",
+      "label": "FedRAMP path + pgvector memory + fleet privacy",
+      "evidence_paths": [
+        "src/venruk/intelligence/pgvector_memory.py",
+        "docs/architecture/03-integration/phase6/evidence/p6-12-pgvector-memory.json"
+      ],
+      "complete": true
+    },
+    {
+      "item_id": "P6-C12",
+      "sprint": "P6-13",
+      "label": "Marketplace revocation + connector soak + procurement demo",
+      "evidence_paths": [
+        "src/venruk/ecosystem/revocation.py",
+        "docs/architecture/03-integration/phase6/evidence/p6-13-marketplace-revocation.json"
+      ],
+      "complete": true
+    },
+    {
+      "item_id": "P6-C13",
+      "sprint": "P6-14",
+      "label": "Governance packs + RFP scorecard",
+      "evidence_paths": [
+        "src/venruk/platform/rfp_scorecard.py",
+        "docs/architecture/03-integration/phase6/evidence/p6-14-rfp-scorecard.json"
+      ],
+      "complete": true
+    },
+    {
+      "item_id": "P6-C14",
+      "sprint": "P6-15",
+      "label": "SOC2 gap remediation + worker HPA + ModelRouter caps",
+      "evidence_paths": [
+        "src/venruk/platform/soc2_gap_remediation.py",
+        "deploy/k8s/worker-hpa.yaml",
+        "src/venruk/ai/budget.py"
+      ],
+      "complete": true
+    },
+    {
+      "item_id": "P6-C15",
+      "sprint": "P6-16",
+      "label": "Marketplace v1.1 + outcome metrics + Helm cells + VDS audit",
+      "evidence_paths": [
+        "src/venruk/ecosystem/marketplace_v11.py",
+        "deploy/helm/venruk/Chart.yaml",
+        "src/venruk/platform/vds_rollout_audit.py"
+      ],
+      "complete": true
+    }
+  ],
+  "status": "passed"
+}
