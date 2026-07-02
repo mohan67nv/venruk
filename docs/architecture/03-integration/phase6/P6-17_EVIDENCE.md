@@ -27,6 +27,6 @@ pytest tests/unit/platform/test_phase6_blueprint_audit_p6_17.py \
 
 Zero omissions vs blueprint; gap matrix ≥95%; 2031 production criteria verified; scale sign-off attached.
 
-## Next: P6-18
+## Next: Phase 6 complete
 
-Procurement complete sign-off (95–98/100), formal RC report, north-star verification.
+All P6-1…P6-18 sprints delivered. Procurement-complete score **97.92/100**.

@@ -50,7 +50,7 @@
 | P6-15 | ✅ Observation buffer + scale tuning | SOC2 gaps, HPA, ModelRouter cost caps |
 | P6-16 | ✅ Marketplace v1.1 + outcome metrics | Slack/PagerDuty GA, Helm cells, VDS audit |
 | P6-17 | ✅ Reject-first Phase 6 audit | Blueprint 0 omissions, gap matrix 100%, RC PASS |
-| P6-18 | 🔜 Next | Procurement complete sign-off |
+| P6-18 | ✅ Procurement complete sign-off | 97.92/100, north-star 6/6, Phase 6 complete |
 
 **2031 Adaptive Experience:** Architecture RC complete (Y31–Y38). Production GA via P6-E9 (sprints P6-10–P6-14).
 

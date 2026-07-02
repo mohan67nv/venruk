@@ -144,6 +144,10 @@ tests/unit/platform/test_phase6_blueprint_audit_p6_17.py
 tests/unit/platform/test_phase6_2031_production_verifier_p6_17.py
 tests/unit/platform/test_phase6_gap_matrix_p6_17.py
 tests/unit/platform/test_phase6_rc_certification_p6_17.py
+tests/unit/platform/test_procurement_signoff_p6_18.py
+tests/unit/platform/test_north_star_verification_p6_18.py
+tests/unit/platform/test_final_governance_gate_p6_18.py
+tests/unit/platform/test_phase6_rc_report_p6_18.py
 tests/unit/workflow/test_publish_rate_limit.py
 tests/unit/platform/test_snapshot_integrity_green.py
 tests/unit/platform/test_face_cache_telemetry_green.py

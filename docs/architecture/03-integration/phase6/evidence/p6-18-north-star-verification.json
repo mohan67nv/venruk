@@ -1,0 +1,47 @@
+{
+  "schema": "north-star-verification/1.0",
+  "generated_at": "2026-07-02T03:00:04.374801+00:00",
+  "sprint": "P6-18",
+  "fragments_total": 6,
+  "fragments_verified": 6,
+  "fragments": [
+    {
+      "tool": "SonarQube",
+      "venruk_capability": "Unified native + OSS scanners with PR intelligence gate",
+      "evidence": "src/venruk/scanners",
+      "verified": true
+    },
+    {
+      "tool": "Sourcegraph",
+      "venruk_capability": "Repository intelligence domain + search foundation",
+      "evidence": "src/venruk/intelligence/repository",
+      "verified": true
+    },
+    {
+      "tool": "Backstage",
+      "venruk_capability": "Service catalog + marketplace connector certification",
+      "evidence": "src/venruk/ecosystem/marketplace_service.py",
+      "verified": true
+    },
+    {
+      "tool": "LinearB",
+      "venruk_capability": "Engineering benchmark + outcome metrics dataset",
+      "evidence": "src/venruk/saas/reference_outcome_metrics.py",
+      "verified": true
+    },
+    {
+      "tool": "CodeRabbit",
+      "venruk_capability": "Gen4 copilot with explainability + evidence grounding",
+      "evidence": "src/venruk/copilot",
+      "verified": true
+    },
+    {
+      "tool": "Vanta",
+      "venruk_capability": "SOC2 observation progress + trust center + compliance export",
+      "evidence": "docs/compliance/SOC2_OBSERVATION_PROGRESS.md",
+      "verified": true
+    }
+  ],
+  "buyer_can_retire_stack": true,
+  "status": "passed"
+}

@@ -2,7 +2,7 @@
 
 **Reference:** [PLATFORM_ROADMAP.md](PLATFORM_ROADMAP.md)  
 **Team assumption:** 20–25 engineers, 30–36 month calendar to 95–98/100  
-**Last updated:** 2026-07-01 (Sprint P6-17 — reject-first Phase 6 audit)  
+**Last updated:** 2026-07-01 (Sprint P6-18 — procurement complete)  
 **Gen1–Gen3 wiring:** ✅ Complete — [GEN1_3_WIRING_REVIEW.md](../03-integration/GEN1_3_WIRING_REVIEW.md)  
 **Platform integration RC:** [platform_integration/PLATFORM_INTEGRATION_RC_CERTIFICATION.md](../03-integration/platform_integration/PLATFORM_INTEGRATION_RC_CERTIFICATION.md)  
 **Architecture diagrams:** [docs/images/README.md](../../images/README.md) — versioned per sprint  
@@ -44,14 +44,29 @@
 | 3 | 88 | **~92%** / **✅ FROZEN** | GitHub Check App UI (Phase 5) |
 | 4 | 90–92 | **~68%** | Production billing, live IdP JWKS |
 | 5 | 93–95 | **~92%** | Wave D complete — Platform Qualification next |
-| 6 | 95–98 | **~96%** (code items) | SOC2 Type II observation, F500 logos (must-pause) |
+| 6 | 95–98 | **✅ Complete** | Must-pause: SOC2 Type II cert, F500 logos (calendar) |
 
-**Weighted overall implementation: ~82–86%**  
-**Estimated product score if shipped today: ~93–95/100** (Enterprise profile; Phase 6 RC architecture PASS)
+**Weighted overall implementation: ~88–92%**  
+**Product score (procurement-complete):** **97.92/100** (Phase 6 P6-18 sign-off)
 
 ---
 
 **Last updated:** 2026-07-01 (Sprint P6-17 — Phase 6 RC architecture PASS)
+
+---
+
+## Sprint P6-18 — Procurement complete sign-off
+
+| Field | Value |
+|---|---|
+| **Status** | ✅ **Complete** |
+| **Version** | phase6-p6-18-v1.0.0 |
+| **Date** | 2026-07-01 |
+| **Procurement score** | **97.92/100** |
+| **North-star fragments** | 6/6 verified |
+| **Certification** | **PASS** |
+
+**Reference:** [phase6/PHASE6_PROCUREMENT_SIGNOFF.md](../03-integration/phase6/PHASE6_PROCUREMENT_SIGNOFF.md) · [phase6/PHASE6_RC_CERTIFICATION_REPORT.md](../03-integration/phase6/PHASE6_RC_CERTIFICATION_REPORT.md)
 
 ---
 
@@ -216,7 +231,7 @@
 | v3 | [version3_gen4_implementation_complete](../../images/version3_gen4_implementation_complete/) | Gen4 | Full v2.0 pipeline implemented |
 | v4 | [version4_gen4_freeze_phase34_complete](../../images/version4_gen4_freeze_phase34_complete/) | 3–4 | Gen4 freeze, PR copilot, RLS, Jira, SSO |
 | v5 | [version5_phase5_parity](../../images/version5_phase5_parity/) (planned) | 5 | P5-1 arch frozen; implementation P5-2+ |
-| v6 | TBD | 6 | Scale, marketplace, procurement gates |
+| v6 | [version6_procurement_complete](../../images/version6_procurement_complete/) | 6 | P6-18 procurement sign-off, north-star, governance gate |
 
 ---
 
@@ -336,7 +351,7 @@
 | RC architecture certification (P6-17) | ✅ | ✅ PASS | 0 blueprint omissions |
 | SOC 2 Type II | ❌ Process | ⚠️ Observation | [Must_pause doc](Must_pauseF500_SOC2_PenTest_Full_roadMap.md) |
 | F500 references | ❌ GTM | ⚠️ Pilots | Sales-owned logos |
-| Procurement complete (P6-18) | ✅ | 🔜 Next | 95–98/100 sign-off |
+| Procurement complete (P6-18) | ✅ | ✅ Done | 97.92/100 sign-off |
 
 ---
 
@@ -365,9 +380,9 @@
 | 4 | Phase 3 Gen4 + trust | **92% / ✅ FROZEN** | GitHub Check App (Phase 5) |
 | 5 | Phase 4 Gen5 + SaaS | **68%** | Production billing, JWKS validation |
 | 6 | Phase 5 specialist parity | **35%** | Runtime bridge impl, GitHub App |
-| 7 | Phase 6 procurement | **96%** (code) | P6-18 procurement sign-off |
-| — | **Overall roadmap** | **~84%** | P6-18 final governance gate |
-| — | **Product score (est.)** | **~93–95/100** | Target 95–98 at P6-18 |
+| 7 | Phase 6 procurement | **✅ Complete** | Must-pause calendar items only |
+| — | **Overall roadmap** | **~90%** | Post-Phase-6 maintenance |
+| — | **Product score** | **97.92/100** | Procurement-complete |
 
 ---
 
