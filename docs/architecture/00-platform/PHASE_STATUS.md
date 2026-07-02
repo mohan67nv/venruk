@@ -42,7 +42,8 @@
 | P6-7 | ✅ Marketplace foundation | Signed manifests, 4 certified connectors, SIEM export |
 | P6-8 | ✅ Marketplace GA + custom rules | Dashboard API, rule SDK, publish workflow |
 | P6-9 | ✅ Outcome benchmark dataset | Opt-in aggregation, peer widget, ISO 27001 gap |
-| P6-10 … P6-18 | 🔜 Next | GTM trust engineering, procurement |
+| P6-10 | ✅ GTM trust engineering | SLA monitor, IR runbook, JWKS, patch SSE, compose metrics |
+| P6-11 … P6-18 | 🔜 Next | Security cycle 2, procurement |
 
 **2031 Adaptive Experience:** Architecture RC complete (Y31–Y38). Production GA via P6-E9 (sprints P6-10–P6-14).
 

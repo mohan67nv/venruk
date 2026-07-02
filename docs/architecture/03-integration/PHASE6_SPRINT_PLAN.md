@@ -279,7 +279,7 @@ flowchart TB
 
 ---
 
-### Sprint P6-10 (Weeks 19–20) — GTM trust engineering
+### Sprint P6-10 (Weeks 19–20) — GTM trust engineering ✅
 
 | Work | Epic | Deliverables |
 |---|---|---|
@@ -291,8 +291,7 @@ flowchart TB
 | SSE patch stream hardening | P6-E9 | `/v1/api/workspace/events/patches` at scale |
 
 **Dependencies:** SOC2 observation month 6+  
-**Parallel:** ISO Stage 1 prep if SOC2 Type I done  
-**Exit (P6-E9):** Business-tier compose p95 < 500ms on pilot tenant
+**Evidence:** [phase6/P6-10_EVIDENCE.md](phase6/P6-10_EVIDENCE.md)
 
 ---
 

@@ -1,0 +1,53 @@
+name: Production Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_ref:
+        description: Git ref to release (branch, tag, or SHA)
+        required: true
+        default: dev
+
+jobs:
+  approve-and-release:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release_ref }}
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: uv pip install -e ".[dev]"
+
+      - name: FND1 SLO definition validation
+        run: |
+          uv run python -c "
+          from venruk.platform.slo import validate_slos
+          errors = validate_slos()
+          assert not errors, errors
+          print('SLO definitions OK')
+          "
+
+      - name: Full regression gate
+        run: |
+          while IFS= read -r path; do
+            [ -z "$path" ] && continue
+            case "$path" in \#*) continue ;; esac
+            echo "Running gate: $path"
+            uv run pytest "$path" -q --tb=no
+          done < scripts/ci/test-gate-paths.txt
+
+      - name: Record release evidence
+        run: |
+          echo '{"workflow":"production-release.yml","ref":"${{ inputs.release_ref }}","status":"approved"}' > release-evidence.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: production-release-evidence
+          path: release-evidence.json

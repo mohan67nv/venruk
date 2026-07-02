@@ -275,7 +275,19 @@ class FaceService:
                 intelligence=intel,
                 density=density,
             )
+            import time
+
+            from venruk.platform.observability import record_compose_duration
+            from venruk.platform.tier_gate import TierFeatureGate as _TierFeatureGate
+
+            strategy = "adaptive" if _TierFeatureGate().is_adaptive_composition(config) else "static"
+            t0 = time.monotonic()
             view = composition.compose_view(ctx)
+            record_compose_duration(
+                (time.monotonic() - t0) * 1000,
+                strategy=strategy,
+                intent_kind=target.value,
+            )
         payload = view.to_dict()
         self._cache.put(sid, target, payload, density=density.value, tenant_id=tenant_id)
         return payload, False

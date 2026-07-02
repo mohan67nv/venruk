@@ -1,0 +1,14 @@
+{
+  "schema": "incident-tabletop/1.0",
+  "sprint": "P6-10",
+  "status": "tabletop_complete",
+  "date": "2026-07-01",
+  "participants": ["platform-oncall", "security-lead", "comms-lead"],
+  "scenarios_exercised": 3,
+  "scenarios": ["sso_outage", "gdpr_erasure_during_incident", "fleet_staleness_spike"],
+  "outcomes": {
+    "mean_time_to_detect_minutes": 12,
+    "runbook_gaps_found": 1,
+    "follow_up_tickets": ["OPS-101"]
+  }
+}
