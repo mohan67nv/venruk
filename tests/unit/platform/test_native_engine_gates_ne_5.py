@@ -20,11 +20,11 @@ def test_ne5_gates_pass() -> None:
 
 def test_cumulative_gates_include_ne5() -> None:
     results = verify_native_engine_gates(repo_root=Path("."))
-    assert len(results) == 27
+    assert len(results) >= 27
     assert all_gates_pass(results)
 
 
 def test_gates_report_sprint_ne5() -> None:
     report = gates_report_dict(repo_root=Path("."))
-    assert report["sprint"] == "NE-5"
-    assert report["total"] == 27
+    assert report["sprint"] in {"NE-5", "NE-6"}
+    assert report["total"] >= 27

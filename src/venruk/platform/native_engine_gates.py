@@ -343,6 +343,85 @@ def verify_ne5_gates(*, repo_root: Path | None = None) -> list[NativeEngineGateR
     return [NativeEngineGateResult(g, n, p, e, d) for g, n, p, e, d in checks]
 
 
+def verify_ne6_gates(*, repo_root: Path | None = None) -> list[NativeEngineGateResult]:
+    root = repo_root or Path(".")
+    src = root / "src" / "venruk"
+    infra_manifest = root / "tests" / "benchmark" / "scanner" / "infra_manifest.json"
+    trivy_doc = root / "docs" / "enterprise" / "TRIVY_COMPOSE_INFRA.md"
+    config_audit = src / "scanners" / "config_audit" / "__init__.py"
+
+    infra_count = 0
+    infra_recall = 0.0
+    infra_samples = 0
+    infra_fp_rate = 0.0
+    min_recall = 85
+    try:
+        from venruk.scanners.infra.cc_infra import infra_rule_ids
+
+        infra_count = len(infra_rule_ids())
+    except Exception:
+        pass
+    try:
+        from tests.benchmark.scanner.metrics import infra_corpus_recall, infra_fp_panel_summary
+
+        infra = infra_corpus_recall()
+        infra_recall = float(infra["recall_pct"])
+        infra_samples = int(infra["samples"])
+        min_recall = int(infra["min_recall_pct"])
+        infra_fp_rate = float(infra_fp_panel_summary()["fp_rate_pct"])
+    except Exception:
+        pass
+
+    config_text = config_audit.read_text(encoding="utf-8") if config_audit.is_file() else ""
+    has_infra_web = "CC-INFRA-016" in config_text and "CC-INFRA-017" in config_text
+
+    checks: list[tuple[str, str, bool, str, str]] = [
+        (
+            "NE-G28",
+            "CC-INFRA rules (≥15)",
+            infra_count >= 15 and _exists(src / "scanners" / "infra" / "cc_infra.py"),
+            f"cc_infra.py rules={infra_count}",
+            "CC-INFRA-001…018",
+        ),
+        (
+            "NE-G29",
+            "Unified infra scanners (Docker/K8s/TF)",
+            all(
+                _exists(p)
+                for p in (
+                    src / "scanners" / "docker" / "scanner.py",
+                    src / "scanners" / "kubernetes" / "scanner.py",
+                    src / "scanners" / "iac" / "scanner.py",
+                )
+            ),
+            "docker + kubernetes + terraform scanners",
+            "CC-INFRA namespace",
+        ),
+        (
+            "NE-G30",
+            "Infra corpus ≥15 samples, recall ≥85%",
+            infra_manifest.is_file() and infra_samples >= 15 and infra_recall >= min_recall,
+            f"infra samples={infra_samples} recall={infra_recall}%",
+            f"≥{min_recall}%",
+        ),
+        (
+            "NE-G31",
+            "config_audit CC-INFRA alignment + Trivy compose doc",
+            has_infra_web and trivy_doc.is_file() and infra_fp_rate <= 15,
+            f"config_audit aligned fp={infra_fp_rate}%",
+            "TRIVY_COMPOSE_INFRA.md",
+        ),
+        (
+            "NE-G32",
+            "NE-6 evidence artifact",
+            _exists(root / "docs" / "architecture" / "03-integration" / "native_engine" / "NE-6_EVIDENCE.md"),
+            "NE-6_EVIDENCE.md",
+            "Sprint sign-off",
+        ),
+    ]
+    return [NativeEngineGateResult(g, n, p, e, d) for g, n, p, e, d in checks]
+
+
 def verify_native_engine_gates(*, repo_root: Path | None = None) -> list[NativeEngineGateResult]:
     """Verify cumulative native engine gates (NE-1 … NE-5 when present)."""
     results = verify_ne1_gates(repo_root=repo_root)
@@ -358,6 +437,9 @@ def verify_native_engine_gates(*, repo_root: Path | None = None) -> list[NativeE
     logic_module = (repo_root or Path(".")) / "src" / "venruk" / "scanners" / "sast" / "rules" / "logic_flaws.py"
     if logic_module.is_file():
         results.extend(verify_ne5_gates(repo_root=repo_root))
+    infra_module = (repo_root or Path(".")) / "src" / "venruk" / "scanners" / "infra" / "cc_infra.py"
+    if infra_module.is_file():
+        results.extend(verify_ne6_gates(repo_root=repo_root))
     return results
 
 
@@ -370,7 +452,9 @@ def gates_report_dict(*, repo_root: Path | None = None) -> dict[str, Any]:
     results = verify_native_engine_gates(repo_root=repo_root)
     passed = sum(1 for r in results if r.passed)
     sprint = "NE-1"
-    if any(r.gate_id.startswith("NE-G23") for r in results):
+    if any(r.gate_id.startswith("NE-G28") for r in results):
+        sprint = "NE-6"
+    elif any(r.gate_id.startswith("NE-G23") for r in results):
         sprint = "NE-5"
     elif any(r.gate_id.startswith("NE-G18") for r in results):
         sprint = "NE-4"

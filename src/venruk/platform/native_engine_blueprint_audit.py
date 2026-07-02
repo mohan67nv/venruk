@@ -323,6 +323,71 @@ def audit_native_engine_blueprint(*, repo_root: Path | str | None = None) -> dic
             ]
         )
 
+    if _exists(src / "scanners" / "infra" / "cc_infra.py"):
+        sprint = "NE-6"
+        checks.extend(
+            [
+                NativeBlueprintOmission(
+                    "NE-BP-032",
+                    "NE-6",
+                    "CC-INFRA unified namespace (≥15 rules)",
+                    str(src / "scanners" / "infra" / "cc_infra.py"),
+                    "NE-6",
+                    _exists(src / "scanners" / "infra" / "cc_infra.py"),
+                ),
+                NativeBlueprintOmission(
+                    "NE-BP-033",
+                    "NE-6",
+                    "Docker/K8s/Terraform scanners on CC-INFRA",
+                    str(src / "scanners" / "docker" / "scanner.py"),
+                    "NE-6",
+                    _exists(src / "scanners" / "docker" / "scanner.py")
+                    and _exists(src / "scanners" / "kubernetes" / "scanner.py")
+                    and _exists(src / "scanners" / "iac" / "scanner.py"),
+                ),
+                NativeBlueprintOmission(
+                    "NE-BP-034",
+                    "NE-6",
+                    "Infra corpus infra_manifest.json",
+                    str(root / "tests" / "benchmark" / "scanner" / "infra_manifest.json"),
+                    "NE-6",
+                    _exists(root / "tests" / "benchmark" / "scanner" / "infra_manifest.json"),
+                ),
+                NativeBlueprintOmission(
+                    "NE-BP-035",
+                    "NE-6",
+                    "config_audit CC-INFRA web header alignment",
+                    str(src / "scanners" / "config_audit" / "__init__.py"),
+                    "NE-6",
+                    _exists(src / "scanners" / "config_audit" / "__init__.py"),
+                ),
+                NativeBlueprintOmission(
+                    "NE-BP-036",
+                    "NE-6",
+                    "Trivy compose infra documentation",
+                    str(root / "docs" / "enterprise" / "TRIVY_COMPOSE_INFRA.md"),
+                    "NE-6",
+                    _exists(root / "docs" / "enterprise" / "TRIVY_COMPOSE_INFRA.md"),
+                ),
+                NativeBlueprintOmission(
+                    "NE-BP-037",
+                    "NE-6",
+                    "NE-6 evidence artifact",
+                    str(ne_docs / "NE-6_EVIDENCE.md"),
+                    "NE-6",
+                    _exists(ne_docs / "NE-6_EVIDENCE.md"),
+                ),
+                NativeBlueprintOmission(
+                    "NE-BP-038",
+                    "NE-6",
+                    "Infra benchmark evidence JSON",
+                    str(evidence_dir / "ne-6-infra-benchmark.json"),
+                    "NE-6",
+                    _exists(evidence_dir / "ne-6-infra-benchmark.json"),
+                ),
+            ]
+        )
+
     omissions = [c for c in checks if not c.present]
     return {
         "schema": "native-engine-blueprint-audit/1.0",
@@ -467,5 +532,31 @@ def write_ne5_evidence(*, repo_root: Path | str | None = None) -> Path:
         ).gates_report_dict(repo_root=root),
     }
     path = out_dir / "ne-5-privacy-logic-benchmark.json"
+    path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    return path
+
+
+def write_ne6_evidence(*, repo_root: Path | str | None = None) -> Path:
+    root = Path(repo_root or ".")
+    out_dir = root / "docs" / "architecture" / "03-integration" / "native_engine" / "evidence"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    from tests.benchmark.scanner.metrics import infra_corpus_recall, infra_fp_panel_summary
+    from venruk.scanners.infra.cc_infra import infra_rule_ids
+
+    infra = infra_corpus_recall()
+    payload = {
+        "schema": "native-engine-evidence/1.0",
+        "sprint": "NE-6",
+        "generated_at": datetime.now(tz=UTC).isoformat(),
+        "infra_rule_count": len(infra_rule_ids()),
+        "infra_corpus": infra,
+        "infra_fp_panel": infra_fp_panel_summary(),
+        "infra_gate_pass": infra["recall_pct"] >= infra["min_recall_pct"],
+        "blueprint_audit": audit_native_engine_blueprint(repo_root=root),
+        "gates": __import__(
+            "venruk.platform.native_engine_gates", fromlist=["gates_report_dict"]
+        ).gates_report_dict(repo_root=root),
+    }
+    path = out_dir / "ne-6-infra-benchmark.json"
     path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     return path
