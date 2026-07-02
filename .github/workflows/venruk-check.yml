@@ -19,6 +19,16 @@ jobs:
       - name: Install dependencies
         run: uv pip install -e ".[dev]"
 
+      - name: Fetch base branch for learning reminder
+        if: github.event_name == 'pull_request'
+        run: git fetch origin ${{ github.base_ref }} --depth=1
+
+      - name: PR/CI learning dataset reminder
+        if: github.event_name == 'pull_request'
+        run: |
+          uv run python scripts/engineering/pr_issue_learning.py check-pr-reminder \
+            --base origin/${{ github.base_ref }}
+
       - name: FND1 SLO definition validation
         run: |
           uv run python -c "

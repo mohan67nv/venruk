@@ -1,0 +1,412 @@
+{
+  "schema": "venruk-pr-issue-learning/1.0",
+  "description": "Structured PR/CI issue records for auto-fix, FP prediction, and engineering memory. Append one entry per resolved incident.",
+  "last_updated": "2026-07-02",
+  "taxonomy": {
+    "categories": [
+      "ci_lint",
+      "ci_format",
+      "ci_test_regression",
+      "ci_scanner_recall",
+      "ci_dogfood_gate",
+      "ci_workflow",
+      "architecture_import_law",
+      "architecture_face",
+      "doc_drift",
+      "platform_gates"
+    ],
+    "fix_types": [
+      "code",
+      "test_update",
+      "config",
+      "inline_ignore",
+      "venrukignore",
+      "workflow",
+      "doc",
+      "refactor_boundary"
+    ],
+    "outcomes": [
+      "false_positive",
+      "test_stale",
+      "missing_routing",
+      "invalid_dependency",
+      "doc_contradiction",
+      "real_bug"
+    ]
+  },
+  "entries": [
+    {
+      "id": "PR-LRN-2026-07-001",
+      "date": "2026-07-01",
+      "category": "ci_scanner_recall",
+      "subsystem": "native_engine / OWASP corpus",
+      "symptom": "test_owasp_corpus.py: 15 infra samples expected CC-INFRA-* but found none",
+      "root_cause": "rule_ids_for_source() only ran Python/JS SAST; Dockerfile/yaml/tf/conf never routed to infra scanners",
+      "fix_pattern": "Route corpus paths by extension/name to rule_ids_for_infra_path before SAST; centralize in src/venruk/scanners/infra/corpus_runner.py",
+      "fix_type": "code",
+      "files_touched": [
+        "src/venruk/scanners/infra/corpus_runner.py",
+        "src/venruk/scanners/sast/corpus_runner.py",
+        "tests/benchmark/scanner/infra_corpus_runner.py"
+      ],
+      "commit_refs": ["906cbbf"],
+      "rule_ids": ["CC-INFRA-001", "CC-INFRA-018"],
+      "severity_if_unfixed": "high",
+      "false_positive": false,
+      "auto_fix_candidate": true,
+      "auto_fix_confidence": 0.9,
+      "tags": ["corpus", "routing", "infra", "NE-6"],
+      "prediction_features": {
+        "test_pattern": "expected_rule_ids overlap empty",
+        "file_extensions": ["Dockerfile", ".yaml", ".tf", ".conf"],
+        "scanner_gap": "missing_infra_route"
+      }
+    },
+    {
+      "id": "PR-LRN-2026-07-002",
+      "date": "2026-07-01",
+      "category": "ci_workflow",
+      "subsystem": "github_actions / trivy",
+      "symptom": "aquasecurity/trivy-action@0.28.0 unable to find version",
+      "root_cause": "Invalid action tag (no v0.28.0); Node 20 deprecation on old action versions",
+      "fix_pattern": "Pin third-party actions to immutable commit SHA; prefer v4+ for Node 24 runners",
+      "fix_type": "workflow",
+      "files_touched": [".github/workflows/venruk-check.yml"],
+      "commit_refs": ["906cbbf", "22e870b"],
+      "severity_if_unfixed": "high",
+      "false_positive": false,
+      "auto_fix_candidate": true,
+      "auto_fix_confidence": 0.85,
+      "tags": ["supply_chain", "pinning", "trivy"],
+      "prediction_features": {
+        "error_substring": "unable to find version",
+        "action_family": "aquasecurity/trivy-action"
+      }
+    },
+    {
+      "id": "PR-LRN-2026-07-003",
+      "date": "2026-07-01",
+      "category": "ci_workflow",
+      "subsystem": "github_actions / codeql",
+      "symptom": "CodeQL analyze failed: code scanning not enabled; upload error",
+      "root_cause": "analyze step defaults upload:true; repo has no GitHub Code Scanning enabled",
+      "fix_pattern": "Set upload: false when SARIF is consumed via artifact + venruk ingest only; upgrade codeql-action v4",
+      "fix_type": "workflow",
+      "files_touched": [".github/workflows/venruk-with-codeql.yml"],
+      "commit_refs": ["22e870b"],
+      "severity_if_unfixed": "high",
+      "false_positive": false,
+      "auto_fix_candidate": true,
+      "auto_fix_confidence": 0.92,
+      "tags": ["codeql", "sarif", "compose", "NE-8"],
+      "prediction_features": {
+        "error_substring": "Code scanning is not enabled",
+        "workflow_intent": "compose_not_upload"
+      }
+    },
+    {
+      "id": "PR-LRN-2026-07-004",
+      "date": "2026-07-01",
+      "category": "ci_lint",
+      "subsystem": "benchmark harness / ruff",
+      "symptom": "E501 line too long in build_manifest_v6.py and metrics.py; I001 import order; F811 duplicate import in test_recall_gate.py",
+      "root_cause": "lint-gate uses --select F,E,W,I (includes E501 unlike full ruff.toml ignore); corpus samples trigger I001/F401",
+      "fix_pattern": "Break long lines; use rule_ids_for_corpus_path; per-file-ignores for intentional vulnerable_samples patterns",
+      "fix_type": "config",
+      "files_touched": [
+        "ruff.toml",
+        "scripts/ci/format-gate-paths.txt",
+        "tests/benchmark/scanner/build_manifest_v6.py",
+        "tests/benchmark/scanner/metrics.py",
+        "tests/benchmark/scanner/test_owasp_corpus.py",
+        "tests/benchmark/scanner/test_recall_gate.py"
+      ],
+      "commit_refs": ["22e870b"],
+      "severity_if_unfixed": "medium",
+      "false_positive": false,
+      "auto_fix_candidate": true,
+      "auto_fix_confidence": 0.95,
+      "tags": ["ruff", "lint-gate", "corpus"],
+      "prediction_features": {
+        "gate": "lint-gate",
+        "lint_codes": ["E501", "I001", "F811", "F401"]
+      }
+    },
+    {
+      "id": "PR-LRN-2026-07-005",
+      "date": "2026-07-01",
+      "category": "ci_dogfood_gate",
+      "subsystem": "venruk review-pr / rulepack",
+      "symptom": "PR BLOCKED: 5 CRITICAL — CC-AI-003 on rule.execute; CC-INJ-006/CC-TNT-005 on re.compile in rulepack/sdk.py",
+      "root_cause": "Scanner infrastructure code matches SAST rules meant for application code; dogfood scan includes rulepack sources",
+      "fix_pattern": "Add scanner/rulepack paths to .venrukignore with comment explaining infra-by-design",
+      "fix_type": "venrukignore",
+      "files_touched": [
+        ".venrukignore",
+        "src/venruk/scanners/rulepack/sdk.py",
+        "src/venruk/scanners/rulepack/executor.py"
+      ],
+      "commit_refs": ["22e870b"],
+      "rule_ids": ["CC-AI-003", "CC-INJ-006", "CC-TNT-005"],
+      "severity_if_unfixed": "critical",
+      "false_positive": true,
+      "auto_fix_candidate": true,
+      "auto_fix_confidence": 0.88,
+      "tags": ["dogfood", "rulepack", "self-scan"],
+      "prediction_features": {
+        "path_prefix": "src/venruk/scanners/",
+        "gate": "review-pr",
+        "blocking_severity": "critical"
+      }
+    },
+    {
+      "id": "PR-LRN-2026-07-006",
+      "date": "2026-07-01",
+      "category": "ci_dogfood_gate",
+      "subsystem": "venruk review-pr / header rules",
+      "symptom": "PR BLOCKED: HIGH CC-HDR-004 on JSONResponse Location headers with server-generated job_id",
+      "root_cause": "CC-HDR-004 flags any f-string in headers dict; job_id is orchestrator UUID not user input",
+      "fix_pattern": "venruk:ignore CC-HDR-004 on multiline Response; extend IgnoreManager to scan start_line..end_line span",
+      "fix_type": "inline_ignore",
+      "files_touched": [
+        "src/venruk/api/server.py",
+        "src/venruk/dashboard/server.py",
+        "src/venruk/core/ignore.py"
+      ],
+      "commit_refs": ["22e870b", "2bebf5e"],
+      "rule_ids": ["CC-HDR-004"],
+      "severity_if_unfixed": "high",
+      "false_positive": true,
+      "auto_fix_candidate": true,
+      "auto_fix_confidence": 0.8,
+      "tags": ["dogfood", "headers", "multiline_ignore"],
+      "prediction_features": {
+        "rule_id": "CC-HDR-004",
+        "header_key": "Location",
+        "value_source": "server_generated_id"
+      }
+    },
+    {
+      "id": "PR-LRN-2026-07-007",
+      "date": "2026-07-02",
+      "category": "ci_dogfood_gate",
+      "subsystem": "venruk review-pr / AI trust",
+      "symptom": "PR BLOCKED: HIGH CC-AI-008 on fixer.py prompt f-string with file content",
+      "root_cause": "CC-AI-008 detects system prompt + interpolated content; fixer intentionally embeds file content for remediation",
+      "fix_pattern": "# venruk:ignore CC-AI-008 on line before multiline prompt; ensure ignore span covers JoinedStr end_line",
+      "fix_type": "inline_ignore",
+      "files_touched": ["src/venruk/intelligence/fixer.py", "src/venruk/core/ignore.py"],
+      "commit_refs": ["2bebf5e"],
+      "rule_ids": ["CC-AI-008"],
+      "severity_if_unfixed": "high",
+      "false_positive": true,
+      "auto_fix_candidate": true,
+      "auto_fix_confidence": 0.75,
+      "tags": ["dogfood", "ai_trust", "fixer"],
+      "prediction_features": {
+        "rule_id": "CC-AI-008",
+        "context": "remediation_prompt",
+        "content_role": "scan_input_not_live_user_html"
+      }
+    },
+    {
+      "id": "PR-LRN-2026-07-008",
+      "date": "2026-07-02",
+      "category": "ci_dogfood_gate",
+      "subsystem": "venruk review-pr / API security",
+      "symptom": "HIGH CC-API-006 webhook register returns secret in JSON (local gate)",
+      "root_cause": "One-time webhook secret delivery is intentional API contract; rule flags any secret in response body",
+      "fix_pattern": "venruk:ignore CC-API-006 on register response with doc comment",
+      "fix_type": "inline_ignore",
+      "files_touched": ["src/venruk/dashboard/notify_routes.py"],
+      "commit_refs": ["2bebf5e"],
+      "rule_ids": ["CC-API-006"],
+      "severity_if_unfixed": "high",
+      "false_positive": true,
+      "auto_fix_candidate": false,
+      "auto_fix_confidence": 0.5,
+      "tags": ["dogfood", "webhook", "api_contract"],
+      "prediction_features": {
+        "rule_id": "CC-API-006",
+        "endpoint": "POST /api/webhooks",
+        "business_justification": "one_time_secret_handoff"
+      }
+    },
+    {
+      "id": "PR-LRN-2026-07-009",
+      "date": "2026-07-02",
+      "category": "ci_test_regression",
+      "subsystem": "test-gate / native engine",
+      "symptom": "NE-1..NE-6 gate tests fail: sprint assert NE-8; cumulative gates 46 vs 22",
+      "root_cause": "Per-sprint tests hardcoded max sprint; repo advanced to NE-8 launch RC",
+      "fix_pattern": "Allow sprint in {NE-n..NE-8}; use >= for cumulative gate counts; keep per-sprint verify_neN_gates() scope unchanged",
+      "fix_type": "test_update",
+      "files_touched": [
+        "tests/unit/platform/test_native_engine_gates_ne_1.py",
+        "tests/unit/platform/test_native_engine_gates_ne_2.py",
+        "tests/unit/platform/test_native_engine_gates_ne_3.py",
+        "tests/unit/platform/test_native_engine_gates_ne_4.py",
+        "tests/unit/platform/test_native_engine_gates_ne_5.py",
+        "tests/unit/platform/test_native_engine_gates_ne_6.py",
+        "tests/unit/platform/test_native_engine_blueprint_audit_ne_2.py",
+        "tests/unit/platform/test_native_engine_blueprint_audit_ne_3.py",
+        "tests/unit/platform/test_native_engine_blueprint_audit_ne_4.py",
+        "tests/unit/platform/test_native_engine_blueprint_audit_ne_5.py"
+      ],
+      "commit_refs": ["3aa3302"],
+      "severity_if_unfixed": "high",
+      "false_positive": false,
+      "auto_fix_candidate": true,
+      "auto_fix_confidence": 0.7,
+      "tags": ["NE-8", "gates", "test_stale"],
+      "prediction_features": {
+        "assert_pattern": "sprint == NE-X",
+        "repo_milestone": "NE-8"
+      }
+    },
+    {
+      "id": "PR-LRN-2026-07-010",
+      "date": "2026-07-02",
+      "category": "architecture_import_law",
+      "subsystem": "dashboard / marketplace",
+      "symptom": "test_dashboard_surface_respects_import_law: marketplace_routes imports venruk.scanners.rulepack.publish",
+      "root_cause": "Face S2 law forbids dashboard→scanner imports even inside route handlers (AST walk)",
+      "fix_pattern": "Move scanner touchpoint to ecosystem service method; dashboard calls MarketplaceService only",
+      "fix_type": "refactor_boundary",
+      "files_touched": [
+        "src/venruk/ecosystem/marketplace_service.py",
+        "src/venruk/dashboard/marketplace_routes.py"
+      ],
+      "commit_refs": ["3aa3302"],
+      "severity_if_unfixed": "high",
+      "false_positive": false,
+      "auto_fix_candidate": true,
+      "auto_fix_confidence": 0.85,
+      "tags": ["import_law", "face_s2", "layering"],
+      "prediction_features": {
+        "forbidden_prefix": "venruk.scanners",
+        "surface": "dashboard"
+      }
+    },
+    {
+      "id": "PR-LRN-2026-07-011",
+      "date": "2026-07-02",
+      "category": "architecture_face",
+      "subsystem": "face / widget catalog",
+      "symptom": "test_s7 fleet mode: expected slug outcome-peer-benchmark got OutcomePeerBenchmarkWidget",
+      "root_cause": "BATCH_B_CATALOG_SLUGS not merged into CANONICAL_CATALOG_SLUGS used by catalog_slug_for()",
+      "fix_pattern": "Merge batch B/C slug maps into widget_catalog CANONICAL_CATALOG_SLUGS",
+      "fix_type": "code",
+      "files_touched": ["src/venruk/projections/widget_catalog.py"],
+      "commit_refs": ["3aa3302"],
+      "severity_if_unfixed": "medium",
+      "false_positive": false,
+      "auto_fix_candidate": true,
+      "auto_fix_confidence": 0.9,
+      "tags": ["face", "S7", "widget_slug"],
+      "prediction_features": {
+        "widget_class": "OutcomePeerBenchmarkWidget",
+        "expected_slug": "outcome-peer-benchmark"
+      }
+    },
+    {
+      "id": "PR-LRN-2026-07-012",
+      "date": "2026-07-02",
+      "category": "ci_test_regression",
+      "subsystem": "MRP-12 scaffold",
+      "symptom": "test_experimental_packages_import: venruk.ecosystem missing __experimental__",
+      "root_cause": "Package __init__.py lacked experimental flag expected by scaffold smoke test",
+      "fix_pattern": "Set __experimental__ = True in package __init__ for preview modules",
+      "fix_type": "code",
+      "files_touched": ["src/venruk/ecosystem/__init__.py"],
+      "commit_refs": ["3aa3302"],
+      "severity_if_unfixed": "low",
+      "false_positive": false,
+      "auto_fix_candidate": true,
+      "auto_fix_confidence": 0.98,
+      "tags": ["scaffold", "experimental"],
+      "prediction_features": {
+        "missing_attr": "__experimental__"
+      }
+    },
+    {
+      "id": "PR-LRN-2026-07-013",
+      "date": "2026-07-01",
+      "category": "doc_drift",
+      "subsystem": "planning / close-out",
+      "symptom": "Face/Foundation/2031 status unclear; stale 52-58% roadmap text; no single close-out tracker",
+      "root_cause": "Mega plan marked planning-only while S10/FND6/2031 backend delivered; amendments A-C not tracked",
+      "fix_pattern": "Create FACE_FOUNDATION_2031_CLOSEOUT.md with checklists; update ROADMAP active vs completed sections",
+      "fix_type": "doc",
+      "files_touched": [
+        "docs/architecture/05-face(B)/FACE_FOUNDATION_2031_CLOSEOUT.md",
+        "docs/ROADMAP.md",
+        "docs/architecture/00-platform/BUILD_STATUS_GAP_MATRIX.md"
+      ],
+      "commit_refs": ["906cbbf"],
+      "severity_if_unfixed": "low",
+      "false_positive": false,
+      "auto_fix_candidate": false,
+      "auto_fix_confidence": 0.3,
+      "tags": ["planning", "closeout", "2031_amendments"],
+      "prediction_features": {
+        "doc_type": "status_drift"
+      }
+    },
+    {
+      "id": "PR-LRN-2026-07-014",
+      "date": "2026-07-01",
+      "category": "ci_workflow",
+      "subsystem": "codeql compose",
+      "symptom": "venruk scan import-sarif command not found in workflow",
+      "root_cause": "Workflow used non-existent CLI subcommand; correct path is venruk ingest --format sarif",
+      "fix_pattern": "Loop sarif-results/*.sarif through venruk ingest",
+      "fix_type": "workflow",
+      "files_touched": [".github/workflows/venruk-with-codeql.yml"],
+      "commit_refs": ["22e870b"],
+      "severity_if_unfixed": "medium",
+      "false_positive": false,
+      "auto_fix_candidate": true,
+      "auto_fix_confidence": 0.9,
+      "tags": ["compose", "cli", "ingest"],
+      "prediction_features": {
+        "invalid_command": "scan import-sarif",
+        "valid_command": "venruk ingest"
+      }
+    }
+  ],
+  "auto_fix_playbook_summary": [
+    {
+      "if": "owasp infra sample + zero CC-INFRA overlap",
+      "then": "verify infra corpus routing in corpus_runner"
+    },
+    {
+      "if": "review-pr blocked + rulepack path + CC-INJ/CC-AI/CC-TNT",
+      "then": "venrukignore scanner infra OR inline ignore with span fix"
+    },
+    {
+      "if": "review-pr blocked + CC-HDR-004 + Location/job_id",
+      "then": "false positive; multiline venruk:ignore + ignore span scan"
+    },
+    {
+      "if": "review-pr blocked + CC-AI-008 + fixer/prompt",
+      "then": "false positive for remediation prompts; ignore with justification"
+    },
+    {
+      "if": "native engine gate test sprint mismatch",
+      "then": "extend allowed sprint set to current NE milestone"
+    },
+    {
+      "if": "dashboard import law + scanners.*",
+      "then": "delegate to ecosystem/platform service boundary"
+    },
+    {
+      "if": "github action unable to find version",
+      "then": "pin SHA; check Node 24 compatible major version"
+    },
+    {
+      "if": "codeql upload + code scanning disabled",
+      "then": "upload: false when using SARIF artifact compose path"
+    }
+  ]
+}
