@@ -109,10 +109,66 @@ def audit_native_engine_blueprint(*, repo_root: Path | str | None = None) -> dic
         ),
     ]
 
+    sprint = "NE-1"
+    if _exists(src / "scanners" / "sast" / "rules" / "auth_access.py"):
+        sprint = "NE-2"
+        checks.extend(
+            [
+                NativeBlueprintOmission(
+                    "NE-BP-009",
+                    "NE-2",
+                    "CC-AUTH-001…010 Python auth rules",
+                    str(src / "scanners" / "sast" / "rules" / "auth_access.py"),
+                    "NE-2",
+                    _exists(src / "scanners" / "sast" / "rules" / "auth_access.py"),
+                ),
+                NativeBlueprintOmission(
+                    "NE-BP-010",
+                    "NE-2",
+                    "CC-AUTH-JS-001…004 JavaScript auth rules",
+                    str(src / "scanners" / "sast" / "rules" / "auth_access_js.py"),
+                    "NE-2",
+                    _exists(src / "scanners" / "sast" / "rules" / "auth_access_js.py"),
+                ),
+                NativeBlueprintOmission(
+                    "NE-BP-011",
+                    "NE-2",
+                    "Auth corpus auth_manifest.json ≥12 samples",
+                    str(root / "tests" / "benchmark" / "scanner" / "auth_manifest.json"),
+                    "NE-2",
+                    _exists(root / "tests" / "benchmark" / "scanner" / "auth_manifest.json"),
+                ),
+                NativeBlueprintOmission(
+                    "NE-BP-012",
+                    "NE-2",
+                    "AUTH_PR_EVIDENCE_TEMPLATE.md",
+                    str(root / "docs" / "enterprise" / "AUTH_PR_EVIDENCE_TEMPLATE.md"),
+                    "NE-2",
+                    _exists(root / "docs" / "enterprise" / "AUTH_PR_EVIDENCE_TEMPLATE.md"),
+                ),
+                NativeBlueprintOmission(
+                    "NE-BP-013",
+                    "NE-2",
+                    "NE-2 evidence artifact",
+                    str(ne_docs / "NE-2_EVIDENCE.md"),
+                    "NE-2",
+                    _exists(ne_docs / "NE-2_EVIDENCE.md"),
+                ),
+                NativeBlueprintOmission(
+                    "NE-BP-014",
+                    "NE-2",
+                    "Auth benchmark evidence JSON",
+                    str(evidence_dir / "ne-2-auth-benchmark.json"),
+                    "NE-2",
+                    _exists(evidence_dir / "ne-2-auth-benchmark.json"),
+                ),
+            ]
+        )
+
     omissions = [c for c in checks if not c.present]
     return {
         "schema": "native-engine-blueprint-audit/1.0",
-        "sprint": "NE-1",
+        "sprint": sprint,
         "audited_at": datetime.now(tz=UTC).isoformat(),
         "gates_pass": gates_ok,
         "omission_count": len(omissions),
@@ -140,5 +196,28 @@ def write_ne1_evidence(*, repo_root: Path | str | None = None) -> Path:
         ).gates_report_dict(repo_root=root),
     }
     path = out_dir / "ne-1-benchmark.json"
+    path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    return path
+
+
+def write_ne2_evidence(*, repo_root: Path | str | None = None) -> Path:
+    root = Path(repo_root or ".")
+    out_dir = root / "docs" / "architecture" / "03-integration" / "native_engine" / "evidence"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    from tests.benchmark.scanner.metrics import auth_corpus_recall, auth_fp_panel_summary
+
+    payload = {
+        "schema": "native-engine-evidence/1.0",
+        "sprint": "NE-2",
+        "generated_at": datetime.now(tz=UTC).isoformat(),
+        "auth_corpus": auth_corpus_recall(),
+        "auth_fp_panel": auth_fp_panel_summary(),
+        "auth_gate_pass": auth_corpus_recall()["recall_pct"] >= auth_corpus_recall()["min_recall_pct"],
+        "blueprint_audit": audit_native_engine_blueprint(repo_root=root),
+        "gates": __import__(
+            "venruk.platform.native_engine_gates", fromlist=["gates_report_dict"]
+        ).gates_report_dict(repo_root=root),
+    }
+    path = out_dir / "ne-2-auth-benchmark.json"
     path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     return path

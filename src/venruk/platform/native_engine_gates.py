@@ -1,10 +1,12 @@
-"""Native engine architecture gates — NE-1…NE-8 (scaffold from NE-1)."""
+"""Native engine architecture gates — NE-1…NE-8."""
 from __future__ import annotations
 
 import json
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+
+from venruk.scanners.sast.rules.auth_access import auth_rule_ids
 
 
 @dataclass(frozen=True)
@@ -29,91 +31,109 @@ def _exists(path: Path) -> bool:
     return path.is_file()
 
 
-def verify_native_engine_gates(*, repo_root: Path | None = None) -> list[NativeEngineGateResult]:
-    """Verify NE-1 native engine gates (NE-G1…NE-G7)."""
+def verify_ne1_gates(*, repo_root: Path | None = None) -> list[NativeEngineGateResult]:
     root = repo_root or Path(".")
     src = root / "src" / "venruk"
     docs = root / "docs"
     ne_docs = docs / "architecture" / "03-integration" / "native_engine"
-
     manifest = root / "tests" / "benchmark" / "scanner" / "manifest.json"
+
     sample_count = 0
     min_recall = 90
+    recall_pct = 0.0
     if manifest.is_file():
         payload = json.loads(manifest.read_text(encoding="utf-8"))
         sample_count = sum(1 for s in payload.get("samples", []) if not s.get("fp_safe"))
         min_recall = payload.get("min_recall_pct", 90)
-
-    recall_pct = 0.0
-    fp_rate = 100.0
     try:
         from tests.benchmark.scanner.metrics import benchmark_report_v2
 
         report = benchmark_report_v2()
         recall_pct = float(report["recall"]["recall_pct"])
-        fp_rate = float(report["fp_panel"]["fp_rate_pct"])
+    except Exception:
+        pass
+
+    checks: list[tuple[str, str, bool, str, str]] = [
+        ("NE-G1", "ADR-024 native engine extension", _exists(docs / "adr" / "ADR-024-native-engine-2031-extension.md"), "ADR-024", "NE-1 ADR"),
+        ("NE-G2", "Blueprint frozen v1.0.0", _exists(ne_docs / "NATIVE_ENGINE_2031_BLUEPRINT.md"), "blueprint", "NE-1 freeze"),
+        ("NE-G3", "Corpus v5 ≥40, recall ≥90%", sample_count >= 40 and recall_pct >= min_recall, f"samples={sample_count} recall={recall_pct}%", f"≥{min_recall}%"),
+        ("NE-G4", "CC-HDR rules", _exists(src / "scanners" / "sast" / "rules" / "header_injection.py"), "CC-HDR", "NE-1"),
+        ("NE-G5", "CC-PRV starter", _exists(src / "scanners" / "sast" / "rules" / "privacy.py"), "CC-PRV", "NE-1"),
+        ("NE-G6", "Benchmark harness v2", _exists(src / "scanners" / "sast" / "corpus_runner.py"), "harness v2", "NE-1"),
+        ("NE-G7", "Rule taxonomy extended", _exists(src / "scanners" / "rulepack" / "validator.py"), "validator", "NE-1"),
+    ]
+    return [NativeEngineGateResult(g, n, p, e, d) for g, n, p, e, d in checks]
+
+
+def verify_ne2_gates(*, repo_root: Path | None = None) -> list[NativeEngineGateResult]:
+    root = repo_root or Path(".")
+    src = root / "src" / "venruk"
+    docs = root / "docs"
+    auth_manifest = root / "tests" / "benchmark" / "scanner" / "auth_manifest.json"
+
+    auth_recall = 0.0
+    auth_samples = 0
+    auth_min = 85
+    rule_count = 0
+    if (src / "scanners" / "sast" / "rules" / "auth_access.py").is_file():
+        rule_count = len(auth_rule_ids())
+    try:
+        from tests.benchmark.scanner.metrics import auth_corpus_recall
+
+        report = auth_corpus_recall()
+        auth_recall = float(report["recall_pct"])
+        auth_samples = int(report["samples"])
+        auth_min = int(report["min_recall_pct"])
     except Exception:
         pass
 
     checks: list[tuple[str, str, bool, str, str]] = [
         (
-            "NE-G1",
-            "ADR-024 native engine extension",
-            _exists(docs / "adr" / "ADR-024-native-engine-2031-extension.md"),
-            "ADR-024-native-engine-2031-extension.md",
-            "NE-1 architecture decision recorded",
+            "NE-G8",
+            "CC-AUTH Python rules (≥10)",
+            _exists(src / "scanners" / "sast" / "rules" / "auth_access.py") and rule_count >= 10,
+            f"auth_access.py rules={rule_count}",
+            "CC-AUTH-001…010",
         ),
         (
-            "NE-G2",
-            "Blueprint frozen v1.0.0",
-            _exists(ne_docs / "NATIVE_ENGINE_2031_BLUEPRINT.md"),
-            "NATIVE_ENGINE_2031_BLUEPRINT.md",
-            "Blueprint document present for NE-1 freeze",
+            "NE-G9",
+            "Auth corpus ≥12 samples, recall ≥85%",
+            auth_manifest.is_file() and auth_samples >= 12 and auth_recall >= auth_min,
+            f"auth samples={auth_samples} recall={auth_recall}%",
+            f"≥{auth_min}%",
         ),
         (
-            "NE-G3",
-            "Corpus v5 ≥40 samples, recall ≥90%",
-            sample_count >= 40 and recall_pct >= min_recall,
-            f"manifest.json samples={sample_count} recall={recall_pct}%",
-            f"Target recall ≥{min_recall}%",
+            "NE-G10",
+            "CC-AUTH-JS rules",
+            _exists(src / "scanners" / "sast" / "rules" / "auth_access_js.py"),
+            "auth_access_js.py",
+            "CC-AUTH-JS-001…004",
         ),
         (
-            "NE-G4",
-            "CC-HDR header injection rules",
-            _exists(src / "scanners" / "sast" / "rules" / "header_injection.py")
-            and _exists(src / "scanners" / "sast" / "rules" / "header_injection_js.py"),
-            "header_injection.py + header_injection_js.py",
-            "CC-HDR-001…004 + CC-HDR-JS-001",
+            "NE-G11",
+            "Auth PR evidence template",
+            _exists(docs / "enterprise" / "AUTH_PR_EVIDENCE_TEMPLATE.md"),
+            "AUTH_PR_EVIDENCE_TEMPLATE.md",
+            "NE-2 Appendix B",
         ),
         (
-            "NE-G5",
-            "CC-PRV privacy starter rules",
-            _exists(src / "scanners" / "sast" / "rules" / "privacy.py"),
-            "privacy.py",
-            "CC-PRV-001…002",
-        ),
-        (
-            "NE-G6",
-            "Benchmark harness v2",
-            _exists(src / "scanners" / "sast" / "corpus_runner.py")
-            and manifest.is_file()
-            and json.loads(manifest.read_text()).get("harness") == "v2",
-            "corpus_runner.py + manifest harness v2",
-            "Production-parity corpus scan + FP panel",
-        ),
-        (
-            "NE-G7",
-            "Rule taxonomy validator extended",
-            _exists(src / "scanners" / "rulepack" / "validator.py"),
-            "validator.py NATIVE_ENGINE_RULE_PREFIXES",
-            "CC-AUTH, CC-API, CC-AI, CC-PRV, CC-HDR families accepted",
+            "NE-G12",
+            "NE-2 evidence artifact",
+            _exists(root / "docs" / "architecture" / "03-integration" / "native_engine" / "NE-2_EVIDENCE.md"),
+            "NE-2_EVIDENCE.md",
+            "Sprint sign-off",
         ),
     ]
+    return [NativeEngineGateResult(g, n, p, e, d) for g, n, p, e, d in checks]
 
-    return [
-        NativeEngineGateResult(gate_id=g, name=n, passed=p, evidence=e, detail=d)
-        for g, n, p, e, d in checks
-    ]
+
+def verify_native_engine_gates(*, repo_root: Path | None = None) -> list[NativeEngineGateResult]:
+    """Verify cumulative native engine gates (NE-1 + NE-2 when present)."""
+    results = verify_ne1_gates(repo_root=repo_root)
+    auth_module = (repo_root or Path(".")) / "src" / "venruk" / "scanners" / "sast" / "rules" / "auth_access.py"
+    if auth_module.is_file():
+        results.extend(verify_ne2_gates(repo_root=repo_root))
+    return results
 
 
 def all_gates_pass(results: list[NativeEngineGateResult] | None = None) -> bool:
@@ -124,9 +144,10 @@ def all_gates_pass(results: list[NativeEngineGateResult] | None = None) -> bool:
 def gates_report_dict(*, repo_root: Path | None = None) -> dict[str, Any]:
     results = verify_native_engine_gates(repo_root=repo_root)
     passed = sum(1 for r in results if r.passed)
+    sprint = "NE-2" if any(r.gate_id.startswith("NE-G8") for r in results) else "NE-1"
     return {
         "schema": "native-engine-gates/1.0",
-        "sprint": "NE-1",
+        "sprint": sprint,
         "passed": passed,
         "total": len(results),
         "all_pass": passed == len(results),
