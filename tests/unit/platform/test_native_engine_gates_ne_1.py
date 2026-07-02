@@ -22,5 +22,5 @@ def test_all_seven_ne1_gates_pass() -> None:
 def test_gates_report_schema() -> None:
     report = gates_report_dict(repo_root=Path("."))
     assert report["schema"] == "native-engine-gates/1.0"
-    assert report["sprint"] in {"NE-1", "NE-2"}
+    assert report["sprint"] in {"NE-1", "NE-2", "NE-3"}
     assert report["total"] >= 7
