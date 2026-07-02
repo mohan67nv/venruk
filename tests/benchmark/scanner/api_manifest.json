@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "description": "API security corpus — NE-3 GATE (recall ≥85%)",
+  "min_recall_pct": 85,
+  "corpus_root": "vulnerable_samples",
+  "fp_panel": [
+    "api_security/safe_explicit_fields.py"
+  ],
+  "samples": [
+    {"file": "api_security/mass_assign_flask.py", "expected_rule_ids": ["CC-API-001"], "min_findings": 1},
+    {"file": "api_security/mass_assign_orm.py", "expected_rule_ids": ["CC-API-002"], "min_findings": 1},
+    {"file": "api_security/no_rate_limit_admin.py", "expected_rule_ids": ["CC-API-003"], "min_findings": 1},
+    {"file": "api_security/no_rate_limit_post.py", "expected_rule_ids": ["CC-API-004"], "min_findings": 1},
+    {"file": "api_security/orm_jsonify_leak.py", "expected_rule_ids": ["CC-API-005"], "min_findings": 1},
+    {"file": "api_security/sensitive_dict_response.py", "expected_rule_ids": ["CC-API-006"], "min_findings": 1},
+    {"file": "api_security/drf_api_view_open.py", "expected_rule_ids": ["CC-API-007"], "min_findings": 1},
+    {"file": "api_security/drf_fields_all.py", "expected_rule_ids": ["CC-API-008"], "min_findings": 1},
+    {"file": "api_security/safe_explicit_fields.py", "expected_rule_ids": [], "min_findings": 0, "fp_safe": true}
+  ]
+}

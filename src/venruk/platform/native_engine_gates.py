@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from venruk.scanners.sast.rules.auth_access import auth_rule_ids
+from venruk.scanners.sast.rules.api_security import api_rule_ids
 
 
 @dataclass(frozen=True)
@@ -127,12 +128,83 @@ def verify_ne2_gates(*, repo_root: Path | None = None) -> list[NativeEngineGateR
     return [NativeEngineGateResult(g, n, p, e, d) for g, n, p, e, d in checks]
 
 
+def verify_ne3_gates(*, repo_root: Path | None = None) -> list[NativeEngineGateResult]:
+    root = repo_root or Path(".")
+    src = root / "src" / "venruk"
+    docs = root / "docs"
+    api_manifest = root / "tests" / "benchmark" / "scanner" / "api_manifest.json"
+
+    api_recall = 0.0
+    api_samples = 0
+    api_min = 85
+    rule_count = 0
+    if (src / "scanners" / "sast" / "rules" / "api_security.py").is_file():
+        rule_count = len(api_rule_ids())
+    try:
+        from tests.benchmark.scanner.metrics import api_corpus_recall
+
+        report = api_corpus_recall()
+        api_recall = float(report["recall_pct"])
+        api_samples = int(report["samples"])
+        api_min = int(report["min_recall_pct"])
+    except Exception:
+        pass
+
+    delta_module = src / "scanners" / "delta" / "api_surface.py"
+    ci_module = root / "src" / "venruk" / "cli" / "commands" / "ci.py"
+    delta_flag = False
+    if ci_module.is_file():
+        delta_flag = "--delta-auth" in ci_module.read_text(encoding="utf-8")
+
+    checks: list[tuple[str, str, bool, str, str]] = [
+        (
+            "NE-G13",
+            "CC-API Python rules (≥8)",
+            _exists(src / "scanners" / "sast" / "rules" / "api_security.py") and rule_count >= 8,
+            f"api_security.py rules={rule_count}",
+            "CC-API-001…008",
+        ),
+        (
+            "NE-G14",
+            "API corpus ≥8 samples, recall ≥85%",
+            api_manifest.is_file() and api_samples >= 8 and api_recall >= api_min,
+            f"api samples={api_samples} recall={api_recall}%",
+            f"≥{api_min}%",
+        ),
+        (
+            "NE-G15",
+            "Delta auth surface scanner",
+            _exists(delta_module),
+            "scanners/delta/api_surface.py",
+            "CC-DELTA-001…004",
+        ),
+        (
+            "NE-G16",
+            "review-pr --delta-auth flag",
+            delta_flag,
+            "cli/commands/ci.py",
+            "PR delta gate",
+        ),
+        (
+            "NE-G17",
+            "NE-3 evidence artifact",
+            _exists(root / "docs" / "architecture" / "03-integration" / "native_engine" / "NE-3_EVIDENCE.md"),
+            "NE-3_EVIDENCE.md",
+            "Sprint sign-off",
+        ),
+    ]
+    return [NativeEngineGateResult(g, n, p, e, d) for g, n, p, e, d in checks]
+
+
 def verify_native_engine_gates(*, repo_root: Path | None = None) -> list[NativeEngineGateResult]:
-    """Verify cumulative native engine gates (NE-1 + NE-2 when present)."""
+    """Verify cumulative native engine gates (NE-1 + NE-2 + NE-3 when present)."""
     results = verify_ne1_gates(repo_root=repo_root)
     auth_module = (repo_root or Path(".")) / "src" / "venruk" / "scanners" / "sast" / "rules" / "auth_access.py"
     if auth_module.is_file():
         results.extend(verify_ne2_gates(repo_root=repo_root))
+    api_module = (repo_root or Path(".")) / "src" / "venruk" / "scanners" / "sast" / "rules" / "api_security.py"
+    if api_module.is_file():
+        results.extend(verify_ne3_gates(repo_root=repo_root))
     return results
 
 
@@ -144,7 +216,11 @@ def all_gates_pass(results: list[NativeEngineGateResult] | None = None) -> bool:
 def gates_report_dict(*, repo_root: Path | None = None) -> dict[str, Any]:
     results = verify_native_engine_gates(repo_root=repo_root)
     passed = sum(1 for r in results if r.passed)
-    sprint = "NE-2" if any(r.gate_id.startswith("NE-G8") for r in results) else "NE-1"
+    sprint = "NE-1"
+    if any(r.gate_id.startswith("NE-G13") for r in results):
+        sprint = "NE-3"
+    elif any(r.gate_id.startswith("NE-G8") for r in results):
+        sprint = "NE-2"
     return {
         "schema": "native-engine-gates/1.0",
         "sprint": sprint,

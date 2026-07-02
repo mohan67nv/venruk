@@ -163,6 +163,10 @@ tests/benchmark/scanner/test_recall_gate.py
 tests/unit/scanners/test_auth_rules_ne_2.py
 tests/unit/platform/test_native_engine_gates_ne_2.py
 tests/unit/platform/test_native_engine_blueprint_audit_ne_2.py
+tests/unit/scanners/test_api_rules_ne_3.py
+tests/unit/scanners/test_delta_auth_ne_3.py
+tests/unit/platform/test_native_engine_gates_ne_3.py
+tests/unit/platform/test_native_engine_blueprint_audit_ne_3.py
 tests/unit/workflow/test_publish_rate_limit.py
 tests/unit/platform/test_snapshot_integrity_green.py
 tests/unit/platform/test_face_cache_telemetry_green.py

@@ -165,6 +165,53 @@ def audit_native_engine_blueprint(*, repo_root: Path | str | None = None) -> dic
             ]
         )
 
+    if _exists(src / "scanners" / "sast" / "rules" / "api_security.py"):
+        sprint = "NE-3"
+        checks.extend(
+            [
+                NativeBlueprintOmission(
+                    "NE-BP-015",
+                    "NE-3",
+                    "CC-API-001…008 Python API rules",
+                    str(src / "scanners" / "sast" / "rules" / "api_security.py"),
+                    "NE-3",
+                    _exists(src / "scanners" / "sast" / "rules" / "api_security.py"),
+                ),
+                NativeBlueprintOmission(
+                    "NE-BP-016",
+                    "NE-3",
+                    "Delta auth surface scanner",
+                    str(src / "scanners" / "delta" / "api_surface.py"),
+                    "NE-3",
+                    _exists(src / "scanners" / "delta" / "api_surface.py"),
+                ),
+                NativeBlueprintOmission(
+                    "NE-BP-017",
+                    "NE-3",
+                    "API corpus api_manifest.json ≥8 samples",
+                    str(root / "tests" / "benchmark" / "scanner" / "api_manifest.json"),
+                    "NE-3",
+                    _exists(root / "tests" / "benchmark" / "scanner" / "api_manifest.json"),
+                ),
+                NativeBlueprintOmission(
+                    "NE-BP-018",
+                    "NE-3",
+                    "NE-3 evidence artifact",
+                    str(ne_docs / "NE-3_EVIDENCE.md"),
+                    "NE-3",
+                    _exists(ne_docs / "NE-3_EVIDENCE.md"),
+                ),
+                NativeBlueprintOmission(
+                    "NE-BP-019",
+                    "NE-3",
+                    "Delta auth gate evidence JSON",
+                    str(evidence_dir / "ne-3-delta-auth-gate.json"),
+                    "NE-3",
+                    _exists(evidence_dir / "ne-3-delta-auth-gate.json"),
+                ),
+            ]
+        )
+
     omissions = [c for c in checks if not c.present]
     return {
         "schema": "native-engine-blueprint-audit/1.0",
@@ -219,5 +266,32 @@ def write_ne2_evidence(*, repo_root: Path | str | None = None) -> Path:
         ).gates_report_dict(repo_root=root),
     }
     path = out_dir / "ne-2-auth-benchmark.json"
+    path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    return path
+
+
+def write_ne3_evidence(*, repo_root: Path | str | None = None) -> Path:
+    root = Path(repo_root or ".")
+    out_dir = root / "docs" / "architecture" / "03-integration" / "native_engine" / "evidence"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    from tests.benchmark.scanner.metrics import api_corpus_recall, api_fp_panel_summary
+
+    api = api_corpus_recall()
+    payload = {
+        "schema": "native-engine-evidence/1.0",
+        "sprint": "NE-3",
+        "generated_at": datetime.now(tz=UTC).isoformat(),
+        "api_corpus": api,
+        "api_fp_panel": api_fp_panel_summary(),
+        "api_gate_pass": api["recall_pct"] >= api["min_recall_pct"],
+        "delta_rule_ids": sorted(__import__(
+            "venruk.scanners.delta.api_surface", fromlist=["delta_rule_ids"]
+        ).delta_rule_ids()),
+        "blueprint_audit": audit_native_engine_blueprint(repo_root=root),
+        "gates": __import__(
+            "venruk.platform.native_engine_gates", fromlist=["gates_report_dict"]
+        ).gates_report_dict(repo_root=root),
+    }
+    path = out_dir / "ne-3-delta-auth-gate.json"
     path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     return path
