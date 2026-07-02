@@ -93,6 +93,6 @@ These do **not** block procurement-complete engineering sign-off.
 
 **Verdict:** ✅ **PROCUREMENT COMPLETE — 97.92/100**
 
-**Recommendation:** Phase 6 engineering complete. Proceed to post-Phase-6 maintenance and GTM scale-out.
+**Recommendation:** Phase 6 engineering complete. Post-Phase-6 maintenance + GTM scale-out delivered (MP6-1…MP6-4) — see [post_phase6/POST_PHASE6_GTM_SIGNOFF.md](../post_phase6/POST_PHASE6_GTM_SIGNOFF.md).
 
 *Phase 6 Procurement Sign-Off — Sprint P6-18*

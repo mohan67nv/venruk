@@ -11,6 +11,7 @@ All production releases require:
 2. Manual `workflow_dispatch` of `production-release.yml`
 3. **GitHub Environment approval** (`production` environment with required reviewers)
 4. Full regression gate from `scripts/ci/test-gate-paths.txt`
+5. **Post-Phase-6 maintenance gate** — `scripts/ci/run-post-phase6-maintenance.sh` (MP6-1…MP6-4)
 
 ## Approval workflow
 

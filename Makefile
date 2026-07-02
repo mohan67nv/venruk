@@ -1,4 +1,4 @@
-.PHONY: help install dev test lint format typecheck clean build docs benchmark-scanner lint-gate check check-full tech-debt-dashboard dashboard-forensic pr-check lint-imports
+.PHONY: help install dev test lint format typecheck clean build docs benchmark-scanner lint-gate check check-full tech-debt-dashboard dashboard-forensic pr-check lint-imports post-phase6-maintenance
 
 PYTHON := python3
 UV := uv
@@ -72,6 +72,9 @@ lint-imports: ## Enforce architecture boundaries via import-linter
 
 test-gate: ## Wave regression tests (scoped — see EXCLUDED_TESTS.md)
 	pytest $(GATE_TEST) -v --tb=short
+
+post-phase6-maintenance: ## MP6 frozen baseline + GTM gate (production release)
+	bash scripts/ci/run-post-phase6-maintenance.sh
 
 check: lint-gate lint-imports format-check-gate typecheck-gate test-gate benchmark-scanner ## PR CI gate (progressive hardening)
 
