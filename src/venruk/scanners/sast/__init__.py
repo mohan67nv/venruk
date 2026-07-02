@@ -93,6 +93,7 @@ from .rules.privacy import check_pii_in_logs
 from .rules.auth_access import check_auth_access
 from .rules.auth_access_js import check_js_auth_access
 from .rules.api_security import check_api_security
+from .rules.ai_trust import check_ai_trust
 from .taint import check_taint_flows
 from venruk.scanners.rulepack.executor import RulePackExecutor
 
@@ -248,6 +249,7 @@ def _run_python_rules(root_node, file_path: str, scanner_name: str) -> list[Find
     f.extend(check_pii_in_logs(root_node, file_path, scanner_name, ctx))
     f.extend(check_auth_access(root_node, file_path, scanner_name, ctx))
     f.extend(check_api_security(root_node, file_path, scanner_name, ctx))
+    f.extend(check_ai_trust(root_node, file_path, scanner_name, ctx))
 
     return f
 

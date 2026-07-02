@@ -170,6 +170,57 @@ def api_fp_panel_summary() -> dict[str, float | int]:
     }
 
 
+AI_MANIFEST_PATH = Path(__file__).parent / "ai_manifest.json"
+
+
+def ai_corpus_recall() -> dict[str, float | int]:
+    if not AI_MANIFEST_PATH.is_file():
+        return {"hits": 0, "samples": 0, "recall_pct": 0.0, "min_recall_pct": 85, "version": 0}
+    manifest = json.loads(AI_MANIFEST_PATH.read_text(encoding="utf-8"))
+    samples = [s for s in manifest["samples"] if not s.get("fp_safe")]
+    hits = 0
+    for sample in samples:
+        path = CORPUS_DIR / sample["file"]
+        if not path.exists():
+            continue
+        found = _rule_ids_for_file(path)
+        if found & set(sample["expected_rule_ids"]):
+            hits += 1
+    recall = hits / len(samples) if samples else 0.0
+    return {
+        "hits": hits,
+        "samples": len(samples),
+        "recall_pct": round(recall * 100, 1),
+        "min_recall_pct": manifest.get("min_recall_pct", 85),
+        "version": manifest.get("version", 0),
+    }
+
+
+def ai_fp_panel_summary() -> dict[str, float | int]:
+    if not AI_MANIFEST_PATH.is_file():
+        return {"panel_size": 0, "false_positives": 0, "fp_rate_pct": 0.0, "max_fp_panel_pct": 15}
+    manifest = json.loads(AI_MANIFEST_PATH.read_text(encoding="utf-8"))
+    panel = manifest.get("fp_panel") or [s["file"] for s in manifest["samples"] if s.get("fp_safe")]
+    false_positives = 0
+    checked = 0
+    for name in panel:
+        path = CORPUS_DIR / name
+        if not path.exists():
+            continue
+        checked += 1
+        found = _rule_ids_for_file(path)
+        ai_hits = {r for r in found if r.startswith("CC-AI")}
+        if ai_hits:
+            false_positives += 1
+    rate = false_positives / checked * 100 if checked else 0.0
+    return {
+        "panel_size": checked,
+        "false_positives": false_positives,
+        "fp_rate_pct": round(rate, 1),
+        "max_fp_panel_pct": 15,
+    }
+
+
 def benchmark_report_v2() -> dict[str, Any]:
     recall = manifest_recall()
     fp = fp_panel_summary()
@@ -177,6 +228,8 @@ def benchmark_report_v2() -> dict[str, Any]:
     auth_fp = auth_fp_panel_summary()
     api = api_corpus_recall()
     api_fp = api_fp_panel_summary()
+    ai = ai_corpus_recall()
+    ai_fp = ai_fp_panel_summary()
     return {
         "schema": "native-engine-benchmark/2.0",
         "recall": recall,
@@ -185,6 +238,8 @@ def benchmark_report_v2() -> dict[str, Any]:
         "auth_fp_panel": auth_fp,
         "api_corpus": api,
         "api_fp_panel": api_fp,
+        "ai_corpus": ai,
+        "ai_fp_panel": ai_fp,
         "gate_pass": (
             recall["recall_pct"] >= recall["min_recall_pct"]
             and fp["fp_rate_pct"] <= fp["max_fp_panel_pct"]
@@ -196,6 +251,10 @@ def benchmark_report_v2() -> dict[str, Any]:
         "api_gate_pass": (
             api["recall_pct"] >= api["min_recall_pct"]
             and api_fp["fp_rate_pct"] <= api_fp["max_fp_panel_pct"]
+        ),
+        "ai_gate_pass": (
+            ai["recall_pct"] >= ai["min_recall_pct"]
+            and ai_fp["fp_rate_pct"] <= ai_fp["max_fp_panel_pct"]
         ),
     }
 

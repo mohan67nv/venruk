@@ -76,7 +76,8 @@
 | **NE-1** | ✅ **Complete** | Blueprint freeze, corpus v5 (40), CC-HDR, CC-PRV starter |
 | **NE-2** | ✅ **Complete** | CC-AUTH-* (10+ rules), auth corpus, PR evidence template |
 | **NE-3** | ✅ **Complete** | CC-API-* + CC-DELTA PR delta auth gate |
-| NE-4 … NE-8 | 🔜 **Next: NE-4** | AI-trust, privacy, infra, GATE-NE1 launch |
+| **NE-4** | ✅ **Complete** | CC-AI-* ⭐ unique AI-trust SAST + scan bridge |
+| NE-5 … NE-8 | 🔜 **Next: NE-5** | Privacy, logic, infra, GATE-NE1 launch |
 
 **Launch target:** Native engine **8.5/10** in 16 weeks  
 **Plan:** [native_engine/NATIVE_ENGINE_SPRINT_PLAN.md](../03-integration/native_engine/NATIVE_ENGINE_SPRINT_PLAN.md)  
