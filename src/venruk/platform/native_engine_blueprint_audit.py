@@ -267,6 +267,62 @@ def audit_native_engine_blueprint(*, repo_root: Path | str | None = None) -> dic
             ]
         )
 
+    if _exists(src / "scanners" / "sast" / "rules" / "logic_flaws.py"):
+        sprint = "NE-5"
+        checks.extend(
+            [
+                NativeBlueprintOmission(
+                    "NE-BP-026",
+                    "NE-5",
+                    "CC-PRV-001…010 privacy rules",
+                    str(src / "scanners" / "sast" / "rules" / "privacy.py"),
+                    "NE-5",
+                    _exists(src / "scanners" / "sast" / "rules" / "privacy.py"),
+                ),
+                NativeBlueprintOmission(
+                    "NE-BP-027",
+                    "NE-5",
+                    "CC-LOGIC-001…006 logic pattern rules",
+                    str(src / "scanners" / "sast" / "rules" / "logic_flaws.py"),
+                    "NE-5",
+                    _exists(src / "scanners" / "sast" / "rules" / "logic_flaws.py"),
+                ),
+                NativeBlueprintOmission(
+                    "NE-BP-028",
+                    "NE-5",
+                    "Privacy corpus privacy_manifest.json",
+                    str(root / "tests" / "benchmark" / "scanner" / "privacy_manifest.json"),
+                    "NE-5",
+                    _exists(root / "tests" / "benchmark" / "scanner" / "privacy_manifest.json"),
+                ),
+                NativeBlueprintOmission(
+                    "NE-BP-029",
+                    "NE-5",
+                    "Logic hints + compose pack",
+                    str(src / "intelligence" / "logic_hints.py"),
+                    "NE-5",
+                    _exists(src / "intelligence" / "logic_hints.py")
+                    and _exists(src / "scanners" / "rulepack" / "packs" / "compose-logic-semgrep.yaml"),
+                ),
+                NativeBlueprintOmission(
+                    "NE-BP-030",
+                    "NE-5",
+                    "NE-5 evidence artifact",
+                    str(ne_docs / "NE-5_EVIDENCE.md"),
+                    "NE-5",
+                    _exists(ne_docs / "NE-5_EVIDENCE.md"),
+                ),
+                NativeBlueprintOmission(
+                    "NE-BP-031",
+                    "NE-5",
+                    "Privacy/logic benchmark evidence JSON",
+                    str(evidence_dir / "ne-5-privacy-logic-benchmark.json"),
+                    "NE-5",
+                    _exists(evidence_dir / "ne-5-privacy-logic-benchmark.json"),
+                ),
+            ]
+        )
+
     omissions = [c for c in checks if not c.present]
     return {
         "schema": "native-engine-blueprint-audit/1.0",
@@ -374,5 +430,42 @@ def write_ne4_evidence(*, repo_root: Path | str | None = None) -> Path:
         ).gates_report_dict(repo_root=root),
     }
     path = out_dir / "ne-4-ai-trust-benchmark.json"
+    path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    return path
+
+
+def write_ne5_evidence(*, repo_root: Path | str | None = None) -> Path:
+    root = Path(repo_root or ".")
+    out_dir = root / "docs" / "architecture" / "03-integration" / "native_engine" / "evidence"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    from tests.benchmark.scanner.metrics import (
+        logic_corpus_recall,
+        privacy_corpus_recall,
+        privacy_fp_panel_summary,
+    )
+    from venruk.intelligence.logic_hints import logic_hints_report
+    from venruk.scanners.sast.corpus_runner import run_python_corpus_sast
+
+    logic_dir = root / "tests" / "benchmark" / "scanner" / "vulnerable_samples" / "logic_flaws"
+    logic_findings = []
+    for path in logic_dir.glob("*.py"):
+        logic_findings.extend(run_python_corpus_sast(path.read_text(encoding="utf-8"), str(path)))
+
+    prv = privacy_corpus_recall()
+    payload = {
+        "schema": "native-engine-evidence/1.0",
+        "sprint": "NE-5",
+        "generated_at": datetime.now(tz=UTC).isoformat(),
+        "privacy_corpus": prv,
+        "privacy_fp_panel": privacy_fp_panel_summary(),
+        "logic_corpus": logic_corpus_recall(),
+        "logic_hints": logic_hints_report(logic_findings),
+        "privacy_gate_pass": prv["recall_pct"] >= prv["min_recall_pct"],
+        "blueprint_audit": audit_native_engine_blueprint(repo_root=root),
+        "gates": __import__(
+            "venruk.platform.native_engine_gates", fromlist=["gates_report_dict"]
+        ).gates_report_dict(repo_root=root),
+    }
+    path = out_dir / "ne-5-privacy-logic-benchmark.json"
     path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     return path

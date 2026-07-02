@@ -9,6 +9,8 @@ from typing import Any
 from venruk.scanners.sast.rules.auth_access import auth_rule_ids
 from venruk.scanners.sast.rules.api_security import api_rule_ids
 from venruk.scanners.sast.rules.ai_trust import ai_rule_ids
+from venruk.scanners.sast.rules.privacy import prv_rule_ids
+from venruk.scanners.sast.rules.logic_flaws import logic_rule_ids
 
 
 @dataclass(frozen=True)
@@ -259,8 +261,90 @@ def verify_ne4_gates(*, repo_root: Path | None = None) -> list[NativeEngineGateR
     return [NativeEngineGateResult(g, n, p, e, d) for g, n, p, e, d in checks]
 
 
+def verify_ne5_gates(*, repo_root: Path | None = None) -> list[NativeEngineGateResult]:
+    root = repo_root or Path(".")
+    src = root / "src" / "venruk"
+    privacy_manifest = root / "tests" / "benchmark" / "scanner" / "privacy_manifest.json"
+    logic_manifest = root / "tests" / "benchmark" / "scanner" / "logic_manifest.json"
+
+    prv_count = len(prv_rule_ids()) if (src / "scanners" / "sast" / "rules" / "privacy.py").is_file() else 0
+    logic_count = len(logic_rule_ids()) if (src / "scanners" / "sast" / "rules" / "logic_flaws.py").is_file() else 0
+    prv_recall = 0.0
+    prv_samples = 0
+    logic_recall = 0.0
+    logic_samples = 0
+    min_recall = 85
+    pilot_patterns = 0
+    try:
+        from tests.benchmark.scanner.metrics import logic_corpus_recall, privacy_corpus_recall
+        from venruk.intelligence.logic_hints import pilot_pattern_count
+        from venruk.scanners.sast.corpus_runner import run_python_corpus_sast
+
+        prv = privacy_corpus_recall()
+        log = logic_corpus_recall()
+        prv_recall = float(prv["recall_pct"])
+        prv_samples = int(prv["samples"])
+        logic_recall = float(log["recall_pct"])
+        logic_samples = int(log["samples"])
+        min_recall = int(prv["min_recall_pct"])
+        logic_dir = root / "tests" / "benchmark" / "scanner" / "vulnerable_samples" / "logic_flaws"
+        findings = []
+        for path in logic_dir.glob("*.py"):
+            findings.extend(run_python_corpus_sast(path.read_text(encoding="utf-8"), str(path)))
+        pilot_patterns = pilot_pattern_count(findings)
+    except Exception:
+        pass
+
+    compose_pack = src / "scanners" / "rulepack" / "packs" / "compose-logic-semgrep.yaml"
+    logic_hints = src / "intelligence" / "logic_hints.py"
+
+    checks: list[tuple[str, str, bool, str, str]] = [
+        (
+            "NE-G23",
+            "CC-PRV rules (≥10)",
+            prv_count >= 10,
+            f"privacy.py rules={prv_count}",
+            "CC-PRV-001…010",
+        ),
+        (
+            "NE-G24",
+            "CC-LOGIC rules (≥6)",
+            logic_count >= 6 and _exists(src / "scanners" / "sast" / "rules" / "logic_flaws.py"),
+            f"logic_flaws.py rules={logic_count}",
+            "CC-LOGIC-001…006",
+        ),
+        (
+            "NE-G25",
+            "Privacy corpus ≥10 samples, recall ≥85%",
+            privacy_manifest.is_file() and prv_samples >= 10 and prv_recall >= min_recall,
+            f"privacy samples={prv_samples} recall={prv_recall}%",
+            f"≥{min_recall}%",
+        ),
+        (
+            "NE-G26",
+            "Logic corpus + hints + compose pack",
+            logic_manifest.is_file()
+            and logic_samples >= 6
+            and logic_recall >= min_recall
+            and _exists(logic_hints)
+            and _exists(compose_pack)
+            and pilot_patterns >= 3,
+            f"logic recall={logic_recall}% pilot_patterns={pilot_patterns}",
+            "≥3 pilot patterns",
+        ),
+        (
+            "NE-G27",
+            "NE-5 evidence artifact",
+            _exists(root / "docs" / "architecture" / "03-integration" / "native_engine" / "NE-5_EVIDENCE.md"),
+            "NE-5_EVIDENCE.md",
+            "Sprint sign-off",
+        ),
+    ]
+    return [NativeEngineGateResult(g, n, p, e, d) for g, n, p, e, d in checks]
+
+
 def verify_native_engine_gates(*, repo_root: Path | None = None) -> list[NativeEngineGateResult]:
-    """Verify cumulative native engine gates (NE-1 … NE-4 when present)."""
+    """Verify cumulative native engine gates (NE-1 … NE-5 when present)."""
     results = verify_ne1_gates(repo_root=repo_root)
     auth_module = (repo_root or Path(".")) / "src" / "venruk" / "scanners" / "sast" / "rules" / "auth_access.py"
     if auth_module.is_file():
@@ -271,6 +355,9 @@ def verify_native_engine_gates(*, repo_root: Path | None = None) -> list[NativeE
     ai_module = (repo_root or Path(".")) / "src" / "venruk" / "scanners" / "sast" / "rules" / "ai_trust.py"
     if ai_module.is_file():
         results.extend(verify_ne4_gates(repo_root=repo_root))
+    logic_module = (repo_root or Path(".")) / "src" / "venruk" / "scanners" / "sast" / "rules" / "logic_flaws.py"
+    if logic_module.is_file():
+        results.extend(verify_ne5_gates(repo_root=repo_root))
     return results
 
 
@@ -283,7 +370,9 @@ def gates_report_dict(*, repo_root: Path | None = None) -> dict[str, Any]:
     results = verify_native_engine_gates(repo_root=repo_root)
     passed = sum(1 for r in results if r.passed)
     sprint = "NE-1"
-    if any(r.gate_id.startswith("NE-G18") for r in results):
+    if any(r.gate_id.startswith("NE-G23") for r in results):
+        sprint = "NE-5"
+    elif any(r.gate_id.startswith("NE-G18") for r in results):
         sprint = "NE-4"
     elif any(r.gate_id.startswith("NE-G13") for r in results):
         sprint = "NE-3"
