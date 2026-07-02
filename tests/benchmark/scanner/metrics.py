@@ -1,19 +1,33 @@
-"""Benchmark metrics helpers — recall and taint coverage reporting."""
+"""Benchmark metrics helpers — recall and FP panel reporting (NE-1 harness v2)."""
 
 from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 
-from tests.benchmark.scanner.test_owasp_corpus import _rule_ids_for_file
+from venruk.scanners.sast.corpus_runner import rule_ids_for_source
 
 MANIFEST_PATH = Path(__file__).parent / "manifest.json"
 CORPUS_DIR = Path(__file__).parent / "vulnerable_samples"
 
 
+def _load_manifest() -> dict[str, Any]:
+    return json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+
+
+def _rule_ids_for_file(sample_path: Path) -> set[str]:
+    source = sample_path.read_text(encoding="utf-8")
+    return rule_ids_for_source(source, str(sample_path))
+
+
+def _is_fp_safe(sample: dict[str, Any]) -> bool:
+    return bool(sample.get("fp_safe"))
+
+
 def manifest_recall() -> dict[str, float | int]:
-    manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
-    samples = manifest["samples"]
+    manifest = _load_manifest()
+    samples = [s for s in manifest["samples"] if not _is_fp_safe(s)]
     hits = 0
     for sample in samples:
         path = CORPUS_DIR / sample["file"]
@@ -29,6 +43,44 @@ def manifest_recall() -> dict[str, float | int]:
         "recall_pct": round(recall * 100, 1),
         "min_recall_pct": manifest.get("min_recall_pct", 60),
         "version": manifest.get("version", 0),
+        "harness": manifest.get("harness", "v1"),
+    }
+
+
+def fp_panel_summary() -> dict[str, float | int]:
+    manifest = _load_manifest()
+    panel = manifest.get("fp_panel") or [
+        s["file"] for s in manifest["samples"] if _is_fp_safe(s)
+    ]
+    false_positives = 0
+    checked = 0
+    for name in panel:
+        path = CORPUS_DIR / name
+        if not path.exists():
+            continue
+        checked += 1
+        if _rule_ids_for_file(path):
+            false_positives += 1
+    rate = false_positives / checked * 100 if checked else 0.0
+    return {
+        "panel_size": checked,
+        "false_positives": false_positives,
+        "fp_rate_pct": round(rate, 1),
+        "max_fp_panel_pct": manifest.get("max_fp_panel_pct", 15),
+    }
+
+
+def benchmark_report_v2() -> dict[str, Any]:
+    recall = manifest_recall()
+    fp = fp_panel_summary()
+    return {
+        "schema": "native-engine-benchmark/2.0",
+        "recall": recall,
+        "fp_panel": fp,
+        "gate_pass": (
+            recall["recall_pct"] >= recall["min_recall_pct"]
+            and fp["fp_rate_pct"] <= fp["max_fp_panel_pct"]
+        ),
     }
 
 

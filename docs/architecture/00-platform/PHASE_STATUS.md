@@ -73,7 +73,8 @@
 
 | Sprint | Status | Focus |
 |---|---|---|
-| NE-1 … NE-8 | 🔜 **Next** | Auth, API, AI-trust, privacy, infra, GATE-NE1 launch |
+| **NE-1** | ✅ **Complete** | Blueprint freeze, corpus v5 (40), CC-HDR, CC-PRV starter |
+| NE-2 … NE-8 | 🔜 **Next: NE-2** | Auth, API, AI-trust, privacy, infra, GATE-NE1 launch |
 
 **Launch target:** Native engine **8.5/10** in 16 weeks  
 **Plan:** [native_engine/NATIVE_ENGINE_SPRINT_PLAN.md](../03-integration/native_engine/NATIVE_ENGINE_SPRINT_PLAN.md)  

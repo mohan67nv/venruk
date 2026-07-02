@@ -1,7 +1,13 @@
 {
-  "version": 4,
-  "description": "OWASP corpus v3 — GATE-A1 native recall ≥60% (MRP-04)",
-  "min_recall_pct": 60,
+  "version": 5,
+  "description": "OWASP corpus v5 — NE-1 GATE (native recall ≥90%, FP panel v2)",
+  "harness": "v2",
+  "min_recall_pct": 90,
+  "max_fp_panel_pct": 15,
+  "fp_panel": [
+    "safe_static_log.py",
+    "safe_static_headers.py"
+  ],
   "samples": [
     {"file": "hardcoded_secret.py", "expected_rule_ids": ["CC-CRY-001"], "min_findings": 1},
     {"file": "sql_injection_concat.py", "expected_rule_ids": ["CC-INJ-001"], "min_findings": 1},
@@ -18,6 +24,32 @@
     {"file": "weak_hash_md5.py", "expected_rule_ids": ["CC-CRY-003"], "min_findings": 1},
     {"file": "taint_sql_via_replace.py", "expected_rule_ids": ["CC-TNT-001"], "min_findings": 1},
     {"file": "taint_cmd_via_alias.py", "expected_rule_ids": ["CC-TNT-002"], "min_findings": 1},
-    {"file": "taint_path_via_alias.py", "expected_rule_ids": ["CC-TNT-003"], "min_findings": 1}
+    {"file": "taint_path_via_alias.py", "expected_rule_ids": ["CC-TNT-003"], "min_findings": 1},
+    {"file": "header_injection_response.py", "expected_rule_ids": ["CC-HDR-001"], "min_findings": 1},
+    {"file": "header_injection_add_header.py", "expected_rule_ids": ["CC-HDR-002"], "min_findings": 1},
+    {"file": "header_injection_set_cookie.py", "expected_rule_ids": ["CC-HDR-003"], "min_findings": 1},
+    {"file": "header_injection_response_dict.py", "expected_rule_ids": ["CC-HDR-004"], "min_findings": 1},
+    {"file": "pii_email_in_log.py", "expected_rule_ids": ["CC-PRV-001"], "min_findings": 1},
+    {"file": "pii_ssn_in_log.py", "expected_rule_ids": ["CC-PRV-002"], "min_findings": 1},
+    {"file": "jinja2_ssti_string.py", "expected_rule_ids": ["CC-WEB-002"], "min_findings": 1},
+    {"file": "mako_user_template.py", "expected_rule_ids": ["CC-WEB-003"], "min_findings": 1},
+    {"file": "django_mark_safe_user.py", "expected_rule_ids": ["CC-WEB-004"], "min_findings": 1},
+    {"file": "jwt_verify_disabled.py", "expected_rule_ids": ["CC-WEB-006"], "min_findings": 1},
+    {"file": "cors_wildcard_origin.py", "expected_rule_ids": ["CC-WEB-007"], "min_findings": 1},
+    {"file": "subprocess_shell_true.py", "expected_rule_ids": ["CC-INJ-005"], "min_findings": 1},
+    {"file": "sqlalchemy_text_dynamic.py", "expected_rule_ids": ["CC-INJ-002", "CC-TNT-001"], "min_findings": 1},
+    {"file": "pickle_loads_user.py", "expected_rule_ids": ["CC-INJ-011"], "min_findings": 1},
+    {"file": "yaml_load_user.py", "expected_rule_ids": ["CC-INJ-012"], "min_findings": 1},
+    {"file": "ssl_verify_false_requests.py", "expected_rule_ids": ["CC-TLS-001"], "min_findings": 1},
+    {"file": "assert_auth_check.py", "expected_rule_ids": ["CC-CFG-001"], "min_findings": 1},
+    {"file": "chmod_world_writable.py", "expected_rule_ids": ["CC-CFG-002"], "min_findings": 1},
+    {"file": "bind_all_interfaces_flask.py", "expected_rule_ids": ["CC-CFG-003"], "min_findings": 1},
+    {"file": "flask_debug_mode.py", "expected_rule_ids": ["CC-CFG-007"], "min_findings": 1},
+    {"file": "hardcoded_api_token.py", "expected_rule_ids": ["CC-CRY-001"], "min_findings": 1},
+    {"file": "path_open_user.py", "expected_rule_ids": ["CC-INJ-007"], "min_findings": 1},
+    {"file": "jinja2_autoescape_off.py", "expected_rule_ids": ["CC-WEB-001"], "min_findings": 1},
+    {"file": "httpx_ssrf.py", "expected_rule_ids": ["CC-INJ-009"], "min_findings": 1},
+    {"file": "safe_static_log.py", "expected_rule_ids": [], "min_findings": 0, "fp_safe": true},
+    {"file": "safe_static_headers.py", "expected_rule_ids": [], "min_findings": 0, "fp_safe": true}
   ]
 }

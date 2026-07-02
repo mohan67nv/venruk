@@ -152,6 +152,14 @@ tests/unit/platform/test_post_phase6_maintenance_mp6_1.py
 tests/unit/platform/test_gtm_design_partners_mp6_2.py
 tests/unit/platform/test_gtm_production_readiness_mp6_3.py
 tests/unit/platform/test_post_phase6_signoff_mp6_4.py
+tests/unit/scanners/test_hdr_rules_ne_1.py
+tests/unit/scanners/test_prv_rules_ne_1.py
+tests/unit/scanners/test_rule_taxonomy_ne_1.py
+tests/unit/platform/test_native_engine_gates_ne_1.py
+tests/unit/platform/test_native_engine_blueprint_audit_ne_1.py
+tests/benchmark/scanner/test_benchmark_harness_v2_ne1.py
+tests/benchmark/scanner/test_owasp_corpus.py
+tests/benchmark/scanner/test_recall_gate.py
 tests/unit/workflow/test_publish_rate_limit.py
 tests/unit/platform/test_snapshot_integrity_green.py
 tests/unit/platform/test_face_cache_telemetry_green.py

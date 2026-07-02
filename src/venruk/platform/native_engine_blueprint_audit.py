@@ -1,0 +1,144 @@
+"""NE-1 — reject-first audit vs NATIVE_ENGINE_2031_BLUEPRINT.md."""
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from venruk.platform.native_engine_gates import all_gates_pass, verify_native_engine_gates
+
+
+@dataclass(frozen=True)
+class NativeBlueprintOmission:
+    omission_id: str
+    section: str
+    requirement: str
+    evidence: str
+    sprint: str
+    present: bool
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "omission_id": self.omission_id,
+            "section": self.section,
+            "requirement": self.requirement,
+            "evidence": self.evidence,
+            "sprint": self.sprint,
+            "present": self.present,
+        }
+
+
+def _exists(path: Path) -> bool:
+    return path.is_file()
+
+
+def audit_native_engine_blueprint(*, repo_root: Path | str | None = None) -> dict[str, Any]:
+    root = Path(repo_root or ".")
+    src = root / "src" / "venruk"
+    ne_docs = root / "docs" / "architecture" / "03-integration" / "native_engine"
+    evidence_dir = ne_docs / "evidence"
+
+    gates_ok = all_gates_pass(verify_native_engine_gates(repo_root=root))
+
+    checks: list[NativeBlueprintOmission] = [
+        NativeBlueprintOmission(
+            "NE-BP-001",
+            "NE-1",
+            "ADR-024 native engine 2031 extension",
+            str(root / "docs" / "adr" / "ADR-024-native-engine-2031-extension.md"),
+            "NE-1",
+            _exists(root / "docs" / "adr" / "ADR-024-native-engine-2031-extension.md"),
+        ),
+        NativeBlueprintOmission(
+            "NE-BP-002",
+            "NE-1",
+            "CC-HDR-001…004 header injection rules",
+            str(src / "scanners" / "sast" / "rules" / "header_injection.py"),
+            "NE-1",
+            _exists(src / "scanners" / "sast" / "rules" / "header_injection.py"),
+        ),
+        NativeBlueprintOmission(
+            "NE-BP-003",
+            "NE-1",
+            "CC-PRV-001…002 PII-in-logs starter",
+            str(src / "scanners" / "sast" / "rules" / "privacy.py"),
+            "NE-1",
+            _exists(src / "scanners" / "sast" / "rules" / "privacy.py"),
+        ),
+        NativeBlueprintOmission(
+            "NE-BP-004",
+            "NE-1",
+            "OWASP corpus manifest v5 ≥40 samples",
+            str(root / "tests" / "benchmark" / "scanner" / "manifest.json"),
+            "NE-1",
+            _exists(root / "tests" / "benchmark" / "scanner" / "manifest.json"),
+        ),
+        NativeBlueprintOmission(
+            "NE-BP-005",
+            "NE-1",
+            "Benchmark harness v2 (corpus_runner + FP panel)",
+            str(src / "scanners" / "sast" / "corpus_runner.py"),
+            "NE-1",
+            _exists(src / "scanners" / "sast" / "corpus_runner.py"),
+        ),
+        NativeBlueprintOmission(
+            "NE-BP-006",
+            "NE-1",
+            "native_engine_gates.py scaffold",
+            str(src / "platform" / "native_engine_gates.py"),
+            "NE-1",
+            _exists(src / "platform" / "native_engine_gates.py"),
+        ),
+        NativeBlueprintOmission(
+            "NE-BP-007",
+            "NE-1",
+            "NE-1 evidence artifact",
+            str(ne_docs / "NE-1_EVIDENCE.md"),
+            "NE-1",
+            _exists(ne_docs / "NE-1_EVIDENCE.md"),
+        ),
+        NativeBlueprintOmission(
+            "NE-BP-008",
+            "NE-1",
+            "Benchmark evidence JSON",
+            str(evidence_dir / "ne-1-benchmark.json"),
+            "NE-1",
+            _exists(evidence_dir / "ne-1-benchmark.json"),
+        ),
+    ]
+
+    omissions = [c for c in checks if not c.present]
+    return {
+        "schema": "native-engine-blueprint-audit/1.0",
+        "sprint": "NE-1",
+        "audited_at": datetime.now(tz=UTC).isoformat(),
+        "gates_pass": gates_ok,
+        "omission_count": len(omissions),
+        "zero_omissions": len(omissions) == 0,
+        "checks": [c.to_dict() for c in checks],
+        "omissions": [o.to_dict() for o in omissions],
+    }
+
+
+def write_ne1_evidence(*, repo_root: Path | str | None = None) -> Path:
+    """Generate ne-1-benchmark.json evidence from harness v2."""
+    root = Path(repo_root or ".")
+    out_dir = root / "docs" / "architecture" / "03-integration" / "native_engine" / "evidence"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    from tests.benchmark.scanner.metrics import benchmark_report_v2
+
+    payload = {
+        "schema": "native-engine-evidence/1.0",
+        "sprint": "NE-1",
+        "generated_at": datetime.now(tz=UTC).isoformat(),
+        **benchmark_report_v2(),
+        "blueprint_audit": audit_native_engine_blueprint(repo_root=root),
+        "gates": __import__(
+            "venruk.platform.native_engine_gates", fromlist=["gates_report_dict"]
+        ).gates_report_dict(repo_root=root),
+    }
+    path = out_dir / "ne-1-benchmark.json"
+    path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    return path

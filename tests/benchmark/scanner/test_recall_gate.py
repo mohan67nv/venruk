@@ -7,12 +7,14 @@ from pathlib import Path
 
 from tests.benchmark.scanner.test_owasp_corpus import _rule_ids_for_file
 
+from tests.benchmark.scanner.metrics import _rule_ids_for_file
+
 MANIFEST = Path(__file__).parent / "manifest.json"
 
 
 def test_corpus_recall_meets_v1_threshold() -> None:
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
-    samples = manifest["samples"]
+    samples = [s for s in manifest["samples"] if not s.get("fp_safe")]
     min_recall = manifest.get("min_recall_pct", 40) / 100.0
 
     hits = 0
@@ -24,4 +26,4 @@ def test_corpus_recall_meets_v1_threshold() -> None:
             hits += 1
 
     recall = hits / len(samples) if samples else 0.0
-    assert recall >= min_recall, f"recall {recall:.0%} below v1 gate {min_recall:.0%}"
+    assert recall >= min_recall, f"recall {recall:.0%} below v5 gate {min_recall:.0%}"

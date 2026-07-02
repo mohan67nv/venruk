@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 
 import pytest
-from tests.benchmark.run_benchmark import ALL_RULES, SCANNER_NAME, run_all_rules
+from venruk.scanners.sast.corpus_runner import rule_ids_for_source
 
 CORPUS_DIR = Path(__file__).parent / "vulnerable_samples"
 MANIFEST = Path(__file__).parent / "manifest.json"
@@ -23,7 +23,7 @@ def manifest() -> dict:
 
 def _rule_ids_for_file(sample_path: Path) -> set[str]:
     source = sample_path.read_text(encoding="utf-8")
-    return set(run_all_rules(source, str(sample_path)))
+    return rule_ids_for_source(source, str(sample_path))
 
 
 @pytest.mark.parametrize(
@@ -37,6 +37,9 @@ def test_owasp_sample_detects_expected_rules(sample: dict) -> None:
 
     found = _rule_ids_for_file(sample_path)
     expected = set(sample["expected_rule_ids"])
+    if sample.get("fp_safe"):
+        assert not found, f"{sample['file']}: FP panel sample must stay quiet, found {found}"
+        return
     overlap = found & expected
     assert len(overlap) >= sample.get("min_findings", 1), (
         f"{sample['file']}: expected one of {expected}, found {found or 'none'}"
@@ -52,5 +55,7 @@ def test_manifest_covers_all_corpus_files(manifest: dict) -> None:
 
 
 def test_benchmark_rules_non_empty() -> None:
-    assert len(ALL_RULES) >= 8
-    assert SCANNER_NAME == "benchmark"
+    from tests.benchmark.scanner.metrics import manifest_recall
+
+    report = manifest_recall()
+    assert report["samples"] >= 40
