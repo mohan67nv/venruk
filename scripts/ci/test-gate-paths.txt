@@ -135,6 +135,11 @@ tests/unit/compliance/test_soc2_gap_remediation_p6_15.py
 tests/unit/platform/test_scale_tuning_p6_15.py
 tests/unit/platform/test_worker_autoscaling_p6_15.py
 tests/unit/ai/test_model_router_budget_p6_15.py
+tests/unit/ecosystem/test_marketplace_v11_p6_16.py
+tests/unit/saas/test_reference_outcome_metrics_p6_16.py
+tests/unit/platform/test_vds_rollout_audit_p6_16.py
+tests/unit/platform/test_deployable_cells_helm_p6_16.py
+tests/unit/dashboard/test_outcome_benchmark_widget_p6_16.py
 tests/unit/workflow/test_publish_rate_limit.py
 tests/unit/platform/test_snapshot_integrity_green.py
 tests/unit/platform/test_face_cache_telemetry_green.py

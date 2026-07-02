@@ -1,0 +1,50 @@
+{
+  "schema": "vds-rollout-audit/1.0",
+  "generated_at": "2026-07-02T02:21:25.211074+00:00",
+  "sprint": "P6-16",
+  "components": {
+    "EvidenceBadge.tsx": true,
+    "ConfidenceBadge.tsx": true,
+    "TrustBadge.tsx": true,
+    "SeverityBadge.tsx": true
+  },
+  "modes_2031": {
+    "provenance": {
+      "route_declared": true,
+      "vds_required": true,
+      "evidence_badge_required": true
+    },
+    "remediation": {
+      "route_declared": true,
+      "vds_required": true,
+      "evidence_badge_required": true
+    },
+    "threats": {
+      "route_declared": true,
+      "vds_required": true,
+      "evidence_badge_required": true
+    },
+    "memory": {
+      "route_declared": true,
+      "vds_required": true,
+      "evidence_badge_required": true
+    },
+    "organization": {
+      "route_declared": true,
+      "vds_required": true,
+      "evidence_badge_required": true
+    },
+    "policies": {
+      "route_declared": true,
+      "vds_required": true,
+      "evidence_badge_required": true
+    },
+    "conversation": {
+      "route_declared": true,
+      "vds_required": true,
+      "evidence_badge_required": true
+    }
+  },
+  "mode_count": 7,
+  "status": "passed"
+}

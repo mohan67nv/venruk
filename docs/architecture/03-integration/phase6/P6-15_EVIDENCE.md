@@ -28,6 +28,6 @@ SOC2 gaps remediated or in progress with evidence; pilot scale tuning recommenda
 
 **Note:** Auditor sign-off may wait on calendar — engineering continues.
 
-## Next: P6-16
+## Next: P6-17
 
-Marketplace v1.1, reference outcome metrics, VDS rollout audit, deployable cell Helm chart.
+Reject-first Phase 6 audit vs blueprint and FINAL_VENRUK_2031 success criteria.

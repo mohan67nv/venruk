@@ -1,0 +1,11 @@
+{
+  "sprint": "P6-16",
+  "chart_version": "1.0.0",
+  "cells": [
+    "api",
+    "dashboard",
+    "worker"
+  ],
+  "independent_replicas": true,
+  "status": "passed"
+}
