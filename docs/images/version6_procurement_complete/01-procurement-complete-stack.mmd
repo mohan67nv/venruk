@@ -1,0 +1,40 @@
+flowchart TB
+    subgraph Trust["Trust & Compliance"]
+        SOC2[SOC 2 Observation]
+        Pentest[Pen Test Cycle 2]
+        FedRAMP[FedRAMP Path Doc]
+        ISO[ISO 27001 Gap]
+    end
+
+    subgraph Scale["Operational Scale P6-E1/E2"]
+        Cache[Incremental Scan Cache]
+        Fleet[Parallel Fleet 2000 repos]
+        Queue[Worker Queue + Sharding]
+        Residency[EU/US Data Residency]
+    end
+
+    subgraph Ecosystem["Marketplace P6-E5/E6"]
+        Sign[Ed25519 Signing]
+        Cert[Connector Certification]
+        Revoke[Revocation + Rotation]
+        Rules[Custom Rule SDK]
+    end
+
+    subgraph Experience["2031 GA P6-E9"]
+        Adaptive[Adaptive Compose]
+        Watch[venruk watch SSE]
+        Memory[pgvector Memory]
+        Threat[Threat Intel SLO]
+    end
+
+    subgraph Signoff["Procurement P6-E8"]
+        Demo[2031 Demo Script]
+        Persona[Persona Matrix]
+        Char[2400+ Test Suite]
+    end
+
+    Scale --> Experience
+    Trust --> Signoff
+    Ecosystem --> Signoff
+    Experience --> Demo
+    Revoke --> Cert

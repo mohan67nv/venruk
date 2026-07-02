@@ -81,7 +81,11 @@ class ScannerStage:
         if self._config.scan.cache_enabled:
             from venruk.core.cache import CacheManager
 
-            CacheManager(context.root_path).save(context.original_source_files, all_findings)
+            cache_manager = CacheManager(context.root_path)
+            cache_manager.save(context.original_source_files, all_findings)
+            from venruk.core.git import get_current_commit
+
+            cache_manager.record_git_commit(get_current_commit(context.root_path))
 
         context.scanner_findings = all_findings
         return context

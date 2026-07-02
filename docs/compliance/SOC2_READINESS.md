@@ -2,7 +2,10 @@
 
 ## Observation period
 
-Start auditor engagement at Phase 4. Target: 6–12 month observation.
+**Started:** 2026-07-01 (MRP-14 / ES11)  
+**Target Type II:** 2027-Q1  
+
+See [SOC2_OBSERVATION_PROGRESS.md](./SOC2_OBSERVATION_PROGRESS.md) for milestone tracker.
 
 ## Control mapping
 
@@ -18,4 +21,5 @@ Start auditor engagement at Phase 4. Target: 6–12 month observation.
 - [ ] SOC 2 Type II report
 - [ ] Annual penetration test
 - [ ] Bug bounty program
-- [ ] 99.9% SLA documentation
+- [x] 99.9% SLA documentation (`docs/operations/SLA_MONITORING_RUNBOOK.md`)
+- [x] Incident response runbook (`docs/operations/INCIDENT_RESPONSE_RUNBOOK.md`)

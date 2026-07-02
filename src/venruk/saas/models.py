@@ -24,6 +24,10 @@ class BenchmarkMetric:
     value: float
     percentile: int
     sample_size: int
+    cohort_key: str = ""
+    improvement_pct: float = 0.0
+    peer_count: int = 0
+    headline: str = ""
 
 
 @dataclass

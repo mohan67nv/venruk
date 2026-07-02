@@ -1,0 +1,6 @@
+{
+  "sprint": "P6-10",
+  "route": "/v1/api/workspace/events/patches",
+  "dropped_events": 0,
+  "status": "passed"
+}

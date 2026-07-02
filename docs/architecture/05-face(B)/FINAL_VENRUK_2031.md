@@ -3,6 +3,36 @@
 ## Cursor Composer 2.5 · Run AFTER Face Sprint (stable) + Foundation Sprint (backend stable)
 ## 65 widgets do not change · Rendering engine does not change · BFF endpoints are extended, not replaced
 
+**Status:** ✅ **Architecture RC complete** (Y31–Y38 green) — **production GA via Phase 6 P6-E9**  
+**Last updated:** 2026-07-01  
+**Phase 6 track:** [PHASE6_SPRINT_PLAN.md](../03-integration/PHASE6_SPRINT_PLAN.md) epic P6-E9 (sprints P6-10–P6-14, P6-17)  
+**Blueprint:** [phase6/PHASE6_ARCH_BLUEPRINT.md](../03-integration/phase6/PHASE6_ARCH_BLUEPRINT.md) §6  
+**Entry gate:** GATE-D2 GO — [PQP6_PHASE6_IMPLEMENTATION_AUTHORIZATION.md](../../platform_qualification/PQP6_PHASE6_IMPLEMENTATION_AUTHORIZATION.md)
+
+---
+
+## Implementation status (2026-07-01)
+
+| Part | Module(s) | RC tests | Phase 6 production work |
+|---|---|---|---|
+| Part 1 TierFeatureGate | `platform/tier_gate.py` | ✅ Y31 | Compose latency metrics (P6-10) |
+| Part 2 Experience Layer | `platform/composition.py`, `platform/intent.py`, `platform/personalization.py` | ✅ Y33 | Intent accuracy monitoring (P6-10) |
+| Part 3 Finding Fingerprint | `intelligence/fingerprint.py`, `intelligence/memory_store.py` | ✅ Y32 | pgvector on production Postgres (P6-12) |
+| Part 4 Augmentation | `intelligence/augmentation.py` | ✅ Y35 | ModelRouter cost caps (P6-15) |
+| Part 5 Platform Intelligence | `intelligence/*` domains | ✅ Y34 | Threat 60s SLO soak (P6-11) |
+| Part 6 Reasoning Layer | `reasoning/*` | ✅ Y35 | Explainability governance review (P6-14) |
+| Part 7 Ten capabilities | `pipeline/continuous.py`, `cli/commands/watch.py`, etc. | ✅ Y36 | `venruk watch` soak (P6-11) |
+| Part 8–10 Modes + BFF + VDS | `dashboard/v1_routes.py`, `dashboard/web/src/vds/` | ✅ Y37 | Persona matrix on staging (P6-13) |
+| Architecture tests | `tests/architecture/test_2031_*.py` | ✅ Y37–Y38 | Re-audit at P6-17 |
+
+**Verification command:**
+
+```bash
+pytest tests/architecture/test_2031_architecture_green.py \
+  tests/architecture/test_2031_persona_matrix_green.py \
+  tests/architecture/test_y38_ga_gate_green.py -v
+```
+
 ---
 
 ## WHAT THIS SPRINT IS — READ CAREFULLY
@@ -40,19 +70,26 @@ What changes is what happens between EngineeringProjection and the Widget Regist
 4.  src/venruk/dashboard/web/src/         ← confirm all 65 widgets exist and render
 5.  src/venruk/projections/               ← Projection Builder, existing projections
 6.  src/venruk/intelligence/              ← existing intelligence services
-7.  src/venruk/platform/tier_gate.py     ← TierFeatureGate (this sprint creates it)
+7.  src/venruk/platform/tier_gate.py     ← TierFeatureGate (Y31 — implemented)
 8.  .venruk/store/snapshots/latest.json  ← real live data
 9.  FACE_FREEZE_v3_ARB_REPORT.md         ← architecture law
+10. phase6/PHASE6_ARCH_BLUEPRINT.md      ← Phase 6 production scope (P6-E9)
 ```
 
-**Confirm before writing any code:**
-- All 65 widgets exist and are rendering on real data
-- `WorkspaceCompositionStrategy` and `StaticModeComposition` exist in `composition.py`
-- Which Platform Intelligence domains are implemented
-- Which Reasoning Layer engines are implemented
-- Current composition strategy in BFF is `StaticModeComposition`
+**Preconditions (satisfied as of MRP-16):**
 
-**Stop and tell Manu if the Face Sprint is incomplete.**
+- ✅ Face Sprint RC — 65 widgets frozen
+- ✅ Foundation Sprint — SLOs, storage tiers, observability
+- ✅ GATE-D2 GO — Phase 6 implementation authorized
+- ✅ Architecture RC — Y31–Y38 green
+
+**For P6-E9 production work only** (not new architecture):
+
+- Confirm pgvector extension available in target Postgres
+- Confirm threat feed credentials in staging/production
+- Confirm ModelRouter tenant cost caps configured
+
+**Stop and tell Manu if architecture RC tests fail.**
 
 ---
 
@@ -1010,26 +1047,34 @@ tests/reasoning/test_explainability_engine_green.py
 
 ## SUCCESS CRITERIA
 
-- [ ] TierFeatureGate routes adaptive vs static composition correctly per tier
-- [ ] Business/Enterprise tenants get AdaptiveCompositionEngine
-- [ ] Finding fingerprints stable across file rename, line shift, refactor
-- [ ] Cross-scanner deduplication working (Semgrep + native → one entity)
-- [ ] Memory context visible on every Decision Queue item (team+ tier)
-- [ ] ExperienceEngine classifies intent from context signals
-- [ ] All 4 new Platform Intelligence domains have data in projection (team+)
-- [ ] PredictionWidget: "At current pace, target in N days"
-- [ ] ExplainabilityWidget: full evidence trail on every AI conclusion
-- [ ] EvidenceBadge on every AI claim, ConfidenceBadge on every AI conclusion
-- [ ] TrustBadge on every finding (provenance)
-- [ ] CVE alerts within 60 seconds of publication (SLO measured, logged)
-- [ ] Autonomous remediation: PR opens with full evidence trail, human approval always required
-- [ ] Conversation answers cite specific snapshot fields, never invent
-- [ ] English policy compiled, violations previewed, activated, enforced
-- [ ] All AI calls routed through ModelRouter — zero direct model calls
-- [ ] `venruk watch` updates workspace without page reload
-- [ ] VDS components in use across all new widgets
-- [ ] Architecture tests exist with green/red naming
-- [ ] All existing tests pass
+Architecture RC (Y37) — verified in `tests/architecture/test_2031_architecture_green.py`:
+
+- [x] TierFeatureGate routes adaptive vs static composition correctly per tier
+- [x] Business/Enterprise tenants get AdaptiveCompositionEngine
+- [x] Finding fingerprints stable across file rename, line shift, refactor
+- [x] Cross-scanner deduplication working (Semgrep + native → one entity)
+- [x] Memory context visible on every Decision Queue item (team+ tier)
+- [x] ExperienceEngine classifies intent from context signals
+- [x] ExplainabilityWidget: full evidence trail on every AI conclusion
+- [x] EvidenceBadge on every AI claim, ConfidenceBadge on every AI conclusion
+- [x] Autonomous remediation: PR opens with full evidence trail, human approval always required
+- [x] Conversation answers cite specific snapshot fields, never invent
+- [x] English policy compiled, violations previewed, activated, enforced
+- [x] All AI calls routed through ModelRouter — zero direct model calls
+- [x] 2031 modes tier-gated correctly
+- [x] Architecture tests exist with green/red naming
+- [x] All existing tests pass
+
+Production GA (P6-E9 — Phase 6) — verify at P6-14/P6-17:
+
+- [ ] pgvector memory on production Postgres
+- [ ] CVE alerts within 60 seconds of publication (SLO measured in production)
+- [ ] `venruk watch` updates workspace without page reload under pilot load
+- [ ] VDS components in use across all new 2031 mode surfaces
+- [ ] Persona matrix pass on staging (5 personas × all tiers)
+- [ ] Privacy officer sign-off on memory anonymisation + fleet learning
+- [ ] PredictionWidget: "At current pace, target in N days" on live pilot data
+- [ ] TrustBadge on every finding (provenance) in production dashboard
 
 ---
 
@@ -1049,4 +1094,4 @@ tests/reasoning/test_explainability_engine_green.py
 
 ---
 
-*This sprint transforms the Venruk Engineering Workspace into the Adaptive Engineering Intelligence Workspace. The 65 widgets are unchanged. The infrastructure is unchanged. The intelligence that feeds them, the fingerprinting that identifies findings across time, and the adaptive system that selects them — that is what changes. The result: an engineering operating system.*
+*Architecture RC complete (Y31–Y38). Production GA tracked under Phase 6 P6-E9. The 65 widgets are unchanged. The intelligence that feeds them, the fingerprinting that identifies findings across time, and the adaptive system that selects them — that is what this spec defines.*

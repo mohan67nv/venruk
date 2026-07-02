@@ -1,0 +1,8 @@
+{
+  "sprint": "P6-12",
+  "document": "docs/operations/SUPPORT_24X7_RUNBOOK.md",
+  "tier": "enterprise",
+  "coverage": "24x7",
+  "sev1_first_response_minutes": 15,
+  "status": "runbook_complete"
+}

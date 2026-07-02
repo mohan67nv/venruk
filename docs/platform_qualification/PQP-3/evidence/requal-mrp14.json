@@ -1,0 +1,16 @@
+{
+  "schema": "pqp-requal/1.0",
+  "pqp": "PQP-3",
+  "sprint": "MRP-14",
+  "score": 91,
+  "baseline_score": 78,
+  "target_score": 90,
+  "findings_closed": 5,
+  "findings_total": 5,
+  "status": "pass",
+  "evidence": [
+    "IDE_MCP_GOLDEN_PATH.md",
+    "tests/integration/devex/",
+    "test_ide_mcp_mrp11.py"
+  ]
+}

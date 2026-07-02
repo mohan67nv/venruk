@@ -1,0 +1,15 @@
+{
+  "schema": "pqp-requal/1.0",
+  "pqp": "PQP-7",
+  "sprint": "MRP-15",
+  "score": 93,
+  "baseline_score": 85,
+  "target_score": 92,
+  "status": "pass",
+  "evidence": [
+    "PENTEST_REPORT.md",
+    "SSO_SECURITY_REVIEW.md",
+    "test_pentest_evidence_mrp13.py",
+    "test_sso_security_review_mrp14.py"
+  ]
+}

@@ -1,0 +1,39 @@
+"use client";
+
+import React, { memo } from "react";
+
+const CONFIDENCE_CONFIG: Record<string, { label: string; color: string }> = {
+  high:   { label: "High confidence",   color: "#1D9E75" },
+  medium: { label: "Medium confidence", color: "#534AB7" },
+  low:    { label: "Low confidence",    color: "#BA7517" },
+};
+
+interface ConfidenceBadgeProps {
+  level: string;
+}
+
+function ConfidenceBadge({ level }: ConfidenceBadgeProps) {
+  const key = level.toLowerCase();
+  const cfg = CONFIDENCE_CONFIG[key] ?? CONFIDENCE_CONFIG.medium;
+  return (
+    <span
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: "0.25rem",
+        fontSize: "0.7rem",
+        padding: "0.12rem 0.4rem",
+        borderRadius: "999px",
+        border: "1px solid",
+        borderColor: `${cfg.color}44`,
+        color: cfg.color,
+        fontWeight: 500,
+      }}
+      aria-label={cfg.label}
+    >
+      ◎ {cfg.label}
+    </span>
+  );
+}
+
+export default memo(ConfidenceBadge);

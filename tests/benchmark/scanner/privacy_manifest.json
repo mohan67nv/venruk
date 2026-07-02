@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "description": "Privacy corpus — NE-5 GATE (recall ≥85%)",
+  "min_recall_pct": 85,
+  "corpus_root": "vulnerable_samples",
+  "fp_panel": [
+    "privacy/safe_redacted_log.py",
+    "safe_static_log.py"
+  ],
+  "samples": [
+    {"file": "pii_email_in_log.py", "expected_rule_ids": ["CC-PRV-001"], "min_findings": 1},
+    {"file": "pii_ssn_in_log.py", "expected_rule_ids": ["CC-PRV-002"], "min_findings": 1},
+    {"file": "privacy/passport_in_log.py", "expected_rule_ids": ["CC-PRV-003"], "min_findings": 1},
+    {"file": "privacy/credit_card_in_log.py", "expected_rule_ids": ["CC-PRV-004"], "min_findings": 1},
+    {"file": "privacy/request_body_in_log.py", "expected_rule_ids": ["CC-PRV-005"], "min_findings": 1},
+    {"file": "privacy/print_pii.py", "expected_rule_ids": ["CC-PRV-006"], "min_findings": 1},
+    {"file": "privacy/segment_track_email.py", "expected_rule_ids": ["CC-PRV-007"], "min_findings": 1},
+    {"file": "privacy/mixpanel_identify_ssn.py", "expected_rule_ids": ["CC-PRV-008"], "min_findings": 1},
+    {"file": "privacy/export_ssn_response.py", "expected_rule_ids": ["CC-PRV-009"], "min_findings": 1},
+    {"file": "privacy/csv_export_password_col.py", "expected_rule_ids": ["CC-PRV-010"], "min_findings": 1},
+    {"file": "privacy/safe_redacted_log.py", "expected_rule_ids": [], "min_findings": 0, "fp_safe": true},
+    {"file": "safe_static_log.py", "expected_rule_ids": [], "min_findings": 0, "fp_safe": true}
+  ]
+}

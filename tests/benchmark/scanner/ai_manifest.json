@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "description": "AI/agent trust corpus — NE-4 GATE (recall ≥85%)",
+  "min_recall_pct": 85,
+  "corpus_root": "vulnerable_samples",
+  "fp_panel": [
+    "agent_vulnerable/safe_grounded_prompt.py"
+  ],
+  "samples": [
+    {"file": "agent_vulnerable/llm_to_subprocess.py", "expected_rule_ids": ["CC-AI-001"], "min_findings": 1},
+    {"file": "agent_vulnerable/llm_to_eval.py", "expected_rule_ids": ["CC-AI-002"], "min_findings": 1},
+    {"file": "agent_vulnerable/llm_to_sql.py", "expected_rule_ids": ["CC-AI-003"], "min_findings": 1},
+    {"file": "agent_vulnerable/auto_approve_tool.py", "expected_rule_ids": ["CC-AI-004"], "min_findings": 1},
+    {"file": "agent_vulnerable/mcp_no_approval.py", "expected_rule_ids": ["CC-AI-005"], "min_findings": 1},
+    {"file": "agent_vulnerable/fail_open_tool_handler.py", "expected_rule_ids": ["CC-AI-006"], "min_findings": 1},
+    {"file": "agent_vulnerable/render_llm_unsafe.py", "expected_rule_ids": ["CC-AI-007"], "min_findings": 1},
+    {"file": "agent_vulnerable/fstring_system_prompt.py", "expected_rule_ids": ["CC-AI-008"], "min_findings": 1},
+    {"file": "agent_vulnerable/concat_system_prompt.py", "expected_rule_ids": ["CC-AI-009"], "min_findings": 1},
+    {"file": "agent_vulnerable/jinja_llm_output.py", "expected_rule_ids": ["CC-AI-010"], "min_findings": 1},
+    {"file": "agent_vulnerable/agent_run_shell.py", "expected_rule_ids": ["CC-AI-001"], "min_findings": 1},
+    {"file": "agent_vulnerable/openai_response_sql.py", "expected_rule_ids": ["CC-AI-003"], "min_findings": 1},
+    {"file": "agent_vulnerable/tool_config_auto.py", "expected_rule_ids": ["CC-AI-004"], "min_findings": 1},
+    {"file": "agent_vulnerable/except_pass_agent.py", "expected_rule_ids": ["CC-AI-006"], "min_findings": 1},
+    {"file": "agent_vulnerable/prompt_injection_handler.py", "expected_rule_ids": ["CC-AI-008"], "min_findings": 1},
+    {"file": "agent_vulnerable/exec_agent_output.py", "expected_rule_ids": ["CC-AI-002"], "min_findings": 1},
+    {"file": "agent_vulnerable/safe_grounded_prompt.py", "expected_rule_ids": [], "min_findings": 0, "fp_safe": true}
+  ]
+}

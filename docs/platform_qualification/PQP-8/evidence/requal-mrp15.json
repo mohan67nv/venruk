@@ -1,0 +1,15 @@
+{
+  "schema": "pqp-requal/1.0",
+  "pqp": "PQP-8",
+  "sprint": "MRP-15",
+  "score": 86,
+  "baseline_score": 75,
+  "target_score": 85,
+  "status": "pass",
+  "evidence": [
+    "PILOT_CASE_STUDY.md",
+    "pilot-metrics-mrp13.json",
+    "PRICING.md",
+    "TRUST_CENTER.md"
+  ]
+}

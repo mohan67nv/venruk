@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "description": "JavaScript/TypeScript corpus — NE-7 GATE (recall ≥60%)",
+  "min_recall_pct": 60,
+  "corpus_root": "vulnerable_samples",
+  "compose_required_below_pct": 60,
+  "fp_panel": [
+    "js/safe_express_auth.js"
+  ],
+  "samples": [
+    {"file": "js/express_post_no_auth.js", "expected_rule_ids": ["CC-AUTH-JS-001"], "min_findings": 1},
+    {"file": "js/jwt_verify_false.js", "expected_rule_ids": ["CC-AUTH-JS-002"], "min_findings": 1},
+    {"file": "js/admin_route_open.js", "expected_rule_ids": ["CC-AUTH-JS-003"], "min_findings": 1},
+    {"file": "js/idor_findone.js", "expected_rule_ids": ["CC-AUTH-JS-004"], "min_findings": 1},
+    {"file": "js/sql_template.js", "expected_rule_ids": ["CC-JS-001"], "min_findings": 1},
+    {"file": "js/exec_dynamic.js", "expected_rule_ids": ["CC-JS-002"], "min_findings": 1},
+    {"file": "js/fs_readfile.js", "expected_rule_ids": ["CC-JS-004"], "min_findings": 1},
+    {"file": "js/innerhtml_xss.js", "expected_rule_ids": ["CC-JS-006"], "min_findings": 1},
+    {"file": "js/hardcoded_key.js", "expected_rule_ids": ["CC-JS-007"], "min_findings": 1},
+    {"file": "js/fetch_ssrf.js", "expected_rule_ids": ["CC-JS-005"], "min_findings": 1},
+    {"file": "js/safe_express_auth.js", "expected_rule_ids": [], "min_findings": 0, "fp_safe": true}
+  ]
+}

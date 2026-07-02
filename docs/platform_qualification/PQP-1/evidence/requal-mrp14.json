@@ -1,0 +1,16 @@
+{
+  "schema": "pqp-requal/1.0",
+  "pqp": "PQP-1",
+  "sprint": "MRP-14",
+  "score": 96,
+  "baseline_score": 92,
+  "target_score": 95,
+  "findings_closed": 4,
+  "findings_total": 4,
+  "status": "pass",
+  "evidence": [
+    "fleet-100-live.json",
+    "test_large_fixture_seeded.py",
+    "test_fleet_100_live_mrp11.py"
+  ]
+}

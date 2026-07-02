@@ -13,6 +13,9 @@ class PostgresFindingIndex(FindingIndex):
     def search(self, query: str, *, limit: int = 25) -> list[FindingIndexEntry]:
         raise NotImplementedError("PostgresFindingIndex planned for Phase 6")
 
+    def list_hot_findings(self, scan_id: str, *, limit: int = 20) -> list[FindingIndexEntry]:
+        raise NotImplementedError("PostgresFindingIndex planned for Phase 6")
+
 
 class PostgresScanSnapshotIndex(ScanSnapshotIndex):
     def list_recent(self, *, limit: int = 20) -> list[ScanSnapshotIndexEntry]:

@@ -92,6 +92,22 @@ function BenchmarkAgainstFleetWidget({ dto }: Props<Record<string, unknown>>) {
   );
 }
 
+function OutcomePeerBenchmarkWidget({ dto }: Props<Record<string, unknown>>) {
+  const available = Boolean(dto.available);
+  const headline = String(dto.headline ?? "");
+  return (
+    <WidgetFrame title="Peer Outcome Benchmark" subtitle={available ? headline : "Opt in to unlock cohort insights"}>
+      <StatGrid
+        items={[
+          { label: "Your score", value: Number(dto.your_value ?? 0).toFixed(1) },
+          { label: "Peer improvement", value: `${Number(dto.improvement_pct ?? 0).toFixed(1)}%` },
+          { label: "Peer repos", value: String(dto.peer_count ?? 0) },
+        ]}
+      />
+    </WidgetFrame>
+  );
+}
+
 function LanguageDistributionWidget({ dto }: Props<Record<string, unknown>>) {
   const items = Array.isArray(dto.items) ? dto.items : [];
   return (
@@ -268,6 +284,7 @@ function ConfidenceWidget({ dto }: Props<Record<string, unknown>>) {
 export {
   AuditTrailWidget,
   BenchmarkAgainstFleetWidget,
+  OutcomePeerBenchmarkWidget,
   ConfidenceWidget,
   DependencyGraphWidget,
   DeploymentHealthWidget,

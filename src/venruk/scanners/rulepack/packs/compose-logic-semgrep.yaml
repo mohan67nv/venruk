@@ -1,0 +1,30 @@
+# Venruk compose reference — logic depth via Semgrep (NE-5)
+# Run: semgrep --config compose-logic-semgrep.yaml PATH
+#
+# Honest scope: supplements CC-LOGIC-* native patterns; does not replace them.
+
+rules:
+  - id: venruk-logic-toctou-open
+    languages: [python]
+    message: "TOCTOU — exists check before open (compose depth)"
+    severity: WARNING
+    pattern-either:
+      - pattern: |
+          if os.path.exists($PATH):
+              ...
+              open($PATH, ...)
+
+  - id: venruk-logic-temp-delete-false
+    languages: [python]
+    message: "Temp file with delete=False — symlink race risk"
+    severity: WARNING
+    pattern: tempfile.NamedTemporaryFile(..., delete=False, ...)
+
+  - id: venruk-logic-global-flag-race
+    languages: [python]
+    message: "Check-then-set global without lock"
+    severity: INFO
+    pattern: |
+      if not $FLAG:
+          ...
+          $FLAG = True

@@ -1,0 +1,10 @@
+{
+  "sprint": "P6-12",
+  "backend": "sqlite",
+  "pgvector_extension": false,
+  "recall_exact": true,
+  "recall_semantic": true,
+  "factory_pgvector": true,
+  "factory_filesystem_fallback": true,
+  "status": "passed"
+}

@@ -1,0 +1,12 @@
+{
+  "sprint": "P6-12",
+  "status": "passed",
+  "checks": {
+    "enterprise_profile": true,
+    "local_store_backend": true,
+    "ollama_configured": true,
+    "cloud_ai_disabled": true,
+    "production_auth_when_enterprise": true,
+    "project_root_writable": true
+  }
+}

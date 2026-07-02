@@ -12,6 +12,8 @@
 |---|---|---|
 | [PHASE5_SPRINT_PLAN.md](PHASE5_SPRINT_PLAN.md) | Parity Layers 1–3: specialist depth, runtime bridge, IDE/GitHub App/dashboard | 26 weeks (13 sprints) |
 | [PHASE6_SPRINT_PLAN.md](PHASE6_SPRINT_PLAN.md) | Parity Layers 4–6: scale, marketplace, GTM trust, procurement sign-off | 36 weeks (18 sprints) |
+| [native_engine/NATIVE_ENGINE_SPRINT_PLAN.md](native_engine/NATIVE_ENGINE_SPRINT_PLAN.md) | **Native scan engine 2031:** Auth, API, AI-trust, infra, benchmark launch | 16 weeks (8 sprints) |
+| [post_phase6/POST_PHASE6_MAINTENANCE_PLAN.md](post_phase6/POST_PHASE6_MAINTENANCE_PLAN.md) | Maintenance + GTM scale-out (MP6-1…MP6-4) | 8 weeks (4 sprints) |
 | [GEN1_3_WIRING_SPRINT_PLAN.md](GEN1_3_WIRING_SPRINT_PLAN.md) | Boundary wiring only — frozen Gen1/Gen2/Gen3 engines | 8 weeks (4 sprints) |
 
 ---
@@ -24,19 +26,25 @@ flowchart LR
     W[Gen1-3 wiring W-1 to W-4]
     P5[Phase 5 P5-1 to P5-13]
     P6[Phase 6 P6-1 to P6-18]
+    MP6[MP6 maintenance]
+    NE[Native Engine NE-1 to NE-8]
 
     G4 --> W
     G4 --> P5
     W --> P5
     P5 --> P6
     W --> P6
+    P6 --> MP6
+    MP6 --> NE
 ```
 
 1. ✅ Gen4 RC certify + freeze (done)
 2. **Gen1–Gen3 wiring marathon** — before P5-7 (dashboard fleet) and before P6-2 (scale)
 3. **Phase 5** — blueprint first (P5-1), RC at P5-13
-4. **Phase 6** — blueprint first (P6-1), procurement sign-off at P6-18
-5. **Must-pause track** — SOC2, pen test, F500 pilots in parallel ([Must_pause doc](../00-platform/Must_pauseF500_SOC2_PenTest_Full_roadMap.md))
+4. **Phase 6** — blueprint first (P6-1), procurement sign-off at P6-18 ✅
+5. **MP6** — post-Phase-6 maintenance + GTM ✅
+6. **Native Engine NE-1…NE-8** — launch native scan 8.5/10 ← **current**
+7. **Must-pause track** — SOC2, pen test, F500 pilots in parallel ([Must_pause doc](../00-platform/Must_pauseF500_SOC2_PenTest_Full_roadMap.md))
 
 ---
 

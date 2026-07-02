@@ -8,8 +8,11 @@ as separate packages and automatically discovered.
 
 from __future__ import annotations
 
+import hashlib
 import importlib
+import os
 from importlib.metadata import entry_points
+from typing import Any
 
 from venruk.core.exceptions import PluginError
 from venruk.plugins.base import ScannerPlugin
@@ -19,6 +22,56 @@ from venruk.utils.logger import get_logger
 logger = get_logger(__name__)
 
 ENTRY_POINT_GROUP = "venruk.plugins"
+
+
+def plugin_trust_mode() -> str:
+    """``open`` (default) or ``enterprise`` (allowlist + optional hash pins)."""
+    return os.environ.get("VENRUK_PLUGIN_TRUST_MODE", "open").lower()
+
+
+def plugin_allowlist() -> set[str]:
+    raw = os.environ.get("VENRUK_PLUGIN_ALLOWLIST", "")
+    return {name.strip() for name in raw.split(",") if name.strip()}
+
+
+def plugin_hash_pins() -> dict[str, str]:
+    """Optional ``name=sha256hex`` pins from ``VENRUK_PLUGIN_HASH_PINS``."""
+    raw = os.environ.get("VENRUK_PLUGIN_HASH_PINS", "")
+    pins: dict[str, str] = {}
+    for item in raw.split(","):
+        if "=" in item:
+            name, digest = item.split("=", 1)
+            pins[name.strip()] = digest.strip().lower()
+    return pins
+
+
+def _entry_point_module_hash(ep: Any) -> str:
+    module = importlib.import_module(ep.module)
+    source = getattr(module, "__file__", "") or ep.value
+    return hashlib.sha256(str(source).encode()).hexdigest()
+
+
+def _enforce_plugin_trust(ep: Any) -> bool:
+    """Return True if plugin may load; False to skip."""
+    if plugin_trust_mode() != "enterprise":
+        return True
+    allowlist = plugin_allowlist()
+    if allowlist and ep.name not in allowlist:
+        logger.warning("plugin_blocked_allowlist", entry_point=ep.name)
+        return False
+    pins = plugin_hash_pins()
+    expected = pins.get(ep.name)
+    if expected:
+        actual = _entry_point_module_hash(ep)
+        if actual != expected:
+            logger.warning(
+                "plugin_blocked_hash_mismatch",
+                entry_point=ep.name,
+                expected=expected[:12],
+                actual=actual[:12],
+            )
+            return False
+    return True
 
 
 def load_plugins(registry: PluginRegistry | None = None) -> PluginRegistry:
@@ -42,6 +95,8 @@ def load_plugins(registry: PluginRegistry | None = None) -> PluginRegistry:
     logger.debug("plugin_discovery_start", entry_point_count=len(discovered))
 
     for ep in discovered:
+        if not _enforce_plugin_trust(ep):
+            continue
         try:
             plugin_class = ep.load()
             plugin_instance = plugin_class()

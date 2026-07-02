@@ -1,21 +1,16 @@
-"""Ecosystem marketplace registry (Phase 6 Layer 6)."""
+"""Ecosystem marketplace registry (Phase 6 Layer 6 / P6-7)."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from venruk.ecosystem.manifest import ConnectorManifest
+from venruk.ecosystem.registry import MarketplaceRegistry, default_connector_catalog
 
+__all__ = [
+    "ConnectorManifest",
+    "MarketplaceRegistry",
+    "default_connector_catalog",
+]
 
-@dataclass(frozen=True)
-class IntegrationPlugin:
-    plugin_id: str
-    name: str
-    category: str
-    certified: bool = False
-
-
-MARKETPLACE_PLUGINS: tuple[IntegrationPlugin, ...] = (
-    IntegrationPlugin("backstage", "Backstage Capabilities", "portal", certified=True),
-    IntegrationPlugin("github-checks", "GitHub Checks", "ci", certified=True),
-    IntegrationPlugin("jira", "Jira Outcomes", "workflow", certified=False),
-    IntegrationPlugin("datadog", "Datadog Runtime Bridge", "observability", certified=False),
-    IntegrationPlugin("slack", "Slack Notifications", "messaging", certified=False),
+# Backward-compatible tuple for legacy imports
+MARKETPLACE_CONNECTOR_IDS: tuple[str, ...] = tuple(
+    manifest.plugin_id for manifest in default_connector_catalog()
 )

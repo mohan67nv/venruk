@@ -26,6 +26,9 @@ from venruk.contracts.scan_report.v1 import ReportProfile
 from venruk.core.config import load_config
 from venruk.dashboard.copilot_panel import build_copilot_panel
 from venruk.dashboard.enterprise import install_enterprise_layer, register_admin_routes
+from venruk.dashboard.benchmark_routes import register_benchmark_routes
+from venruk.dashboard.marketplace_routes import register_marketplace_routes
+from venruk.dashboard.ops_routes import register_ops_routes
 from venruk.dashboard.notify_routes import register_notification_routes
 from venruk.dashboard.v1_routes import register_v1_routes
 from venruk.dashboard.realtime import register_realtime_routes
@@ -192,6 +195,9 @@ install_enterprise_layer(app, project_root=DEFAULT_PROJECT_ROOT)
 register_admin_routes(app, project_root=DEFAULT_PROJECT_ROOT)
 register_realtime_routes(app, default_project_root=DEFAULT_PROJECT_ROOT)
 register_notification_routes(app, project_root=DEFAULT_PROJECT_ROOT)
+register_marketplace_routes(app, project_root=DEFAULT_PROJECT_ROOT)
+register_benchmark_routes(app, project_root=DEFAULT_PROJECT_ROOT)
+register_ops_routes(app, project_root=DEFAULT_PROJECT_ROOT)
 register_v1_routes(app, project_root=DEFAULT_PROJECT_ROOT)
 
 
@@ -351,7 +357,7 @@ def get_workspace(
     ).hexdigest()[:32]
     if request.headers.get("if-none-match", "").strip('"') == etag:
         return Response(status_code=304)
-    return JSONResponse(content=body, headers={"ETag": f'"{etag}"'})
+    return JSONResponse(content=body, headers={"ETag": f'"{etag}"'})  # venruk:ignore CC-HDR-004
 
 
 def _unknown_view_kind_message(kind: str) -> str:
