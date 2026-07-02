@@ -10,6 +10,7 @@ from venruk.copilot.conversation.memory import SessionMemory
 from venruk.copilot.conversation.models import ConversationSession
 from venruk.copilot.execution.record import CopilotExecution
 from venruk.copilot.prompt.compression import compress_history
+from venruk.copilot.security.prompt_guard import PromptInjectionGuard
 
 
 class PolicyVerdict(str, Enum):
@@ -39,8 +40,12 @@ class ConversationPolicy:
         self._config = config or ConversationPolicyConfig()
         self._memory: dict[str, SessionMemory] = {}
         self._purged_sessions: set[str] = set()
+        self._injection_guard = PromptInjectionGuard()
 
     def pre_check(self, session: ConversationSession, query: str) -> PolicyVerdict:
+        guard = self._injection_guard.check(query)
+        if not guard.allowed:
+            return PolicyVerdict.BLOCK
         if session.session_id in self._purged_sessions:
             return PolicyVerdict.BLOCK
         if self._config.legal_hold and "purge" in query.lower():

@@ -107,6 +107,12 @@ tests/unit/compliance/test_change_management_p6_10.py
 tests/unit/saas/test_jwks_production_p6_10.py
 tests/unit/dashboard/test_patch_sse_p6_10.py
 tests/performance/test_compose_latency_p6_10.py
+tests/unit/compliance/test_pentest_cycle2_p6_11.py
+tests/unit/compliance/test_bug_bounty_p6_11.py
+tests/unit/security/test_autonomous_limits_p6_11.py
+tests/unit/security/test_copilot_injection_p6_11.py
+tests/unit/intelligence/test_threat_intel_slo_p6_11.py
+tests/performance/test_watch_soak_p6_11.py
 tests/unit/workflow/test_publish_rate_limit.py
 tests/unit/platform/test_snapshot_integrity_green.py
 tests/unit/platform/test_face_cache_telemetry_green.py

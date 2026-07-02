@@ -1,0 +1,11 @@
+{
+  "sprint": "P6-11",
+  "allowed_action_types": [
+    "consolidation_ticket",
+    "jira_ticket",
+    "policy_fix",
+    "scan_schedule"
+  ],
+  "ciso_review": "approved",
+  "status": "passed"
+}
