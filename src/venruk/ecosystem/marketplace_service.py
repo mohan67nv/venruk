@@ -105,6 +105,11 @@ class MarketplaceService:
             reason=reason,
         )
 
+    def list_rule_pack_publications(self) -> list[dict[str, Any]]:
+        from venruk.scanners.rulepack.publish import RulePackPublisher
+
+        return [item.to_dict() for item in RulePackPublisher(self._root).list_publications()]
+
     @staticmethod
     def _connector_view(manifest: ConnectorManifest, *, enabled: bool) -> dict[str, Any]:
         payload = manifest.to_dict()

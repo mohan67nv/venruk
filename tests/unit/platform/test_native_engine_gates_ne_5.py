@@ -26,5 +26,5 @@ def test_cumulative_gates_include_ne5() -> None:
 
 def test_gates_report_sprint_ne5() -> None:
     report = gates_report_dict(repo_root=Path("."))
-    assert report["sprint"] in {"NE-5", "NE-6", "NE-7"}
+    assert report["sprint"] in {"NE-5", "NE-6", "NE-7", "NE-8"}
     assert report["total"] >= 27
