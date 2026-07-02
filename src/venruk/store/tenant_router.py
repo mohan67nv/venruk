@@ -15,7 +15,11 @@ class TenantStoreRouter:
     def __init__(self, base_root: Path | str) -> None:
         self._base = Path(base_root).resolve()
 
-    def store_root(self, tenant_id: str) -> Path:
+    def store_root(self, tenant_id: str, org_id: str | None = None) -> Path:
+        if org_id:
+            from venruk.store.sharding import OrgStoreShardRouter
+
+            return OrgStoreShardRouter(self._base).store_root(tenant_id, org_id)
         safe = tenant_id.replace("/", "_").replace("..", "_")
         return self._base / "tenants" / safe / ".venruk" / "store"
 
@@ -23,9 +27,19 @@ class TenantStoreRouter:
         self,
         tenant_id: str,
         *,
+        org_id: str | None = None,
         identity: IdentityContext | None = None,
         backend: str | None = None,
     ) -> IntelligenceStore:
+        if org_id:
+            from venruk.store.sharding import OrgStoreShardRouter
+
+            return OrgStoreShardRouter(self._base).resolve(
+                tenant_id,
+                org_id,
+                identity=identity,
+                backend=backend,
+            )
         backend_name = backend or os.environ.get("VENRUK_STORE_BACKEND", "filesystem")
         if backend_name == "postgresql":
             store = StoreFactory.resolve(self._base, backend="postgresql")

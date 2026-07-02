@@ -37,7 +37,9 @@
 | P6-2 | ✅ Incremental scan cache | ADR-017, hot findings index, monorepo gate |
 | P6-3 | ✅ Parallel fleet analyze | Batch mode, incremental analyze, staleness monitor |
 | P6-4 | ✅ Worker queue + SaaS jobs | Queue backend, tenant isolation, snapshot scheduler |
-| P6-5 … P6-18 | 🔜 Next | Store sharding, procurement |
+| P6-5 | ✅ Store sharding + 2000-repo proof | Org partitions, billing meter, scale regression CI |
+| P6-6 | ✅ Data residency | EU/US cells, private cell guide, GDPR 10k purge |
+| P6-7 … P6-18 | 🔜 Next | Marketplace, procurement |
 
 **2031 Adaptive Experience:** Architecture RC complete (Y31–Y38). Production GA via P6-E9 (sprints P6-10–P6-14).
 
