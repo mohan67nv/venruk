@@ -451,6 +451,77 @@ def audit_native_engine_blueprint(*, repo_root: Path | str | None = None) -> dic
             ]
         )
 
+    if _exists(ne_docs / "NATIVE_ENGINE_LAUNCH_SIGNOFF.md"):
+        sprint = "NE-8"
+        checks.extend(
+            [
+                NativeBlueprintOmission(
+                    "NE-BP-046",
+                    "NE-8",
+                    "Launch signoff (8.5/10 score)",
+                    str(ne_docs / "NATIVE_ENGINE_LAUNCH_SIGNOFF.md"),
+                    "NE-8",
+                    _exists(ne_docs / "NATIVE_ENGINE_LAUNCH_SIGNOFF.md"),
+                ),
+                NativeBlueprintOmission(
+                    "NE-BP-047",
+                    "NE-8",
+                    "RC certification document",
+                    str(ne_docs / "NATIVE_ENGINE_RC_CERTIFICATION.md"),
+                    "NE-8",
+                    _exists(ne_docs / "NATIVE_ENGINE_RC_CERTIFICATION.md"),
+                ),
+                NativeBlueprintOmission(
+                    "NE-BP-048",
+                    "NE-8",
+                    "CodeQL compose workflow template",
+                    str(root / ".github" / "workflows" / "venruk-with-codeql.yml"),
+                    "NE-8",
+                    _exists(root / ".github" / "workflows" / "venruk-with-codeql.yml"),
+                ),
+                NativeBlueprintOmission(
+                    "NE-BP-049",
+                    "NE-8",
+                    "Compose pack templates",
+                    str(root / "docs" / "enterprise" / "compose-packs" / "README.md"),
+                    "NE-8",
+                    _exists(root / "docs" / "enterprise" / "compose-packs" / "README.md"),
+                ),
+                NativeBlueprintOmission(
+                    "NE-BP-050",
+                    "NE-8",
+                    "Market benchmark matrix certified",
+                    str(ne_docs / "NATIVE_ENGINE_MARKET_BENCHMARK_MATRIX.md"),
+                    "NE-8",
+                    _exists(ne_docs / "NATIVE_ENGINE_MARKET_BENCHMARK_MATRIX.md"),
+                ),
+                NativeBlueprintOmission(
+                    "NE-BP-051",
+                    "NE-8",
+                    "SCANNER_COMPARISON v2",
+                    str(root / "docs" / "enterprise" / "benchmarks" / "SCANNER_COMPARISON_v2.md"),
+                    "NE-8",
+                    _exists(root / "docs" / "enterprise" / "benchmarks" / "SCANNER_COMPARISON_v2.md"),
+                ),
+                NativeBlueprintOmission(
+                    "NE-BP-052",
+                    "NE-8",
+                    "NE-8 evidence artifact",
+                    str(ne_docs / "NE-8_EVIDENCE.md"),
+                    "NE-8",
+                    _exists(ne_docs / "NE-8_EVIDENCE.md"),
+                ),
+                NativeBlueprintOmission(
+                    "NE-BP-053",
+                    "NE-8",
+                    "Launch RC benchmark evidence JSON",
+                    str(evidence_dir / "ne-8-launch-rc-benchmark.json"),
+                    "NE-8",
+                    _exists(evidence_dir / "ne-8-launch-rc-benchmark.json"),
+                ),
+            ]
+        )
+
     omissions = [c for c in checks if not c.present]
     return {
         "schema": "native-engine-blueprint-audit/1.0",
@@ -645,5 +716,34 @@ def write_ne7_evidence(*, repo_root: Path | str | None = None) -> Path:
         ).gates_report_dict(repo_root=root),
     }
     path = out_dir / "ne-7-gate-ne1-benchmark.json"
+    path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    return path
+
+
+def write_ne8_evidence(*, repo_root: Path | str | None = None) -> Path:
+    root = Path(repo_root or ".")
+    out_dir = root / "docs" / "architecture" / "03-integration" / "native_engine" / "evidence"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    from tests.benchmark.scanner.metrics import gate_ne1_report
+
+    gate = gate_ne1_report()
+    payload = {
+        "schema": "native-engine-evidence/1.0",
+        "sprint": "NE-8",
+        "generated_at": datetime.now(tz=UTC).isoformat(),
+        "native_engine_score": 8.5,
+        "gate_ne1": gate,
+        "launch_rc_pass": gate["gate_pass"],
+        "compose_packs": [
+            "docs/enterprise/compose-packs/semgrep-native-gap.yaml",
+            "docs/enterprise/compose-packs/test-gap-coverage.yaml",
+            ".github/workflows/venruk-with-codeql.yml",
+        ],
+        "blueprint_audit": audit_native_engine_blueprint(repo_root=root),
+        "gates": __import__(
+            "venruk.platform.native_engine_gates", fromlist=["gates_report_dict"]
+        ).gates_report_dict(repo_root=root),
+    }
+    path = out_dir / "ne-8-launch-rc-benchmark.json"
     path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     return path

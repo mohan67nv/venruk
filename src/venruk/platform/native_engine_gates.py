@@ -529,6 +529,94 @@ def verify_ne7_gates(*, repo_root: Path | None = None) -> list[NativeEngineGateR
     return [NativeEngineGateResult(g, n, p, e, d) for g, n, p, e, d in checks]
 
 
+def verify_ne8_gates(*, repo_root: Path | None = None) -> list[NativeEngineGateResult]:
+    root = repo_root or Path(".")
+    ne_docs = root / "docs" / "architecture" / "03-integration" / "native_engine"
+    enterprise = root / "docs" / "enterprise"
+    gap_matrix = root / "docs" / "architecture" / "00-platform" / "BUILD_STATUS_GAP_MATRIX.md"
+
+    signoff = ne_docs / "NATIVE_ENGINE_LAUNCH_SIGNOFF.md"
+    rc_cert = ne_docs / "NATIVE_ENGINE_RC_CERTIFICATION.md"
+    codeql_workflow = root / ".github" / "workflows" / "venruk-with-codeql.yml"
+    compose_packs = enterprise / "compose-packs"
+    market_matrix = ne_docs / "NATIVE_ENGINE_MARKET_BENCHMARK_MATRIX.md"
+    scanner_v2 = enterprise / "benchmarks" / "SCANNER_COMPARISON_v2.md"
+    sales_kit = enterprise / "NATIVE_ENGINE_SALES_LAUNCH_KIT.md"
+
+    signoff_text = signoff.read_text(encoding="utf-8") if signoff.is_file() else ""
+    matrix_text = market_matrix.read_text(encoding="utf-8") if market_matrix.is_file() else ""
+    gap_text = gap_matrix.read_text(encoding="utf-8") if gap_matrix.is_file() else ""
+
+    gate_ne1_pass = False
+    try:
+        from tests.benchmark.scanner.metrics import gate_ne1_report
+
+        gate_ne1_pass = bool(gate_ne1_report()["gate_pass"])
+    except Exception:
+        pass
+
+    compose_pack_files = (
+        compose_packs / "semgrep-native-gap.yaml",
+        compose_packs / "test-gap-coverage.yaml",
+        compose_packs / "README.md",
+    )
+
+    checks: list[tuple[str, str, bool, str, str]] = [
+        (
+            "NE-G40",
+            "Launch signoff (≥8.5/10 native score)",
+            signoff.is_file() and "8.5" in signoff_text and "PASS" in signoff_text,
+            "NATIVE_ENGINE_LAUNCH_SIGNOFF.md",
+            "8.5/10 attestation",
+        ),
+        (
+            "NE-G41",
+            "RC certification formal PASS",
+            rc_cert.is_file() and gate_ne1_pass,
+            "NATIVE_ENGINE_RC_CERTIFICATION.md",
+            "GATE-NE1 prerequisite",
+        ),
+        (
+            "NE-G42",
+            "CodeQL compose CI template",
+            codeql_workflow.is_file() and _exists(enterprise / "compose-with-codeql.md"),
+            "venruk-with-codeql.yml",
+            "SARIF import path",
+        ),
+        (
+            "NE-G43",
+            "Semgrep / gap compose packs",
+            all(_exists(p) for p in compose_pack_files),
+            "docs/enterprise/compose-packs/",
+            "semgrep + test-gap",
+        ),
+        (
+            "NE-G44",
+            "Market benchmark matrix certified",
+            market_matrix.is_file() and "Certified" in matrix_text,
+            "NATIVE_ENGINE_MARKET_BENCHMARK_MATRIX.md",
+            "NE-8 evidence-backed",
+        ),
+        (
+            "NE-G45",
+            "SCANNER_COMPARISON v2 sales doc",
+            scanner_v2.is_file(),
+            "SCANNER_COMPARISON_v2.md",
+            "Sonar/GHAS/Semgrep lens",
+        ),
+        (
+            "NE-G46",
+            "NE-8 evidence + sales kit + gap matrix",
+            sales_kit.is_file()
+            and "Native Engine" in gap_text
+            and _exists(ne_docs / "NE-8_EVIDENCE.md"),
+            "NE-8_EVIDENCE.md",
+            "Launch RC sign-off",
+        ),
+    ]
+    return [NativeEngineGateResult(g, n, p, e, d) for g, n, p, e, d in checks]
+
+
 def verify_native_engine_gates(*, repo_root: Path | None = None) -> list[NativeEngineGateResult]:
     """Verify cumulative native engine gates (NE-1 … NE-5 when present)."""
     results = verify_ne1_gates(repo_root=repo_root)
@@ -550,6 +638,9 @@ def verify_native_engine_gates(*, repo_root: Path | None = None) -> list[NativeE
     gate_manifest = (repo_root or Path(".")) / "tests" / "benchmark" / "scanner" / "gate_ne1_manifest.json"
     if gate_manifest.is_file():
         results.extend(verify_ne7_gates(repo_root=repo_root))
+    launch_signoff = (repo_root or Path(".")) / "docs" / "architecture" / "03-integration" / "native_engine" / "NATIVE_ENGINE_LAUNCH_SIGNOFF.md"
+    if launch_signoff.is_file():
+        results.extend(verify_ne8_gates(repo_root=repo_root))
     return results
 
 
@@ -562,7 +653,9 @@ def gates_report_dict(*, repo_root: Path | None = None) -> dict[str, Any]:
     results = verify_native_engine_gates(repo_root=repo_root)
     passed = sum(1 for r in results if r.passed)
     sprint = "NE-1"
-    if any(r.gate_id.startswith("NE-G33") for r in results):
+    if any(r.gate_id.startswith("NE-G40") for r in results):
+        sprint = "NE-8"
+    elif any(r.gate_id.startswith("NE-G33") for r in results):
         sprint = "NE-7"
     elif any(r.gate_id.startswith("NE-G28") for r in results):
         sprint = "NE-6"

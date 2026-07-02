@@ -36,6 +36,6 @@
 
 ---
 
-## Next sprint
+## Program complete
 
-**NE-8:** Launch RC, compose packs, `NATIVE_ENGINE_RC_CERTIFICATION.md`
+Native Engine 2031 Scan Intelligence — **NE-1…NE-8 launch-ready**.
