@@ -40,7 +40,8 @@
 | P6-5 | ✅ Store sharding + 2000-repo proof | Org partitions, billing meter, scale regression CI |
 | P6-6 | ✅ Data residency | EU/US cells, private cell guide, GDPR 10k purge |
 | P6-7 | ✅ Marketplace foundation | Signed manifests, 4 certified connectors, SIEM export |
-| P6-8 … P6-18 | 🔜 Next | Marketplace GA, custom rules, procurement |
+| P6-8 | ✅ Marketplace GA + custom rules | Dashboard API, rule SDK, publish workflow |
+| P6-9 … P6-18 | 🔜 Next | Outcome benchmark, procurement |
 
 **2031 Adaptive Experience:** Architecture RC complete (Y31–Y38). Production GA via P6-E9 (sprints P6-10–P6-14).
 
