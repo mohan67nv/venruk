@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
+from venruk.intelligence.dna_topology import derive_engineering_dna, derive_topology_view
 from venruk.workspace.models import EngineeringWorkspace
 
 
@@ -13,6 +15,8 @@ class EngineeringIntelligence:
     engineering_momentum: dict[str, Any]
     architecture_summary: dict[str, Any]
     technical_debt_summary: dict[str, Any]
+    engineering_dna: dict[str, Any]
+    engineering_topology: dict[str, Any]
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -20,6 +24,8 @@ class EngineeringIntelligence:
             "engineering_momentum": self.engineering_momentum,
             "architecture_summary": self.architecture_summary,
             "technical_debt_summary": self.technical_debt_summary,
+            "engineering_dna": self.engineering_dna,
+            "engineering_topology": self.engineering_topology,
         }
 
 
@@ -47,9 +53,15 @@ def _debt_by_severity(workspace: EngineeringWorkspace) -> dict[str, int]:
     return {key: value for key, value in counts.items() if value > 0}
 
 
-def derive_engineering_intelligence(workspace: EngineeringWorkspace) -> EngineeringIntelligence:
+def derive_engineering_intelligence(
+    workspace: EngineeringWorkspace,
+    *,
+    project_root: Path | str | None = None,
+    **_: Any,
+) -> EngineeringIntelligence:
     repo = workspace.repository_summary
     debt_by_severity = _debt_by_severity(workspace)
+    _ = project_root
     return EngineeringIntelligence(
         engineering_brief={
             "finding_count": repo.finding_count,
@@ -70,4 +82,6 @@ def derive_engineering_intelligence(workspace: EngineeringWorkspace) -> Engineer
             "finding_count": repo.finding_count,
             "by_severity": debt_by_severity,
         },
+        engineering_dna=derive_engineering_dna(workspace),
+        engineering_topology=derive_topology_view(workspace),
     )

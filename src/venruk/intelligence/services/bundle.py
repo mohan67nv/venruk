@@ -13,9 +13,10 @@ from venruk.intelligence.services.recommendations import (
 )
 from venruk.intelligence.services.repository import RepositoryIntelligence, derive_repository_intelligence
 from venruk.intelligence.services.risk import RiskIntelligence, derive_risk_intelligence
+from venruk.workspace.models import EngineeringWorkspace
 
 if TYPE_CHECKING:
-    from venruk.workspace.models import EngineeringWorkspace
+    pass
 
 # Re-export types for backward compatibility
 __all__ = [
@@ -47,13 +48,13 @@ class IntelligenceBundle:
         }
 
 
-def derive_intelligence(
+def _build_intelligence_bundle(
     workspace: EngineeringWorkspace,
     *,
     project_root: Path | str | None = None,
     trend_series: dict[str, list[dict[str, Any]]] | None = None,
 ) -> IntelligenceBundle:
-    """Derive grouped intelligence from workspace — never runs scanners."""
+    """Internal bundle builder — called by IntelligenceCoordinator."""
     series = trend_series
     if series is None and project_root is not None:
         from venruk.contracts.trend_store import TrendStore
@@ -62,8 +63,24 @@ def derive_intelligence(
 
     return IntelligenceBundle(
         repository=derive_repository_intelligence(workspace),
-        engineering=derive_engineering_intelligence(workspace),
-        delivery=derive_delivery_intelligence(workspace),
+        engineering=derive_engineering_intelligence(workspace, project_root=project_root),
+        delivery=derive_delivery_intelligence(workspace, project_root=project_root),
         risk=derive_risk_intelligence(workspace, trend_series=series),
         recommendations=derive_recommendation_intelligence(workspace),
+    )
+
+
+def derive_intelligence(
+    workspace: EngineeringWorkspace,
+    *,
+    project_root: Path | str | None = None,
+    trend_series: dict[str, list[dict[str, Any]]] | None = None,
+) -> IntelligenceBundle:
+    """Derive grouped intelligence — delegates to IntelligenceCoordinator."""
+    from venruk.intelligence.coordinator import get_intelligence_coordinator
+
+    return get_intelligence_coordinator().derive(
+        workspace,
+        project_root=project_root,
+        trend_series=trend_series,
     )

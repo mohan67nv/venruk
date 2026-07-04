@@ -1,0 +1,130 @@
+"""ENG-0000 — Platform Core Coordinator facade."""
+from __future__ import annotations
+
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
+from venruk.app.deployment_profile import DeploymentProfile
+from venruk.app.scan_service import ScanService
+from venruk.app.workspace_service import WorkspaceService
+from venruk.contracts.snapshot import SnapshotStore
+from venruk.governance.registry import PolicyRegistry, get_policy_registry
+from venruk.intelligence.memory_factory import create_engineering_memory_store
+from venruk.platform.eng_capability_registry import (
+    EngCapabilityRegistry,
+    get_eng_capability_registry,
+)
+from venruk.platform.event_spine import EventSpineRouter, get_event_spine_router
+from venruk.plugins.platform_registry import (
+    PlatformPluginRegistry,
+    get_platform_plugin_registry,
+)
+from venruk.scanners.registry import ScannerRegistry, get_scanner_registry
+
+if TYPE_CHECKING:
+    from venruk.intelligence.coordinator import IntelligenceCoordinator
+    from venruk.intelligence.services.bundle import IntelligenceBundle
+    from venruk.workspace.models import EngineeringWorkspace
+
+
+class PlatformCoreCoordinator:
+    """
+    Single entry point for Platform Core operations (ENG-0000).
+
+    Delegates to existing services — does not replace FaceService or pipeline.
+    """
+
+    def __init__(
+        self,
+        *,
+        profile: DeploymentProfile | None = None,
+        capability_registry: EngCapabilityRegistry | None = None,
+    ) -> None:
+        self._profile = profile
+        self._capability_registry = capability_registry or get_eng_capability_registry()
+        self._scan_service = ScanService()
+        self._workspace_service = WorkspaceService(profile=profile)
+        self._event_spine = get_event_spine_router()
+        self._plugin_registry = get_platform_plugin_registry()
+        self._scanner_registry = get_scanner_registry()
+        self._policy_registry = get_policy_registry()
+
+    @property
+    def capability_registry(self) -> EngCapabilityRegistry:
+        return self._capability_registry
+
+    @property
+    def scan_service(self) -> ScanService:
+        return self._scan_service
+
+    @property
+    def workspace_service(self) -> WorkspaceService:
+        return self._workspace_service
+
+    @property
+    def event_spine(self) -> EventSpineRouter:
+        return self._event_spine
+
+    @property
+    def plugin_registry(self) -> PlatformPluginRegistry:
+        return self._plugin_registry
+
+    @property
+    def scanner_registry(self) -> ScannerRegistry:
+        return self._scanner_registry
+
+    @property
+    def policy_registry(self) -> PolicyRegistry:
+        return self._policy_registry
+
+    def snapshot_store(self, project_root: Path | str) -> SnapshotStore:
+        return SnapshotStore(project_root)
+
+    def engineering_memory_store(
+        self,
+        project_root: Path | str,
+        *,
+        tenant_id: str = "default",
+    ):
+        return create_engineering_memory_store(project_root, tenant_id=tenant_id)
+
+    def resolve_capability(self, eng_id: str) -> str:
+        return self._capability_registry.resolve_module(eng_id)
+
+    @property
+    def intelligence_coordinator(self) -> IntelligenceCoordinator:
+        from venruk.intelligence.coordinator import get_intelligence_coordinator
+
+        return get_intelligence_coordinator()
+
+    def derive_intelligence(
+        self,
+        workspace: EngineeringWorkspace,
+        *,
+        project_root: Path | str | None = None,
+        trend_series: dict[str, list[dict[str, Any]]] | None = None,
+    ) -> IntelligenceBundle:
+        """Canonical intelligence derivation seam (ENG-0000 → ENG-0100)."""
+        return self.intelligence_coordinator.derive(
+            workspace,
+            project_root=project_root,
+            trend_series=trend_series,
+        )
+
+
+_coordinator: PlatformCoreCoordinator | None = None
+
+
+def get_platform_core_coordinator(
+    *,
+    profile: DeploymentProfile | None = None,
+) -> PlatformCoreCoordinator:
+    global _coordinator
+    if _coordinator is None:
+        _coordinator = PlatformCoreCoordinator(profile=profile)
+    return _coordinator
+
+
+def reset_platform_core_coordinator() -> None:
+    global _coordinator
+    _coordinator = None
