@@ -212,6 +212,61 @@ def audit_native_engine_blueprint(*, repo_root: Path | str | None = None) -> dic
             ]
         )
 
+    if _exists(src / "scanners" / "sast" / "rules" / "ai_trust.py"):
+        sprint = "NE-4"
+        checks.extend(
+            [
+                NativeBlueprintOmission(
+                    "NE-BP-020",
+                    "NE-4",
+                    "CC-AI-001…010 Python AI trust rules",
+                    str(src / "scanners" / "sast" / "rules" / "ai_trust.py"),
+                    "NE-4",
+                    _exists(src / "scanners" / "sast" / "rules" / "ai_trust.py"),
+                ),
+                NativeBlueprintOmission(
+                    "NE-BP-021",
+                    "NE-4",
+                    "Scan bridge to prompt_guard",
+                    str(src / "copilot" / "security" / "scan_bridge.py"),
+                    "NE-4",
+                    _exists(src / "copilot" / "security" / "scan_bridge.py"),
+                ),
+                NativeBlueprintOmission(
+                    "NE-BP-022",
+                    "NE-4",
+                    "AI corpus ai_manifest.json ≥15 samples",
+                    str(root / "tests" / "benchmark" / "scanner" / "ai_manifest.json"),
+                    "NE-4",
+                    _exists(root / "tests" / "benchmark" / "scanner" / "ai_manifest.json"),
+                ),
+                NativeBlueprintOmission(
+                    "NE-BP-023",
+                    "NE-4",
+                    "AI_TRUST_SCANNING.md",
+                    str(root / "docs" / "enterprise" / "AI_TRUST_SCANNING.md"),
+                    "NE-4",
+                    _exists(root / "docs" / "enterprise" / "AI_TRUST_SCANNING.md"),
+                ),
+                NativeBlueprintOmission(
+                    "NE-BP-024",
+                    "NE-4",
+                    "NE-4 evidence artifact",
+                    str(ne_docs / "NE-4_EVIDENCE.md"),
+                    "NE-4",
+                    _exists(ne_docs / "NE-4_EVIDENCE.md"),
+                ),
+                NativeBlueprintOmission(
+                    "NE-BP-025",
+                    "NE-4",
+                    "AI trust benchmark evidence JSON",
+                    str(evidence_dir / "ne-4-ai-trust-benchmark.json"),
+                    "NE-4",
+                    _exists(evidence_dir / "ne-4-ai-trust-benchmark.json"),
+                ),
+            ]
+        )
+
     omissions = [c for c in checks if not c.present]
     return {
         "schema": "native-engine-blueprint-audit/1.0",
@@ -293,5 +348,31 @@ def write_ne3_evidence(*, repo_root: Path | str | None = None) -> Path:
         ).gates_report_dict(repo_root=root),
     }
     path = out_dir / "ne-3-delta-auth-gate.json"
+    path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    return path
+
+
+def write_ne4_evidence(*, repo_root: Path | str | None = None) -> Path:
+    root = Path(repo_root or ".")
+    out_dir = root / "docs" / "architecture" / "03-integration" / "native_engine" / "evidence"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    from tests.benchmark.scanner.metrics import ai_corpus_recall, ai_fp_panel_summary
+    from venruk.copilot.security.scan_bridge import bridge_report
+
+    ai = ai_corpus_recall()
+    payload = {
+        "schema": "native-engine-evidence/1.0",
+        "sprint": "NE-4",
+        "generated_at": datetime.now(tz=UTC).isoformat(),
+        "ai_corpus": ai,
+        "ai_fp_panel": ai_fp_panel_summary(),
+        "ai_gate_pass": ai["recall_pct"] >= ai["min_recall_pct"],
+        "scan_bridge": bridge_report([]),
+        "blueprint_audit": audit_native_engine_blueprint(repo_root=root),
+        "gates": __import__(
+            "venruk.platform.native_engine_gates", fromlist=["gates_report_dict"]
+        ).gates_report_dict(repo_root=root),
+    }
+    path = out_dir / "ne-4-ai-trust-benchmark.json"
     path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     return path

@@ -8,6 +8,7 @@ from typing import Any
 
 from venruk.scanners.sast.rules.auth_access import auth_rule_ids
 from venruk.scanners.sast.rules.api_security import api_rule_ids
+from venruk.scanners.sast.rules.ai_trust import ai_rule_ids
 
 
 @dataclass(frozen=True)
@@ -196,8 +197,70 @@ def verify_ne3_gates(*, repo_root: Path | None = None) -> list[NativeEngineGateR
     return [NativeEngineGateResult(g, n, p, e, d) for g, n, p, e, d in checks]
 
 
+def verify_ne4_gates(*, repo_root: Path | None = None) -> list[NativeEngineGateResult]:
+    root = repo_root or Path(".")
+    src = root / "src" / "venruk"
+    docs = root / "docs"
+    ai_manifest = root / "tests" / "benchmark" / "scanner" / "ai_manifest.json"
+
+    ai_recall = 0.0
+    ai_samples = 0
+    ai_min = 85
+    rule_count = 0
+    if (src / "scanners" / "sast" / "rules" / "ai_trust.py").is_file():
+        rule_count = len(ai_rule_ids())
+    try:
+        from tests.benchmark.scanner.metrics import ai_corpus_recall
+
+        report = ai_corpus_recall()
+        ai_recall = float(report["recall_pct"])
+        ai_samples = int(report["samples"])
+        ai_min = int(report["min_recall_pct"])
+    except Exception:
+        pass
+
+    checks: list[tuple[str, str, bool, str, str]] = [
+        (
+            "NE-G18",
+            "CC-AI Python rules (≥10)",
+            _exists(src / "scanners" / "sast" / "rules" / "ai_trust.py") and rule_count >= 10,
+            f"ai_trust.py rules={rule_count}",
+            "CC-AI-001…010",
+        ),
+        (
+            "NE-G19",
+            "AI corpus ≥15 samples, recall ≥85%",
+            ai_manifest.is_file() and ai_samples >= 15 and ai_recall >= ai_min,
+            f"ai samples={ai_samples} recall={ai_recall}%",
+            f"≥{ai_min}%",
+        ),
+        (
+            "NE-G20",
+            "Scan bridge to prompt_guard",
+            _exists(src / "copilot" / "security" / "scan_bridge.py"),
+            "copilot/security/scan_bridge.py",
+            "CC-AI runtime bridge",
+        ),
+        (
+            "NE-G21",
+            "AI trust scanning marketing doc",
+            _exists(docs / "enterprise" / "AI_TRUST_SCANNING.md"),
+            "AI_TRUST_SCANNING.md",
+            "NE-4 positioning",
+        ),
+        (
+            "NE-G22",
+            "NE-4 evidence artifact",
+            _exists(root / "docs" / "architecture" / "03-integration" / "native_engine" / "NE-4_EVIDENCE.md"),
+            "NE-4_EVIDENCE.md",
+            "Sprint sign-off",
+        ),
+    ]
+    return [NativeEngineGateResult(g, n, p, e, d) for g, n, p, e, d in checks]
+
+
 def verify_native_engine_gates(*, repo_root: Path | None = None) -> list[NativeEngineGateResult]:
-    """Verify cumulative native engine gates (NE-1 + NE-2 + NE-3 when present)."""
+    """Verify cumulative native engine gates (NE-1 … NE-4 when present)."""
     results = verify_ne1_gates(repo_root=repo_root)
     auth_module = (repo_root or Path(".")) / "src" / "venruk" / "scanners" / "sast" / "rules" / "auth_access.py"
     if auth_module.is_file():
@@ -205,6 +268,9 @@ def verify_native_engine_gates(*, repo_root: Path | None = None) -> list[NativeE
     api_module = (repo_root or Path(".")) / "src" / "venruk" / "scanners" / "sast" / "rules" / "api_security.py"
     if api_module.is_file():
         results.extend(verify_ne3_gates(repo_root=repo_root))
+    ai_module = (repo_root or Path(".")) / "src" / "venruk" / "scanners" / "sast" / "rules" / "ai_trust.py"
+    if ai_module.is_file():
+        results.extend(verify_ne4_gates(repo_root=repo_root))
     return results
 
 
@@ -217,7 +283,9 @@ def gates_report_dict(*, repo_root: Path | None = None) -> dict[str, Any]:
     results = verify_native_engine_gates(repo_root=repo_root)
     passed = sum(1 for r in results if r.passed)
     sprint = "NE-1"
-    if any(r.gate_id.startswith("NE-G13") for r in results):
+    if any(r.gate_id.startswith("NE-G18") for r in results):
+        sprint = "NE-4"
+    elif any(r.gate_id.startswith("NE-G13") for r in results):
         sprint = "NE-3"
     elif any(r.gate_id.startswith("NE-G8") for r in results):
         sprint = "NE-2"
