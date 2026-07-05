@@ -1,0 +1,255 @@
+# Codebase Status — Repository Verification Report
+
+**Date:** 2026-07-04  
+**Verifier:** Cursor (repository evidence only)  
+**VPAS version:** 2.0 (frozen)  
+**Repository:** `src/venruk/` — 741 Python files across 38 top-level packages  
+**Architecture tests:** `tests/architecture/test_layer_imports_green.py`, `test_2031_architecture_green.py` — **PASS**
+
+---
+
+## Verification Method
+
+| Source | Role |
+|--------|------|
+| VPAS (`docs/Venruk_VPAS/`) | Architecture truth — not modified |
+| Capability Registry (`01_CAPABILITY_REGISTRY/`) | Implementation contract — 103 registered capabilities |
+| Repository (`src/venruk/`, `tests/`) | Implementation reality |
+| Cursor | Verification engine |
+
+Evidence standard: module exists + routes/CLI/tests + integration seam. No inference without file proof.
+
+---
+
+## Layer Summary
+
+| VPAS Part | Layer | Status | Coverage Est. | Primary Packages |
+|-----------|-------|--------|---------------|------------------|
+| Part 01 | Foundation | **Partially Implemented** | ~58% | `core/`, `trust/`, `compliance/`, `utils/` |
+| Part 02 Platform Core | **Partially Implemented** | ~67% | `app/core_coordinator.py`, `platform/eng_capability_*`, `contracts/`, `event_spine.py` |
+| Part 03 | Platform Intelligence | **Partially Implemented** | ~50% | `intelligence/` (149 files), `intelligence/domains/`, `fabric/`, `ai/` |
+| Part 04 | Engineering Reasoning | **Partially Implemented** | ~38% | `reasoning/` (4 files), overlaps in `intelligence/`, `fabric/` |
+| Part 05 | Engineering Experience | **Partially Implemented** | ~48% | `platform/composition.py`, `intent.py`, `personalization.py`, `copilot/` |
+| Part 06 | Presentation Platform | **Partially Implemented** | ~68% | `dashboard/`, `cli/`, `projections/`, `reports/`, `integrations/` |
+| Part 07 | Engineering Operating System | **Partially Implemented** | ~42% | `platform/` (queue, scan_manager, sse), `fleet/`, `app/job_orchestrator.py` |
+| Part 08 | Enterprise Platform | **Partially Implemented** | ~47% | `saas/`, `ecosystem/`, `trust/` (JWT/RBAC), `compliance/` |
+| Part 09 | Future Evolution | **Missing** | ~8% | `intelligence/evolution/` (stub only) |
+
+**Weighted implementation coverage (103 registry capabilities):** **~51%**  
+(Implemented=100%, Partial=50%, Missing=0%, Deprecated excluded)
+
+---
+
+## Part 01 — Foundation
+
+**Status:** Partially Implemented
+
+| Capability / Concern | Status | Repository Evidence |
+|---------------------|--------|---------------------|
+| Architecture principles | Implemented | `docs/Venruk_VPAS/PART_01_FOUNDATION/` (frozen) |
+| Cross-cutting services | Partial | `trust/`, `compliance/`, `core/config.py` |
+| Observability / SLOs | Partial | `platform/slo.py`, `platform/slo_monitor.py`, `tests/unit/platform/test_sla_monitor_p6_10.py` |
+| Encryption / residency | Partial | `trust/encryption.py`, `store/residency.py`, `store/tiers.py` |
+| GDPR / audit | Partial | `trust/gdpr_scale.py`, `trust/audit.py`, `compliance/` |
+| Foundation coordinator | Missing | No single `foundation/` coordinator module |
+
+**Deprecated:** None at Foundation layer.
+
+---
+
+## Part 02 — Platform Core
+
+**Status:** Partially Implemented (4 ✅ · 8 🟡 · 0 ⬜ — **67%** canonical)  
+**Live tracker:** `livetracker/PART_02_PLATFORM_CORE_GAP_TRACKER.md`
+
+| ENG ID | Capability | Status | Evidence |
+|--------|------------|--------|----------|
+| ENG-0000 | Platform Core Coordinator | Partial | `app/core_coordinator.py` — Sprint 1 + 1.5 intelligence seam |
+| ENG-0001 | Compute Plane | **Implemented** | `pipeline/`, `stages/`, `scanners/` |
+| ENG-0002 | Persistence Plane | **Implemented** | `store/`, tiers, residency |
+| ENG-0003 | Engineering Workspace | **Implemented** | `workspace/`, `workspace_service.py` |
+| ENG-0004 | Engineering Memory | Partial | `engineering_memory_bridge.py`, `memory_store.py` |
+| ENG-0005 | Snapshot Store | **Implemented** | `contracts/snapshot.py` |
+| ENG-0006 | Event Bus | Partial | `event_spine.py`, three bus boundaries documented |
+| ENG-0007 | Contract Plane | Partial | `contracts/` + `intelligence_bundle.py` (Sprint 1.5) |
+| ENG-0008 | Capability Registry | Partial | `eng_capability_registry.py`, 116-cap catalog (Sprint 1.5) |
+| ENG-0009 | Plugin Registry | Partial | `plugins/platform_registry.py` |
+| ENG-0010 | Scanner Registry | Partial | `scanners/registry.py` |
+| ENG-0011 | Platform Policies | Partial | `governance/`, `policy_integration.py` |
+
+**Tests:** `test_sprint1_platform_core_green.py` (11) + `test_sprint15_platform_core_hardening_green.py` (7)
+
+---
+
+## Part 03 — Platform Intelligence
+
+**Status:** Partially Implemented (0 ✅ · 15 🟡 · 0 ⬜ — **50%** canonical)  
+**Live trackers:** `livetracker/PART_02_PLATFORM_CORE_GAP_TRACKER.md` · `livetracker/PART_03_INTELLIGENCE_GAP_TRACKER.md`
+
+| ENG ID | Capability | Status | Evidence |
+|--------|------------|--------|----------|
+| ENG-0100 | Intelligence Coordinator | Partial | `intelligence/coordinator.py`, `intelligence/domains/` — Sprint 2 |
+| ENG-0101 | Repository Intelligence | Partial | `intelligence/repository/` + domain facade |
+| ENG-0102 | Engineering Intelligence | Partial | `services/engineering.py`, `dna_topology.py` in bundle |
+| ENG-0103 | Security Intelligence | Partial | `domains/security.py` facade |
+| ENG-0104 | Architecture Intelligence | Partial | `domains/architecture.py`, scanners/architecture |
+| ENG-0105 | Quality Intelligence | Partial | `domains/quality.py`, scoring |
+| ENG-0106 | Delivery Intelligence | Partial | DORA proxy via `analytics/dora.py` + delivery service |
+| ENG-0107 | Business Intelligence | Partial | `business_impact.py`, `domains/business.py` |
+| ENG-0108 | Organization Intelligence | Partial | `organization/`, `fabric/`, domain facade |
+| ENG-0109 | Memory Intelligence | Partial | `memory_store.py`, `fingerprint.py`, domain facade |
+| ENG-0110 | Conversation Intelligence | Partial | `conversation/`, domain facade |
+| ENG-0111 | AI Intelligence | Partial | `ai/`, domain facade |
+| ENG-0112 | Observability Intelligence | Partial | `slo_monitor.py`, domain facade |
+| ENG-0113 | Policy Intelligence | Partial | `governance/`, domain facade |
+| ENG-0114 | Capability Intelligence | Partial | `capability_intelligence.py` — Sprint 2 |
+
+**Tests:** `test_sprint2_platform_intelligence_green.py` (7) + 86+ under `tests/unit/intelligence/`
+
+---
+
+## Part 04 — Engineering Reasoning
+
+**Status:** Partially Implemented
+
+**Registry defect:** `03_REASONING_CAPABILITIES.md` duplicates Platform Intelligence (ENG-0100–0114). Reasoning capabilities verified against **VPAS Part 04** documents.
+
+| VPAS Doc | Capability | Status | Evidence |
+|----------|------------|--------|----------|
+| 00_REASONING_LAYER | Reasoning Layer | Partial | `reasoning/` package exists; thin |
+| 01_REASONING_COORDINATOR | Reasoning Coordinator | **Missing** | No coordinator module |
+| 05_REASONING_GRAPH | Reasoning Graph | Partial | `intelligence/graph.py`, attack paths in pipeline |
+| 06_DECISION_INTELLIGENCE | Decision Intelligence | Partial | **Duplicate:** `reasoning/decision_intelligence.py` + `intelligence/decision_intelligence/` |
+| 07_PREDICTION_ENGINE | Prediction Engine | Partial | **Duplicate:** `reasoning/prediction_engine.py` + `intelligence/prediction/` |
+| 08_SCENARIO_ENGINE | Scenario Engine | **Missing** | No `scenario_engine` module |
+| 09_RECOMMENDATION_ENGINE | Recommendation Engine | Partial | Projections recommendations; intelligence insight engines |
+| 10_REASONING_EXPLAINABILITY | Explainability | Partial | **Duplicate:** `reasoning/explainability.py` + `intelligence/explainability/` (7 modules) |
+| 13_REASONING_RUNTIME | Reasoning Runtime | **Missing** | No dedicated runtime orchestrator |
+
+**Tests:** `tests/unit/reasoning/test_y35_reasoning_layer_green.py`, `tests/architecture/test_2031_architecture_green.py`
+
+---
+
+## Part 05 — Engineering Experience
+
+**Status:** Partially Implemented
+
+| ENG ID | Capability | Status | Evidence |
+|--------|------------|--------|----------|
+| ENG-0300 | Experience Coordinator | **Missing** | No coordinator |
+| ENG-0301 | Engineering Context Engine | Partial | `copilot/context/`, `intelligence/context/` |
+| ENG-0302 | Intent Engine | Partial | `platform/intent.py`; `test_y33_experience_engine_green.py` |
+| ENG-0303 | Experience Engine | Partial | `platform/composition.py` experience hooks |
+| ENG-0304 | Personalization Engine | Partial | `platform/personalization.py`, `platform/feedback.py` |
+| ENG-0305 | Adaptive Composition Engine | Partial | `TierFeatureGate` + adaptive path; **frontend not wired** to `/v1/api/*` |
+| ENG-0306 | Layout Engine | **Missing** | No dedicated layout engine |
+| ENG-0307 | Notification Engine | Partial | `dashboard/notify_routes.py`, webhooks |
+| ENG-0308 | Workspace Memory | Partial | Memory store; workspace continuity partial |
+| ENG-0309 | Workspace Navigation | Partial | Face shell modes; search UI not wired |
+| ENG-0310 | Experience Search | Partial | `search/api.py`; shell ⌘K local-only |
+| ENG-0311 | Experience Analytics | **Missing** | Gen6 — not implemented |
+
+**Critical gap (repository-verified):** React shell uses `/api/workspace/view/*` only; `/v1/api/*` and SSE not consumed (`FACE_FOUNDATION_2031_CLOSEOUT.md` §4).
+
+---
+
+## Part 06 — Presentation Platform
+
+**Status:** Partially Implemented
+
+| ENG ID | Capability | Status | Evidence |
+|--------|------------|--------|----------|
+| ENG-0400 | Presentation Coordinator | Partial | `FaceService` acts as composition seam |
+| ENG-0401 | Engineering Projection Engine | **Implemented** | `projections/engineering_projection.py` |
+| ENG-0402 | Projection Builder | **Implemented** | `projections/builder.py`, 65-widget catalog |
+| ENG-0403 | Widget Registry | **Implemented** | `projections/widget_catalog.py`, `dashboard/web/` registry |
+| ENG-0404 | Widget SDK | **Missing** | Gen6 — no formal SDK package |
+| ENG-0405 | Rendering Engine | Partial | React shell `dashboard/web/`; static modes shipped |
+| ENG-0406 | Export Engine | Partial | `reports/generator.py`, `contracts/scan_report/` |
+| ENG-0407 | REST API | Partial | `dashboard/server.py`, `api/server.py`, `v1_routes.py` |
+| ENG-0408 | MCP Server | **Implemented** | `integrations/mcp_server.py`, `cli/commands/mcp.py` |
+| ENG-0409 | IDE Integration | Partial | `integrations/jetbrains/` stub; VS Code via MCP |
+| ENG-04010 | Web Dashboard | **Implemented** | `dashboard/web/`, S10 RC tests |
+| ENG-0411 | CLI Interface | **Implemented** | `cli/app.py`, 34 command files |
+| ENG-0412 | GitHub PR Renderer | Partial | `copilot/integrations/`, `review-pr` |
+| ENG-0413 | SARIF Renderer | **Implemented** | `reports/sarif.py`, SARIF codeFlows |
+| ENG-0414 | HTML/PDF Renderer | Partial | `reports/html.py`; PDF limited |
+| ENG-0415 | Slack/Teams Renderer | **Missing** | Gen7 |
+| ENG-0416 | Wallboard Renderer | **Missing** | Gen7 |
+| ENG-0417 | Mobile Renderer | **Missing** | Gen8 |
+
+**Import law:** `tests/architecture/test_layer_imports_green.py` — dashboard/projections do not import scanners — **PASS**
+
+---
+
+## Part 07 — Engineering Operating System
+
+**Status:** Partially Implemented
+
+| ENG ID | Capability | Status | Evidence |
+|--------|------------|--------|----------|
+| ENG-0700 | Engineering OS Coordinator | **Missing** | No coordinator |
+| ENG-0701 | Platform Runtime | Partial | `app/runtime` patterns, `platform/health.py` |
+| ENG-0702 | Workflow Engine | Partial | `workflow/engine.py` |
+| ENG-0703 | Scheduler | Partial | `fleet/scheduler.py` |
+| ENG-0704 | Job Engine | Partial | `app/job_orchestrator.py`, `platform/queue_backend.py` |
+| ENG-0705 | Agent Runtime | Partial | `autonomous/engine.py`, `copilot/kernel.py` |
+| ENG-0706 | Automation Engine | Partial | `fixes/autonomous.py`, `platform/scan_manager.py` |
+| ENG-0707–0709 | User/Tenant/Licensing Runtime | Partial | `trust/identity.py`, `saas/control_plane.py` |
+| ENG-0710 | Capability Runtime | **Missing** | No ENG-ID loader |
+| ENG-0711 | Plugin Runtime | Partial | `plugins/loader.py` |
+| ENG-0712 | Command Bus | **Missing** | No command bus |
+| ENG-0713 | Event Bus (OS) | Partial | `platform/event_bus.py` (outcome ingestion) |
+| ENG-0714–0721 | Feature flags, cluster, ops, health | Partial/Missing | `platform/slo_monitor.py` partial; cluster Gen6 missing |
+
+---
+
+## Part 08 — Enterprise Platform
+
+**Status:** Partially Implemented
+
+| ENG ID | Capability | Status | Evidence |
+|--------|------------|--------|----------|
+| ENG-0800 | Enterprise Coordinator | **Missing** | |
+| ENG-0801 | Organization Management | Partial | `fabric/`, `intelligence/organization/` |
+| ENG-0802 | Multi-Tenancy | Partial | `store/tenant_router.py`, `saas/region_cells.py` |
+| ENG-0803 | Identity Management | Partial | `trust/identity.py`, `trust/jwt_auth.py` |
+| ENG-0804 | RBAC Authorization | Partial | `trust/scopes.py`, dashboard enterprise |
+| ENG-0805 | Enterprise Policy Engine | Partial | `governance/`, `policy/` (deprecated shim) |
+| ENG-0806 | Compliance Management | Partial | `compliance/`, officer packs, SOC2 tests |
+| ENG-0807 | Audit Platform | Partial | `trust/audit.py`, copilot audit logs |
+| ENG-0808 | Licensing Platform | **Missing** | Billing meter partial; no full licensing |
+| ENG-0809–0815 | Capability packs, marketplace, fleet, portfolio, analytics, residency, admin | Partial | `ecosystem/marketplace.py`, `fleet/`, `saas/` |
+
+---
+
+## Part 09 — Future Evolution
+
+**Status:** Missing
+
+| ENG ID | Capability | Status | Evidence |
+|--------|------------|--------|----------|
+| ENG-0900–0907 | All Future capabilities | **Missing** / stub | `intelligence/evolution/` (6 files, no production path) |
+
+---
+
+## Deprecated Modules
+
+| Module | Status | Evidence |
+|--------|--------|----------|
+| `policy/` | **Deprecated** | Re-exports `governance/` with `DeprecationWarning` |
+| `vulnerable_parser.py` | Dead code | Zero imports; intentional test fixture |
+
+---
+
+## Test Coverage Summary
+
+| Area | Test files (approx.) | Gate |
+|------|---------------------|------|
+| Platform Core / scanners | 100+ | NE-1…NE-8, OWASP recall |
+| Intelligence | 86+ | architecture 2031 |
+| Face / Presentation | 14+ unit + S10 | `test_face_s10_green.py` |
+| Architecture boundaries | 8 files | import law green |
+| Enterprise / compliance | 20+ | P6-10, FND3 |
+
+**Total pytest collection:** 1200+ tests (`make test-gate`)

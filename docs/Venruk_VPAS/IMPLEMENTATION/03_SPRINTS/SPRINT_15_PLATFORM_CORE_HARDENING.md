@@ -87,3 +87,5 @@ uv run pytest tests/unit/platform/test_sprint1_platform_core_green.py \
 ---
 
 **Sprint 1.5 complete.** Ready for Sprint 2 — Platform Intelligence Completion.
+
+**Gap tracker:** `livetracker/PART_02_PLATFORM_CORE_GAP_TRACKER.md`

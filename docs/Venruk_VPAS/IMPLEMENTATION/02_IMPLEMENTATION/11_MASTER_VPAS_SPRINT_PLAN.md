@@ -71,6 +71,7 @@ architecture.
 5. Group by engineering value and dependency completion — not by VPAS document.
 6. Product Capabilities (PC-01…PC-05) consume VPAS; they do not modify architecture.
 7. If repository conflicts with VPAS, schedule repository alignment — not architecture change.
+8. **Sprint close:** update `02_IMPLEMENTATION/livetracker/` for the affected VPAS part(s), then sync `01_IMPLEMENTATION_MATRIX.md`, `04_MODULE_MAPPING.md`, and `05_CODEBASE_STATUS.md`. See `livetracker/00_README.md` (agent-owned; user does not edit manually).
 
 ---
 

@@ -38,13 +38,13 @@ repository evidence as of Sprint 0.
 
 | ENG ID | Capability | Status | Primary Module(s) | Notes |
 |--------|------------|--------|-------------------|-------|
-| ENG-0100 | Intelligence Coordinator | 🟡 | `intelligence/services/bundle.py` | `derive_intelligence` — Sprint 2 facade |
-| ENG-0101 | Repository Intelligence | 🟡 | `intelligence/repository/` | 119+ file tree |
-| ENG-0102 | Engineering Intelligence | 🟡 | `intelligence/services/`, `intelligence/platform/` | Bundle services |
-| ENG-0103 | Security Intelligence | 🟡 | `scanners/` security findings, `specialists/builtin/security.py` | Via scanners |
-| ENG-0104 | Architecture Intelligence | 🟡 | `scanners/architecture/`, `specialists/builtin/architecture.py` | |
-| ENG-0105 | Quality Intelligence | 🟡 | `scanners/quality/`, `scoring/` | |
-| ENG-0106 | Delivery Intelligence | 🟡 | `analytics/dora.py`, `workflow/engine.py` | DORA stub |
+| ENG-0100 | Intelligence Coordinator | 🟡 | `intelligence/coordinator.py`, `intelligence/domains/` | Sprint 2 — coordinator + domain registry |
+| ENG-0101 | Repository Intelligence | 🟡 | `intelligence/repository/`, `intelligence/domains/` | 119+ file tree + facade |
+| ENG-0102 | Engineering Intelligence | 🟡 | `intelligence/services/`, `dna_topology.py` | Bundle + DNA/topology (Sprint 2) |
+| ENG-0103 | Security Intelligence | 🟡 | `intelligence/domains/security.py`, scanners | Facade + scanner findings |
+| ENG-0104 | Architecture Intelligence | 🟡 | `intelligence/domains/architecture.py`, `scanners/architecture/` | Topology hotspots |
+| ENG-0105 | Quality Intelligence | 🟡 | `intelligence/domains/quality.py`, `scoring/` | Facade |
+| ENG-0106 | Delivery Intelligence | 🟡 | `analytics/dora.py`, `services/delivery.py`, `domains/delivery.py` | DORA proxy (Sprint 2) |
 | ENG-0107 | Business Intelligence | 🟡 | `intelligence/business_impact.py` | BFF route exists |
 | ENG-0108 | Organization Intelligence | 🟡 | `intelligence/organization/`, `fabric/fabric.py` | |
 | ENG-0109 | Memory Intelligence | 🟡 | `intelligence/fingerprint.py`, `intelligence/memory_store.py` | |
@@ -52,7 +52,7 @@ repository evidence as of Sprint 0.
 | ENG-0111 | AI Intelligence | 🟡 | `ai/router.py`, `ai/budget.py`, `copilot/security/` | |
 | ENG-0112 | Observability Intelligence | 🟡 | `platform/slo_monitor.py`, `platform/slo.py` | |
 | ENG-0113 | Policy Intelligence | 🟡 | `governance/`, specialist policy evaluation | |
-| ENG-0114 | Capability Intelligence | ⬜ | — | Sprint 2 target |
+| ENG-0114 | Capability Intelligence | 🟡 | `intelligence/capability_intelligence.py` | Sprint 2 — registry maturity report |
 
 ---
 
