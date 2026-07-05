@@ -100,3 +100,19 @@ def validate_dashboard_surface() -> list[ImportViolation]:
         forbidden_prefixes=("venruk.scanners", "venruk.pipeline", "venruk.stages"),
         rule="dashboard surface must not import compute/scanner layers",
     )
+
+
+def validate_product_layer() -> list[ImportViolation]:
+    """Sprint 9 — product layer consumes coordinators/services only, never compute."""
+    root = SRC_ROOT / "product"
+    if not root.exists():
+        return []
+    return check_forbidden_imports(
+        iter_python_files(root),
+        forbidden_prefixes=(
+            "venruk.scanners",
+            "venruk.pipeline",
+            "venruk.stages",
+        ),
+        rule="product layer must not import compute/scanner/pipeline layers",
+    )

@@ -46,10 +46,16 @@ class ReasoningCoordinator:
         from venruk.platform.eng_capability_catalog import EngCapabilityRecord
 
         updates = {
+            "ENG-0200": ("venruk.reasoning", "partial"),
             "ENG-0201": ("venruk.reasoning.coordinator", "partial"),
             "ENG-0202": ("venruk.reasoning.strategy_registry", "partial"),
+            "ENG-0204": ("venruk.reasoning.decision_intelligence", "partial"),
+            "ENG-0205": ("venruk.reasoning.reasoning_graph", "partial"),
+            "ENG-0206": ("venruk.reasoning.comparative_decision", "partial"),
+            "ENG-0207": ("venruk.reasoning.prediction_engine", "partial"),
             "ENG-0208": ("venruk.reasoning.scenario_engine", "partial"),
             "ENG-0209": ("venruk.reasoning.recommendation_engine", "partial"),
+            "ENG-0210": ("venruk.reasoning.explainability", "partial"),
             "ENG-0211": ("venruk.reasoning.governance", "partial"),
             "ENG-0212": ("venruk.reasoning.observability", "partial"),
             "ENG-0213": ("venruk.reasoning.runtime", "partial"),

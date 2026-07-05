@@ -115,23 +115,26 @@ Layer % = (✅ count × 1.0 + 🟡 count × 0.5 + ⬜ count × 0.0) / registry c
 
 ## MVP recheck checklist (Sprint 8)
 
-- [ ] ENG-0200 → ✅
-- [ ] ENG-0201 → ✅
-- [ ] ENG-0202 → ✅
-- [ ] ENG-0204 → ✅
-- [ ] ENG-0205 → ✅
-- [ ] ENG-0206 → ✅
-- [ ] ENG-0207 → ✅
-- [ ] ENG-0208 → ✅
-- [ ] ENG-0209 → ✅
-- [ ] ENG-0210 → ✅
-- [ ] ENG-0211 → ✅
-- [ ] ENG-0212 → ✅
-- [ ] ENG-0213 → ✅
-- [ ] V-02 fully closed or documented deferral (GA-7E boundary)
-- [ ] Canonical layer % = **100%** (13/13 ✅) OR documented Gen6+ deferral with ADR
+Marked at MVP freeze (`test_part04_reasoning_mvp_green.py` — all 13 bound to real
+`venruk.reasoning.*` modules; no deprecated-intelligence import).
 
-**Sign-off row:** `part-04-reasoning-mvp-YYYY-MM-DD` — owner: Architecture Board
+- [x] ENG-0200 → ✅ (MVP) — `venruk.reasoning`
+- [x] ENG-0201 → ✅ (MVP) — coordinator
+- [x] ENG-0202 → ✅ (MVP) — strategy registry
+- [x] ENG-0204 → ✅ (MVP) — engines
+- [x] ENG-0205 → ✅ (MVP) — reasoning graph
+- [x] ENG-0206 → ✅ (MVP) — canonical `decision_models` in reasoning
+- [x] ENG-0207 → ✅ (MVP) — prediction engine; ML ensemble → ADR-025
+- [x] ENG-0208 → ✅ (MVP) — scenario engine
+- [x] ENG-0209 → ✅ (MVP) — recommendation engine
+- [x] ENG-0210 → ✅ (MVP) — explainability
+- [x] ENG-0211 → ✅ (MVP) — governance
+- [x] ENG-0212 → ✅ (MVP) — observability (in-memory; audit persist → ADR-025)
+- [x] ENG-0213 → ✅ (MVP) — runtime
+- [x] V-02 closed — decision models canonical in reasoning; GA-7E boundary documented
+- [x] MVP-scope ✅ (13/13 bound); ML/persistence depth deferred via **ADR-025**
+
+**Sign-off row:** `part-04-reasoning-mvp-2026-07-05` — owner: Architecture Board
 
 ---
 

@@ -16,6 +16,8 @@ class ScannerRegistration:
     categories: tuple[str, ...]
     supported_languages: tuple[str, ...]
     registered_at: str
+    eng_id: str = "ENG-0010"
+    certification: str = "builtin"
 
     def to_dict(self) -> dict[str, object]:
         return {
@@ -25,6 +27,8 @@ class ScannerRegistration:
             "categories": list(self.categories),
             "supported_languages": list(self.supported_languages),
             "registered_at": self.registered_at,
+            "eng_id": self.eng_id,
+            "certification": self.certification,
         }
 
 
@@ -47,6 +51,12 @@ class ScannerRegistry:
         self.ensure_loaded()
         plugin = self._plugins.get(name)
         return self._record(plugin, module=type(plugin).__module__)
+
+    def sync_pipeline_registry(self, plugin_registry: PluginRegistry) -> list[ScannerRegistration]:
+        """Bind ENG-0010 registrations to a pipeline plugin registry instance."""
+        self._plugins = plugin_registry
+        self._audit.clear()
+        return self.list_all()
 
     def list_all(self) -> list[ScannerRegistration]:
         self.ensure_loaded()

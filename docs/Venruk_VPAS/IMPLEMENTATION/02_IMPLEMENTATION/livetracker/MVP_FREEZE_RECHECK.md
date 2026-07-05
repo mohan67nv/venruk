@@ -58,11 +58,35 @@
 
 ---
 
-## Deferred (not MVP blockers)
+## Pre-Sprint 9 alignment pass (per-layer sign-off)
+
+Every in-scope ENG-* capability now resolves to a real, importable module with an
+MVP coverage test. Deferrals are documented in **ADR-025**.
+
+| Part | Sign-off | Coverage test |
+|------|----------|---------------|
+| 01 Foundation | `part-01/02-...-2026-07-05` | `test_part01_part02_hardening_green.py` |
+| 02 Platform Core | `part-02-platform-core-mvp-2026-07-05` | `test_part01_part02_hardening_green.py` |
+| 03 Intelligence | `part-03-intelligence-mvp-2026-07-05` | `test_part03_intelligence_mvp_green.py` |
+| 04 Reasoning | `part-04-reasoning-mvp-2026-07-05` | `test_part04_reasoning_mvp_green.py` |
+| 05 Experience | `part-05-experience-mvp-2026-07-05` | `test_part05_experience_mvp_green.py` |
+| 06 Presentation | `part-06-presentation-mvp-2026-07-05` | `test_part06_presentation_mvp_green.py` |
+| 07 Engineering OS | `part-07-engineering-os-mvp-2026-07-05` | `test_part07_os_mvp_green.py` |
+| 08 Enterprise | `part-08-enterprise-mvp-2026-07-05` | `test_part08_enterprise_mvp_green.py` |
+
+### Architectural flaws fixed in this pass
+
+1. `derive_repository_intelligence` rejected coordinator kwargs → `TypeError` on `derive_domain("ENG-0101")`. **Fixed.**
+2. Reasoning imported `ComparativeDecision` from the deprecated intelligence package → canonical models moved to `venruk.reasoning.decision_models`. **Fixed (V-02).**
+3. Event spine → OS router feedback loop (dependency cycle). **Reverted; correct layering: OS router wraps spine.**
+4. Experience coordinator reached into private `_experience` → public `compose_personalized`. **Fixed.**
+5. Foundation coordinator called `SLAMonitor.platform_health()` statically → `get_sla_monitor()`. **Fixed.**
+
+## Deferred (not MVP blockers) — see ADR-025
 
 | Category | Count | Next sprint |
 |----------|-------|-------------|
-| P2 Gen5 completion | 18 | Post-MVP hardening |
+| Gen5 depth (memory pgvector, CI telemetry) | 3 | Post-MVP hardening |
 | P3 Gen6+ | 14 | Sprint 10+ |
 | P4 Future Evolution | 8 | Part 09 program |
 

@@ -7,6 +7,12 @@ from venruk.governance.bridge import (
 )
 from venruk.governance.evaluator import PolicyEvaluationPipeline
 from venruk.governance.governance import GovernanceEvaluator
+from venruk.governance.ci_policy import (
+    CIPolicyEngine,
+    CIPolicyEvaluation,
+    CIPolicyRule,
+    CIPolicyVerdict,
+)
 from venruk.governance.models import (
     GovernanceAnalysisPayload,
     GovernanceAssessment,
@@ -38,6 +44,10 @@ from venruk.governance.runtime_hooks import (
 __all__ = [
     "BasePolicy",
     "EngineeringPolicy",
+    "CIPolicyEngine",
+    "CIPolicyEvaluation",
+    "CIPolicyRule",
+    "CIPolicyVerdict",
     "GovernanceAnalysisPayload",
     "GovernanceAssessment",
     "GovernanceEvaluator",

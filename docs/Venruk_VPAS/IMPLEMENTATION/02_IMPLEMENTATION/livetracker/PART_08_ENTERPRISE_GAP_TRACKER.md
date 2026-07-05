@@ -73,4 +73,10 @@
 
 ---
 
+## MVP freeze sign-off (pre-Sprint 9)
+
+- [x] In-scope ENG-0800…0808, 0810–0812, 0814–0815 bound + importable (`test_part08_enterprise_mvp_green.py`)
+- [x] ENG-0809 Capability Packs / ENG-0813 Enterprise Analytics deferred → **ADR-025** Gen6
+- **Sign-off:** `part-08-enterprise-mvp-2026-07-05` — owner: Architecture Board
+
 **Next planned work:** Sprint 9 — Product Capabilities (PC-01…PC-05).

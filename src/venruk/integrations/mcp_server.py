@@ -199,7 +199,7 @@ def invoke_tool(name: str, arguments: dict[str, Any] | None = None) -> dict[str,
 
     if name == "venruk_policy_evaluate":
         from venruk.intelligence.context import IntelligenceContextProvider
-        from venruk.policy.engine import PolicyEngine
+        from venruk.governance.ci_policy import CIPolicyEngine as PolicyEngine
         from venruk.store import StoreFactory
 
         store = StoreFactory.resolve(root)

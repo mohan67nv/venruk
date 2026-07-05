@@ -11,7 +11,6 @@ from venruk.experience.result import ExperienceComposeResult
 from venruk.experience.workspace_memory import WorkspaceSessionMemory
 from venruk.platform.composition import (
     AdaptiveCompositionEngine,
-    ExperienceEngine,
     StaticModeComposition,
     WorkspaceContext,
 )
@@ -69,7 +68,12 @@ class ExperienceCoordinator:
         updates = {
             "ENG-0300": ("venruk.experience.coordinator", "partial"),
             "ENG-0301": ("venruk.experience.context_engine", "partial"),
+            "ENG-0302": ("venruk.platform.intent", "partial"),
+            "ENG-0303": ("venruk.platform.composition", "partial"),
+            "ENG-0304": ("venruk.platform.personalization", "partial"),
+            "ENG-0305": ("venruk.platform.composition", "partial"),
             "ENG-0306": ("venruk.experience.layout_engine", "partial"),
+            "ENG-0307": ("venruk.dashboard.notify_routes", "partial"),
             "ENG-0308": ("venruk.experience.workspace_memory", "partial"),
             "ENG-0309": ("venruk.experience.navigation", "partial"),
             "ENG-0310": ("venruk.experience.search", "partial"),
@@ -116,9 +120,7 @@ class ExperienceCoordinator:
 
         strategy = self._gate.get_composition_strategy(tenant)
         if isinstance(strategy, AdaptiveCompositionEngine):
-            adaptive = strategy.with_experience(ExperienceEngine())
-            widgets = adaptive._experience.apply(  # type: ignore[union-attr]
-                StaticModeComposition(self._builder).compose(ctx),
+            widgets = strategy.compose_personalized(
                 ctx,
                 intent_boost=intent.widget_boost,
                 pinned=prefs.effective_boost(),

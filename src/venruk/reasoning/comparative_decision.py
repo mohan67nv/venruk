@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from venruk.intelligence.decision_intelligence.models import (
+from venruk.reasoning.decision_models import (
     ComparativeDecision,
     DecisionOption,
 )

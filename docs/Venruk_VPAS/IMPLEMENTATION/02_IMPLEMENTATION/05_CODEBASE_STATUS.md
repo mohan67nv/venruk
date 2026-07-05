@@ -47,11 +47,11 @@ Evidence standard: module exists + routes/CLI/tests + integration seam. No infer
 | Capability / Concern | Status | Repository Evidence |
 |---------------------|--------|---------------------|
 | Architecture principles | Implemented | `docs/Venruk_VPAS/PART_01_FOUNDATION/` (frozen) |
+| Foundation coordinator | **Partial** | `foundation/coordinator.py`; `core.foundation` seam |
 | Cross-cutting services | Partial | `trust/`, `compliance/`, `core/config.py` |
 | Observability / SLOs | Partial | `platform/slo.py`, `platform/slo_monitor.py`, `tests/unit/platform/test_sla_monitor_p6_10.py` |
 | Encryption / residency | Partial | `trust/encryption.py`, `store/residency.py`, `store/tiers.py` |
 | GDPR / audit | Partial | `trust/gdpr_scale.py`, `trust/audit.py`, `compliance/` |
-| Foundation coordinator | Missing | No single `foundation/` coordinator module |
 
 **Deprecated:** None at Foundation layer.
 
