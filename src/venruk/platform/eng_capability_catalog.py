@@ -210,7 +210,7 @@ EXTENDED_CATALOG: tuple[EngCapabilityRecord, ...] = (
     _layer("engineering_experience", "ENG-0308", "Workspace Memory", "venruk.experience.workspace_memory", "partial", "08_WORKSPACE_MEMORY.md"),
     _layer("engineering_experience", "ENG-0309", "Workspace Navigation", "venruk.experience.navigation", "partial", "09_WORKSPACE_NAVIGATION.md"),
     _layer("engineering_experience", "ENG-0310", "Experience Search", "venruk.experience.search", "partial", "10_EXPERIENCE_SEARCH.md"),
-    _layer("engineering_experience", "ENG-0311", "Experience Analytics", "", "missing", "11_EXPERIENCE_ANALYTICS.md"),
+    _layer("engineering_experience", "ENG-0311", "Experience Analytics", "venruk.experience.analytics", "partial", "11_EXPERIENCE_ANALYTICS.md"),
     # Part 06 — Presentation Platform
     _layer("presentation_platform", "ENG-0400", "Presentation Coordinator", "venruk.app.face_service", "partial", "00_PRESENTATION_COORDINATOR.md"),
     _layer("presentation_platform", "ENG-0401", "Engineering Projection Engine", "venruk.projections.engineering_projection", "implemented", "01_ENGINEERING_PROJECTION.md"),
@@ -267,7 +267,7 @@ EXTENDED_CATALOG: tuple[EngCapabilityRecord, ...] = (
     _layer("enterprise_platform", "ENG-0810", "Plugin Marketplace", "venruk.ecosystem.marketplace", "partial", "10_PLUGIN_MARKETPLACE.md"),
     _layer("enterprise_platform", "ENG-0811", "Fleet Management", "venruk.fleet", "partial", "11_FLEET_MANAGEMENT.md"),
     _layer("enterprise_platform", "ENG-0812", "Portfolio Management", "", "missing", "12_PORTFOLIO_MANAGEMENT.md"),
-    _layer("enterprise_platform", "ENG-0813", "Enterprise Analytics", "", "missing", "13_ENTERPRISE_ANALYTICS.md"),
+    _layer("enterprise_platform", "ENG-0813", "Enterprise Analytics", "venruk.enterprise.analytics", "partial", "13_ENTERPRISE_ANALYTICS.md"),
     _layer("enterprise_platform", "ENG-0814", "Data Residency", "venruk.store.residency", "partial", "14_DATA_RESIDENCY.md"),
     _layer("enterprise_platform", "ENG-0815", "Enterprise Administration", "venruk.dashboard.enterprise", "partial", "15_ENTERPRISE_ADMIN.md"),
     # Part 09 — Future Evolution
