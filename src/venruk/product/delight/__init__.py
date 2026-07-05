@@ -12,10 +12,23 @@ from venruk.product.delight.guardrails import (
     GuardrailResult,
     ExperienceRequest,
 )
+from venruk.product.delight.engines import DelightEngines, DelightExperience
+from venruk.product.delight.runtime import (
+    DelightPolicy,
+    DelightRuntime,
+    get_delight_runtime,
+    reset_delight_runtime,
+)
 
 __all__ = [
     "GuardrailPipeline",
     "GuardrailRejection",
     "GuardrailResult",
     "ExperienceRequest",
+    "DelightEngines",
+    "DelightExperience",
+    "DelightPolicy",
+    "DelightRuntime",
+    "get_delight_runtime",
+    "reset_delight_runtime",
 ]

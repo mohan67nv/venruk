@@ -38,6 +38,7 @@ from venruk.cli.commands.compliance import app as compliance_app
 from venruk.cli.commands.platform import app as platform_app
 from venruk.cli.commands.worker import app as worker_app
 from venruk.cli.commands.owner import main as owner_cmd, ownership as ownership_cmd
+from venruk.cli.commands.product import app as product_app
 console = Console(stderr=True)
 
 # ─── Main App ────────────────────────────────────────────────────────────────
@@ -86,6 +87,7 @@ app.add_typer(platform_app, name="platform")
 app.add_typer(worker_app, name="worker")
 app.command(name="owner", help="Inspect ownership for a specific finding.")(owner_cmd)
 app.command(name="ownership", help="Alias for 'owner'.")(ownership_cmd)
+app.add_typer(product_app, name="product")  # `venruk product identity/story/roast/wrapped/celebrate`
 
 # Make `scan` available as the default by also registering scan_app's callback
 app.command(name="scan", help="Scan your project for issues.")(scan_app.registered_callback.callback)

@@ -540,6 +540,50 @@ def register_v1_routes(
         )
         return {"status": "ok", "apply_result": result.to_dict()}
 
+    # ── PC-05 Enterprise Features ────────────────────────────────────────────
+
+    from venruk.product.enterprise import get_enterprise_product_service
+
+    @app.get("/v1/api/product/enterprise/health")
+    def get_product_enterprise_health(
+        x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
+        x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
+    ) -> dict[str, Any]:
+        _require_product("product.enterprise")
+        tenant = _parse_tenant_config(x_venruk_tier, x_venruk_byok)
+        return {"status": "ok", "health": get_enterprise_product_service(project_root=root).health(tenant)}
+
+    @app.get("/v1/api/product/enterprise/scorecard/{org_id}")
+    def get_product_enterprise_scorecard(
+        org_id: str,
+        x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
+        x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
+    ) -> dict[str, Any]:
+        _require_product("product.enterprise")
+        tenant = _parse_tenant_config(x_venruk_tier, x_venruk_byok)
+        scorecard = get_enterprise_product_service(project_root=root).scorecard(org_id, tenant)
+        return {"status": "ok", "scorecard": scorecard.to_dict()}
+
+    # ── DDE Developer Delight Runtime (§73) ──────────────────────────────────
+
+    from venruk.product.delight import DelightPolicy, get_delight_runtime
+    from venruk.product.delight.guardrails import GuardrailRejection
+
+    @app.post("/v1/api/product/delight/experience")
+    async def post_product_delight_experience(request: Request) -> dict[str, Any]:
+        _require_product("product.delight")
+        body = await request.json()
+        kind = str(body.get("kind", "wrapped"))
+        policy = DelightPolicy.from_dict(body.get("policy"))
+        ws = _workspace_service.build(root, persist=False, notify_runtime=False)
+        try:
+            experience = get_delight_runtime(project_root=root).generate(ws, kind, policy=policy)
+        except GuardrailRejection as exc:
+            return {"status": "rejected", "stage": exc.stage.value, "reason": exc.reason}
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+        return {"status": "ok", "experience": experience}
+
     # ── Organization (Team+ tier) ────────────────────────────────────────────
 
     @app.get("/v1/api/organization/health")
