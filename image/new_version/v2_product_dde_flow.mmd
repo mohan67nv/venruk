@@ -1,0 +1,46 @@
+%% Venruk v2 — DDE + Product Layer Detail
+flowchart LR
+    classDef product fill:#fdf2f8,stroke:#ec4899,stroke-width:2px,color:#831843
+    classDef guard fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f
+    classDef eng fill:#ccfbf1,stroke:#0d9488,stroke-width:2px,color:#134e4a
+
+    subgraph INPUT["Inputs"]
+        ws["EngineeringWorkspace<br/>grade · score · findings"]:::eng
+        pol["Enterprise DelightPolicy §72<br/>humor_allowed · disabled_experiences"]:::guard
+    end
+
+    subgraph DDE["DDE — product/delight/"]
+        drun["DelightRuntime.generate(kind)"]:::product
+        guard["GuardrailPipeline §67<br/>1 Evidence 2 Confidence 3 Policy<br/>4 Privacy 5 Audience 6 Tone 7 Safety"]:::guard
+        subgraph ENGINES["DelightEngines"]
+            roast["roast"]:::product
+            compliment["compliment"]:::product
+            wrapped["wrapped"]:::product
+            celebrate["celebrate"]:::product
+        end
+        fmt["LLMFormatter §69<br/>fact-preserving narrative"]:::product
+        out["DelightExperience JSON<br/>kind · text · evidence · confidence"]:::product
+    end
+
+    subgraph VOICE["PC-02 Voice"]
+        narr["NarrativeEngine<br/>story · executive-summary"]:::product
+    end
+
+    subgraph ID["PC-01 Identity"]
+        ach["achievements · share card"]:::product
+    end
+
+    ws --> drun
+    pol --> guard
+    drun --> guard
+    guard --> ENGINES
+    ENGINES --> fmt --> out
+    ws --> narr & ach
+
+    subgraph CONSUMES["Consumes ENG-* (no new VPAS capabilities)"]
+        e1["ENG-0210 Explainability"]:::eng
+        e2["ENG-0211 Governance"]:::eng
+        e3["ENG-0304 Personalization"]:::eng
+        e4["ENG-0805 Enterprise Policy"]:::eng
+    end
+    guard -.-> e2 & e4

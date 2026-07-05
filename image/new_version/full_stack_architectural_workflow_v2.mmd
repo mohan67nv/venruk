@@ -1,0 +1,352 @@
+%% Venruk Full-Stack Architectural Workflow v2.0 — LOW-LEVEL E2E
+%% Builds on v9.0 · All VPAS Parts 01–08 + Product + DDE · Data / Event / Control
+%% Date: 2026-07-05 · Post Sprint 10
+%%{init: {'flowchart': {'curve': 'basis', 'padding': 10, 'nodeSpacing': 22, 'rankSpacing': 32, 'htmlLabels': true, 'useMaxWidth': false}}}%%
+flowchart TB
+
+    classDef surface fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#4c1d95
+    classDef api fill:#ddd6fe,stroke:#6d28d9,stroke-width:2px,color:#4c1d95
+    classDef control fill:#f3e8ff,stroke:#9333ea,stroke-width:3px,color:#581c87
+    classDef foundation fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#334155
+    classDef core fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0369a1
+    classDef intel fill:#ccfbf1,stroke:#0d9488,stroke-width:2px,color:#134e4a
+    classDef reason fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d
+    classDef experience fill:#fef9c3,stroke:#ca8a04,stroke-width:2px,color:#713f12
+    classDef present fill:#ffedd5,stroke:#ea580c,stroke-width:2px,color:#9a3412
+    classDef product fill:#fdf2f8,stroke:#ec4899,stroke-width:2px,color:#831843
+    classDef os fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e3a8a
+    classDef enterprise fill:#fce7f3,stroke:#db2777,stroke-width:2px,color:#9d174d
+    classDef store fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f
+    classDef event fill:#fff7ed,stroke:#f97316,stroke-width:2px,color:#9a3412
+    classDef ai fill:#fce7f3,stroke:#be185d,stroke-width:2px,color:#9d174d
+    classDef legend fill:#f8fafc,stroke:#cbd5e1,stroke-width:1px,color:#475569
+
+    %% ═══ SURFACES + v1 BFF API ═══════════════════════════════════════════════
+    subgraph SURF["ENTRY SURFACES · PART 06 + Sprint 9 Product"]
+        direction TB
+        subgraph SURFACES["Clients"]
+            cli["CLI venruk.cli.app<br/>scan · watch · review-pr · copilot"]:::surface
+            web["Next.js Web Shell<br/>dashboard/web"]:::surface
+            ide["IDE Adapters ENG-0409<br/>VS Code · JetBrains · Cursor + MCP ENG-0408"]:::surface
+            gh["GitHub App + CI Gateway<br/>copilot/integrations · ci_gateway"]:::surface
+        end
+        subgraph V1API["FastAPI BFF v1_routes.py"]
+            v1view["GET /v1/api/workspace/view/{kind}"]:::api
+            v1compose["GET /v1/api/workspace/compose"]:::api
+            v1decide["POST /v1/api/workspace/decisions/{id}/action"]:::api
+            v1os["POST /v1/api/os/commands"]:::api
+            v1ent["POST /v1/api/enterprise/operations"]:::api
+            v1prod["/v1/api/product/* catalog · identity · voice · copilot · fix · delight"]:::api
+        end
+        cli & web & ide & gh --> V1API
+    end
+
+    %% ═══ CONTROL PLANE ═════════════════════════════════════════════════════════
+    subgraph CTRL["CONTROL PLANE — PlatformCoreCoordinator ENG-0000"]
+        direction TB
+        pcc["core_coordinator.py<br/>build_workspace · derive_intelligence · reason<br/>compose_experience · present · operate · manage_enterprise"]:::control
+        subgraph COORDS["Layer Coordinators — single production entry"]
+            fnd["FoundationCoordinator FND<br/>authorize · audit_tail · residency · SLO health"]:::foundation
+            ic["IntelligenceCoordinator ENG-0100<br/>derive · query_graph · fleet_patterns · maturity"]:::intel
+            rc["ReasoningCoordinator ENG-0201<br/>reason(strategy) · explain · govern"]:::reason
+            ec["ExperienceCoordinator ENG-0300<br/>compose · navigate · search"]:::experience
+            prc["PresentationCoordinator ENG-0400<br/>render_view · export"]:::present
+            osc["EngineeringOSCoordinator ENG-0700<br/>dispatch · invoke_capability · route_event"]:::os
+            entc["EnterpriseCoordinator ENG-0800<br/>check_license · portfolio · dispatch"]:::enterprise
+        end
+        pcc --> fnd
+        pcc ==> ic & rc & ec & prc & osc & entc
+    end
+    V1API ==> pcc
+
+    %% ═══ PART 02 PLATFORM CORE ═════════════════════════════════════════════════
+    subgraph P02["PART 02 · PLATFORM CORE"]
+        direction TB
+        subgraph REGS["Registries"]
+            capreg["ENG-0008 eng_capability_registry<br/>116 ENG-* catalog sync"]:::core
+            plugreg["ENG-0009 plugins/platform_registry<br/>signed plugins · versions"]:::core
+            scanreg["ENG-0010 scanners/registry<br/>sync_pipeline_registry()"]:::core
+            polreg["ENG-0011 governance/registry<br/>PolicyRegistry · NL policies"]:::core
+        end
+        subgraph PIPE["ENG-0001 Compute Plane · 6 Stages"]
+            s1["S1 Discovery discovery.py"]:::core
+            s2["S2 Scanners scanning.py<br/>SAST · Secrets · Quality · Deps · IaC · Docker · K8s · Arch · Semgrep/Trivy/Gitleaks"]:::core
+            s3["S3 Correlation correlation.py"]:::core
+            s4["S4 Graph graph.py · reachability"]:::core
+            s5["S5 Enrichment enrichment.py · CWE/CVSS"]:::core
+            s6["S6 Risk risk.py · ScoreCard · ScanResult"]:::core
+            s1 --> s2 --> s3 --> s4 --> s5 --> s6
+        end
+        subgraph CORESVC["Core Services"]
+            scansvc["ScanService app/scan_service.py"]:::core
+            wssvc["WorkspaceService ENG-0003<br/>build · persist · notify_runtime"]:::core
+            memsvc["EngineeringMemoryService ENG-0004<br/>record · recall sessions"]:::core
+            contract["Contract Plane ENG-0007<br/>ScanReport · platform_core · workspace_memory schemas"]:::core
+        end
+        scanreg --> s2
+        plugreg --> s2
+        polreg --> s6
+        scansvc --> PIPE
+        s6 --> contract
+        contract --> wssvc
+        wssvc --> memsvc
+    end
+    pcc ==>|build_workspace| wssvc
+    osc ==>|scan.run| scansvc
+
+    %% ═══ PERSISTENCE ═══════════════════════════════════════════════════════════
+    subgraph PERSIST["PERSISTENCE ENG-0002 + ENG-0005"]
+        direction LR
+        fs[("FilesystemStore<br/>ScanResult JSONL")]:::store
+        snap[("SnapshotStore ENG-0005<br/>content_hash · schema_version")]:::store
+        istore[("IntelligenceStore<br/>.venruk/store/")]:::store
+        trend[("TrendStore<br/>time series")]:::store
+        memstore[("EngineeringMemoryStore<br/>fingerprints · sessions")]:::store
+        remstore[("RemediationStore<br/>patches · records")]:::store
+        auditj[("Audit JSONL<br/>trust · OS · enterprise")]:::store
+    end
+    s6 -->|persist| fs
+    fs --> snap
+    wssvc -->|persist| istore
+    memsvc --> memstore
+
+    %% ═══ PART 03 INTELLIGENCE — ALL 15 DOMAINS ════════════════════════════════
+    subgraph P03["PART 03 · PLATFORM INTELLIGENCE — 15 Domains + Coordinator"]
+        direction TB
+        icnode["IntelligenceCoordinator<br/>derive_intelligence() → IntelligenceBundle"]:::intel
+        subgraph DOMAINS["ENG-0101 … ENG-0113 Domain Derivers intelligence/domains/"]
+            d0101["ENG-0101 Repository<br/>repository.py · DNA · capabilities"]:::intel
+            d0102["ENG-0102 Engineering<br/>services/engineering.py"]:::intel
+            d0103["ENG-0103 Security<br/>scanners/ · SAST · secrets · deps"]:::intel
+            d0104["ENG-0104 Architecture<br/>scanners/architecture · coupling · import_graph"]:::intel
+            d0105["ENG-0105 Quality<br/>scanners/quality · complexity · duplication"]:::intel
+            d0106["ENG-0106 Delivery<br/>analytics/dora · CI telemetry proxy"]:::intel
+            d0107["ENG-0107 Business<br/>business_impact.py"]:::intel
+            d0108["ENG-0108 Organization<br/>organization.py · fleet rollups"]:::intel
+            d0109["ENG-0109 Memory<br/>fingerprint.py · semantic recall hook"]:::intel
+            d0110["ENG-0110 Conversation<br/>conversation.py · multi-turn context"]:::intel
+            d0111["ENG-0111 AI<br/>ai/router.py ModelRouter · cost governance"]:::intel
+            d0112["ENG-0112 Observability<br/>platform/slo_monitor.py"]:::intel
+            d0113["ENG-0113 Policy<br/>governance/ · NL policy evaluation"]:::intel
+        end
+        subgraph INTELMETA["Cross-domain Intelligence"]
+            d0114["ENG-0114 Capability Intelligence<br/>capability_intelligence.py · registry health"]:::intel
+            kg["Knowledge Graph Query<br/>knowledge_graph_query.py"]:::intel
+            fleetagg["FleetPatternAggregator<br/>fleet_pattern_aggregator.py"]:::intel
+        end
+        subgraph BUNDLE["IntelligenceBundle services/bundle.py"]
+            brepo["RepositoryIntelligence"]:::intel
+            beng["EngineeringIntelligence"]:::intel
+            bdel["DeliveryIntelligence"]:::intel
+            brisk["RiskIntelligence + trends"]:::intel
+            brec["RecommendationIntelligence"]:::intel
+        end
+        icnode --> DOMAINS
+        DOMAINS --> BUNDLE
+        d0114 & kg & fleetagg --> icnode
+    end
+    ic ==> icnode
+    wssvc -->|EngineeringWorkspace| icnode
+    trend -.->|trend_series| brisk
+
+    %% ═══ PART 04 REASONING ═════════════════════════════════════════════════════
+    subgraph P04["PART 04 · ENGINEERING REASONING — 13 ENG-02xx"]
+        direction TB
+        rcnode["ReasoningCoordinator reason()"]:::reason
+        strat["ENG-0202 StrategyRegistry<br/>roi_queue · comparative · scenario"]:::reason
+        rruntime["ENG-0213 ReasoningRuntime execute()"]:::reason
+        subgraph ENGINES["Reasoning Engines"]
+            rgraph["ENG-0205 reasoning_graph.py"]:::reason
+            rdec["ENG-0206 DecisionIntelligence<br/>comparative_decision + decision_intelligence"]:::reason
+            rpred["ENG-0207 prediction_engine.py"]:::reason
+            rscen["ENG-0208 scenario_engine.py"]:::reason
+            rrec["ENG-0209 recommendation_engine.py"]:::reason
+            rexpl["ENG-0210 explainability.py"]:::reason
+            rgov["ENG-0211 governance.py · approval gate"]:::reason
+            robs["ENG-0212 observability.py · trace IDs"]:::reason
+        end
+        rresult["ReasoningResult<br/>decisions · predictions · recommendations · trace"]:::reason
+        rcnode --> strat --> rruntime --> ENGINES --> rresult
+    end
+    rc ==> rcnode
+    BUNDLE -->|IntelligenceBundle| rruntime
+
+    %% ═══ PART 05 EXPERIENCE ══════════════════════════════════════════════════
+    subgraph P05["PART 05 · ENGINEERING EXPERIENCE — ENG-0300…0311"]
+        direction TB
+        ecnode["ExperienceCoordinator compose()"]:::experience
+        e0302["ENG-0302 IntentClassifier<br/>platform/intent.py"]:::experience
+        e0301["ENG-0301 ContextEngine<br/>experience/context_engine.py"]:::experience
+        e0304["ENG-0304 PersonalizationEngine<br/>platform/personalization.py"]:::experience
+        e0305["ENG-0305 AdaptiveComposition<br/>compose_personalized() · TierFeatureGate"]:::experience
+        e0306["ENG-0306 LayoutEngine<br/>layout zones · density · breakpoints"]:::experience
+        e0308["ENG-0308 WorkspaceSessionMemory"]:::experience
+        e0309["ENG-0309 Navigation build_navigation_model"]:::experience
+        e0310["ENG-0310 Search experience/search.py"]:::experience
+        e0311["ENG-0311 Experience Analytics<br/>experience/analytics.py gen6 flag"]:::experience
+        e0307["ENG-0307 Notifications dashboard/notify_routes"]:::experience
+        expres["ExperienceComposeResult<br/>widgets · layout · decision_queue"]:::experience
+        ecnode --> e0302 --> e0301 --> e0304 --> e0305 --> e0306 --> expres
+        e0308 & e0309 & e0310 --> ecnode
+    end
+    ec ==> ecnode
+    rresult -->|decision_queue| ecnode
+
+    %% ═══ PART 06 PROJECTION + PRESENTATION ════════════════════════════════════
+    subgraph P06["PART 06 · PRESENTATION + PROJECTION"]
+        direction TB
+        prcnode["PresentationCoordinator render_view()"]:::present
+        subgraph PROJENG["Projection ENG-0401–0404"]
+            eproj["ENG-0401 engineering_projection.py"]:::present
+            pbuild["ENG-0402 ProjectionBuilder<br/>65 WidgetDTOs · Density modes"]:::present
+            wcat["ENG-0403 widget_catalog.py"]:::present
+            wsdk["ENG-0404 WidgetSDK gen6 flag<br/>custom widget authoring"]:::present
+        end
+        subgraph RENDER["Renderers ENG-0405–0417"]
+            rweb["ENG-0410 Web Dashboard"]:::present
+            rcli["ENG-0411 CLI render"]:::present
+            rsarif["ENG-0413 SARIF reports/sarif.py"]:::present
+            rhtml["ENG-0414 HTML/PDF reports/"]:::present
+            rslack["ENG-0415 Slack/Teams gen7"]:::present
+            rwall["ENG-0416 Wallboard gen7"]:::present
+            rmobile["ENG-0417 Mobile gen8"]:::present
+            rmcp["ENG-0408 MCP integrations/mcp_server.py"]:::present
+        end
+        viewdto["ViewDTO · WidgetDTO[]"]:::present
+        prcnode --> PROJENG --> viewdto --> RENDER
+    end
+    prc ==> prcnode
+    expres -->|widget_ids + layout| pbuild
+
+    %% ═══ PRODUCT LAYER + DDE ═══════════════════════════════════════════════════
+    subgraph PRODUCT["SPRINT 9 PRODUCT LAYER — non-VPAS product/"]
+        direction TB
+        preg["ProductCapabilityRegistry<br/>PC-01…PC-05 + DDE · feature flags"]:::product
+        subgraph PC01["PC-01 Engineering Identity product/identity/"]
+            ident["fingerprint card · achievements · share export"]:::product
+        end
+        subgraph PC02["PC-02 Engineering Voice product/voice/"]
+            narr["NarrativeEngine · executive summary"]:::product
+            llmfmt["LLMFormatter §69 · fact-preserving format"]:::product
+        end
+        subgraph DDE["DDE Developer Delight Engine product/delight/"]
+            drun["DelightRuntime generate(kind)"]:::product
+            dguard["GuardrailPipeline §67<br/>Evidence→Confidence→Policy→Privacy→Audience→Tone→Safety"]:::product
+            subgraph DELIGHT["DelightEngines §16–48"]
+                droast["roast — playful humor on repo habits"]:::product
+                dcomp["compliment — credit evidence-based"]:::product
+                dwrap["wrapped — year-in-review narrative"]:::product
+                dcel["celebrate — progress celebration"]:::product
+            end
+            drun --> dguard --> DELIGHT --> llmfmt
+        end
+        subgraph PC03["PC-03 AI Fix Agent product/fix_agent/"]
+            fixplan["plan → explain → governance gate → apply via CommandBus"]:::product
+        end
+        subgraph PC04["PC-04 Copilot product/copilot/ + copilot/kernel.py"]
+            copchat["chat · explain · analyze · evidence citations"]:::product
+            airouter["ModelRouter ai/router.py<br/>Ollama · OpenAI · Anthropic · DeepSeek"]:::product
+        end
+        subgraph PC05["PC-05 Enterprise product/enterprise/"]
+            pentfeat["packaged enterprise workflows via ENG-0800"]:::product
+        end
+        preg --> PC01 & PC02 & DDE & PC03 & PC04 & PC05
+    end
+    v1prod ==> preg
+    preg ==> pcc
+    DDE -.->|workspace facts| wssvc
+    PC04 -.->|ground| rcnode
+    PC03 ==>|fix apply| osc
+
+    %% ═══ PART 07 ENGINEERING OS ════════════════════════════════════════════════
+    subgraph P07["PART 07 · ENGINEERING OS — ENG-0700…0721"]
+        direction TB
+        oscnode["EngineeringOSCoordinator"]:::os
+        subgraph OSCOMP["OS Runtimes"]
+            cmdbus["ENG-0712 CommandBus<br/>scan.run · workspace.build · fleet.scan<br/>agent.propose · capability.invoke"]:::os
+            caprt["ENG-0710 CapabilityRuntime<br/>invoke any ENG-* via registry"]:::os
+            flags["ENG-0714 FeatureFlagsRuntime<br/>os_command_bus · gen6_* · gen7_* · gen8_*"]:::os
+            agentrt["ENG-0705 AgentRuntime<br/>governance + flag gates"]:::os
+            jobeng["ENG-0704 JobOrchestrator"]:::os
+            scanmgr["ENG-0706 ScanManager · automation"]:::os
+            workflow["ENG-0702 workflow/engine.py"]:::os
+            sched["ENG-0703 fleet/scheduler.py"]:::os
+            cluster["ENG-0717 cluster_runtime.py gen6"]:::os
+            ops["ENG-0719 OperationsManager · SLO snapshot"]:::os
+        end
+        oscnode --> flags
+        flags --> cmdbus --> caprt
+        cmdbus --> jobeng & scanmgr & agentrt & workflow & sched
+    end
+    osc ==> oscnode
+
+    %% ═══ PART 08 ENTERPRISE ════════════════════════════════════════════════════
+    subgraph P08["PART 08 · ENTERPRISE — ENG-0800…0815"]
+        direction TB
+        entnode["EnterpriseCoordinator dispatch()"]:::enterprise
+        e0801["ENG-0801 Organization organization.py"]:::enterprise
+        e0802["ENG-0802 Multi-Tenancy tenant_router.py"]:::enterprise
+        e0803["ENG-0803 Identity trust/identity.py"]:::enterprise
+        e0804["ENG-0804 RBAC trust/scopes.py"]:::enterprise
+        e0805["ENG-0805 Policy governance/"]:::enterprise
+        e0806["ENG-0806 Compliance compliance/"]:::enterprise
+        e0807["ENG-0807 Audit trust/audit.py"]:::enterprise
+        e0808["ENG-0808 Licensing licensing.py · tier gates"]:::enterprise
+        e0809["ENG-0809 CapabilityPacks gen6 · security/arch/quality packs"]:::enterprise
+        e0810["ENG-0810 Marketplace ecosystem/marketplace_service.py"]:::enterprise
+        e0811["ENG-0811 Fleet fleet/"]:::enterprise
+        e0812["ENG-0812 Portfolio portfolio.py · materialized store"]:::enterprise
+        e0813["ENG-0813 Enterprise Analytics gen6"]:::enterprise
+        e0814["ENG-0814 Data Residency store/residency.py"]:::enterprise
+        e0815["ENG-0815 Admin enterprise/admin.py"]:::enterprise
+        entnode --> e0801 & e0802 & e0803 & e0804 & e0805 & e0806 & e0807
+        entnode --> e0808 & e0809 & e0810 & e0811 & e0812 & e0813 & e0814 & e0815
+    end
+    entc ==> entnode
+    e0808 -.->|entitlement| caprt
+
+    %% ═══ EVENT SPINE ═══════════════════════════════════════════════════════════
+    subgraph EVT["EVENT SPINE ENG-0006 + ENG-0713"]
+        direction TB
+        osrouter["OSEventRouter route_face · route_outcome"]:::event
+        spine["EventSpineRouter publish_face · publish_outcome"]:::event
+        facebus["FaceEventBus<br/>ScanCompleted · SnapshotPersisted<br/>IntelligenceDerived · ProjectionBuilt · ReportExported"]:::event
+        ssebus["ScanSSE platform/sse.py<br/>scan progress · workspace patches"]:::event
+        outbus["OutcomeEventBus<br/>job outcomes · fleet · billing"]:::event
+        cacheinv["ReadModelCache invalidation"]:::event
+        osrouter --> spine --> facebus & outbus
+    end
+
+    %% ═══ DATA FLOWS ════════════════════════════════════════════════════════════
+    gh & cli -->|scan trigger| scansvc
+    snap -->|read| wssvc
+    wssvc --> BUNDLE
+    BUNDLE --> rresult
+    rresult --> expres
+    expres --> viewdto
+    viewdto --> web & cli & ide
+    contract -->|ScanReport| rsarif & rhtml
+    remstore -->|patch history| fixplan
+
+    %% ═══ EVENT FLOWS ═══════════════════════════════════════════════════════════
+    s6 -.->|ScanCompleted| osrouter
+    snap -.->|SnapshotPersisted| facebus
+    icnode -.->|IntelligenceDerived| facebus
+    pbuild -.->|ProjectionBuilt| facebus
+    s2 -.->|stage ticks| ssebus
+    viewdto -.->|live patches| ssebus
+    web & cli -.->|SSE subscribe| ssebus
+    cmdbus -.->|os.command.dispatched| auditj
+    entnode -.->|enterprise audit| auditj
+    caprt -.->|outcome| outbus
+    facebus -.->|invalidate| cacheinv
+    cacheinv -.-> pbuild
+    airouter -.->|usage log| auditj
+
+    %% ═══ LEGEND ════════════════════════════════════════════════════════════════
+    subgraph LEG["Legend"]
+        direction LR
+        ld["━━ DATA solid"]:::legend
+        le["┄┄ EVENT dashed"]:::legend
+        lc["══ CONTROL thick"]:::legend
+    end

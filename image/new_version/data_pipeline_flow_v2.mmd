@@ -1,0 +1,83 @@
+%% Venruk Data Pipeline v2 — Scan-to-Projection (runtime data movement)
+%% DATA FLOW — runtime data movement through the platform
+flowchart LR
+
+    classDef header fill:#f1f5f9,stroke:#cbd5e1,stroke-width:1px,color:#475569
+    classDef pipeline fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0369a1
+    classDef store fill:#fef3c7,stroke:#b45309,stroke-width:2px,color:#78350f
+    classDef knowledge fill:#ccfbf1,stroke:#0d9488,stroke-width:2px,color:#134e4a
+    classDef understanding fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d
+    classDef contract fill:#f3e8ff,stroke:#9333ea,stroke-width:2px,color:#581c87
+    classDef reason fill:#bbf7d0,stroke:#166534,stroke-width:2px,color:#14532d
+    classDef experience fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f
+    classDef output fill:#ffedd5,stroke:#ea580c,stroke-width:2px,color:#9a3412
+    classDef note fill:#f1f5f9,stroke:#cbd5e1,stroke-width:1px,color:#475569
+
+    hdr["DATA FLOW — runtime data movement through the platform"]:::header
+
+    subgraph INGEST["Ingest · Platform Core"]
+        CLI["CLI / CI / Watch"]:::pipeline
+        S1["Stage 1 Discovery"]:::pipeline
+        S2["Stage 2 Scanners"]:::pipeline
+        S3["Stage 3 Correlation"]:::pipeline
+        S4["Stage 4 Graph"]:::pipeline
+        S5["Stage 5 Enrichment"]:::pipeline
+        S6["Stage 6 Risk"]:::pipeline
+        CLI --> S1 --> S2 --> S3 --> S4 --> S5 --> S6
+    end
+
+    subgraph PERSIST["Persist · immutable stores"]
+        SR[("ScanResult JSONL")]:::store
+        SS[("SnapshotStore")]:::store
+        S6 --> SR --> SS
+    end
+
+    subgraph MEMORY_PATH["Memory-enriched workspace build"]
+        EM["Engineering Memory<br/>ENG-0004"]:::store
+        WB["Workspace Builder"]:::pipeline
+        WS["Engineering Workspace<br/>ENG-0003"]:::pipeline
+        SS --> EM --> WB --> WS
+    end
+
+    subgraph INTEL["Platform Intelligence"]
+        IB["IntelligenceBundle<br/>15 domains"]:::knowledge
+        WS --> IB
+    end
+
+    subgraph UNDERSTAND["Engineering Understanding"]
+        EU["Engineering Understanding<br/>Evidence · Confidence · Risk · Health"]:::understanding
+        IB --> EU
+    end
+
+    subgraph CONTRACTS["Contract Plane · cross-layer"]
+        CP["Contracts · Schemas · DTOs<br/>ENG-0007"]:::contract
+        EU --> CP
+    end
+
+    subgraph REASON["Engineering Reasoning"]
+        RR["ReasoningResult"]:::reason
+        CP --> RR
+    end
+
+    subgraph COMPOSE["Experience + Presentation"]
+        EXP["ExperienceComposeResult"]:::experience
+        PB["ProjectionBuilder<br/>65 widgets"]:::experience
+        VD["ViewDTO"]:::output
+        RR --> EXP --> PB --> VD
+    end
+
+    subgraph EXPORT["Export surfaces"]
+        WEB["Web Dashboard"]:::output
+        CLI_OUT["CLI render"]:::output
+        SARIF["SARIF / PDF / Slack"]:::output
+        VD --> WEB & CLI_OUT & SARIF
+    end
+
+    IS[("IntelligenceStore<br/>trend series")]:::store
+    IS -.->|historical context| IB
+    SS -.->|content_hash provenance| IB
+
+    foot["Note: DATA FLOW shows runtime movement.<br/>Engineering Memory ENG-0004 depends on Engineering Workspace ENG-0003 in Capability Registry.<br/>See dependency_order.mmd for dependency diagram."]:::note
+
+    hdr --> INGEST
+    EXPORT --> foot
