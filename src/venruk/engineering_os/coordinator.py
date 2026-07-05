@@ -71,6 +71,7 @@ class EngineeringOSCoordinator:
             "ENG-0712": ("venruk.engineering_os.command_bus", "partial"),
             "ENG-0713": ("venruk.engineering_os.event_router", "partial"),
             "ENG-0714": ("venruk.engineering_os.feature_flags", "partial"),
+            "ENG-0717": ("venruk.engineering_os.cluster_runtime", "partial"),
             "ENG-0719": ("venruk.engineering_os.operations", "partial"),
         }
         for eng_id, (module, status) in updates.items():

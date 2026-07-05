@@ -27,8 +27,11 @@ Analytics** capabilities, all gated behind the `gen6_analytics` feature flag
 | ENG-0311 | Experience Analytics | `experience/analytics.py` | `gen6_analytics` |
 | ENG-0813 | Enterprise Analytics | `enterprise/analytics.py` | `gen6_analytics` |
 | ENG-0404 | Widget SDK | `projections/widget_sdk.py` | `gen6_widget_sdk` |
+| ENG-0409 | IDE Integration | `integrations/ide_integration.py` | `gen6_ide_integration` |
+| ENG-0717 | Cluster Runtime | `engineering_os/cluster_runtime.py` | `gen6_cluster_runtime` |
+| ENG-0809 | Capability Packs | `enterprise/capability_packs.py` | `gen6_capability_packs` |
 
-**Gate:** `tests/unit/gen6/` — analytics 8/8 + widget SDK 10/10 PASS.
+**Gate:** `tests/unit/gen6/` — 51/51 PASS (analytics + widget SDK + IDE + cluster + packs).
 
 ## Widget SDK (ENG-0404)
 
@@ -39,6 +42,31 @@ data keys at build time; output is a standard `WidgetDTO` (no parallel render
 path). Flag-gated behind `gen6_widget_sdk` (default OFF) — register/build raise
 `PermissionError` when disabled. Lives in `projections/` and respects the
 projections import law.
+
+## IDE Integration (ENG-0409)
+
+Unified adapter runtime for VS Code, JetBrains, and Cursor. Composes existing
+presentation surfaces (``workspace/ide`` render, JetBrains findings + MCP bridge,
+copilot IDE object) behind a single ``dispatch()`` contract with five actions:
+``workspace``, ``diagnostics``, ``explain``, ``copilot``, ``tools``. Client
+adapters add IDE-specific envelopes (IntelliJ tool-window metadata, Cursor MCP
+marker) without altering engineering facts. Flag-gated behind
+``gen6_ide_integration`` (default OFF).
+
+## Cluster Runtime (ENG-0717)
+
+Distributed worker coordination for scale-out execution. Tracks cluster nodes
+(coordinator/worker roles), heartbeats, and least-loaded job assignment. Composes
+Platform Runtime (ENG-0701) readiness into ``cluster_health()`` — no pipeline
+duplication. Flag-gated behind ``gen6_cluster_runtime`` (default OFF).
+
+## Capability Packs (ENG-0809)
+
+Enterprise feature packaging — five canonical packs (security, architecture,
+quality, compliance, enterprise) bundling ENG-* capabilities with tier and
+licensing gates via ENG-0808. ``validate_pack()`` checks registry binding;
+``enabled_eng_ids()`` returns the entitled union for a tenant. Flag-gated
+behind ``gen6_capability_packs`` (default OFF).
 
 ---
 
@@ -77,11 +105,11 @@ Both modules now import cleanly as cold entry points regardless of order.
 
 | Item | ENG | Gen |
 |------|-----|-----|
-| Full IDE integration | ENG-0409 | Gen6 |
-| Cluster Runtime | ENG-0717 | Gen6 |
-| Capability Packs | ENG-0809 | Gen6 |
+| Full IDE integration | ENG-0409 | Gen6 — ✅ partial (`integrations/ide_integration.py`) |
+| Cluster Runtime | ENG-0717 | Gen6 — ✅ partial |
+| Capability Packs | ENG-0809 | Gen6 — ✅ partial |
 | Slack/Teams / Wallboard / Mobile renderers | ENG-0415/0416/0417 | Gen7–8 |
 | Engineering Genome / Digital Twin / Federated | ENG-0900/0901/0904 | Gen10 |
 
-**Next planned work:** Gen6 Widget SDK slice (or per user direction). Federated
-learning remains deferred.
+**Next planned work:** Gen7 renderers (Slack/Teams, Wallboard, Mobile) or
+Upgrade Manager (ENG-0721). Federated learning remains deferred.

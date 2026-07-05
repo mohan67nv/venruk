@@ -32,6 +32,9 @@ class FeatureFlagsRuntime:
         "gen6_experimental": False,
         "gen6_analytics": False,
         "gen6_widget_sdk": False,
+        "gen6_ide_integration": False,
+        "gen6_cluster_runtime": False,
+        "gen6_capability_packs": False,
         "os_command_bus": True,
     }
 
