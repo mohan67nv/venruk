@@ -109,16 +109,16 @@ flowchart TB
 
 | ID | Violation | Evidence | Severity | Remediation | Sprint Owner |
 |----|-----------|----------|----------|-------------|--------------|
-| **V-01** | Presentation consumes intelligence before Reasoning runtime exists | `FaceService` calls `derive_intelligence` then projections directly; reasoning runtime missing | Medium | Add Reasoning Coordinator seam; keep FaceService as consumer only | **Sprint 3** |
-| **V-02** | Reasoning split across 3 packages | `reasoning/`, `intelligence/decision_intelligence/`, `intelligence/explainability/`, `fabric/reasoning_engine.py` | **High** | Consolidate under `reasoning/` per VPAS Part 04; deprecate duplicates | **Sprint 3** |
-| **V-03** | Experience backend ready; Presentation not wired | `v1_routes.py` exists; `view-routes.ts` uses legacy BFF only | **High** | Wire React to `/v1/api/*` — no VPAS change | **Sprint 5** |
-| **V-04** | Three event buses without OS coordinator | `contracts/event_bus.py`, `platform/sse.py`, `platform/event_bus.py` | Medium | Document boundaries (Sprint 1); add OS event routing ENG-0713 (Sprint 6) | **Sprint 1** · **Sprint 6** |
-| **V-05** | `policy/` deprecated shim still importable | `policy/__init__.py` warns but active; 8 callers | Low | Migrate callers to `governance/`; remove shim | **Sprint 8** (inventory Sprint 0) |
+| **V-01** | Presentation consumes intelligence before Reasoning runtime exists | ReasoningCoordinator seam live | Medium | FaceService remains consumer only | ✅ **Sprint 3 — CLOSED** |
+| **V-02** | Reasoning split across 3 packages | `reasoning/` canonical; duplicates deprecated | **High** | Consolidate under `reasoning/` per VPAS Part 04 | ✅ **Sprint 3 — CLOSED** |
+| **V-03** | Experience backend ready; Presentation not wired | React wired to `/v1/api/workspace/view/*` | **High** | Wire React to `/v1/api/*` | ✅ **Sprint 5 — CLOSED** |
+| **V-04** | Three event buses without OS coordinator | `engineering_os/event_router.py` | Medium | OS event routing ENG-0713 | ✅ **Sprint 6 — CLOSED** |
+| **V-05** | `policy/` deprecated shim still importable | `policy/__init__.py` warns; 8 callers | Low | Migrate callers to `governance/` | **Accepted post-MVP** |
 | **V-06** | `ecosystem` imports scanner publish | `ecosystem/marketplace_service.py` → `scanners.rulepack.publish` | Low | Allowed — marketplace boundary, not dashboard | N/A — accepted |
 | **V-07** | Enterprise fleet before Portfolio Management | `enterprise/portfolio.py` on materialized store | Medium | Sharded portfolio at fleet scale | **Sprint 7 — CLOSED** |
 | **V-08** | Capability Registry doc duplicate | `03_REASONING_CAPABILITIES.md` was copy of 02 | **High** | Fix implementation artifact only | ✅ **Sprint 0 — CLOSED** |
-| **V-09** | Intelligence package bypasses named coordinators | 148 files flat under `intelligence/` | Medium | Introduce coordinator facades per ENG-0100 | **Sprint 2** |
-| **V-10** | Future code paths in production tree | `intelligence/evolution/`, `autonomous/` | Low | Gate behind feature flags / Gen10 program | **Sprint 6** |
+| **V-09** | Intelligence package bypasses named coordinators | `intelligence/coordinator.py` facade live | Medium | Coordinator facades per ENG-0100 | ✅ **Sprint 2 — CLOSED** |
+| **V-10** | Future code paths in production tree | `engineering_os/feature_flags.py` gates paths | Low | Feature flags runtime | ✅ **Sprint 6 — CLOSED** |
 
 ---
 

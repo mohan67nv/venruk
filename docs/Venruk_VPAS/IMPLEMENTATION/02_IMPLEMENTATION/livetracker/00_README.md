@@ -28,6 +28,7 @@ The agent will: edit `livetracker/PART_XX_*.md` → sync matrix / mapping / code
 | [PART_06_PRESENTATION_GAP_TRACKER.md](./PART_06_PRESENTATION_GAP_TRACKER.md) | Part 06 Presentation Platform | ENG-0400…0414 (Sprint 5 scope) | Sprint 5 |
 | [PART_07_ENGINEERING_OS_GAP_TRACKER.md](./PART_07_ENGINEERING_OS_GAP_TRACKER.md) | Part 07 Engineering OS | ENG-0700…0714 (Sprint 6 scope) | Sprint 6 |
 | [PART_08_ENTERPRISE_GAP_TRACKER.md](./PART_08_ENTERPRISE_GAP_TRACKER.md) | Part 08 Enterprise Platform | ENG-0800…0815 (Sprint 7 scope) | Sprint 7 |
+| [MVP_FREEZE_RECHECK.md](./MVP_FREEZE_RECHECK.md) | All layers P0/P1 sign-off | Sprint 8 recheck | Sprint 8 |
 
 **Planned (add as sprints complete):**
 
