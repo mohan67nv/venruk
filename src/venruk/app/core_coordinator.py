@@ -22,6 +22,8 @@ from venruk.plugins.platform_registry import (
 from venruk.scanners.registry import ScannerRegistry, get_scanner_registry
 
 if TYPE_CHECKING:
+    from venruk.experience.coordinator import ExperienceCoordinator
+    from venruk.experience.result import ExperienceComposeResult
     from venruk.intelligence.coordinator import IntelligenceCoordinator
     from venruk.intelligence.services.bundle import IntelligenceBundle
     from venruk.reasoning.coordinator import ReasoningCoordinator
@@ -131,6 +133,34 @@ class PlatformCoreCoordinator:
             workspace,
             intelligence,
             strategy=strategy,
+        )
+
+    @property
+    def experience_coordinator(self) -> ExperienceCoordinator:
+        from venruk.experience.coordinator import get_experience_coordinator
+
+        return get_experience_coordinator()
+
+    def compose_experience(
+        self,
+        workspace: EngineeringWorkspace,
+        *,
+        mode_id: str = "engineering",
+        query: str = "",
+        actor: str = "anonymous",
+        intelligence: IntelligenceBundle | None = None,
+        project_root: Path | str | None = None,
+    ) -> ExperienceComposeResult:
+        """Canonical experience seam (ENG-0000 → ENG-0300)."""
+        from venruk.experience.coordinator import get_experience_coordinator
+
+        coord = get_experience_coordinator(project_root=project_root)
+        return coord.compose(
+            workspace,
+            mode_id=mode_id,
+            query=query,
+            actor=actor,
+            intelligence=intelligence,
         )
 
 

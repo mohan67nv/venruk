@@ -148,7 +148,17 @@ def register_v1_routes(
             raise HTTPException(status_code=400, detail="Unknown action")
         return {"status": "ok", "preferences": prefs.to_dict()}
 
-    # ── Compose ───────────────────────────────────────────────────────────────
+    # ── Compose (Sprint 4 — ExperienceCoordinator) ─────────────────────────
+
+    from venruk.experience.coordinator import get_experience_coordinator
+    from venruk.experience.decision_actions import DecisionActionService
+    from venruk.experience.navigation import build_navigation_model
+    from venruk.experience.search import experience_search
+    from venruk.app.workspace_service import WorkspaceService
+
+    _workspace_service = WorkspaceService()
+    _experience = get_experience_coordinator(project_root=root)
+    _decision_actions = DecisionActionService(root)
 
     @app.get("/v1/api/workspace/compose")
     def get_adaptive_compose(
@@ -159,19 +169,59 @@ def register_v1_routes(
         x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
     ) -> dict[str, Any]:
         tenant = _parse_tenant_config(x_venruk_tier, x_venruk_byok)
-        gate = TierFeatureGate()
-        intent = _intent_clf.classify(query=query, current_mode=mode)
-        prefs = _personalization.get(actor, tenant.tenant_id)
-        return {
-            "status": "ok",
-            "mode": mode,
-            "composition_strategy": "adaptive" if gate.is_adaptive_composition(tenant) else "static",
-            "intent": intent.to_dict(),
-            "personalization": prefs.to_dict(),
-            "widget_boost": intent.widget_boost,
-            "pinned_widgets": prefs.pinned_widgets,
-            "dismissed_widgets": prefs.dismissed_widgets,
-        }
+        ws = _workspace_service.build(root, persist=False, notify_runtime=False)
+        result = _experience.compose(
+            ws,
+            mode_id=mode,
+            query=query,
+            actor=actor,
+            tenant=tenant,
+        )
+        payload = result.to_dict()
+        payload["status"] = "ok"
+        return payload
+
+    @app.get("/v1/api/workspace/navigation")
+    def get_workspace_navigation(
+        x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
+        x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
+    ) -> dict[str, Any]:
+        tenant = _parse_tenant_config(x_venruk_tier, x_venruk_byok)
+        nav = build_navigation_model(tenant)
+        return {"status": "ok", "navigation": nav.to_dict()}
+
+    @app.get("/v1/api/workspace/search")
+    def get_workspace_search(
+        q: str = "",
+        limit: int = 25,
+        x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
+        x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
+    ) -> dict[str, Any]:
+        _parse_tenant_config(x_venruk_tier, x_venruk_byok)
+        ws = _workspace_service.build(root, persist=False, notify_runtime=False)
+        results = experience_search(q, workspace=ws, limit=min(limit, 50))
+        return {"status": "ok", **results}
+
+    @app.post("/v1/api/workspace/decisions/{decision_id}/action")
+    async def post_decision_action(
+        decision_id: str,
+        request: Request,
+        x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
+        x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
+    ) -> dict[str, Any]:
+        tenant = _parse_tenant_config(x_venruk_tier, x_venruk_byok)
+        body = await request.json()
+        result = _decision_actions.execute(
+            str(body.get("action", "")),
+            decision_id=decision_id,
+            finding_id=str(body.get("finding_id", "")),
+            finding_fingerprint=str(body.get("finding_fingerprint", "")),
+            finding_category=str(body.get("finding_category", "")),
+            actor=str(body.get("actor", "anonymous")),
+            tenant_id=tenant.tenant_id,
+            decision_reason=str(body.get("decision_reason", "")),
+        )
+        return {"status": "ok", "decision_action": result.to_dict()}
 
     # ── Organization (Team+ tier) ────────────────────────────────────────────
 
