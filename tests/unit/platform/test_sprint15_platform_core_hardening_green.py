@@ -94,7 +94,14 @@ def test_eng_0000_derive_intelligence_seam(tmp_path: Path) -> None:
     bundle = core.derive_intelligence(ws, project_root=root)
     data = bundle.to_dict()
     validate_intelligence_bundle(data)
-    assert set(data) == {"repository", "engineering", "delivery", "risk", "recommendations"}
+    assert set(data) == {
+        "repository",
+        "engineering",
+        "delivery",
+        "risk",
+        "recommendations",
+        "knowledge_graph",
+    }
 
 
 def test_face_service_uses_platform_core_intelligence_seam(tmp_path: Path) -> None:

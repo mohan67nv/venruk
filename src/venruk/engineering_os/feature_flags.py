@@ -42,11 +42,14 @@ class FeatureFlagsRuntime:
     }
 
     def is_enabled(self, flag: str, *, tenant_id: str = "default") -> bool:
-        del tenant_id  # tenant-scoped overrides deferred to Sprint 7
         env_key = f"VENRUK_FF_{flag.upper()}"
         env_val = os.environ.get(env_key)
         if env_val is not None:
             return env_val.lower() in {"1", "true", "yes", "on"}
+        tenant_key = f"VENRUK_FF_{tenant_id.upper()}_{flag.upper()}"
+        tenant_val = os.environ.get(tenant_key)
+        if tenant_val is not None:
+            return tenant_val.lower() in {"1", "true", "yes", "on"}
         return self.DEFAULTS.get(flag, False)
 
     def evaluate(self, flag: str, *, tenant_id: str = "default") -> FeatureFlagState:

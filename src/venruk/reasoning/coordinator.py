@@ -50,7 +50,7 @@ class ReasoningCoordinator:
             "ENG-0201": ("venruk.reasoning.coordinator", "partial"),
             "ENG-0202": ("venruk.reasoning.strategy_registry", "partial"),
             "ENG-0204": ("venruk.reasoning.decision_intelligence", "partial"),
-            "ENG-0205": ("venruk.reasoning.reasoning_graph", "partial"),
+            "ENG-0205": ("venruk.reasoning.graph", "partial"),
             "ENG-0206": ("venruk.reasoning.comparative_decision", "partial"),
             "ENG-0207": ("venruk.reasoning.prediction_engine", "partial"),
             "ENG-0208": ("venruk.reasoning.scenario_engine", "partial"),

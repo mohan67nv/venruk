@@ -1,6 +1,6 @@
 {
   "schema": "vds-rollout-audit/1.0",
-  "generated_at": "2026-07-02T02:21:25.211074+00:00",
+  "generated_at": "2026-07-05T19:27:36.682790+00:00",
   "sprint": "P6-16",
   "components": {
     "EvidenceBadge.tsx": true,

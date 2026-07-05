@@ -1,0 +1,66 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Venruk Platform API",
+    "version": "1.0.0",
+    "description": "Minimal v1 API surface for workspace views."
+  },
+  "paths": {
+    "/v1/api/workspace/view/{kind}": {
+      "get": {
+        "operationId": "getWorkspaceView",
+        "summary": "Render a workspace view for the given kind/mode.",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "View kind (e.g. engineering, security)."
+          },
+          {
+            "name": "X-Venruk-Tier",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Venruk-Density",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Workspace view payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "view": {
+                      "type": "object"
+                    },
+                    "composition_strategy": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

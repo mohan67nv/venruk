@@ -80,12 +80,8 @@ def test_reason_produces_trace_without_deprecation_warning(tmp_path: Path) -> No
     assert result.trace_id.startswith("rtrace-")
 
 
-def test_backcompat_models_reexport_still_works() -> None:
-    from venruk.reasoning.decision_models import ComparativeDecision as Canonical
-    import warnings as _w
+def test_intelligence_decision_models_shim_removed() -> None:
+    import importlib
 
-    with _w.catch_warnings():
-        _w.simplefilter("ignore", DeprecationWarning)
-        from venruk.intelligence.decision_intelligence.models import ComparativeDecision as Legacy
-
-    assert Legacy is Canonical
+    with pytest.raises(ModuleNotFoundError):
+        importlib.import_module("venruk.intelligence.decision_intelligence.models")

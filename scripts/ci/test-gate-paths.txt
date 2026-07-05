@@ -217,3 +217,12 @@ tests/unit/face/test_decision_intelligence_s9_green.py
 tests/unit/face/test_face_s10_green.py
 tests/unit/face/test_batch_bc_s7_green.py
 tests/unit/cli/test_dashboard_cli_green.py
+tests/unit/platform/test_phase_11_2_plugin_registry_green.py
+tests/unit/platform/test_phase_11_2_scanner_registry_green.py
+tests/unit/intelligence/test_phase_11_3_intelligence_depth_green.py
+tests/unit/reasoning/test_phase_11_4_reasoning_depth_green.py
+tests/unit/experience/test_phase_11_5_experience_depth_green.py
+tests/unit/presentation/test_phase_11_6_presentation_depth_green.py
+tests/unit/engineering_os/test_phase_11_7_os_depth_green.py
+tests/unit/enterprise/test_phase_11_8_enterprise_depth_green.py
+tests/architecture/test_phase_11_9_debt_closure_green.py

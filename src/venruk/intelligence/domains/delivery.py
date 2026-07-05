@@ -3,11 +3,18 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol, runtime_checkable
 
 from venruk.analytics.dora import DORAExporter
 from venruk.intelligence.services.delivery import derive_delivery_intelligence
 from venruk.workspace.models import EngineeringWorkspace
+
+
+@runtime_checkable
+class CITelemetryAdapter(Protocol):
+    """Contract for live CI telemetry — plug in without code changes."""
+
+    def fetch_pipeline_metrics(self, project_root: Path | str) -> dict[str, Any]: ...
 
 
 @dataclass(frozen=True)

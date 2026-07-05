@@ -96,6 +96,7 @@ class EngineeringProjection:
     intelligence: PlatformIntelligenceDomains
     workspace: WorkspaceProjectionContext
     decisions: tuple[dict[str, Any], ...] = ()
+    source_workspace: Any | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -206,4 +207,5 @@ def build_engineering_projection(workspace: Any, intelligence: Any) -> Engineeri
             secret_finding_count=secret_count,
         ),
         decisions=comparative_decisions,
+        source_workspace=workspace,
     )

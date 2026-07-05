@@ -37,15 +37,19 @@ class IntelligenceBundle:
     delivery: DeliveryIntelligence
     risk: RiskIntelligence
     recommendations: RecommendationIntelligence
+    knowledge_graph: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        payload = {
             "repository": self.repository.to_dict(),
             "engineering": self.engineering.to_dict(),
             "delivery": self.delivery.to_dict(),
             "risk": self.risk.to_dict(),
             "recommendations": self.recommendations.to_dict(),
         }
+        if self.knowledge_graph is not None:
+            payload["knowledge_graph"] = self.knowledge_graph
+        return payload
 
 
 def _build_intelligence_bundle(
@@ -61,12 +65,16 @@ def _build_intelligence_bundle(
 
         series = TrendStore(project_root).all_series()
 
+    from venruk.intelligence.knowledge_graph_query import query_knowledge_graph
+
+    graph = query_knowledge_graph(workspace, kind="summary")
     return IntelligenceBundle(
         repository=derive_repository_intelligence(workspace),
         engineering=derive_engineering_intelligence(workspace, project_root=project_root),
         delivery=derive_delivery_intelligence(workspace, project_root=project_root),
         risk=derive_risk_intelligence(workspace, trend_series=series),
         recommendations=derive_recommendation_intelligence(workspace),
+        knowledge_graph=graph.to_dict(),
     )
 
 
