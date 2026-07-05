@@ -115,7 +115,7 @@ flowchart TB
 | **V-04** | Three event buses without OS coordinator | `contracts/event_bus.py`, `platform/sse.py`, `platform/event_bus.py` | Medium | Document boundaries (Sprint 1); add OS event routing ENG-0713 (Sprint 6) | **Sprint 1** · **Sprint 6** |
 | **V-05** | `policy/` deprecated shim still importable | `policy/__init__.py` warns but active; 8 callers | Low | Migrate callers to `governance/`; remove shim | **Sprint 8** (inventory Sprint 0) |
 | **V-06** | `ecosystem` imports scanner publish | `ecosystem/marketplace_service.py` → `scanners.rulepack.publish` | Low | Allowed — marketplace boundary, not dashboard | N/A — accepted |
-| **V-07** | Enterprise fleet before Portfolio Management | `fleet/` implemented; ENG-0812 missing | Medium | Complete portfolio views on materialized store | **Sprint 7** |
+| **V-07** | Enterprise fleet before Portfolio Management | `enterprise/portfolio.py` on materialized store | Medium | Sharded portfolio at fleet scale | **Sprint 7 — CLOSED** |
 | **V-08** | Capability Registry doc duplicate | `03_REASONING_CAPABILITIES.md` was copy of 02 | **High** | Fix implementation artifact only | ✅ **Sprint 0 — CLOSED** |
 | **V-09** | Intelligence package bypasses named coordinators | 148 files flat under `intelligence/` | Medium | Introduce coordinator facades per ENG-0100 | **Sprint 2** |
 | **V-10** | Future code paths in production tree | `intelligence/evolution/`, `autonomous/` | Low | Gate behind feature flags / Gen10 program | **Sprint 6** |
