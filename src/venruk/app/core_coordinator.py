@@ -26,6 +26,8 @@ if TYPE_CHECKING:
     from venruk.experience.result import ExperienceComposeResult
     from venruk.intelligence.coordinator import IntelligenceCoordinator
     from venruk.intelligence.services.bundle import IntelligenceBundle
+    from venruk.platform.tier_gate import TenantConfig
+    from venruk.presentation.result import PresentationRenderResult
     from venruk.reasoning.coordinator import ReasoningCoordinator
     from venruk.reasoning.result import ReasoningResult
     from venruk.workspace.models import EngineeringWorkspace
@@ -161,6 +163,37 @@ class PlatformCoreCoordinator:
             query=query,
             actor=actor,
             intelligence=intelligence,
+        )
+
+    def present(
+        self,
+        workspace: EngineeringWorkspace,
+        kind: str,
+        *,
+        intelligence: IntelligenceBundle | None = None,
+        density: str = "standard",
+        tenant: TenantConfig | None = None,
+        query: str = "",
+        actor: str = "anonymous",
+        project_root: Path | str | None = None,
+    ) -> PresentationRenderResult:
+        """Canonical presentation seam (ENG-0000 → ENG-0400)."""
+        from venruk.presentation.coordinator import get_presentation_coordinator
+        from venruk.projections.builder import Density
+
+        coord = get_presentation_coordinator(project_root=project_root)
+        try:
+            density_enum = Density(density)
+        except ValueError:
+            density_enum = Density.STANDARD
+        return coord.render_view(
+            workspace,
+            kind,
+            intelligence=intelligence,
+            density=density_enum,
+            tenant=tenant,
+            query=query,
+            actor=actor,
         )
 
 

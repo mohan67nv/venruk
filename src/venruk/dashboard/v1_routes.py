@@ -155,9 +155,13 @@ def register_v1_routes(
     from venruk.experience.navigation import build_navigation_model
     from venruk.experience.search import experience_search
     from venruk.app.workspace_service import WorkspaceService
+    from venruk.presentation.coordinator import get_presentation_coordinator
+    from venruk.projections.builder import Density
+    from venruk.projections.models import ViewKind
 
     _workspace_service = WorkspaceService()
     _experience = get_experience_coordinator(project_root=root)
+    _presentation = get_presentation_coordinator(project_root=root)
     _decision_actions = DecisionActionService(root)
 
     @app.get("/v1/api/workspace/compose")
@@ -222,6 +226,79 @@ def register_v1_routes(
             decision_reason=str(body.get("decision_reason", "")),
         )
         return {"status": "ok", "decision_action": result.to_dict()}
+
+    @app.get("/v1/api/workspace/view/{kind}")
+    def get_workspace_view_v1(
+        kind: str,
+        query: str = "",
+        actor: str = "anonymous",
+        density: str = "standard",
+        x_venruk_density: str | None = Header(default=None, alias="X-Venruk-Density"),
+        x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
+        x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
+    ) -> dict[str, Any]:
+        """ENG-0407 — v1 view parity with legacy BFF; uses PresentationCoordinator."""
+        tenant = _parse_tenant_config(x_venruk_tier, x_venruk_byok)
+        effective_density = x_venruk_density or density
+        try:
+            target_density = Density(effective_density)
+        except ValueError:
+            raise HTTPException(status_code=400, detail=f"Unknown density: {effective_density}")
+        try:
+            target_kind = ViewKind(kind.strip().lower())
+        except ValueError:
+            raise HTTPException(status_code=400, detail=f"Unknown view kind: {kind}")
+
+        ws = _workspace_service.build(root, persist=False, notify_runtime=False)
+        result = _presentation.render_view(
+            ws,
+            target_kind,
+            density=target_density,
+            tenant=tenant,
+            query=query,
+            actor=actor,
+        )
+        payload = result.to_dict()
+        payload["status"] = "ok"
+        return payload
+
+    @app.get("/v1/api/workspace/report/export")
+    def export_workspace_report(
+        profile: str = "developer",
+        fmt: str = "pdf",
+        x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
+        x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
+    ) -> Response:
+        """ENG-0414 — PDF export baseline for engineering reports."""
+        from venruk.app.face_service import FaceService
+        from venruk.contracts.scan_report.v1 import ReportProfile
+
+        _parse_tenant_config(x_venruk_tier, x_venruk_byok)
+        try:
+            prof = ReportProfile(profile)
+        except ValueError:
+            raise HTTPException(status_code=400, detail=f"Unknown profile: {profile}")
+        normalized_fmt = fmt.lower().strip()
+        if normalized_fmt != "pdf":
+            raise HTTPException(status_code=400, detail="Only pdf export supported on this route")
+
+        bundle = FaceService().build(root, persist=False, report_profile=prof)
+        import tempfile
+
+        from venruk.reports.scan_report_renderer import generate_from_scan_report
+
+        with tempfile.NamedTemporaryFile(suffix=".pdf") as tmp:
+            generate_from_scan_report(
+                bundle.report,
+                format="pdf",
+                output_path=Path(tmp.name),
+            )
+            content = Path(tmp.name).read_bytes()
+        return Response(
+            content=content,
+            media_type="application/pdf",
+            headers={"Content-Disposition": 'attachment; filename="venruk-report.pdf"'},
+        )
 
     # ── Organization (Team+ tier) ────────────────────────────────────────────
 

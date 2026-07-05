@@ -1,41 +1,42 @@
 import type { Density, ReportProfile } from "@/lib/workspace-modes";
 import type { ViewKind } from "@/lib/types";
+import { V1_DENSITY_HEADER, v1Headers } from "@/lib/v1-api";
 
-/** BFF request headers — must match venruk.dashboard.server aliases. */
-export const BFF_DENSITY_HEADER = "X-Venruk-Density";
+/** BFF request headers — legacy aliases kept for compatibility. */
+export const BFF_DENSITY_HEADER = V1_DENSITY_HEADER;
 export const BFF_PROFILE_HEADER = "X-Venruk-Profile";
 
-function densityInit(density: Density): RequestInit {
-  return { headers: { [BFF_DENSITY_HEADER]: density } };
+function viewInit(density: Density): RequestInit {
+  return { headers: v1Headers(density) };
 }
 
-/** Same-origin BFF fetch with literal paths only (CC-JS-005 safe). */
+/** Sprint 5 — workspace views route through /v1/api/* (ENG-0407). */
 export function fetchWorkspaceView(viewKind: ViewKind, density: Density): Promise<Response> {
   switch (viewKind) {
     case "executive":
-      return fetch("/api/workspace/view/executive", densityInit(density));
+      return fetch("/v1/api/workspace/view/executive", viewInit(density));
     case "engineering":
-      return fetch("/api/workspace/view/engineering", densityInit(density));
+      return fetch("/v1/api/workspace/view/engineering", viewInit(density));
     case "security":
-      return fetch("/api/workspace/view/security", densityInit(density));
+      return fetch("/v1/api/workspace/view/security", viewInit(density));
     case "platform":
-      return fetch("/api/workspace/view/platform", densityInit(density));
+      return fetch("/v1/api/workspace/view/platform", viewInit(density));
     case "fleet":
-      return fetch("/api/workspace/view/fleet", densityInit(density));
+      return fetch("/v1/api/workspace/view/fleet", viewInit(density));
     case "repository":
-      return fetch("/api/workspace/view/repository", densityInit(density));
+      return fetch("/v1/api/workspace/view/repository", viewInit(density));
     case "trends":
-      return fetch("/api/workspace/view/trends", densityInit(density));
+      return fetch("/v1/api/workspace/view/trends", viewInit(density));
     case "compliance":
-      return fetch("/api/workspace/view/compliance", densityInit(density));
+      return fetch("/v1/api/workspace/view/compliance", viewInit(density));
     case "workflow":
-      return fetch("/api/workspace/view/workflow", densityInit(density));
+      return fetch("/v1/api/workspace/view/workflow", viewInit(density));
     case "benchmarks":
-      return fetch("/api/workspace/view/benchmarks", densityInit(density));
+      return fetch("/v1/api/workspace/view/benchmarks", viewInit(density));
     case "policy":
-      return fetch("/api/workspace/view/policy", densityInit(density));
+      return fetch("/v1/api/workspace/view/policy", viewInit(density));
     case "pull_request":
-      return fetch("/api/workspace/view/pull_request", densityInit(density));
+      return fetch("/v1/api/workspace/view/pull_request", viewInit(density));
     default: {
       const _exhaustive: never = viewKind;
       return Promise.reject(new Error(`Unknown view kind: ${String(_exhaustive)}`));

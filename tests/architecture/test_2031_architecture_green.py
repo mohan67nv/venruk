@@ -461,6 +461,29 @@ def test_absolute_rule_tier_gate_not_exposed_in_compose_response() -> None:
     assert body["composition_strategy"] in {"adaptive", "static"}
 
 
+def test_sprint5_v1_view_route_parity(tmp_path: Path) -> None:
+    """Sprint 5 — v1 view endpoint closes V-03 frontend/backend contract gap."""
+    from fastapi import FastAPI
+    from venruk.dashboard.v1_routes import register_v1_routes
+
+    root = tmp_path / "repo"
+    root.mkdir()
+    (root / "app.py").write_text("x = 1\n")
+
+    app = FastAPI()
+    register_v1_routes(app, project_root=root)
+    client = TestClient(app, raise_server_exceptions=False)
+    r = client.get(
+        "/v1/api/workspace/view/engineering",
+        headers={"X-Venruk-Tier": "business", "X-Venruk-Density": "standard"},
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert body["status"] == "ok"
+    assert body["view"]["kind"] == "engineering"
+    assert body["composition_strategy"] in {"adaptive", "static"}
+
+
 def test_absolute_rule_evidence_gate_on_augmented_intelligence(tmp_path: Path) -> None:
     """Every AI claim in AugmentedIntelligence must have ≥1 evidence_ref."""
     from venruk.workspace import create_workspace
