@@ -24,7 +24,7 @@ and ENG-* services without modifying architecture.
 | 9.1 | PC-01 Engineering Identity | ✅ (MVP) |
 | 9.2 | PC-02 Voice + DDE Guardrail/LLM Formatter core | ✅ (core) |
 | 9.3 | PC-04 Engineering Copilot | ✅ (MVP) |
-| 9.4 | PC-03 AI Fix Agent | ⬜ pending |
+| 9.4 | PC-03 AI Fix Agent | ✅ (MVP) |
 | 9.5 | PC-05 Enterprise Features packaging | ⬜ pending |
 | 9.6 | DDE delight modules (roast/wrapped/achievement/share) | ⬜ pending |
 

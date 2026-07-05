@@ -507,6 +507,39 @@ def register_v1_routes(
         answer = get_copilot_service(project_root=root).explain(ws, topic=topic)
         return {"status": "ok", "answer": answer.to_dict()}
 
+    # ── PC-03 AI Fix Agent ───────────────────────────────────────────────────
+
+    from venruk.product.fix_agent import get_fix_agent_service
+
+    @app.get("/v1/api/product/fix/explain")
+    def get_product_fix_explain(finding_id: str) -> dict[str, Any]:
+        _require_product("product.fix_agent")
+        ws = _workspace_service.build(root, persist=False, notify_runtime=False)
+        return {"status": "ok", "explanation": get_fix_agent_service(project_root=root).explain(ws, finding_id)}
+
+    @app.get("/v1/api/product/fix/recommend")
+    def get_product_fix_recommend(finding_id: str) -> dict[str, Any]:
+        _require_product("product.fix_agent")
+        ws = _workspace_service.build(root, persist=False, notify_runtime=False)
+        plan = get_fix_agent_service(project_root=root).plan(ws, finding_id)
+        return {"status": "ok", "plan": plan.to_dict()}
+
+    @app.post("/v1/api/product/fix/apply")
+    async def post_product_fix_apply(request: Request) -> dict[str, Any]:
+        _require_product("product.fix_agent")
+        body = await request.json()
+        remediation_id = str(body.get("remediation_id", "")).strip()
+        if not remediation_id:
+            raise HTTPException(status_code=400, detail="remediation_id is required")
+        ws = _workspace_service.build(root, persist=False, notify_runtime=False)
+        result = get_fix_agent_service(project_root=root).apply(
+            ws,
+            remediation_id,
+            actor=str(body.get("actor", "anonymous")),
+            tenant_id=str(body.get("tenant_id", "default")),
+        )
+        return {"status": "ok", "apply_result": result.to_dict()}
+
     # ── Organization (Team+ tier) ────────────────────────────────────────────
 
     @app.get("/v1/api/organization/health")
