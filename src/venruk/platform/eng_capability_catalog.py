@@ -227,8 +227,8 @@ EXTENDED_CATALOG: tuple[EngCapabilityRecord, ...] = (
     _layer("presentation_platform", "ENG-0412", "GitHub PR Renderer", "venruk.copilot.integrations", "partial", "12_GITHUB_PR_RENDERER.md"),
     _layer("presentation_platform", "ENG-0413", "SARIF Renderer", "venruk.reports.sarif", "implemented", "13_SARIF_RENDERER.md"),
     _layer("presentation_platform", "ENG-0414", "HTML/PDF Renderer", "venruk.reports.html", "partial", "14_HTML_PDF_RENDERER.md"),
-    _layer("presentation_platform", "ENG-0415", "Slack/Teams Renderer", "", "missing", "15_SLACK_TEAMS_RENDERER.md"),
-    _layer("presentation_platform", "ENG-0416", "Wallboard Renderer", "", "missing", "16_WALLBOARD_RENDERER.md"),
+    _layer("presentation_platform", "ENG-0415", "Slack/Teams Renderer", "venruk.presentation.renderers.slack_teams", "partial", "15_SLACK_TEAMS_RENDERER.md"),
+    _layer("presentation_platform", "ENG-0416", "Wallboard Renderer", "venruk.presentation.renderers.wallboard", "partial", "16_WALLBOARD_RENDERER.md"),
     _layer("presentation_platform", "ENG-0417", "Mobile Renderer", "", "missing", "17_MOBILE_RENDERER.md"),
     # Part 07 — Engineering Operating System
     _layer("engineering_os", "ENG-0700", "Engineering OS Coordinator", "", "missing", "00_ENGINEERING_OS_COORDINATOR.md"),

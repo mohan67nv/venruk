@@ -101,6 +101,8 @@ class PresentationCoordinator:
             "ENG-0409": ("venruk.integrations.ide_integration", "partial"),
             "ENG-0412": ("venruk.copilot.integrations.github", "partial"),
             "ENG-0414": ("venruk.reports.scan_report_renderer", "partial"),
+            "ENG-0415": ("venruk.presentation.renderers.slack_teams", "partial"),
+            "ENG-0416": ("venruk.presentation.renderers.wallboard", "partial"),
         }
         for eng_id, (module, status) in updates.items():
             rec = self._registry.get(eng_id)
