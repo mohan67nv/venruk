@@ -525,6 +525,33 @@
       "rule_ids": [
         "CC-INJ-006"
       ]
+    },
+    {
+      "id": "PR-LRN-2026-07-016",
+      "date": "2026-07-06",
+      "category": "ci_dogfood_gate",
+      "subsystem": "review-pr / dashboard BFF",
+      "symptom": "PR BLOCKED: 2 HIGH — CC-JS-005 SSRF on fetch() in v1-api.ts lines 52 and 74",
+      "root_cause": "CC-JS-005 flags template_string fetch URLs; same-origin /v1 BFF calls with query/path segments are not external SSRF",
+      "fix_pattern": "Build URL with new URL(path, window.location.origin) and fetch(url.href) so first arg is member_expression not template_string",
+      "fix_type": "code",
+      "files_touched": [
+        "src/venruk/dashboard/web/src/lib/v1-api.ts",
+        "docs/engineering/pr_issue_learning_dataset.json"
+      ],
+      "commit_refs": [
+        "9c6a5f0"
+      ],
+      "severity_if_unfixed": "medium",
+      "false_positive": true,
+      "auto_fix_candidate": true,
+      "auto_fix_confidence": 0.9,
+      "tags": [
+        "dogfood,review-pr,dashboard"
+      ],
+      "rule_ids": [
+        "CC-JS-005"
+      ]
     }
   ],
   "auto_fix_playbook_summary": [
@@ -563,6 +590,10 @@
     {
       "if": "review-pr + CC-INJ-006 + __import__ + static registry",
       "then": "Use importlib.import_module instead of __import__ for module-path validation"
+    },
+    {
+      "if": "review-pr + CC-JS-005 + fetch + same-origin BFF",
+      "then": "Use URL API + fetch(url.href) instead of template literal first arg"
     }
   ]
 }

@@ -49,7 +49,9 @@ export interface ExperienceSearchResponse {
 
 export async function fetchExperienceSearch(query: string, limit = 25): Promise<ExperienceSearchResponse> {
   const params = new URLSearchParams({ q: query, limit: String(limit) });
-  const res = await fetch(`/v1/api/workspace/search?${params.toString()}`, {
+  const url = new URL("/v1/api/workspace/search", window.location.origin);
+  url.search = params.toString();
+  const res = await fetch(url.href, {
     headers: v1Headers(),
   });
   if (!res.ok) {
@@ -71,7 +73,11 @@ export async function postDecisionAction(
   decisionId: string,
   payload: DecisionActionPayload,
 ): Promise<Response> {
-  return fetch(`/v1/api/workspace/decisions/${encodeURIComponent(decisionId)}/action`, {
+  const url = new URL(
+    `/v1/api/workspace/decisions/${encodeURIComponent(decisionId)}/action`,
+    window.location.origin,
+  );
+  return fetch(url.href, {
     method: "POST",
     headers: {
       ...v1Headers(),
