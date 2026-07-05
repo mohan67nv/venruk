@@ -259,6 +259,66 @@ def benchmark_report_v2() -> dict[str, Any]:
     }
 
 
+PRIVACY_MANIFEST_PATH = Path(__file__).parent / "privacy_manifest.json"
+LOGIC_MANIFEST_PATH = Path(__file__).parent / "logic_manifest.json"
+
+
+def _corpus_recall(manifest_path: Path, prefix: str) -> dict[str, float | int]:
+    if not manifest_path.is_file():
+        return {"hits": 0, "samples": 0, "recall_pct": 0.0, "min_recall_pct": 85, "version": 0}
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    samples = [s for s in manifest["samples"] if not s.get("fp_safe")]
+    hits = 0
+    for sample in samples:
+        path = CORPUS_DIR / sample["file"]
+        if not path.exists():
+            continue
+        found = _rule_ids_for_file(path)
+        if found & set(sample["expected_rule_ids"]):
+            hits += 1
+    recall = hits / len(samples) if samples else 0.0
+    return {
+        "hits": hits,
+        "samples": len(samples),
+        "recall_pct": round(recall * 100, 1),
+        "min_recall_pct": manifest.get("min_recall_pct", 85),
+        "version": manifest.get("version", 0),
+        "prefix": prefix,
+    }
+
+
+def privacy_corpus_recall() -> dict[str, float | int]:
+    return _corpus_recall(PRIVACY_MANIFEST_PATH, "CC-PRV")
+
+
+def logic_corpus_recall() -> dict[str, float | int]:
+    return _corpus_recall(LOGIC_MANIFEST_PATH, "CC-LOGIC")
+
+
+def privacy_fp_panel_summary() -> dict[str, float | int]:
+    if not PRIVACY_MANIFEST_PATH.is_file():
+        return {"panel_size": 0, "false_positives": 0, "fp_rate_pct": 0.0, "max_fp_panel_pct": 15}
+    manifest = json.loads(PRIVACY_MANIFEST_PATH.read_text(encoding="utf-8"))
+    panel = manifest.get("fp_panel") or [s["file"] for s in manifest["samples"] if s.get("fp_safe")]
+    false_positives = 0
+    checked = 0
+    for name in panel:
+        path = CORPUS_DIR / name
+        if not path.exists():
+            continue
+        checked += 1
+        found = _rule_ids_for_file(path)
+        if {r for r in found if r.startswith("CC-PRV")}:
+            false_positives += 1
+    rate = false_positives / checked * 100 if checked else 0.0
+    return {
+        "panel_size": checked,
+        "false_positives": false_positives,
+        "fp_rate_pct": round(rate, 1),
+        "max_fp_panel_pct": 15,
+    }
+
+
 def taint_corpus_coverage() -> dict[str, float | int]:
     from venruk.scanners.sast.taint import collect_taint_coverage
 

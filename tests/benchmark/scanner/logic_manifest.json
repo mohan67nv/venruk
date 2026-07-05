@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "description": "Logic flaw corpus — NE-5 GATE (recall ≥85%)",
+  "min_recall_pct": 85,
+  "corpus_root": "vulnerable_samples",
+  "samples": [
+    {"file": "logic_flaws/toctou_exists_open.py", "expected_rule_ids": ["CC-LOGIC-001"], "min_findings": 1},
+    {"file": "logic_flaws/temp_file_delete_false.py", "expected_rule_ids": ["CC-LOGIC-002"], "min_findings": 1},
+    {"file": "logic_flaws/global_flag_race.py", "expected_rule_ids": ["CC-LOGIC-003"], "min_findings": 1},
+    {"file": "logic_flaws/singleton_no_lock.py", "expected_rule_ids": ["CC-LOGIC-004"], "min_findings": 1},
+    {"file": "logic_flaws/shared_state_mutation.py", "expected_rule_ids": ["CC-LOGIC-005"], "min_findings": 1},
+    {"file": "logic_flaws/counter_increment_race.py", "expected_rule_ids": ["CC-LOGIC-006"], "min_findings": 1}
+  ]
+}

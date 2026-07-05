@@ -171,6 +171,10 @@ tests/unit/scanners/test_ai_rules_ne_4.py
 tests/unit/copilot/test_scan_bridge_ne_4.py
 tests/unit/platform/test_native_engine_gates_ne_4.py
 tests/unit/platform/test_native_engine_blueprint_audit_ne_4.py
+tests/unit/scanners/test_prv_rules_ne_5.py
+tests/unit/scanners/test_logic_rules_ne_5.py
+tests/unit/platform/test_native_engine_gates_ne_5.py
+tests/unit/platform/test_native_engine_blueprint_audit_ne_5.py
 tests/unit/workflow/test_publish_rate_limit.py
 tests/unit/platform/test_snapshot_integrity_green.py
 tests/unit/platform/test_face_cache_telemetry_green.py
