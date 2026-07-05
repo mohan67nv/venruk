@@ -23,11 +23,12 @@ The agent will: edit `livetracker/PART_XX_*.md` → sync matrix / mapping / code
 | [PART_02_PLATFORM_CORE_GAP_TRACKER.md](./PART_02_PLATFORM_CORE_GAP_TRACKER.md) | Part 02 Platform Core | ENG-0000…0011 (12) | Sprint 2 |
 | [PART_03_INTELLIGENCE_GAP_TRACKER.md](./PART_03_INTELLIGENCE_GAP_TRACKER.md) | Part 03 Platform Intelligence | ENG-0100…0114 (15) | Sprint 2 |
 
+| [PART_04_REASONING_GAP_TRACKER.md](./PART_04_REASONING_GAP_TRACKER.md) | Part 04 Engineering Reasoning | ENG-0200…0213 (13) | Sprint 3 |
+
 **Planned (add as sprints complete):**
 
 | Tracker | Layer | When |
 |---------|-------|------|
-| `PART_04_REASONING_GAP_TRACKER.md` | Part 04 Engineering Reasoning | After Sprint 3 |
 | `PART_05_EXPERIENCE_GAP_TRACKER.md` | Part 05 Engineering Experience | After Sprint 4 |
 | `PART_06_PRESENTATION_GAP_TRACKER.md` | Part 06 Presentation Platform | After Sprint 5 |
 

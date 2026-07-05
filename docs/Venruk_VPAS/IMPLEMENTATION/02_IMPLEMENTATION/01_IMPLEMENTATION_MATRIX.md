@@ -14,7 +14,7 @@
 | Part 01 Foundation | ✅ | N/A | — | 6 | 1 | 58% |
 | Part 02 Platform Core | ✅ | 12 | 4 | 8 | 0 | 67% |
 | Part 03 Platform Intelligence | ✅ | 15 | 0 | 15 | 0 | 50% |
-| Part 04 Engineering Reasoning | ✅ | 13 | 0 | 7 | 6 | 38% |
+| Part 04 Engineering Reasoning | ✅ | 13 | 0 | 13 | 0 | 50% |
 | Part 05 Engineering Experience | ✅ | 12 | 0 | 9 | 3 | 48% |
 | Part 06 Presentation Platform | ✅ | 18 | 6 | 8 | 4 | 68% |
 | Part 07 Engineering OS | ✅ | 22 | 0 | 12 | 10 | 42% |
@@ -72,19 +72,19 @@ Live trackers: `livetracker/` — [Part 02](./livetracker/PART_02_PLATFORM_CORE_
 
 | ID | Capability | Status | Repository Module(s) | Tests |
 |----|------------|--------|----------------------|-------|
-| ENG-0200 | Reasoning Layer | 🟡 | `reasoning/__init__.py` | Y35 |
-| ENG-0201 | Reasoning Coordinator | ⬜ | — | — |
-| ENG-0202 | Reasoning Strategy Registry | 🟡 | `fabric/reasoning_engine.py` | partial |
-| ENG-0204 | Reasoning Engines | 🟡 | `reasoning/`, `fabric/reasoning_engine.py` | Y35 |
-| ENG-0205 | Reasoning Graph | 🟡 | `intelligence/graph.py`, pipeline graph stage | graph tests |
-| ENG-0206 | Decision Intelligence | 🟡 | `reasoning/decision_intelligence.py`, `intelligence/decision_intelligence/` | Y35, S9 |
-| ENG-0207 | Prediction Engine | 🟡 | `reasoning/prediction_engine.py`, `intelligence/prediction/` | 2031 arch |
-| ENG-0208 | Scenario Engine | ⬜ | `intelligence/simulation.py` (stub) | — |
-| ENG-0209 | Recommendation Engine | 🟡 | projections recommendations | face tests |
-| ENG-0210 | Reasoning Explainability | 🟡 | `reasoning/explainability.py`, `intelligence/explainability/` | Y35 |
-| ENG-0211 | Reasoning Governance | 🟡 | `governance/evaluator.py` | governance tests |
-| ENG-0212 | Reasoning Observability | 🟡 | `trust/audit.py` (partial) | — |
-| ENG-0213 | Reasoning Runtime | ⬜ | — | — |
+| ENG-0200 | Reasoning Layer | 🟡 | `reasoning/__init__.py` | Y35, Sprint 3 |
+| ENG-0201 | Reasoning Coordinator | 🟡 | `reasoning/coordinator.py` | Sprint 3 |
+| ENG-0202 | Reasoning Strategy Registry | 🟡 | `reasoning/strategy_registry.py` | Sprint 3 |
+| ENG-0204 | Reasoning Engines | 🟡 | `reasoning/`, `fabric/reasoning_engine.py` (org) | Y35, Sprint 3 |
+| ENG-0205 | Reasoning Graph | 🟡 | `reasoning/reasoning_graph.py`, `intelligence/graph.py` | Sprint 3 |
+| ENG-0206 | Decision Intelligence | 🟡 | `reasoning/comparative_decision.py`, `reasoning/decision_intelligence.py` | Y35, Sprint 3 |
+| ENG-0207 | Prediction Engine | 🟡 | `reasoning/prediction_engine.py`, `reasoning/prediction_models.py` | 2031 arch, Sprint 3 |
+| ENG-0208 | Scenario Engine | 🟡 | `reasoning/scenario_engine.py` | Sprint 3 |
+| ENG-0209 | Recommendation Engine | 🟡 | `reasoning/recommendation_engine.py` | Sprint 3 |
+| ENG-0210 | Reasoning Explainability | 🟡 | `reasoning/explainability.py`, `intelligence/explainability/` (GA-7E) | Y35 |
+| ENG-0211 | Reasoning Governance | 🟡 | `reasoning/governance.py` | Sprint 3 |
+| ENG-0212 | Reasoning Observability | 🟡 | `reasoning/observability.py` | Sprint 3 |
+| ENG-0213 | Reasoning Runtime | 🟡 | `reasoning/runtime.py` | Sprint 3 |
 
 ---
 

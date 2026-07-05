@@ -50,6 +50,15 @@ class EngCapabilityRegistry:
                 ids.append(record.eng_id)
         return ids
 
+    def register_reasoning_capabilities(self) -> list[str]:
+        """Refresh ENG-0200…0213 metadata in the registry."""
+        ids: list[str] = []
+        for record in EXTENDED_CATALOG:
+            if record.layer == "engineering_reasoning":
+                self.register(record)
+                ids.append(record.eng_id)
+        return ids
+
     def as_dict(self) -> dict[str, object]:
         return {
             "registry_version": "eng-capability-registry/1.0",

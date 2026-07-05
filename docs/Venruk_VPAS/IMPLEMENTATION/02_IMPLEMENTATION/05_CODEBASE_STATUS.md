@@ -28,7 +28,7 @@ Evidence standard: module exists + routes/CLI/tests + integration seam. No infer
 | Part 01 | Foundation | **Partially Implemented** | ~58% | `core/`, `trust/`, `compliance/`, `utils/` |
 | Part 02 Platform Core | **Partially Implemented** | ~67% | `app/core_coordinator.py`, `platform/eng_capability_*`, `contracts/`, `event_spine.py` |
 | Part 03 | Platform Intelligence | **Partially Implemented** | ~50% | `intelligence/` (149 files), `intelligence/domains/`, `fabric/`, `ai/` |
-| Part 04 | Engineering Reasoning | **Partially Implemented** | ~38% | `reasoning/` (4 files), overlaps in `intelligence/`, `fabric/` |
+| Part 04 | Engineering Reasoning | **Partially Implemented** | ~50% | `reasoning/` (14 modules), `app/core_coordinator.py` reason seam |
 | Part 05 | Engineering Experience | **Partially Implemented** | ~48% | `platform/composition.py`, `intent.py`, `personalization.py`, `copilot/` |
 | Part 06 | Presentation Platform | **Partially Implemented** | ~68% | `dashboard/`, `cli/`, `projections/`, `reports/`, `integrations/` |
 | Part 07 | Engineering Operating System | **Partially Implemented** | ~42% | `platform/` (queue, scan_manager, sse), `fleet/`, `app/job_orchestrator.py` |
@@ -110,23 +110,28 @@ Evidence standard: module exists + routes/CLI/tests + integration seam. No infer
 
 ## Part 04 — Engineering Reasoning
 
-**Status:** Partially Implemented
+**Status:** Partially Implemented (Sprint 3 — coordinator + runtime live)
 
 **Registry defect:** `03_REASONING_CAPABILITIES.md` duplicates Platform Intelligence (ENG-0100–0114). Reasoning capabilities verified against **VPAS Part 04** documents.
 
 | VPAS Doc | Capability | Status | Evidence |
 |----------|------------|--------|----------|
-| 00_REASONING_LAYER | Reasoning Layer | Partial | `reasoning/` package exists; thin |
-| 01_REASONING_COORDINATOR | Reasoning Coordinator | **Missing** | No coordinator module |
-| 05_REASONING_GRAPH | Reasoning Graph | Partial | `intelligence/graph.py`, attack paths in pipeline |
-| 06_DECISION_INTELLIGENCE | Decision Intelligence | Partial | **Duplicate:** `reasoning/decision_intelligence.py` + `intelligence/decision_intelligence/` |
-| 07_PREDICTION_ENGINE | Prediction Engine | Partial | **Duplicate:** `reasoning/prediction_engine.py` + `intelligence/prediction/` |
-| 08_SCENARIO_ENGINE | Scenario Engine | **Missing** | No `scenario_engine` module |
-| 09_RECOMMENDATION_ENGINE | Recommendation Engine | Partial | Projections recommendations; intelligence insight engines |
-| 10_REASONING_EXPLAINABILITY | Explainability | Partial | **Duplicate:** `reasoning/explainability.py` + `intelligence/explainability/` (7 modules) |
-| 13_REASONING_RUNTIME | Reasoning Runtime | **Missing** | No dedicated runtime orchestrator |
+| 00_REASONING_LAYER | Reasoning Layer | Partial | `reasoning/__init__.py` — facade exports coordinator, runtime, engines |
+| 01_REASONING_COORDINATOR | Reasoning Coordinator | Partial | `reasoning/coordinator.py`; `PlatformCoreCoordinator.reason()` |
+| 02_REASONING_STRATEGY_REGISTRY | Strategy Registry | Partial | `reasoning/strategy_registry.py` |
+| 05_REASONING_GRAPH | Reasoning Graph | Partial | `reasoning/reasoning_graph.py` + `intelligence/graph.py` |
+| 06_DECISION_INTELLIGENCE | Decision Intelligence | Partial | Authority: `reasoning/comparative_decision.py`; intelligence deprecated shim |
+| 07_PREDICTION_ENGINE | Prediction Engine | Partial | Authority: `reasoning/prediction_models.py`; intelligence deprecated shim |
+| 08_SCENARIO_ENGINE | Scenario Engine | Partial | `reasoning/scenario_engine.py` — MVP security + quality what-if |
+| 09_RECOMMENDATION_ENGINE | Recommendation Engine | Partial | `reasoning/recommendation_engine.py` |
+| 10_REASONING_EXPLAINABILITY | Explainability | Partial | Y35: `reasoning/explainability.py`; GA-7E: `intelligence/explainability/` |
+| 11_REASONING_GOVERNANCE | Governance | Partial | `reasoning/governance.py` |
+| 12_REASONING_OBSERVABILITY | Observability | Partial | `reasoning/observability.py` |
+| 13_REASONING_RUNTIME | Reasoning Runtime | Partial | `reasoning/runtime.py` |
 
-**Tests:** `tests/unit/reasoning/test_y35_reasoning_layer_green.py`, `tests/architecture/test_2031_architecture_green.py`
+**Tests:** `test_sprint3_engineering_reasoning_green.py` (8/8), `test_y35_reasoning_layer_green.py`, `test_2031_architecture_green.py`
+
+**Gap tracker:** `livetracker/PART_04_REASONING_GAP_TRACKER.md`
 
 ---
 

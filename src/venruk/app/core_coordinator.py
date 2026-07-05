@@ -24,6 +24,8 @@ from venruk.scanners.registry import ScannerRegistry, get_scanner_registry
 if TYPE_CHECKING:
     from venruk.intelligence.coordinator import IntelligenceCoordinator
     from venruk.intelligence.services.bundle import IntelligenceBundle
+    from venruk.reasoning.coordinator import ReasoningCoordinator
+    from venruk.reasoning.result import ReasoningResult
     from venruk.workspace.models import EngineeringWorkspace
 
 
@@ -109,6 +111,26 @@ class PlatformCoreCoordinator:
             workspace,
             project_root=project_root,
             trend_series=trend_series,
+        )
+
+    @property
+    def reasoning_coordinator(self) -> ReasoningCoordinator:
+        from venruk.reasoning.coordinator import get_reasoning_coordinator
+
+        return get_reasoning_coordinator()
+
+    def reason(
+        self,
+        workspace: EngineeringWorkspace,
+        intelligence: IntelligenceBundle | None = None,
+        *,
+        strategy: str | None = None,
+    ) -> ReasoningResult:
+        """Canonical reasoning seam (ENG-0000 → ENG-0201)."""
+        return self.reasoning_coordinator.reason(
+            workspace,
+            intelligence,
+            strategy=strategy,
         )
 
 
