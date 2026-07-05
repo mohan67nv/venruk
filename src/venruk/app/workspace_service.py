@@ -8,8 +8,8 @@ from typing import Any
 
 from venruk.app.deployment_profile import DeploymentProfile
 from venruk.app.runtime_orchestrator import IntelligenceRuntimeOrchestrator
-from venruk.platform.engineering_memory_bridge import record_workspace_session
 from venruk.core.models import ScanMode
+from venruk.platform.engineering_memory_bridge import record_workspace_session
 from venruk.workspace.builder import WorkspaceBuilder
 from venruk.workspace.cache import get_workspace_build_cache
 from venruk.workspace.models import EngineeringWorkspace
