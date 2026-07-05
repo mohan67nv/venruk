@@ -216,7 +216,7 @@ EXTENDED_CATALOG: tuple[EngCapabilityRecord, ...] = (
     _layer("presentation_platform", "ENG-0401", "Engineering Projection Engine", "venruk.projections.engineering_projection", "implemented", "01_ENGINEERING_PROJECTION.md"),
     _layer("presentation_platform", "ENG-0402", "Projection Builder", "venruk.projections.builder", "implemented", "02_PROJECTION_BUILDER.md"),
     _layer("presentation_platform", "ENG-0403", "Widget Registry", "venruk.projections.widget_catalog", "implemented", "03_WIDGET_REGISTRY.md"),
-    _layer("presentation_platform", "ENG-0404", "Widget SDK", "", "missing", "04_WIDGET_SDK.md"),
+    _layer("presentation_platform", "ENG-0404", "Widget SDK", "venruk.projections.widget_sdk", "partial", "04_WIDGET_SDK.md"),
     _layer("presentation_platform", "ENG-0405", "Rendering Engine", "venruk.dashboard.web", "partial", "05_RENDERING_ENGINE.md"),
     _layer("presentation_platform", "ENG-0406", "Export Engine", "venruk.reports.generator", "partial", "06_EXPORT_ENGINE.md"),
     _layer("presentation_platform", "ENG-0407", "REST API", "venruk.dashboard.server", "partial", "07_REST_API.md"),

@@ -31,6 +31,7 @@ class FeatureFlagsRuntime:
         "autonomous_execution": False,
         "gen6_experimental": False,
         "gen6_analytics": False,
+        "gen6_widget_sdk": False,
         "os_command_bus": True,
     }
 
