@@ -64,8 +64,8 @@ Flag-gated behind ``gen7_wallboard_renderer`` (default OFF).
 
 | Item | ENG | Gen |
 |------|-----|-----|
-| Mobile Renderer | ENG-0417 | Gen8 |
+| Mobile Renderer | ENG-0417 | Gen8 — ✅ partial |
 | Upgrade Manager | ENG-0721 | Gen6 |
 | Engineering Genome / Digital Twin / Federated | ENG-0900/0901/0904 | Gen10 |
 
-**Next planned work:** Gen8 Mobile Renderer (ENG-0417). Federated learning remains deferred.
+**Next planned work:** Gen10 Future Evolution program (federated learning remains deferred).
