@@ -12,7 +12,7 @@ from pydantic import BaseModel
 
 from venruk.platform.health import liveness_payload, readiness_payload
 from venruk.platform.http_middleware import install_observability_middleware, metrics_response
-from venruk.policy.engine import PolicyEngine
+from venruk.governance.ci_policy import CIPolicyEngine as PolicyEngine
 from venruk.trust.identity import IdentityContext, Permission, RBACContext
 from venruk.trust.jwt_auth import JWTAuthError, JWTConfig, auth_mode, verify_token
 

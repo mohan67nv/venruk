@@ -274,6 +274,25 @@ class AdaptiveCompositionEngine:
             return self._experience.apply(base, context)
         return base
 
+    def compose_personalized(
+        self,
+        context: WorkspaceContext,
+        *,
+        intent_boost: list[str] | None = None,
+        pinned: list[str] | None = None,
+        dismissed: list[str] | None = None,
+    ) -> list[WidgetDTO]:
+        """Public API — baseline compose + intent/personalization overlay (ENG-0305)."""
+        base = self._static.compose(context)
+        engine = self._experience or ExperienceEngine()
+        return engine.apply(
+            base,
+            context,
+            intent_boost=intent_boost,
+            pinned=pinned,
+            dismissed=dismissed,
+        )
+
     def compose_view(self, context: WorkspaceContext) -> ViewDTO:
         widgets = tuple(self.compose(context))
         mode_id = context.mode_id

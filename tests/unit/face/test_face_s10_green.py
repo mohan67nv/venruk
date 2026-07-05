@@ -72,6 +72,15 @@ def test_command_palette_and_help_components_exist() -> None:
     assert (WEB_ROOT / "src/vds/components/FreshnessBadge.tsx").is_file()
 
 
+def test_sprint5_v1_view_routes_in_frontend() -> None:
+    """Sprint 5 — React shell wired to /v1/api/workspace/view/* (G-P0-06)."""
+    bff = (WEB_ROOT / "src/lib/bff-fetch.ts").read_text(encoding="utf-8")
+    assert "/v1/api/workspace/view/engineering" in bff
+    assert "v1Headers" in bff
+    assert (WEB_ROOT / "src/lib/v1-api.ts").is_file()
+    assert (WEB_ROOT / "src/lib/hooks/useWorkspaceSse.ts").is_file()
+
+
 def test_time_aware_kicker_covers_dayparts() -> None:
     kicker = (WEB_ROOT / "src/lib/time-aware-kicker.ts").read_text(encoding="utf-8")
     for label in ("Morning brief", "Afternoon brief", "Evening brief", "Night brief"):

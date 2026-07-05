@@ -1,0 +1,90 @@
+%% Venruk v2 — Full E2E Low-Level Sequence (scan → delight/copilot)
+sequenceDiagram
+    autonumber
+    actor Dev as Developer
+    participant CLI as CLI / CI / GitHub
+    participant V1 as v1 BFF API
+    participant PCC as PlatformCoreCoordinator
+    participant FND as FoundationCoordinator
+    participant Scan as ScanService + 6 Stages
+    participant Store as SnapshotStore + IntelligenceStore
+    participant Spine as EventSpineRouter
+    participant SSE as ScanSSE
+    participant IC as IntelligenceCoordinator
+    participant Domains as 15 Domain Derivers
+    participant RC as ReasoningCoordinator
+    participant EC as ExperienceCoordinator
+    participant PRC as PresentationCoordinator
+    participant Web as Web / CLI / IDE
+    participant DDE as DelightRuntime + Guardrails
+    participant Cop as Copilot Facade
+    participant OS as EngineeringOSCoordinator
+    participant ENT as EnterpriseCoordinator
+
+    Dev->>CLI: venruk scan / review-pr
+    CLI->>PCC: operate("scan.run") or direct scan
+    PCC->>FND: authorize(scope)
+    PCC->>OS: dispatch scan.run
+    OS->>Scan: ScanManager → Pipeline
+    Scan->>Scan: S1 Discovery → S2 Scanners → S3 Correlation
+    Scan->>Scan: S4 Graph → S5 Enrichment → S6 Risk
+    Scan->>Store: persist ScanResult + Snapshot
+    Scan->>Spine: ScanCompleted
+    Spine->>SSE: stage progress stream
+    SSE-->>Web: live scan updates
+
+    Dev->>V1: GET /v1/api/workspace/view/adaptive
+    V1->>PCC: present(kind=adaptive)
+    PCC->>PCC: build_workspace()
+    PCC->>Store: read latest snapshot
+    Store-->>PCC: EngineeringWorkspace
+    PCC->>Spine: SnapshotPersisted
+
+    PCC->>IC: derive_intelligence(workspace)
+    IC->>Domains: ENG-0101…0113 parallel derive
+    Domains-->>IC: domain dicts
+    IC-->>PCC: IntelligenceBundle
+    PCC->>Spine: IntelligenceDerived
+
+    PCC->>RC: reason(workspace, bundle, roi_queue)
+    RC->>RC: Strategy → Runtime → Engines → Governance
+    RC-->>PCC: ReasoningResult
+
+    PCC->>EC: compose_experience(workspace, bundle)
+    EC->>EC: Intent → Context → Personalize → Adaptive compose → Layout
+    EC-->>PCC: ExperienceComposeResult
+
+    PCC->>PRC: render_view(workspace, intelligence)
+    PRC->>PRC: ProjectionBuilder → 65 WidgetDTOs
+    PRC-->>PCC: ViewDTO
+    PCC->>Spine: ProjectionBuilt
+    PCC-->>V1: PresentationRenderResult
+    V1-->>Dev: rendered workspace
+
+    Dev->>V1: POST /v1/api/product/delight/roast
+    V1->>DDE: generate(roast, workspace, policy)
+    DDE->>DDE: GuardrailPipeline §67 PASS
+    DDE->>DDE: DelightEngines.roast → LLMFormatter
+    DDE-->>Dev: evidence-backed humor (repo habits only §68)
+
+    Dev->>V1: POST /v1/api/product/copilot/chat
+    V1->>Cop: ask(query, workspace)
+    Cop->>IC: derive_intelligence (cached)
+    Cop->>RC: reason (grounding)
+    Cop->>Cop: CopilotKernel + ModelRouter
+    Cop-->>Dev: cited answer (facts ≠ recommendations)
+
+    Dev->>V1: POST /v1/api/product/fix/apply
+    V1->>PCC: fix agent facade
+    PCC->>RC: governance gate ENG-0211
+    alt governance PASS + human approval
+        PCC->>OS: operate apply command
+        OS->>Store: RemediationRecord append
+    else rejected
+        OS-->>Dev: rejected + audit
+    end
+
+    Dev->>V1: GET /v1/api/enterprise/portfolio/{org}
+    V1->>ENT: get_portfolio via manage_enterprise
+    ENT->>ENT: check_license ENG-0808
+    ENT-->>Dev: portfolio view

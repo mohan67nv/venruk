@@ -4,7 +4,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from venruk.intelligence.decision_intelligence import DecisionIntelligenceEngine
 from venruk.intelligence.services.serialization import recommendation_action_item
 
 
@@ -97,6 +96,7 @@ class EngineeringProjection:
     intelligence: PlatformIntelligenceDomains
     workspace: WorkspaceProjectionContext
     decisions: tuple[dict[str, Any], ...] = ()
+    source_workspace: Any | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -158,9 +158,14 @@ def build_engineering_projection(workspace: Any, intelligence: Any) -> Engineeri
             item["rule_id"] = finding.rule_id
         decision_items_list.append(item)
     decision_items = tuple(decision_items_list)
+    # Lazy import breaks the projections ↔ reasoning coordinator import cycle.
+    from venruk.reasoning.coordinator import get_reasoning_coordinator
+
     comparative_decisions = tuple(
         d.to_dict()
-        for d in DecisionIntelligenceEngine().evaluate(workspace, scan_id=repo.scan_id, limit=5)
+        for d in get_reasoning_coordinator()
+        .reason(workspace, intelligence, strategy="comparative")
+        .comparative_decisions
     )
     dependency_count = sum(
         1 for f in findings if _finding_category(f) in {"dependency", "supply_chain"}
@@ -202,4 +207,5 @@ def build_engineering_projection(workspace: Any, intelligence: Any) -> Engineeri
             secret_finding_count=secret_count,
         ),
         decisions=comparative_decisions,
+        source_workspace=workspace,
     )

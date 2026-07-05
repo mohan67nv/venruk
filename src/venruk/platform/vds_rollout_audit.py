@@ -33,10 +33,26 @@ MODE_API_ROUTES: dict[str, str] = {
 }
 
 
+def _read_route_sources(root: Path) -> str:
+    """Concatenate v1 route modules for static route-declaration checks."""
+    dashboard = root / "src" / "venruk" / "dashboard"
+    parts: list[str] = []
+    v1_routes = dashboard / "v1_routes.py"
+    if v1_routes.is_file():
+        parts.append(v1_routes.read_text(encoding="utf-8"))
+    routes_dir = dashboard / "routes"
+    if routes_dir.is_dir():
+        for path in sorted(routes_dir.glob("*.py")):
+            if path.name.startswith("_"):
+                continue
+            parts.append(path.read_text(encoding="utf-8"))
+    return "\n".join(parts)
+
+
 def audit_vds_rollout(*, repo_root: Path | str | None = None) -> dict[str, Any]:
     root = Path(repo_root or ".")
     vds_components = root / "src" / "venruk" / "dashboard" / "web" / "src" / "vds" / "components"
-    v1_routes = (root / "src" / "venruk" / "dashboard" / "v1_routes.py").read_text(encoding="utf-8")
+    route_sources = _read_route_sources(root)
 
     components: dict[str, bool] = {}
     for name in REQUIRED_VDS_COMPONENTS:
@@ -46,7 +62,7 @@ def audit_vds_rollout(*, repo_root: Path | str | None = None) -> dict[str, Any]:
     for mode_id in MODES_2031:
         route = MODE_API_ROUTES.get(mode_id, "")
         modes[mode_id] = {
-            "route_declared": route in v1_routes if route else mode_id in v1_routes,
+            "route_declared": route in route_sources if route else mode_id in route_sources,
             "vds_required": True,
             "evidence_badge_required": True,
         }

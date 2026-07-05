@@ -1,0 +1,171 @@
+%% Venruk Dependency Order — auto-generated from Capability Registry
+%% DEPENDENCY ORDER — not runtime data flow
+%% Generated: 2026-07-05 22:22:51 UTC
+%% Source: eng_capability_catalog.py + DIAGRAM_STANDARDS.md
+%% Do not edit manually — run scripts/generate_dependency_diagram.py
+%%{init: {'flowchart': {'curve': 'basis', 'padding': 14, 'nodeSpacing': 18, 'rankSpacing': 28, 'htmlLabels': true}}}%%
+flowchart TB
+
+    classDef foundation fill:#f8fafc,stroke:#64748b,stroke-width:2px,color:#334155
+    classDef core fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0369a1
+    classDef intel fill:#ecfeff,stroke:#06b6d4,stroke-width:2px,color:#155e75
+    classDef knowledge fill:#ccfbf1,stroke:#0d9488,stroke-width:2px,color:#134e4a
+    classDef understanding fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d
+    classDef contract fill:#f3e8ff,stroke:#9333ea,stroke-width:2px,color:#581c87
+    classDef reason fill:#bbf7d0,stroke:#166534,stroke-width:2px,color:#14532d
+    classDef experience fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f
+    classDef present fill:#ffedd5,stroke:#ea580c,stroke-width:2px,color:#9a3412
+    classDef os fill:#dbeafe,stroke:#1e40af,stroke-width:2px,color:#1e3a8a
+    classDef enterprise fill:#fce7f3,stroke:#db2777,stroke-width:2px,color:#9d174d
+    classDef product fill:#fdf2f8,stroke:#c026d3,stroke-width:2px,color:#86198f
+    classDef store fill:#fef3c7,stroke:#b45309,stroke-width:2px,color:#78350f
+    classDef event fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#991b1b
+    classDef future fill:#f8fafc,stroke:#94a3b8,stroke-width:2px,stroke-dasharray:6 4,color:#64748b
+    classDef note fill:#f1f5f9,stroke:#cbd5e1,stroke-width:1px,color:#475569
+
+    hdr["DEPENDENCY ORDER — Capability Registry (not data flow)<br/>━━ thick solid = primary dependency · ┄┄ dashed = cross-layer consume · ┈┈ dotted = future"]:::note
+
+    fnd["Foundation<br/>Part 01"]:::foundation
+    pcc["PlatformCoreCoordinator<br/>ENG-0000"]:::core
+
+    subgraph coreBuild["Platform Core"]
+        direction TB
+        compute["Compute Plane<br/>ENG-0001"]:::core
+        persist["Persistence Plane<br/>ENG-0002"]:::core
+        ws["Engineering Workspace<br/>ENG-0003"]:::core
+        wb["Workspace Builder"]:::core
+        mem["Engineering Memory<br/>ENG-0004 · canonical knowledge store"]:::core
+        snap[("Engineering Snapshot Store<br/>ENG-0005")]:::store
+        compute --> persist --> ws --> mem --> snap
+        mem -.->|feeds construction| wb -.-> ws
+    end
+
+    memFoot["Registry: ENG-0004 depends on ENG-0003.<br/>Dotted path shows memory-enriched workspace construction, not reversed dependency."]:::note
+
+    evt["Event Bus<br/>ENG-0006"]:::event
+    capreg{{"Capability Registry<br/>ENG-0008"}}:::core
+    ic["Intelligence Coordinator<br/>ENG-0100"]:::intel
+
+    subgraph domains["14 Intelligence Domains"]
+        direction TB
+        rowA["Repository Intelligence · Engineering Intelligence · Security Intelligence · Architecture Intelligence · Quality Intelligence<br/>ENG-0101 – ENG-0105"]:::intel
+        rowB["Delivery Intelligence · Business Intelligence · Organization Intelligence · Memory Intelligence · Conversation Intelligence<br/>ENG-0106 – ENG-0110"]:::intel
+        rowC["AI Intelligence · Observability Intelligence · Policy Intelligence · Capability Intelligence<br/>ENG-0111 – ENG-0114"]:::intel
+    end
+
+    subgraph ekLayer["Engineering Knowledge Layer"]
+        direction TB
+        ekl["Engineering Knowledge Layer"]:::knowledge
+        ekg["Engineering Knowledge Graph"]:::knowledge
+        edna["Engineering DNA"]:::knowledge
+        etopo["Engineering Topology"]:::knowledge
+        erel["Engineering Relationships"]:::knowledge
+        ectx["Engineering Context"]:::knowledge
+        ekl --> ekg & edna & etopo & erel & ectx
+    end
+
+    subgraph euLayer["Engineering Understanding"]
+        direction TB
+        eu["Engineering Understanding"]:::understanding
+        eu1["Evidence · Confidence · Relationships · Context"]:::understanding
+        eu2["Risk · Health · Business · Historical Context"]:::understanding
+        eu3["Engineering Constraints · Opportunities"]:::understanding
+        eu --> eu1 & eu2 & eu3
+    end
+
+    subgraph cpLayer["Contract Plane · ENG-0007 cross-layer"]
+        direction TB
+        cp["Contract Plane"]:::contract
+        creg{{"Contract Registry"}}:::contract
+        sreg{{"Schema Registry"}}:::contract
+        dreg{{"DTO Registry"}}:::contract
+        vman["Version Manager"]:::contract
+        compat["Compatibility Layer"]:::contract
+        cp --> creg & sreg & dreg & vman & compat
+    end
+
+    rc["Reasoning Coordinator<br/>ENG-0201"]:::reason
+
+    subgraph reasoning["Engineering Reasoning · 13 ENG capabilities"]
+        direction TB
+        rENG0200["Reasoning Layer<br/>ENG-0200"]:::reason
+        rENG0202["Reasoning Strategy Registry<br/>ENG-0202"]:::reason
+        rENG0213["Reasoning Runtime<br/>ENG-0213"]:::reason
+        rENG0204["Reasoning Engines<br/>ENG-0204"]:::reason
+        rENG0205["Reasoning Graph<br/>ENG-0205"]:::reason
+        rENG0206["Decision Intelligence<br/>ENG-0206"]:::reason
+        rENG0207["Prediction Engine<br/>ENG-0207"]:::reason
+        rENG0208["Scenario Engine<br/>ENG-0208"]:::reason
+        rENG0209["Recommendation Engine<br/>ENG-0209"]:::reason
+        rENG0210["Reasoning Explainability<br/>ENG-0210"]:::reason
+        rENG0211["Reasoning Governance<br/>ENG-0211"]:::reason
+        rENG0212["Reasoning Observability<br/>ENG-0212"]:::reason
+        rENG0200 --> rENG0202 --> rENG0213 --> rENG0204 --> rENG0205 --> rENG0206
+        rENG0206 --> rENG0207 --> rENG0208 --> rENG0209 --> rENG0210 --> rENG0211 --> rENG0212
+    end
+
+    exc["Experience Coordinator<br/>ENG-0300"]:::experience
+
+    subgraph presentation["Presentation Platform · rendering"]
+        prc["Presentation Coordinator<br/>ENG-0400"]:::present
+        render["Projection · Widgets · View Model"]:::present
+        prc --> render
+    end
+
+    eosc["Engineering OS Coordinator<br/>ENG-0700"]:::os
+
+    subgraph osLayer["Engineering Operating System · execution"]
+        direction TB
+        caprun["Capability Runtime<br/>ENG-0710"]:::os
+        wfrun["Workflow Runtime<br/>ENG-0702"]:::os
+        autorun["Automation Runtime<br/>ENG-0706"]:::os
+        agentrun["Agent Runtime<br/>ENG-0705"]:::os
+        cmdbus["Command Bus<br/>ENG-0712"]:::os
+        evtbus["Event Bus OS<br/>ENG-0713"]:::os
+        apis["Platform APIs<br/>ENG-0716"]:::os
+        sched["Scheduling<br/>ENG-0703"]:::os
+        pltrun["Platform Runtime<br/>ENG-0701"]:::os
+        eosc --> caprun & wfrun & autorun & agentrun & cmdbus & evtbus & apis & sched & pltrun
+    end
+
+    entc["Enterprise Coordinator<br/>ENG-0800"]:::enterprise
+
+    subgraph entLayer["Enterprise Platform"]
+        direction TB
+        fleet["Fleet Intelligence · Fleet Management<br/>ENG-0811"]:::enterprise
+        portf["Portfolio Intelligence · Portfolio<br/>ENG-0812 · 0813"]:::enterprise
+        entgov["Enterprise Governance<br/>ENG-0805"]:::enterprise
+        orgops["Organization Intelligence · Operations<br/>ENG-0801 · 0815"]:::enterprise
+        entsec["Enterprise Security · RBAC · Audit<br/>ENG-0804 · 0807"]:::enterprise
+        multirepo["Multi-Repository scope"]:::enterprise
+        licensing["Licensing<br/>ENG-0808"]:::enterprise
+        compliance["Compliance<br/>ENG-0806"]:::enterprise
+        marketplace{{"Plugin Marketplace<br/>ENG-0810"}}:::enterprise
+        entc --> fleet & portf & entgov & orgops & entsec & multirepo & licensing & compliance & marketplace
+    end
+
+    subgraph productFuture["Product Capabilities · consume VPAS · not VPAS layers"]
+        direction LR
+        pfix["AI Fix Agent"]:::future
+        pcop["Engineering Copilot"]:::future
+        pdde["Developer Delight"]:::future
+        pblue["Blueprint Engine"]:::future
+        ppublish["Knowledge Publishing"]:::future
+        pexec["Executive Reporting"]:::future
+    end
+
+    foot["ENG-* IDs from Master Engineering Capability Registry.<br/>Dependency order governs build sequence. Never skip a level.<br/>Regenerate with: python scripts/generate_dependency_diagram.py"]:::note
+
+    hdr ==> fnd ==> pcc ==> coreBuild
+    coreBuild --> memFoot
+    snap ==> evt & capreg ==> ic
+    ic ==> domains ==> ekLayer ==> euLayer ==> cpLayer
+    cp ==> rc ==> reasoning ==> exc
+    cp -.->|DTOs · schemas| exc
+    cp -.->|DTOs · schemas| presentation
+    cp -.->|DTOs · schemas| osLayer
+    exc ==> presentation
+    presentation ==> eosc ==> osLayer
+    osLayer ==> entc ==> entLayer
+    entLayer -.-> productFuture
+    productFuture -.-> foot

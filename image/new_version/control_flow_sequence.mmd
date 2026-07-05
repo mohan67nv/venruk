@@ -1,0 +1,49 @@
+%% Venruk Request Lifecycle — Control Flow Sequence (v9.0)
+%% Typical path: Web Dashboard adaptive workspace view
+sequenceDiagram
+    autonumber
+    actor User
+    participant Surface as Presentation Surface<br/>(Web / CLI / IDE)
+    participant PCC as PlatformCoreCoordinator<br/>ENG-0000
+    participant FND as FoundationCoordinator<br/>Part 01
+    participant WS as WorkspaceService<br/>ENG-0003
+    participant IC as IntelligenceCoordinator<br/>ENG-0100
+    participant RC as ReasoningCoordinator<br/>ENG-0201
+    participant EC as ExperienceCoordinator<br/>ENG-0300
+    participant PRC as PresentationCoordinator<br/>ENG-0400
+    participant Spine as EventSpineRouter<br/>ENG-0006
+    participant SSE as ScanSSE
+    participant Store as Persistence Plane
+
+    User->>Surface: GET /v1/api/workspace/view/adaptive
+    Surface->>PCC: present(kind=adaptive)
+    PCC->>FND: authorize(identity, scope)
+    FND-->>PCC: allowed / denied
+
+    alt workspace not cached
+        PCC->>WS: build_workspace(project_root)
+        WS->>Store: read SnapshotStore
+        Store-->>WS: ScanResult + metadata
+        WS-->>PCC: EngineeringWorkspace
+        PCC->>Spine: publish_face(SnapshotPersisted)
+        Spine-->>SSE: optional patch notify
+    end
+
+    PCC->>IC: derive_intelligence(workspace)
+    IC-->>PCC: IntelligenceBundle
+    PCC->>Spine: publish_face(IntelligenceDerived)
+
+    PCC->>RC: reason(workspace, bundle)
+    RC-->>PCC: ReasoningResult
+
+    PCC->>EC: compose_experience(workspace, bundle)
+    EC-->>PCC: ExperienceComposeResult
+
+    PCC->>PRC: render_view(workspace, kind, intelligence)
+    PRC-->>PCC: PresentationRenderResult (ViewDTO)
+    PCC->>Spine: publish_face(ProjectionBuilt)
+
+    PCC-->>Surface: ViewDTO + widgets
+    Surface-->>User: rendered workspace
+
+    Note over SSE,User: EVENT: SSE streams workspace patches<br/>without full recompute on every tick

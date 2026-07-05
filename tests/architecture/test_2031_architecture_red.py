@@ -28,7 +28,7 @@ from venruk.intelligence.augmentation import (
 )
 from venruk.reasoning import ExplainabilityEngine, AIConclusion
 from venruk.fixes.autonomous import AutonomousRemediationEngine
-from venruk.policy.natural_language import PolicyCompiler, PolicyDraft
+from venruk.governance.natural_language import PolicyCompiler, PolicyDraft
 
 
 # ── AI claim evidence gate: zero evidence → gate fails ───────────────────────

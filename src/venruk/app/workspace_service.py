@@ -9,6 +9,7 @@ from typing import Any
 from venruk.app.deployment_profile import DeploymentProfile
 from venruk.app.runtime_orchestrator import IntelligenceRuntimeOrchestrator
 from venruk.core.models import ScanMode
+from venruk.platform.engineering_memory_bridge import record_workspace_session
 from venruk.workspace.builder import WorkspaceBuilder
 from venruk.workspace.cache import get_workspace_build_cache
 from venruk.workspace.models import EngineeringWorkspace
@@ -60,6 +61,8 @@ class WorkspaceService:
         if notify_runtime:
             get_runtime_registry().notify_workspace_created(workspace)
 
+        record_workspace_session(workspace, root)
+
         if use_cache:
             cache.set(root, workspace, scan_mode=scan_mode_key)
         elif persist:
@@ -78,6 +81,8 @@ class WorkspaceService:
         workspace = WorkspaceBuilder().from_run_result(run_result, project_root=root)
         if notify_runtime:
             get_runtime_registry().notify_workspace_created(workspace)
+        if root is not None:
+            record_workspace_session(workspace, root)
         return workspace
 
 

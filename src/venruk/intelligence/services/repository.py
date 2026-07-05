@@ -21,7 +21,10 @@ class RepositoryIntelligence:
         }
 
 
-def derive_repository_intelligence(workspace: EngineeringWorkspace) -> RepositoryIntelligence:
+def derive_repository_intelligence(
+    workspace: EngineeringWorkspace,
+    **_: Any,
+) -> RepositoryIntelligence:
     repo = workspace.repository_summary
     return RepositoryIntelligence(
         repository_summary=repo.to_dict(),

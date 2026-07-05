@@ -49,6 +49,10 @@ def test_get_findings_anon_denied(client) -> None:
 
 @patch("venruk.dashboard.server.FaceService")
 def test_get_workspace_viewer_allowed(mock_face, client) -> None:
+    mock_bundle = MagicMock()
+    mock_bundle.workspace.to_dict.return_value = {"repo_id": "test-repo", "status": "ok"}
+    mock_bundle.snapshot.snapshot_id = "snap-test"
+    mock_face.return_value.build.return_value = mock_bundle
     resp = client.get("/api/workspace", headers=_hdr("viewer"))
     assert resp.status_code == 200
 
