@@ -388,6 +388,69 @@ def audit_native_engine_blueprint(*, repo_root: Path | str | None = None) -> dic
             ]
         )
 
+    if _exists(root / "tests" / "benchmark" / "scanner" / "gate_ne1_manifest.json"):
+        sprint = "NE-7"
+        checks.extend(
+            [
+                NativeBlueprintOmission(
+                    "NE-BP-039",
+                    "NE-7",
+                    "GATE-NE1 unified manifest gate_ne1_manifest.json",
+                    str(root / "tests" / "benchmark" / "scanner" / "gate_ne1_manifest.json"),
+                    "NE-7",
+                    _exists(root / "tests" / "benchmark" / "scanner" / "gate_ne1_manifest.json"),
+                ),
+                NativeBlueprintOmission(
+                    "NE-BP-040",
+                    "NE-7",
+                    "Manifest v6 (100+ samples)",
+                    str(root / "tests" / "benchmark" / "scanner" / "manifest.json"),
+                    "NE-7",
+                    _exists(root / "tests" / "benchmark" / "scanner" / "manifest.json"),
+                ),
+                NativeBlueprintOmission(
+                    "NE-BP-041",
+                    "NE-7",
+                    "JS/TS corpus js_manifest.json",
+                    str(root / "tests" / "benchmark" / "scanner" / "js_manifest.json"),
+                    "NE-7",
+                    _exists(root / "tests" / "benchmark" / "scanner" / "js_manifest.json"),
+                ),
+                NativeBlueprintOmission(
+                    "NE-BP-042",
+                    "NE-7",
+                    "GATE-NE1 certification document",
+                    str(ne_docs / "GATE_NE1_CERTIFICATION.md"),
+                    "NE-7",
+                    _exists(ne_docs / "GATE_NE1_CERTIFICATION.md"),
+                ),
+                NativeBlueprintOmission(
+                    "NE-BP-043",
+                    "NE-7",
+                    "SCANNER_DEPTH_SCORECARD v2",
+                    str(root / "docs" / "enterprise" / "SCANNER_DEPTH_SCORECARD.md"),
+                    "NE-7",
+                    _exists(root / "docs" / "enterprise" / "SCANNER_DEPTH_SCORECARD.md"),
+                ),
+                NativeBlueprintOmission(
+                    "NE-BP-044",
+                    "NE-7",
+                    "NE-7 evidence artifact",
+                    str(ne_docs / "NE-7_EVIDENCE.md"),
+                    "NE-7",
+                    _exists(ne_docs / "NE-7_EVIDENCE.md"),
+                ),
+                NativeBlueprintOmission(
+                    "NE-BP-045",
+                    "NE-7",
+                    "GATE-NE1 benchmark evidence JSON",
+                    str(evidence_dir / "ne-7-gate-ne1-benchmark.json"),
+                    "NE-7",
+                    _exists(evidence_dir / "ne-7-gate-ne1-benchmark.json"),
+                ),
+            ]
+        )
+
     omissions = [c for c in checks if not c.present]
     return {
         "schema": "native-engine-blueprint-audit/1.0",
@@ -558,5 +621,29 @@ def write_ne6_evidence(*, repo_root: Path | str | None = None) -> Path:
         ).gates_report_dict(repo_root=root),
     }
     path = out_dir / "ne-6-infra-benchmark.json"
+    path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    return path
+
+
+def write_ne7_evidence(*, repo_root: Path | str | None = None) -> Path:
+    root = Path(repo_root or ".")
+    out_dir = root / "docs" / "architecture" / "03-integration" / "native_engine" / "evidence"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    from tests.benchmark.scanner.metrics import gate_ne1_report, manifest_recall
+
+    report = gate_ne1_report()
+    payload = {
+        "schema": "native-engine-evidence/1.0",
+        "sprint": "NE-7",
+        "generated_at": datetime.now(tz=UTC).isoformat(),
+        "manifest_v6": manifest_recall(),
+        "gate_ne1": report,
+        "gate_ne1_pass": report["gate_pass"],
+        "blueprint_audit": audit_native_engine_blueprint(repo_root=root),
+        "gates": __import__(
+            "venruk.platform.native_engine_gates", fromlist=["gates_report_dict"]
+        ).gates_report_dict(repo_root=root),
+    }
+    path = out_dir / "ne-7-gate-ne1-benchmark.json"
     path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     return path

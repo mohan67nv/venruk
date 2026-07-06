@@ -178,6 +178,11 @@ tests/unit/platform/test_native_engine_blueprint_audit_ne_5.py
 tests/unit/scanners/test_infra_rules_ne_6.py
 tests/unit/platform/test_native_engine_gates_ne_6.py
 tests/unit/platform/test_native_engine_blueprint_audit_ne_6.py
+tests/benchmark/scanner/test_gate_ne1.py
+tests/unit/scanners/test_js_rules_ne_7.py
+tests/unit/platform/test_native_engine_gates_ne_7.py
+tests/unit/platform/test_native_engine_blueprint_audit_ne_7.py
+tests/unit/platform/test_sonar_row_regression_ne_7.py
 tests/unit/workflow/test_publish_rate_limit.py
 tests/unit/platform/test_snapshot_integrity_green.py
 tests/unit/platform/test_face_cache_telemetry_green.py

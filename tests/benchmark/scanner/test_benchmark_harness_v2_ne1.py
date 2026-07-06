@@ -8,14 +8,14 @@ from pathlib import Path
 from tests.benchmark.scanner.metrics import benchmark_report_v2, fp_panel_summary, manifest_recall
 
 
-def test_manifest_v5_has_forty_vulnerable_samples() -> None:
+def test_manifest_v6_has_at_least_100_vulnerable_samples() -> None:
     manifest = json.loads(
         (Path("tests/benchmark/scanner/manifest.json")).read_text(encoding="utf-8")
     )
-    assert manifest["version"] == 5
+    assert manifest["version"] >= 6
     assert manifest["harness"] == "v2"
     vuln = [s for s in manifest["samples"] if not s.get("fp_safe")]
-    assert len(vuln) == 40
+    assert len(vuln) >= 100
 
 
 def test_recall_meets_ne1_gate() -> None:

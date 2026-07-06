@@ -38,6 +38,6 @@
 
 ---
 
-## Next sprint
+**Next sprint**
 
-**NE-7:** Corpus 40→100+, GATE-NE1 certification, reachability attach ≥80%
+**NE-8:** Launch RC, compose packs, competitive matrix certification
