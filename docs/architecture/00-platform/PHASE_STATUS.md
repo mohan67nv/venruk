@@ -80,7 +80,11 @@
 | **NE-5** | ✅ **Complete** | CC-PRV-* + CC-LOGIC-* privacy & logic hints |
 | **NE-6** | ✅ **Complete** | CC-INFRA-* unified infra (Docker/K8s/TF/web) |
 | **NE-7** | ✅ **Complete** | GATE-NE1 — 116-sample corpus, 100% recall |
-| NE-8 | 🔜 **Next: NE-8** | Launch RC, compose packs, certification |
+| **NE-8** | ✅ **Complete** | Launch RC, compose packs, **8.5/10** signoff · 46/46 gates |
+
+**Program:** [NATIVE_ENGINE_SPRINT_PLAN.md](../03-integration/native_engine/NATIVE_ENGINE_SPRINT_PLAN.md) — **NE-1…NE-8 complete** · RC: [NATIVE_ENGINE_RC_CERTIFICATION.md](../03-integration/native_engine/NATIVE_ENGINE_RC_CERTIFICATION.md)
+
+---
 
 **Launch target:** Native engine **8.5/10** in 16 weeks  
 **Plan:** [native_engine/NATIVE_ENGINE_SPRINT_PLAN.md](../03-integration/native_engine/NATIVE_ENGINE_SPRINT_PLAN.md)  

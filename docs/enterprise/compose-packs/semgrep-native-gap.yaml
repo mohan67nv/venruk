@@ -1,0 +1,28 @@
+# Semgrep compose pack — native engine gap coverage (NE-8)
+# Run alongside Venruk native scan for Java/Go/logic depth.
+
+rules:
+  - id: venruk-compose-java-sql-injection
+    languages: [java]
+    severity: ERROR
+    message: "Potential SQL injection — use parameterized queries"
+    pattern: $DB.execute($QUERY + ...)
+
+  - id: venruk-compose-go-sql-injection
+    languages: [go]
+    severity: ERROR
+    message: "Potential SQL injection via fmt.Sprintf in query"
+    pattern: fmt.Sprintf("... %s ...", ...)
+
+  - id: venruk-compose-logic-race-hint
+    languages: [python]
+    severity: WARNING
+    message: "Possible TOCTOU / race — verify with CC-LOGIC native hints"
+    pattern: |
+      if os.path.exists(...):
+        ...
+
+metadata:
+  venruk_compose_pack: semgrep-native-gap
+  sprint: NE-8
+  native_gap: "Java/Go symbolic depth"

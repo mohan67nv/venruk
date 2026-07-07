@@ -2,7 +2,7 @@
 
 **Reference:** [PLATFORM_ROADMAP.md](PLATFORM_ROADMAP.md)  
 **Team assumption:** 20–25 engineers, 30–36 month calendar to 95–98/100  
-**Last updated:** 2026-07-01 (Sprint P6-18 — procurement complete)  
+**Last updated:** 2026-07-01 (Native Engine NE-8 — launch RC PASS)  
 **Gen1–Gen3 wiring:** ✅ Complete — [GEN1_3_WIRING_REVIEW.md](../03-integration/GEN1_3_WIRING_REVIEW.md)  
 **Platform integration RC:** [platform_integration/PLATFORM_INTEGRATION_RC_CERTIFICATION.md](../03-integration/platform_integration/PLATFORM_INTEGRATION_RC_CERTIFICATION.md)  
 **Architecture diagrams:** [docs/images/README.md](../../images/README.md) — versioned per sprint  
@@ -67,6 +67,23 @@
 | **Certification** | **PASS** |
 
 **Reference:** [post_phase6/POST_PHASE6_GTM_SIGNOFF.md](../03-integration/post_phase6/POST_PHASE6_GTM_SIGNOFF.md) · [post_phase6/MP6_EVIDENCE.md](../03-integration/post_phase6/MP6_EVIDENCE.md)
+
+---
+
+## Native Engine — NE-8 Launch RC
+
+| Field | Value |
+|---|---|
+| **Status** | ✅ **Complete** |
+| **Date** | 2026-07-01 |
+| **Program** | NE-1 … NE-8 (16-week sprint plan) |
+| **Native engine score** | **8.5/10** |
+| **GATE-NE1 corpus** | 116 samples · 100% recall |
+| **Cumulative NE gates** | 46/46 PASS |
+| **Compose packs** | CodeQL workflow + Semgrep gap pack |
+| **Certification** | **PASS** |
+
+**Reference:** [native_engine/NATIVE_ENGINE_RC_CERTIFICATION.md](../03-integration/native_engine/NATIVE_ENGINE_RC_CERTIFICATION.md) · [native_engine/GATE_NE1_CERTIFICATION.md](../03-integration/native_engine/GATE_NE1_CERTIFICATION.md)
 
 ---
 

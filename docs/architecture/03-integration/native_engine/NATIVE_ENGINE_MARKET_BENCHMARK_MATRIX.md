@@ -3,7 +3,7 @@
 **Version:** 1.0  
 **Date:** 2026-07-01  
 **Purpose:** Append-only competitive reference for NE-1…NE-8 — Venruk **now** vs **post-sprint launch** vs SonarQube marketing tables (GHAS, Semgrep, Veracode, Checkmarx, Snyk)  
-**Status:** Strategic planning — not a public marketing claim until GATE-NE1 PASS  
+**Status:** ✅ **Certified** — GATE-NE1 PASS + NE-8 launch RC (`evidence/ne-8-launch-rc-benchmark.json`)  
 **Program:** [NATIVE_ENGINE_SPRINT_PLAN.md](NATIVE_ENGINE_SPRINT_PLAN.md)
 
 ---
