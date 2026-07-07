@@ -30,7 +30,7 @@
 - **90–92** = Phase 4 exit (Gen5 + SaaS)
 - **95–98** = Phase 6 exit (procurement-complete vs SonarQube + Sourcegraph + Backstage + …)
 
-**Overall roadmap completion** (last column) = weighted average of phase deliverables implemented — currently **~52–58%** of the full 30–36 month plan.
+**Overall roadmap completion** is the weighted average of phase deliverable checklists (Phase 0–6 in [PLATFORM_ROADMAP.md](PLATFORM_ROADMAP.md)), not the product maturity score (76→97.92). As of 2026-07-01 — Phase 6 procurement complete, Native Engine NE-8 launch RC, post-Phase-6 maintenance PASS — that average is **~88–92%** of planned engineering deliverables. Remaining gaps are mostly Phase 4 (production billing), Phase 5 parity items (GitHub App, IDE extensions), and **must-pause** calendar/GTM work (SOC 2 Type II certificate, F500 customer logos), not core platform code. Do not confuse this with **97.92/100**, which is the separate procurement product score from P6-18.
 
 ---
 
