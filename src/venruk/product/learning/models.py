@@ -22,6 +22,16 @@ CALIBRATION_MODEL_VERSION = "calibration-model/1.0"
 
 DEFAULT_CALIBRATION_MIN_SAMPLES = 20
 CALIBRATION_MODEL_STATES: tuple[str, ...] = ("fitted", "active", "superseded")
+DEFAULT_LESSON_CONFIDENCE_FLOOR = 0.75
+WISDOM_ENTRY_STATES: tuple[str, ...] = ("proposed", "active", "retired")
+WISDOM_CATEGORIES: tuple[str, ...] = (
+    "ci_practice",
+    "architecture",
+    "security",
+    "delivery",
+    "process",
+    "general",
+)
 WISDOM_ENTRY_VERSION = "wisdom-entry/1.0"
 LEARNING_RUN_SUMMARY_VERSION = "learning-run-summary/1.0"
 SEED_CORPUS_SCHEMA = "venruk-pr-issue-learning/1.0"
@@ -535,4 +545,109 @@ class CalibrationModel:
             fitted_at=str(data.get("fitted_at", _now_iso())),
             status=str(data.get("status", "active")),
             schema_version=str(data.get("schema_version", CALIBRATION_MODEL_VERSION)),
+        )
+
+
+@dataclass(frozen=True)
+class WisdomEntry:
+    """Validated organization lesson distilled from patterns (§15, L5)."""
+
+    lesson_id: str
+    statement: str
+    category: str
+    supporting_outcomes_n: int
+    evidence_refs: tuple[str, ...]
+    confidence: float
+    org_scope: str
+    created_at: str
+    last_validated_at: str
+    pattern_id: str = ""
+    status: str = "active"
+    schema_version: str = WISDOM_ENTRY_VERSION
+
+    @classmethod
+    def build(
+        cls,
+        *,
+        statement: str,
+        category: str,
+        supporting_outcomes_n: int,
+        evidence_refs: tuple[str, ...],
+        confidence: float,
+        org_scope: str = "default",
+        pattern_id: str = "",
+        lesson_id: str = "",
+        status: str = "active",
+        created_at: str = "",
+        last_validated_at: str = "",
+    ) -> WisdomEntry:
+        if status not in WISDOM_ENTRY_STATES:
+            raise ValueError(f"Unknown wisdom entry status: {status}")
+        if category not in WISDOM_CATEGORIES:
+            raise ValueError(f"Unknown wisdom category: {category}")
+        lid = lesson_id or _det_id("les", org_scope, pattern_id or statement[:40])
+        now = _now_iso()
+        return cls(
+            lesson_id=lid,
+            statement=statement,
+            category=category,
+            supporting_outcomes_n=supporting_outcomes_n,
+            evidence_refs=evidence_refs,
+            confidence=round(max(0.0, min(1.0, confidence)), 4),
+            org_scope=org_scope,
+            created_at=created_at or now,
+            last_validated_at=last_validated_at or now,
+            pattern_id=pattern_id,
+            status=status,
+        )
+
+    def with_status(self, status: str, *, validated_at: str = "") -> WisdomEntry:
+        if status not in WISDOM_ENTRY_STATES:
+            raise ValueError(f"Unknown wisdom entry status: {status}")
+        return WisdomEntry(
+            lesson_id=self.lesson_id,
+            statement=self.statement,
+            category=self.category,
+            supporting_outcomes_n=self.supporting_outcomes_n,
+            evidence_refs=self.evidence_refs,
+            confidence=self.confidence,
+            org_scope=self.org_scope,
+            created_at=self.created_at,
+            last_validated_at=validated_at or _now_iso(),
+            pattern_id=self.pattern_id,
+            status=status,
+            schema_version=self.schema_version,
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "lesson_id": self.lesson_id,
+            "statement": self.statement,
+            "category": self.category,
+            "supporting_outcomes_n": self.supporting_outcomes_n,
+            "evidence_refs": list(self.evidence_refs),
+            "confidence": self.confidence,
+            "org_scope": self.org_scope,
+            "status": self.status,
+            "created_at": self.created_at,
+            "last_validated_at": self.last_validated_at,
+            "pattern_id": self.pattern_id,
+            "schema_version": self.schema_version,
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> WisdomEntry:
+        return cls(
+            lesson_id=str(data["lesson_id"]),
+            statement=str(data.get("statement", "")),
+            category=str(data.get("category", "general")),
+            supporting_outcomes_n=int(data.get("supporting_outcomes_n", 0)),
+            evidence_refs=tuple(str(x) for x in data.get("evidence_refs", [])),
+            confidence=float(data.get("confidence", 0.0)),
+            org_scope=str(data.get("org_scope", "default")),
+            status=str(data.get("status", "active")),
+            created_at=str(data.get("created_at", _now_iso())),
+            last_validated_at=str(data.get("last_validated_at", _now_iso())),
+            pattern_id=str(data.get("pattern_id", "")),
+            schema_version=str(data.get("schema_version", WISDOM_ENTRY_VERSION)),
         )
