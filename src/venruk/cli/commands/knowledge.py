@@ -145,3 +145,27 @@ def publish(
     console.print(f"  Exports:  {len(manifest.exports)} file(s)")
     if manifest.failed_targets:
         console.print(f"  Failed:   {', '.join(manifest.failed_targets)}")
+
+
+@app.command(name="sync")
+def knowledge_sync(
+    path: Path = typer.Argument(Path("."), help="Project directory"),
+    force: bool = typer.Option(False, "--force", help="Run even if product.knowledge.sync is OFF"),
+) -> None:
+    """Force documentation sync — refreshes stale knowledge objects only."""
+    _require_knowledge()
+    print_banner()
+    console.print("[bold cyan]EKPP — Living Documentation Sync[/bold cyan]\n")
+
+    from venruk.product.knowledge import get_knowledge_service
+    from venruk.workspace import create_workspace
+
+    root = path.resolve()
+    ws = create_workspace(root, persist=False, notify_runtime=False)
+    result = get_knowledge_service(project_root=root).sync_documentation(ws, force=force)
+
+    console.print(f"Status:     [bold]{result.status}[/bold]")
+    console.print(f"  Refreshed: {result.refreshed_n}")
+    console.print(f"  Stale left: {result.stale_remaining}")
+    if result.message:
+        console.print(f"  Message:   {result.message}")
