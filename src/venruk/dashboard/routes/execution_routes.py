@@ -145,6 +145,52 @@ def register_execution_routes(app: FastAPI, root: Path, workspace_service: Any) 
             **result,
         }
 
+    @app.post("/v1/api/product/execution/patches/{patch_id}/apply")
+    async def post_execution_patch_apply(patch_id: str, request: Request) -> dict[str, Any]:
+        _require_execution()
+        body = await request.json()
+        if str(body.get("patch_id", patch_id)) != patch_id:
+            raise HTTPException(status_code=400, detail="patch_id mismatch")
+        from venruk.product.execution.models import PatchCandidate
+
+        candidate = PatchCandidate(
+            patch_id=patch_id,
+            fix_plan_id=str(body.get("fix_plan_id", "")),
+            rank=int(body.get("rank", 1)),
+            diff=str(body.get("diff", "")),
+            complexity=str(body.get("complexity", "low")),
+            performance_impact=str(body.get("performance_impact", "neutral")),
+            architecture_impact=str(body.get("architecture_impact", "none")),
+            security_impact=str(body.get("security_impact", "neutral")),
+            generation_confidence=float(body.get("generation_confidence", 0.0)),
+        )
+        session_id = str(body.get("session_id", "")).strip()
+        if not session_id:
+            raise HTTPException(status_code=400, detail="session_id is required")
+        service = get_execution_service(project_root=root)
+        if service.get_session(session_id) is None:
+            raise HTTPException(status_code=404, detail=f"Unknown session: {session_id}")
+        ws = _workspace_service.build(root, persist=False, notify_runtime=False)
+        finding = None
+        for f in ws.findings:
+            fid = str(getattr(f, "id", None) or getattr(f, "finding_id", ""))
+            if fid == str(body.get("finding_id", "")) or finding is None:
+                finding = f
+        if finding is None:
+            raise HTTPException(status_code=400, detail="finding not found in workspace")
+        try:
+            result = service.apply_patch(
+                session_id,
+                ws,
+                candidate,
+                finding,
+                actor=str(body.get("actor", "anonymous")),
+                remediation_id=body.get("remediation_id"),
+            )
+        except SessionTransitionError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        return {"status": "ok", "schema": "git-apply/1.0", **result}
+
     @app.post("/v1/api/product/execution/sessions/{session_id}/outcome")
     async def post_execution_session_outcome(session_id: str, request: Request) -> dict[str, Any]:
         _require_execution()
