@@ -19,8 +19,15 @@ from typing import TYPE_CHECKING, Any
 
 from venruk.product.knowledge.knowledge_objects import KnowledgeObjectGenerator
 from venruk.product.knowledge.blueprint_engine import BlueprintEngine
-from venruk.product.knowledge.models import Blueprint, EngineeringPassport, EngineeringReport, KnowledgeObject
+from venruk.product.knowledge.models import (
+    Blueprint,
+    EngineeringPassport,
+    EngineeringReport,
+    KnowledgeObject,
+    PublicationManifest,
+)
 from venruk.product.knowledge.passport import PassportService
+from venruk.product.knowledge.publishing import PublishingRuntime
 from venruk.product.knowledge.reports import ReportGenerators
 from venruk.product.knowledge.store import KnowledgeRepository
 
@@ -51,6 +58,7 @@ class KnowledgePublishingService:
         self._blueprints = BlueprintEngine()
         self._reports = ReportGenerators(project_root=self._root)
         self._passport = PassportService(project_root=self._root)
+        self._publisher = PublishingRuntime(project_root=self._root)
 
     def generate_objects(
         self,
@@ -171,6 +179,67 @@ class KnowledgePublishingService:
         objects = self.list_objects(snapshot_id=workspace.snapshot_id, include_stale=False)
         passport = self._passport.assemble(workspace, intelligence, objects)
         return self._store.publish_passport(passport)
+
+    def publish(
+        self,
+        *,
+        artifact_kind: str,
+        artifact_id: str,
+        targets: tuple[str, ...] | None = None,
+        publisher: str = "api",
+        workspace: EngineeringWorkspace | None = None,
+    ) -> PublicationManifest:
+        """Publish artifact to resolved targets via ENG-0406 export (K5)."""
+        payload, repo_id, snapshot_id, scan_id = self._load_artifact(
+            artifact_kind, artifact_id, workspace=workspace
+        )
+        manifest = self._publisher.publish(
+            artifact_kind=artifact_kind,
+            artifact_id=artifact_id,
+            payload=payload,
+            repo_id=repo_id,
+            snapshot_id=snapshot_id,
+            targets=targets,
+            publisher=publisher,
+            scan_id=scan_id,
+        )
+        return self._store.publish_manifest(manifest)
+
+    def get_manifest(self, manifest_id: str) -> PublicationManifest | None:
+        return self._store.get_manifest(manifest_id)
+
+    def list_manifests(
+        self, *, artifact_id: str | None = None, artifact_kind: str | None = None
+    ) -> list[PublicationManifest]:
+        return self._store.list_manifests(
+            artifact_id=artifact_id, artifact_kind=artifact_kind
+        )
+
+    def _load_artifact(
+        self,
+        artifact_kind: str,
+        artifact_id: str,
+        *,
+        workspace: EngineeringWorkspace | None = None,
+    ) -> tuple[dict[str, Any], str, str, str]:
+        if artifact_kind == "blueprint":
+            bp = self._store.get_blueprint(artifact_id)
+            if bp is None:
+                raise KeyError(f"Unknown blueprint: {artifact_id}")
+            repo_id = workspace.repo_id if workspace else "repository"
+            return bp.to_dict(), repo_id, bp.source_snapshot_id, ""
+        if artifact_kind == "report":
+            rpt = self._store.get_report(artifact_id)
+            if rpt is None:
+                raise KeyError(f"Unknown report: {artifact_id}")
+            repo_id = str(rpt.metrics.get("repo_id", workspace.repo_id if workspace else artifact_id))
+            return rpt.to_dict(), repo_id, rpt.source_snapshot_id, ""
+        if artifact_kind == "passport":
+            pp = self._store.get_passport(artifact_id)
+            if pp is None:
+                raise KeyError(f"Unknown passport for repo: {artifact_id}")
+            return pp.to_dict(), pp.repo_id, pp.source_snapshot_id, str(pp.identity.get("scan_id", ""))
+        raise ValueError(f"Unknown artifact kind: {artifact_kind}")
 
     def _record_publish_session(
         self,
