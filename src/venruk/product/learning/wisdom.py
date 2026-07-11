@@ -199,6 +199,36 @@ class WisdomService:
                 "confidence": entry.confidence,
             },
         )
+        self._publish_lesson(entry)
+        self._emit_lesson_bus(entry, emit_status=emit_status)
+
+    def _publish_lesson(self, entry: WisdomEntry) -> None:
+        from venruk.product.learning.lesson_publishing import publish_lesson_to_knowledge
+
+        publish_lesson_to_knowledge(self._root, entry)
+
+    def _emit_lesson_bus(self, entry: WisdomEntry, *, emit_status: str) -> None:
+        try:
+            from venruk.platform.event_bus import get_outcome_event_bus
+            from venruk.platform.outcome_contracts import OutcomeEvent
+
+            get_outcome_event_bus().publish(
+                OutcomeEvent(
+                    organization_id=entry.org_scope,
+                    recommendation_id=entry.lesson_id,
+                    recommendation_title=entry.statement[:80],
+                    outcome_type="learning.lesson.recorded",
+                    source="product.learning",
+                    metadata={
+                        "lesson_id": entry.lesson_id,
+                        "status": emit_status,
+                        "category": entry.category,
+                        "evidence_n": entry.supporting_outcomes_n,
+                    },
+                )
+            )
+        except Exception:
+            pass
 
 
 def load_wisdom_for_bundle(
