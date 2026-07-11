@@ -11,6 +11,7 @@ from venruk.product.execution.facade import (
 )
 from venruk.product.execution.confidence import ExecutionConfidenceEngine
 from venruk.product.execution.fix_planner import FixPlanner
+from venruk.product.execution.git_runtime import GitApplyResult, GitRuntime
 from venruk.product.execution.models import (
     CONFIDENCE_SCORE_VERSION,
     ENGINEERING_OUTCOME_VERSION,
@@ -56,6 +57,8 @@ __all__ = [
     "ExecutionValidationRuntime",
     "FixPlan",
     "FixPlanner",
+    "GitApplyResult",
+    "GitRuntime",
     "ImpactAnalysis",
     "PatchCandidate",
     "PatchCandidateGenerator",
