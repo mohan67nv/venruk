@@ -18,11 +18,21 @@ PRODUCT_FLAGS: tuple[str, ...] = (
     "product.execution",
     "product.execution.auto_apply",
     "product.execution.ci_recovery",
+    "product.knowledge",
+    "product.knowledge.sync",
+    "product.knowledge.external_targets",
+    "product.knowledge.due_diligence",
 )
 
-# EEP sub-flags default OFF (Strategy Phases 2/3 gated separately, §22).
+# EEP / EKPP sub-flags default OFF (Strategy Phases 2/3 gated separately, §22).
 _DEFAULT_OFF: frozenset[str] = frozenset(
-    {"product.execution.auto_apply", "product.execution.ci_recovery"}
+    {
+        "product.execution.auto_apply",
+        "product.execution.ci_recovery",
+        "product.knowledge.sync",
+        "product.knowledge.external_targets",
+        "product.knowledge.due_diligence",
+    }
 )
 
 _ENV_PREFIX = "VENRUK_PRODUCT_"
