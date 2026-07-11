@@ -9,6 +9,11 @@ from venruk.product.execution.facade import (
     get_execution_service,
     reset_execution_service,
 )
+from venruk.product.execution.ci_recovery import (
+    CiGateStatus,
+    CiRecoveryResult,
+    CiRecoveryRuntime,
+)
 from venruk.product.execution.confidence import ExecutionConfidenceEngine
 from venruk.product.execution.fix_planner import FixPlanner
 from venruk.product.execution.git_runtime import GitApplyResult, GitRuntime
@@ -49,6 +54,9 @@ __all__ = [
     "SESSION_STATES",
     "VALIDATION_RESULT_VERSION",
     "CandidateRanker",
+    "CiGateStatus",
+    "CiRecoveryResult",
+    "CiRecoveryRuntime",
     "ConfidenceScore",
     "EngineeringExecutionService",
     "EngineeringOutcome",
