@@ -14,9 +14,11 @@ from venruk.product.learning.learning_runtime import LearningRuntime
 from venruk.product.learning.models import (
     LEARNING_RUN_SUMMARY_VERSION,
     ORGANIZATION_PATTERN_VERSION,
+    VALIDATION_VERDICT_VERSION,
     LearningRunSummary,
     OrganizationPattern,
     OutcomeRecord,
+    ValidationVerdict,
 )
 from venruk.product.learning.outcome_runtime import OutcomeRuntime, ensure_outcome_runtime
 from venruk.product.learning.seed_ingest import SeedCorpusIngestor, SeedIngestResult
@@ -104,6 +106,20 @@ class OrganizationLearningService:
         """Payload for ``venruk learn`` and GET /summary."""
         return self._learning.summary_payload(organization=organization)
 
+    def validation_report(self, *, organization: str | None = None) -> dict[str, Any]:
+        """Recommendation and prediction validation accuracy (L3)."""
+        return self._learning.validation_report(organization=organization)
+
+    def list_verdicts(
+        self,
+        *,
+        organization: str | None = None,
+        target_kind: str | None = None,
+    ) -> list[ValidationVerdict]:
+        return self._store.list_verdicts(
+            organization=organization, target_kind=target_kind
+        )
+
     def coverage(self) -> dict[str, Any]:
         """L1 coverage metrics for sign-off and dashboards."""
         outcomes = self._store.list_outcomes()
@@ -117,6 +133,7 @@ class OrganizationLearningService:
             "memorized_count": sum(1 for o in outcomes if o.state == "memorized"),
             "pattern_count": len(self._store.list_patterns()),
             "run_count": len(self._store.list_runs()),
+            "validation": self._store.validation_summary(),
         }
 
     def ensure_consumer_registered(self) -> None:
