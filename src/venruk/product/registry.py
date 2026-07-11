@@ -6,7 +6,7 @@ never register as platform capabilities.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any
 
 from venruk.product.feature_flags import is_product_enabled
@@ -71,6 +71,17 @@ _CATALOG: tuple[ProductCapabilityRecord, ...] = (
         "DDE", "Developer Delight Engine", "venruk.product.delight", "product.delight",
         "04_DEVELOPER_DELIGHT_ENGINE.md",
         ("ENG-0210", "ENG-0211", "ENG-0304", "ENG-0805"),
+        status="partial",
+    ),
+    ProductCapabilityRecord(
+        "PC-06", "Engineering Execution Program", "venruk.product.execution", "product.execution",
+        "12_ENGINEERING_EXECUTION_PROGRAM.md",
+        (
+            "ENG-0003", "ENG-0004", "ENG-0005", "ENG-0006", "ENG-0007",
+            "ENG-0100", "ENG-0111", "ENG-0201", "ENG-0206", "ENG-0209",
+            "ENG-0210", "ENG-0211", "ENG-0412", "ENG-0702", "ENG-0704",
+            "ENG-0705", "ENG-0706", "ENG-0712", "ENG-0714", "ENG-0805", "ENG-0807",
+        ),
         status="partial",
     ),
 )

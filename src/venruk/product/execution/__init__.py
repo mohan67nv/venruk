@@ -1,0 +1,55 @@
+"""Engineering Execution Program (EEP) — product package.
+
+Implements `docs/PRODUCT_STRATEGY/IMPLEMENTATION/12_ENGINEERING_EXECUTION_PROGRAM.md`.
+Consumes frozen VPAS capabilities only; registers as a product capability
+(PC-06) in the non-VPAS ProductCapabilityRegistry.
+"""
+from venruk.product.execution.facade import (
+    EngineeringExecutionService,
+    get_execution_service,
+    reset_execution_service,
+)
+from venruk.product.execution.models import (
+    CONFIDENCE_SCORE_VERSION,
+    ENGINEERING_OUTCOME_VERSION,
+    ENGINEERING_SESSION_VERSION,
+    FIX_PLAN_VERSION,
+    IMPACT_ANALYSIS_VERSION,
+    OUTCOME_KINDS,
+    PATCH_CANDIDATE_VERSION,
+    ROOT_CAUSE_VERSION,
+    SESSION_STATES,
+    VALIDATION_RESULT_VERSION,
+    ConfidenceScore,
+    EngineeringOutcome,
+    EngineeringSession,
+    FixPlan,
+    ImpactAnalysis,
+    PatchCandidate,
+    RootCause,
+    ValidationResult,
+)
+
+__all__ = [
+    "CONFIDENCE_SCORE_VERSION",
+    "ENGINEERING_OUTCOME_VERSION",
+    "ENGINEERING_SESSION_VERSION",
+    "FIX_PLAN_VERSION",
+    "IMPACT_ANALYSIS_VERSION",
+    "OUTCOME_KINDS",
+    "PATCH_CANDIDATE_VERSION",
+    "ROOT_CAUSE_VERSION",
+    "SESSION_STATES",
+    "VALIDATION_RESULT_VERSION",
+    "ConfidenceScore",
+    "EngineeringExecutionService",
+    "EngineeringOutcome",
+    "EngineeringSession",
+    "FixPlan",
+    "ImpactAnalysis",
+    "PatchCandidate",
+    "RootCause",
+    "ValidationResult",
+    "get_execution_service",
+    "reset_execution_service",
+]

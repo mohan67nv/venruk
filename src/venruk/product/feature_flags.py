@@ -15,6 +15,14 @@ PRODUCT_FLAGS: tuple[str, ...] = (
     "product.fix_agent",
     "product.enterprise",
     "product.delight",
+    "product.execution",
+    "product.execution.auto_apply",
+    "product.execution.ci_recovery",
+)
+
+# EEP sub-flags default OFF (Strategy Phases 2/3 gated separately, §22).
+_DEFAULT_OFF: frozenset[str] = frozenset(
+    {"product.execution.auto_apply", "product.execution.ci_recovery"}
 )
 
 _ENV_PREFIX = "VENRUK_PRODUCT_"
@@ -22,17 +30,18 @@ _ENV_PREFIX = "VENRUK_PRODUCT_"
 
 def _env_key(flag: str) -> str:
     # "product.identity" -> "VENRUK_PRODUCT_IDENTITY"
-    suffix = flag.split(".", 1)[-1].upper()
+    # "product.execution.auto_apply" -> "VENRUK_PRODUCT_EXECUTION_AUTO_APPLY"
+    suffix = flag.split(".", 1)[-1].upper().replace(".", "_")
     return f"{_ENV_PREFIX}{suffix}"
 
 
 def is_product_enabled(flag: str) -> bool:
-    """Product flags default ON; explicit falsey env var disables."""
+    """Product flags default ON (except _DEFAULT_OFF); env var overrides."""
     if flag not in PRODUCT_FLAGS:
         raise KeyError(f"Unknown product flag: {flag}")
     raw = os.environ.get(_env_key(flag))
     if raw is None:
-        return True
+        return flag not in _DEFAULT_OFF
     return raw.strip().lower() not in {"0", "false", "no", "off"}
 
 
