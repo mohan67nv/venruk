@@ -121,6 +121,24 @@ def register_learning_routes(app: FastAPI, root: Path) -> None:
             "summary": payload,
         }
 
+    @app.get("/v1/api/product/learning/calibration")
+    def get_learning_calibration(
+        organization: str = "default",
+        strategy_class: str = "execution",
+    ) -> dict[str, Any]:
+        _require_learning()
+        from venruk.product.learning.models import CALIBRATION_MODEL_VERSION
+
+        report = get_learning_service(project_root=root).calibration_report(
+            organization=organization,
+            strategy_class=strategy_class,
+        )
+        return {
+            "status": "ok",
+            "schema": CALIBRATION_MODEL_VERSION,
+            "calibration": report,
+        }
+
     @app.get("/v1/api/product/learning/validation")
     def get_learning_validation(organization: str | None = None) -> dict[str, Any]:
         _require_learning()
