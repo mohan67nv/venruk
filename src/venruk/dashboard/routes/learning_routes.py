@@ -11,7 +11,12 @@ if TYPE_CHECKING:
 
 def register_learning_routes(app: FastAPI, root: Path) -> None:
     from venruk.product.feature_flags import is_product_enabled
-    from venruk.product.learning import OUTCOME_RECORD_VERSION, get_learning_service
+    from venruk.product.learning import (
+        LEARNING_RUN_SUMMARY_VERSION,
+        ORGANIZATION_PATTERN_VERSION,
+        OUTCOME_RECORD_VERSION,
+        get_learning_service,
+    )
 
     def _require_learning() -> None:
         if not is_product_enabled("product.learning"):
@@ -71,4 +76,46 @@ def register_learning_routes(app: FastAPI, root: Path) -> None:
             "status": "ok",
             "schema": "learning-coverage/1.0",
             "coverage": metrics,
+        }
+
+    @app.post("/v1/api/product/learning/run")
+    async def post_learning_run(request: Request) -> dict[str, Any]:
+        _require_learning()
+        body = await request.json()
+        organization = str(body.get("organization", "default"))
+        window_days = body.get("window_days")
+        summary = get_learning_service(project_root=root).run_learning(
+            organization=organization,
+            window_days=int(window_days) if window_days is not None else None,
+            repository=str(body.get("repository", "")),
+        )
+        return {
+            "status": "ok",
+            "schema": LEARNING_RUN_SUMMARY_VERSION,
+            "run": summary.to_dict(),
+        }
+
+    @app.get("/v1/api/product/learning/patterns")
+    def get_learning_patterns(organization: str | None = None) -> dict[str, Any]:
+        _require_learning()
+        patterns = get_learning_service(project_root=root).list_patterns(
+            organization=organization
+        )
+        return {
+            "status": "ok",
+            "schema": ORGANIZATION_PATTERN_VERSION,
+            "count": len(patterns),
+            "patterns": [p.to_dict() for p in patterns],
+        }
+
+    @app.get("/v1/api/product/learning/summary")
+    def get_learning_summary(organization: str = "default") -> dict[str, Any]:
+        _require_learning()
+        payload = get_learning_service(project_root=root).learning_summary(
+            organization=organization
+        )
+        return {
+            "status": "ok",
+            "schema": LEARNING_RUN_SUMMARY_VERSION,
+            "summary": payload,
         }
