@@ -204,6 +204,19 @@ def register_execution_routes(app: FastAPI, root: Path, workspace_service: Any) 
             raise HTTPException(status_code=409, detail=str(exc)) from exc
         return {"status": "ok", "schema": "ci-recovery/1.0", **result}
 
+    @app.get("/v1/api/product/execution/outcomes")
+    def get_execution_outcomes(organization: str | None = None) -> dict[str, Any]:
+        _require_execution()
+        outcomes = get_execution_service(project_root=root).list_outcomes(
+            organization=organization
+        )
+        return {
+            "status": "ok",
+            "schema": ENGINEERING_OUTCOME_VERSION,
+            "outcomes": outcomes,
+            "count": len(outcomes),
+        }
+
     @app.post("/v1/api/product/execution/sessions/{session_id}/outcome")
     async def post_execution_session_outcome(session_id: str, request: Request) -> dict[str, Any]:
         _require_execution()

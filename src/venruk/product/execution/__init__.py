@@ -40,6 +40,7 @@ from venruk.product.execution.models import (
 from venruk.product.execution.patch_generator import PatchCandidateGenerator
 from venruk.product.execution.patch_ranking import CandidateRanker
 
+from venruk.product.execution.learning import ExecutionLearningRuntime
 from venruk.product.execution.validation import ExecutionValidationRuntime
 
 __all__ = [
@@ -62,6 +63,7 @@ __all__ = [
     "EngineeringOutcome",
     "EngineeringSession",
     "ExecutionConfidenceEngine",
+    "ExecutionLearningRuntime",
     "ExecutionValidationRuntime",
     "FixPlan",
     "FixPlanner",

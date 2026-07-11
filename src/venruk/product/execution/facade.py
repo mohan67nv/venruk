@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from venruk.product.execution.ci_recovery import CiRecoveryRuntime
+from venruk.product.execution.learning import ExecutionLearningRuntime
 from venruk.product.execution.confidence import ExecutionConfidenceEngine
 from venruk.product.execution.fix_planner import FixPlanner
 from venruk.product.execution.git_runtime import GitApplyResult, GitRuntime
@@ -63,6 +64,7 @@ class EngineeringExecutionService:
         self._confidence = ExecutionConfidenceEngine()
         self._git = GitRuntime(self._root)
         self._ci_recovery = CiRecoveryRuntime(self._root)
+        self._learning = ExecutionLearningRuntime(self._root)
 
     # ── Session lifecycle (E1) ────────────────────────────────────────────────
 
@@ -118,6 +120,12 @@ class EngineeringExecutionService:
             confidence_predicted=confidence_predicted,
             confidence_actual=confidence_actual,
         )
+        outcome = self._learning.record(
+            outcome,
+            session,
+            organization=session.organization,
+            actor=session.user,
+        )
         session = self._sessions.close(session, outcome_id=outcome.outcome_id)
         self._store.append_event(
             "execution.outcome.recorded",
@@ -132,6 +140,10 @@ class EngineeringExecutionService:
             },
         )
         return session, outcome
+
+    def list_outcomes(self, *, organization: str | None = None) -> list[dict[str, Any]]:
+        """Outcome history (org-scoped) for Program 14 seam verification."""
+        return self._learning.list_outcomes(organization=organization)
 
     def fail_session(self, session_id: str, *, reason: str = "") -> EngineeringSession:
         session = self._require_session(session_id)
