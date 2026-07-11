@@ -19,6 +19,8 @@ def register_knowledge_routes(app: FastAPI, root: Path, workspace_service: Any) 
     from venruk.product.feature_flags import is_product_enabled
     from venruk.product.knowledge import (
         BLUEPRINT_VERSION,
+        ENGINEERING_PASSPORT_VERSION,
+        ENGINEERING_REPORT_VERSION,
         KNOWLEDGE_OBJECT_VERSION,
         get_knowledge_service,
     )
@@ -110,4 +112,48 @@ def register_knowledge_routes(app: FastAPI, root: Path, workspace_service: Any) 
             "schema": BLUEPRINT_VERSION,
             "blueprint": blueprint.to_dict(),
             "manifest": blueprint.manifest(),
+        }
+
+    @app.post("/v1/api/product/knowledge/reports")
+    async def post_knowledge_report(request: Request) -> dict[str, Any]:
+        _require_knowledge()
+        body = await request.json()
+        kind = str(body.get("kind", "engineering")).strip()
+        audience = body.get("audience")
+        ws = _workspace_service.build(root, persist=False, notify_runtime=False)
+        try:
+            report = get_knowledge_service(project_root=root).generate_report(
+                ws, kind, audience=str(audience) if audience else None
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        return {
+            "status": "ok",
+            "schema": ENGINEERING_REPORT_VERSION,
+            "report": report.to_dict(),
+            "manifest": report.manifest(),
+        }
+
+    @app.get("/v1/api/product/knowledge/reports/{report_id}")
+    def get_knowledge_report(report_id: str) -> dict[str, Any]:
+        _require_knowledge()
+        report = get_knowledge_service(project_root=root).get_report(report_id)
+        if report is None:
+            raise HTTPException(status_code=404, detail=f"Unknown report: {report_id}")
+        return {
+            "status": "ok",
+            "schema": ENGINEERING_REPORT_VERSION,
+            "report": report.to_dict(),
+            "manifest": report.manifest(),
+        }
+
+    @app.get("/v1/api/product/knowledge/passport")
+    def get_knowledge_passport(refresh: bool = True) -> dict[str, Any]:
+        _require_knowledge()
+        ws = _workspace_service.build(root, persist=False, notify_runtime=False)
+        passport = get_knowledge_service(project_root=root).get_passport(ws, refresh=refresh)
+        return {
+            "status": "ok",
+            "schema": ENGINEERING_PASSPORT_VERSION,
+            "passport": passport.to_dict(),
         }
