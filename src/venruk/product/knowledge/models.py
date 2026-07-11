@@ -272,6 +272,7 @@ class EngineeringReport:
     report_id: str
     kind: str
     audience: str
+    source_snapshot_id: str = ""
     sections: tuple[dict[str, Any], ...] = ()
     narrative_refs: tuple[str, ...] = ()
     metrics: dict[str, Any] = field(default_factory=dict)
@@ -279,17 +280,74 @@ class EngineeringReport:
     generated_at: str = field(default_factory=_now_iso)
     schema_version: str = ENGINEERING_REPORT_VERSION
 
+    @classmethod
+    def build(
+        cls,
+        *,
+        kind: str,
+        audience: str,
+        source_snapshot_id: str,
+        sections: tuple[dict[str, Any], ...] = (),
+        narrative_refs: tuple[str, ...] = (),
+        metrics: dict[str, Any] | None = None,
+        version: int = 1,
+        report_id: str = "",
+    ) -> EngineeringReport:
+        if kind not in REPORT_KINDS:
+            raise ValueError(f"Unknown report kind: {kind}")
+        if audience not in REPORT_AUDIENCES:
+            raise ValueError(f"Unknown report audience: {audience}")
+        rid = report_id or _det_id("rpt", kind, audience, source_snapshot_id)
+        return cls(
+            report_id=rid,
+            kind=kind,
+            audience=audience,
+            source_snapshot_id=source_snapshot_id,
+            sections=sections,
+            narrative_refs=narrative_refs,
+            metrics=dict(metrics or {}),
+            version=version,
+        )
+
     def to_dict(self) -> dict[str, Any]:
         return {
             "report_id": self.report_id,
             "kind": self.kind,
             "audience": self.audience,
+            "source_snapshot_id": self.source_snapshot_id,
             "sections": [dict(s) for s in self.sections],
             "narrative_refs": list(self.narrative_refs),
             "metrics": dict(self.metrics),
             "version": self.version,
             "generated_at": self.generated_at,
             "version_schema": self.schema_version,
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> EngineeringReport:
+        return cls(
+            report_id=str(data["report_id"]),
+            kind=str(data["kind"]),
+            audience=str(data["audience"]),
+            source_snapshot_id=str(data.get("source_snapshot_id", "")),
+            sections=tuple(dict(s) for s in data.get("sections", ())),
+            narrative_refs=tuple(data.get("narrative_refs", ())),
+            metrics=dict(data.get("metrics", {})),
+            version=int(data.get("version", 1)),
+            generated_at=str(data.get("generated_at", "")),
+            schema_version=str(data.get("version_schema", ENGINEERING_REPORT_VERSION)),
+        )
+
+    def manifest(self) -> dict[str, Any]:
+        return {
+            "artifact_id": self.report_id,
+            "artifact_kind": "report",
+            "kind": self.kind,
+            "audience": self.audience,
+            "section_count": len(self.sections),
+            "narrative_refs": list(self.narrative_refs),
+            "version": self.version,
+            "generated_at": self.generated_at,
         }
 
 
@@ -299,6 +357,7 @@ class EngineeringPassport:
 
     repo_id: str
     identity: dict[str, Any]
+    source_snapshot_id: str = ""
     dna: dict[str, Any] = field(default_factory=dict)
     stack: tuple[str, ...] = ()
     architecture: dict[str, Any] = field(default_factory=dict)
@@ -308,12 +367,46 @@ class EngineeringPassport:
     health: dict[str, Any] = field(default_factory=dict)
     risk: dict[str, Any] = field(default_factory=dict)
     version: int = 1
+    generated_at: str = field(default_factory=_now_iso)
     schema_version: str = ENGINEERING_PASSPORT_VERSION
+
+    @classmethod
+    def build(
+        cls,
+        *,
+        repo_id: str,
+        identity: dict[str, Any],
+        source_snapshot_id: str,
+        dna: dict[str, Any] | None = None,
+        stack: tuple[str, ...] = (),
+        architecture: dict[str, Any] | None = None,
+        capabilities: tuple[dict[str, Any], ...] = (),
+        timeline: tuple[dict[str, Any], ...] = (),
+        ownership: dict[str, Any] | None = None,
+        health: dict[str, Any] | None = None,
+        risk: dict[str, Any] | None = None,
+        version: int = 1,
+    ) -> EngineeringPassport:
+        return cls(
+            repo_id=repo_id,
+            identity=dict(identity),
+            source_snapshot_id=source_snapshot_id,
+            dna=dict(dna or {}),
+            stack=stack,
+            architecture=dict(architecture or {}),
+            capabilities=capabilities,
+            timeline=timeline,
+            ownership=dict(ownership or {}),
+            health=dict(health or {}),
+            risk=dict(risk or {}),
+            version=version,
+        )
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "repo_id": self.repo_id,
             "identity": dict(self.identity),
+            "source_snapshot_id": self.source_snapshot_id,
             "dna": dict(self.dna),
             "stack": list(self.stack),
             "architecture": dict(self.architecture),
@@ -323,8 +416,28 @@ class EngineeringPassport:
             "health": dict(self.health),
             "risk": dict(self.risk),
             "version": self.version,
+            "generated_at": self.generated_at,
             "version_schema": self.schema_version,
         }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> EngineeringPassport:
+        return cls(
+            repo_id=str(data["repo_id"]),
+            identity=dict(data.get("identity", {})),
+            source_snapshot_id=str(data.get("source_snapshot_id", "")),
+            dna=dict(data.get("dna", {})),
+            stack=tuple(data.get("stack", ())),
+            architecture=dict(data.get("architecture", {})),
+            capabilities=tuple(dict(c) for c in data.get("capabilities", ())),
+            timeline=tuple(dict(t) for t in data.get("timeline", ())),
+            ownership=dict(data.get("ownership", {})),
+            health=dict(data.get("health", {})),
+            risk=dict(data.get("risk", {})),
+            version=int(data.get("version", 1)),
+            generated_at=str(data.get("generated_at", "")),
+            schema_version=str(data.get("version_schema", ENGINEERING_PASSPORT_VERSION)),
+        )
 
 
 @dataclass(frozen=True)
