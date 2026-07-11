@@ -14,17 +14,20 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from venruk.product.execution.confidence import ExecutionConfidenceEngine
 from venruk.product.execution.fix_planner import FixPlanner
 from venruk.product.execution.impact import ImpactAnalysisService
 from venruk.product.execution.models import (
     EngineeringOutcome,
     EngineeringSession,
     ImpactAnalysis,
+    PatchCandidate,
 )
 from venruk.product.execution.patch_generator import PatchCandidateGenerator
 from venruk.product.execution.patch_ranking import CandidateRanker
 from venruk.product.execution.root_cause import RootCauseService
 from venruk.product.execution.session import SessionRuntime, SessionStore
+from venruk.product.execution.validation import ExecutionValidationRuntime
 
 if TYPE_CHECKING:
     from venruk.app.core_coordinator import PlatformCoreCoordinator
@@ -54,6 +57,8 @@ class EngineeringExecutionService:
         self._impact = ImpactAnalysisService()
         self._planner = FixPlanner()
         self._ranker = CandidateRanker()
+        self._validator = ExecutionValidationRuntime(self._root)
+        self._confidence = ExecutionConfidenceEngine()
 
     # ── Session lifecycle (E1) ────────────────────────────────────────────────
 
@@ -265,6 +270,110 @@ class EngineeringExecutionService:
             "session": session.to_dict(),
             "fix_plans": [plan.to_dict() for plan in fix_plans],
             "patch_candidates": all_candidates,
+        }
+
+    # ── Validation + Confidence (E4) ─────────────────────────────────────────
+
+    def validate_patch(
+        self,
+        session_id: str,
+        candidate: PatchCandidate,
+        finding: Any,
+        *,
+        root_cause_confidence: float = 0.0,
+    ) -> dict[str, Any]:
+        """Run validation matrix + confidence scoring for one candidate (7.8-7.9)."""
+        session = self._require_session(session_id)
+        if session.status == "planning":
+            session = self._sessions.transition(session, "patching")
+        if session.status == "patching":
+            session = self._sessions.transition(session, "validating")
+
+        validation = self._validator.validate(candidate, finding)
+        confidence = self._confidence.score(
+            candidate, validation, root_cause_confidence=root_cause_confidence
+        )
+
+        self._store.append_event(
+            "execution.patch.validated",
+            {
+                "session_id": session_id,
+                "patch_id": candidate.patch_id,
+                "verdicts": {
+                    "compile": validation.compile,
+                    "tests": validation.tests,
+                    "security": validation.security,
+                    "arch": validation.architecture,
+                    "bench": validation.benchmarks,
+                    "regression": validation.regression,
+                },
+                "passed": validation.passed,
+                "recommended_action": confidence.recommended_action,
+                "organization": session.organization,
+            },
+        )
+        return {
+            "session": session.to_dict(),
+            "validation": validation.to_dict(),
+            "confidence": confidence.to_dict(),
+        }
+
+    def validate_session_patches(
+        self,
+        session_id: str,
+        workspace: EngineeringWorkspace,
+        *,
+        candidates_by_plan: dict[str, list[PatchCandidate]] | None = None,
+    ) -> dict[str, Any]:
+        """Validate all generated candidates for a session (batch E4 path)."""
+        if candidates_by_plan is None:
+            gen = self.generate_patches(session_id, workspace, use_model_router=False)
+            candidates_by_plan = {}
+            for plan_id, cands in gen["patch_candidates"].items():
+                candidates_by_plan[plan_id] = [
+                    PatchCandidate(
+                        patch_id=c["patch_id"],
+                        fix_plan_id=c["fix_plan_id"],
+                        rank=c["rank"],
+                        diff=c["diff"],
+                        complexity=c.get("complexity", "low"),
+                        performance_impact=c.get("performance_impact", "neutral"),
+                        architecture_impact=c.get("architecture_impact", "none"),
+                        security_impact=c.get("security_impact", "neutral"),
+                        generation_confidence=c.get("generation_confidence", 0.0),
+                    )
+                    for c in cands
+                ]
+
+        root_causes = self._root_causes.identify(session_id, tuple(workspace.findings))
+        rc_confidence = root_causes[0].confidence if root_causes else 0.0
+        finding_index = {
+            str(getattr(f, "id", None) or getattr(f, "finding_id", "")): f
+            for f in workspace.findings
+        }
+        first_finding = next(iter(finding_index.values()), None)
+
+        results: dict[str, list[dict[str, Any]]] = {}
+        for plan_id, candidates in candidates_by_plan.items():
+            plan_results = []
+            for candidate in candidates:
+                finding = first_finding
+                if finding is None:
+                    continue
+                plan_results.append(
+                    self.validate_patch(
+                        session_id,
+                        candidate,
+                        finding,
+                        root_cause_confidence=rc_confidence,
+                    )
+                )
+            results[plan_id] = plan_results
+
+        session = self._require_session(session_id)
+        return {
+            "session": session.to_dict(),
+            "validations": results,
         }
 
     # ── Internals ─────────────────────────────────────────────────────────────
