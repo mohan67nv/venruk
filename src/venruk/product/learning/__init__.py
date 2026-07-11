@@ -15,6 +15,13 @@ from venruk.product.learning.facade import (
     reset_learning_service,
 )
 from venruk.product.learning.learning_runtime import LearningRuntime
+from venruk.product.learning.lesson_publishing import (
+    LESSON_SNAPSHOT_ID,
+    LessonPublisher,
+    lesson_object_id,
+    publish_lesson_to_knowledge,
+    wisdom_to_knowledge_object,
+)
 from venruk.product.learning.memory_update import MemoryUpdateService, repo_fingerprint
 from venruk.product.learning.models import (
     CALIBRATION_MODEL_VERSION,
@@ -55,6 +62,11 @@ from venruk.product.learning.recommendation_validation import (
     RecommendationValidationResult,
     RecommendationValidator,
 )
+from venruk.product.learning.readiness import (
+    GEN10_CAPABILITY_IDS,
+    GEN10_READINESS_VERSION,
+    build_gen10_readiness_report,
+)
 from venruk.product.learning.seed_ingest import SeedCorpusIngestor, SeedIngestResult
 from venruk.product.learning.store import LearningRepository
 from venruk.product.learning.wisdom import (
@@ -72,6 +84,8 @@ __all__ = [
     "DEFAULT_LESSON_CONFIDENCE_FLOOR",
     "DEFAULT_OUTCOME_WINDOW_DAYS",
     "DEFAULT_PATTERN_SUPPORT_THRESHOLD",
+    "GEN10_CAPABILITY_IDS",
+    "GEN10_READINESS_VERSION",
     "LEARNING_RUN_SUMMARY_VERSION",
     "ORGANIZATION_PATTERN_VERSION",
     "OUTCOME_RECORD_VERSION",
@@ -87,6 +101,8 @@ __all__ = [
     "LearningRepository",
     "LearningRunSummary",
     "LearningRuntime",
+    "LessonPublisher",
+    "LESSON_SNAPSHOT_ID",
     "MemoryUpdateService",
     "OrganizationLearningService",
     "OrganizationPattern",
@@ -104,10 +120,14 @@ __all__ = [
     "WisdomEntry",
     "WisdomService",
     "ensure_outcome_runtime",
+    "build_gen10_readiness_report",
     "get_learning_service",
+    "lesson_object_id",
     "repo_fingerprint",
     "reset_learning_service",
     "reset_outcome_runtime_registry",
     "resolve_calibration_factor",
     "load_wisdom_for_bundle",
+    "publish_lesson_to_knowledge",
+    "wisdom_to_knowledge_object",
 ]
