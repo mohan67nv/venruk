@@ -19,6 +19,9 @@ VALIDATION_VERDICT_VERSION = "validation-verdict/1.0"
 VERDICT_TARGET_KINDS: tuple[str, ...] = ("recommendation", "prediction")
 VERDICT_LABELS: tuple[str, ...] = ("accepted", "rejected", "ignored", "regression")
 CALIBRATION_MODEL_VERSION = "calibration-model/1.0"
+
+DEFAULT_CALIBRATION_MIN_SAMPLES = 20
+CALIBRATION_MODEL_STATES: tuple[str, ...] = ("fitted", "active", "superseded")
 WISDOM_ENTRY_VERSION = "wisdom-entry/1.0"
 LEARNING_RUN_SUMMARY_VERSION = "learning-run-summary/1.0"
 SEED_CORPUS_SCHEMA = "venruk-pr-issue-learning/1.0"
@@ -460,3 +463,76 @@ class ValidationVerdict:
     @property
     def accuracy(self) -> float:
         return round(1.0 - abs(self.confidence_predicted - self.confidence_actual), 4)
+
+
+@dataclass(frozen=True)
+class CalibrationModel:
+    """Confidence calibration curve for P12 Confidence Engine (§15, L4)."""
+
+    model_version: str
+    strategy_class: str
+    organization: str
+    sample_n: int
+    curve_points: tuple[dict[str, Any], ...]
+    reliability_score: float
+    calibration_factor: float
+    fitted_at: str
+    status: str = "active"
+    schema_version: str = CALIBRATION_MODEL_VERSION
+
+    @classmethod
+    def build(
+        cls,
+        *,
+        organization: str,
+        strategy_class: str = "execution",
+        sample_n: int,
+        curve_points: tuple[dict[str, Any], ...],
+        reliability_score: float,
+        calibration_factor: float,
+        model_version: str = "",
+        status: str = "active",
+    ) -> CalibrationModel:
+        if status not in CALIBRATION_MODEL_STATES:
+            raise ValueError(f"Unknown calibration model status: {status}")
+        version = model_version or _det_id("cal", organization, strategy_class, str(sample_n))
+        return cls(
+            model_version=version,
+            strategy_class=strategy_class,
+            organization=organization,
+            sample_n=sample_n,
+            curve_points=curve_points,
+            reliability_score=round(reliability_score, 4),
+            calibration_factor=round(max(0.0, min(1.0, calibration_factor)), 4),
+            fitted_at=_now_iso(),
+            status=status,
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "model_version": self.model_version,
+            "strategy_class": self.strategy_class,
+            "organization": self.organization,
+            "sample_n": self.sample_n,
+            "curve_points": [dict(p) for p in self.curve_points],
+            "reliability_score": self.reliability_score,
+            "calibration_factor": self.calibration_factor,
+            "fitted_at": self.fitted_at,
+            "status": self.status,
+            "schema_version": self.schema_version,
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> CalibrationModel:
+        return cls(
+            model_version=str(data["model_version"]),
+            strategy_class=str(data.get("strategy_class", "execution")),
+            organization=str(data.get("organization", "default")),
+            sample_n=int(data.get("sample_n", 0)),
+            curve_points=tuple(dict(p) for p in data.get("curve_points", [])),
+            reliability_score=float(data.get("reliability_score", 0.0)),
+            calibration_factor=float(data.get("calibration_factor", 1.0)),
+            fitted_at=str(data.get("fitted_at", _now_iso())),
+            status=str(data.get("status", "active")),
+            schema_version=str(data.get("schema_version", CALIBRATION_MODEL_VERSION)),
+        )
