@@ -76,6 +76,24 @@ def register_execution_routes(app: FastAPI, root: Path, workspace_service: Any) 
             raise HTTPException(status_code=409, detail=str(exc)) from exc
         return {"status": "ok", "schema": "root-cause/1.0", **result}
 
+    @app.post("/v1/api/product/execution/sessions/{session_id}/patches")
+    async def post_execution_session_patches(session_id: str, request: Request) -> dict[str, Any]:
+        _require_execution()
+        body = await request.json() if int(request.headers.get("content-length") or 0) else {}
+        service = get_execution_service(project_root=root)
+        if service.get_session(session_id) is None:
+            raise HTTPException(status_code=404, detail=f"Unknown session: {session_id}")
+        ws = _workspace_service.build(root, persist=False, notify_runtime=False)
+        try:
+            result = service.generate_patches(
+                session_id,
+                ws,
+                max_candidates=int(body.get("max_candidates", 5)),
+            )
+        except SessionTransitionError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        return {"status": "ok", "schema": "patch-candidate/1.0", **result}
+
     @app.post("/v1/api/product/execution/sessions/{session_id}/outcome")
     async def post_execution_session_outcome(session_id: str, request: Request) -> dict[str, Any]:
         _require_execution()
