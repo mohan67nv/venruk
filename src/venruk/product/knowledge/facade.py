@@ -19,7 +19,9 @@ from typing import TYPE_CHECKING, Any
 
 from venruk.product.knowledge.knowledge_objects import KnowledgeObjectGenerator
 from venruk.product.knowledge.blueprint_engine import BlueprintEngine
-from venruk.product.knowledge.models import Blueprint, KnowledgeObject
+from venruk.product.knowledge.models import Blueprint, EngineeringPassport, EngineeringReport, KnowledgeObject
+from venruk.product.knowledge.passport import PassportService
+from venruk.product.knowledge.reports import ReportGenerators
 from venruk.product.knowledge.store import KnowledgeRepository
 
 if TYPE_CHECKING:
@@ -47,6 +49,8 @@ class KnowledgePublishingService:
         self._store = KnowledgeRepository(self._root)
         self._generator = KnowledgeObjectGenerator()
         self._blueprints = BlueprintEngine()
+        self._reports = ReportGenerators(project_root=self._root)
+        self._passport = PassportService(project_root=self._root)
 
     def generate_objects(
         self,
@@ -116,6 +120,57 @@ class KnowledgePublishingService:
 
     def list_blueprints(self, *, kind: str | None = None) -> list[Blueprint]:
         return self._store.list_blueprints(kind=kind)
+
+    def generate_report(
+        self,
+        workspace: EngineeringWorkspace,
+        kind: str,
+        *,
+        audience: str | None = None,
+        ensure_objects: bool = True,
+    ) -> EngineeringReport:
+        """Generate and publish an engineering report (K3)."""
+        from venruk.product.feature_flags import is_product_enabled
+
+        if kind == "due_diligence" and not is_product_enabled("product.knowledge.due_diligence"):
+            raise ValueError("product.knowledge.due_diligence is disabled")
+        intelligence = self._core.derive_intelligence(workspace, project_root=self._root)
+        if ensure_objects:
+            self.generate_objects(workspace, record_session=False)
+        objects = self.list_objects(snapshot_id=workspace.snapshot_id, include_stale=False)
+        report = self._reports.generate(
+            kind,
+            workspace,
+            intelligence,
+            objects,
+            audience=audience,
+        )
+        return self._store.publish_report(report)
+
+    def get_report(self, report_id: str) -> EngineeringReport | None:
+        return self._store.get_report(report_id)
+
+    def list_reports(self, *, kind: str | None = None) -> list[EngineeringReport]:
+        return self._store.list_reports(kind=kind)
+
+    def get_passport(
+        self,
+        workspace: EngineeringWorkspace,
+        *,
+        refresh: bool = True,
+        ensure_objects: bool = True,
+    ) -> EngineeringPassport:
+        """Assemble or fetch the living Engineering Passport (K4)."""
+        if not refresh:
+            existing = self._store.get_passport(workspace.repo_id)
+            if existing is not None:
+                return existing
+        intelligence = self._core.derive_intelligence(workspace, project_root=self._root)
+        if ensure_objects:
+            self.generate_objects(workspace, record_session=False)
+        objects = self.list_objects(snapshot_id=workspace.snapshot_id, include_stale=False)
+        passport = self._passport.assemble(workspace, intelligence, objects)
+        return self._store.publish_passport(passport)
 
     def _record_publish_session(
         self,
