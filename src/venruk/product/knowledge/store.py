@@ -13,10 +13,12 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from venruk.product.knowledge.models import Blueprint, KnowledgeObject
+from venruk.product.knowledge.models import Blueprint, EngineeringPassport, EngineeringReport, KnowledgeObject
 
 OBJECTS_FILENAME = "knowledge_objects.jsonl"
 BLUEPRINTS_FILENAME = "blueprints.jsonl"
+REPORTS_FILENAME = "reports.jsonl"
+PASSPORTS_FILENAME = "passports.jsonl"
 EVENTS_FILENAME = "knowledge_events.jsonl"
 
 
@@ -32,6 +34,8 @@ class KnowledgeRepository:
         self._knowledge_dir = self._root / ".venruk" / "knowledge"
         self._objects_path = self._knowledge_dir / OBJECTS_FILENAME
         self._blueprints_path = self._knowledge_dir / BLUEPRINTS_FILENAME
+        self._reports_path = self._knowledge_dir / REPORTS_FILENAME
+        self._passports_path = self._knowledge_dir / PASSPORTS_FILENAME
         self._events_path = self._knowledge_dir / EVENTS_FILENAME
         self._lock = threading.Lock()
 
@@ -46,6 +50,14 @@ class KnowledgeRepository:
     @property
     def blueprints_path(self) -> Path:
         return self._blueprints_path
+
+    @property
+    def reports_path(self) -> Path:
+        return self._reports_path
+
+    @property
+    def passports_path(self) -> Path:
+        return self._passports_path
 
     @property
     def events_path(self) -> Path:
@@ -228,3 +240,111 @@ class KnowledgeRepository:
             },
         )
         return blueprint
+
+    # ── Reports (K3) ──────────────────────────────────────────────────────────
+
+    def save_report(self, report: EngineeringReport) -> None:
+        with self._lock:
+            self._knowledge_dir.mkdir(parents=True, exist_ok=True)
+            with self._reports_path.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(report.to_dict(), default=str) + "\n")
+
+    def get_report(self, report_id: str) -> EngineeringReport | None:
+        latest: dict[str, Any] | None = None
+        if not self._reports_path.exists():
+            return None
+        with self._reports_path.open(encoding="utf-8") as fh:
+            for line in fh:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    record = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if record.get("report_id") == report_id:
+                    latest = record
+        return EngineeringReport.from_dict(latest) if latest else None
+
+    def list_reports(self, *, kind: str | None = None) -> list[EngineeringReport]:
+        latest_by_id: dict[str, dict[str, Any]] = {}
+        if not self._reports_path.exists():
+            return []
+        with self._reports_path.open(encoding="utf-8") as fh:
+            for line in fh:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    record = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                rid = record.get("report_id")
+                if rid:
+                    latest_by_id[str(rid)] = record
+        reports = [EngineeringReport.from_dict(r) for r in latest_by_id.values()]
+        if kind is not None:
+            reports = [r for r in reports if r.kind == kind]
+        return sorted(reports, key=lambda r: (r.kind, r.generated_at))
+
+    def publish_report(self, report: EngineeringReport) -> EngineeringReport:
+        self.save_report(report)
+        self.emit_event(
+            "knowledge.report.published",
+            {
+                "report_id": report.report_id,
+                "kind": report.kind,
+                "audience": report.audience,
+                "targets": ["markdown", "html"],
+            },
+        )
+        return report
+
+    # ── Passports (K4) ────────────────────────────────────────────────────────
+
+    def save_passport(self, passport: EngineeringPassport) -> None:
+        with self._lock:
+            self._knowledge_dir.mkdir(parents=True, exist_ok=True)
+            with self._passports_path.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(passport.to_dict(), default=str) + "\n")
+
+    def get_passport(self, repo_id: str) -> EngineeringPassport | None:
+        latest: dict[str, Any] | None = None
+        if not self._passports_path.exists():
+            return None
+        with self._passports_path.open(encoding="utf-8") as fh:
+            for line in fh:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    record = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if record.get("repo_id") == repo_id:
+                    latest = record
+        return EngineeringPassport.from_dict(latest) if latest else None
+
+    def publish_passport(self, passport: EngineeringPassport) -> EngineeringPassport:
+        existing = self.get_passport(passport.repo_id)
+        version = (existing.version + 1) if existing else 1
+        to_save = EngineeringPassport.build(
+            repo_id=passport.repo_id,
+            identity=passport.identity,
+            source_snapshot_id=passport.source_snapshot_id,
+            dna=passport.dna,
+            stack=passport.stack,
+            architecture=passport.architecture,
+            capabilities=passport.capabilities,
+            timeline=passport.timeline,
+            ownership=passport.ownership,
+            health=passport.health,
+            risk=passport.risk,
+            version=version,
+        )
+        self.save_passport(to_save)
+        self.emit_event(
+            "knowledge.passport.updated",
+            {"repo_id": to_save.repo_id, "version": to_save.version},
+        )
+        return to_save
