@@ -15,6 +15,9 @@ from typing import Any
 OUTCOME_RECORD_VERSION = "outcome-record/1.0"
 ORGANIZATION_PATTERN_VERSION = "organization-pattern/1.0"
 VALIDATION_VERDICT_VERSION = "validation-verdict/1.0"
+
+VERDICT_TARGET_KINDS: tuple[str, ...] = ("recommendation", "prediction")
+VERDICT_LABELS: tuple[str, ...] = ("accepted", "rejected", "ignored", "regression")
 CALIBRATION_MODEL_VERSION = "calibration-model/1.0"
 WISDOM_ENTRY_VERSION = "wisdom-entry/1.0"
 LEARNING_RUN_SUMMARY_VERSION = "learning-run-summary/1.0"
@@ -374,3 +377,86 @@ class LearningRunSummary:
             status=str(data.get("status", "completed")),
             schema_version=str(data.get("schema_version", LEARNING_RUN_SUMMARY_VERSION)),
         )
+
+
+@dataclass(frozen=True)
+class ValidationVerdict:
+    """Recommendation or prediction validation result (§15, L3)."""
+
+    verdict_id: str
+    target_kind: str
+    target_ref: str
+    verdict: str
+    regression: bool
+    confidence_predicted: float
+    confidence_actual: float
+    organization: str
+    outcome_id: str = ""
+    evaluated_at: str = field(default_factory=_now_iso)
+    schema_version: str = VALIDATION_VERDICT_VERSION
+
+    @classmethod
+    def build(
+        cls,
+        *,
+        target_kind: str,
+        target_ref: str,
+        verdict: str,
+        confidence_predicted: float,
+        confidence_actual: float,
+        organization: str = "default",
+        regression: bool = False,
+        outcome_id: str = "",
+        verdict_id: str = "",
+    ) -> ValidationVerdict:
+        if target_kind not in VERDICT_TARGET_KINDS:
+            raise ValueError(f"Unknown validation target kind: {target_kind}")
+        if verdict not in VERDICT_LABELS:
+            raise ValueError(f"Unknown verdict: {verdict}")
+        vid = verdict_id or _det_id("vrd", target_kind, target_ref, outcome_id or verdict)
+        return cls(
+            verdict_id=vid,
+            target_kind=target_kind,
+            target_ref=target_ref,
+            verdict=verdict,
+            regression=regression,
+            confidence_predicted=confidence_predicted,
+            confidence_actual=confidence_actual,
+            organization=organization,
+            outcome_id=outcome_id,
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "verdict_id": self.verdict_id,
+            "target_kind": self.target_kind,
+            "target_ref": self.target_ref,
+            "verdict": self.verdict,
+            "regression": self.regression,
+            "confidence_predicted": self.confidence_predicted,
+            "confidence_actual": self.confidence_actual,
+            "organization": self.organization,
+            "outcome_id": self.outcome_id,
+            "evaluated_at": self.evaluated_at,
+            "schema_version": self.schema_version,
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> ValidationVerdict:
+        return cls(
+            verdict_id=str(data["verdict_id"]),
+            target_kind=str(data.get("target_kind", "recommendation")),
+            target_ref=str(data.get("target_ref", "")),
+            verdict=str(data.get("verdict", "ignored")),
+            regression=bool(data.get("regression", False)),
+            confidence_predicted=float(data.get("confidence_predicted", 0.0)),
+            confidence_actual=float(data.get("confidence_actual", 0.0)),
+            organization=str(data.get("organization", "default")),
+            outcome_id=str(data.get("outcome_id", "")),
+            evaluated_at=str(data.get("evaluated_at", _now_iso())),
+            schema_version=str(data.get("schema_version", VALIDATION_VERDICT_VERSION)),
+        )
+
+    @property
+    def accuracy(self) -> float:
+        return round(1.0 - abs(self.confidence_predicted - self.confidence_actual), 4)
