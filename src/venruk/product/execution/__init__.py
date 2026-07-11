@@ -9,6 +9,7 @@ from venruk.product.execution.facade import (
     get_execution_service,
     reset_execution_service,
 )
+from venruk.product.execution.confidence import ExecutionConfidenceEngine
 from venruk.product.execution.fix_planner import FixPlanner
 from venruk.product.execution.models import (
     CONFIDENCE_SCORE_VERSION,
@@ -33,6 +34,8 @@ from venruk.product.execution.models import (
 from venruk.product.execution.patch_generator import PatchCandidateGenerator
 from venruk.product.execution.patch_ranking import CandidateRanker
 
+from venruk.product.execution.validation import ExecutionValidationRuntime
+
 __all__ = [
     "CONFIDENCE_SCORE_VERSION",
     "ENGINEERING_OUTCOME_VERSION",
@@ -49,6 +52,8 @@ __all__ = [
     "EngineeringExecutionService",
     "EngineeringOutcome",
     "EngineeringSession",
+    "ExecutionConfidenceEngine",
+    "ExecutionValidationRuntime",
     "FixPlan",
     "FixPlanner",
     "ImpactAnalysis",
