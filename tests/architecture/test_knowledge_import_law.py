@@ -79,3 +79,11 @@ def test_knowledge_routes_guarded_by_feature_flag() -> None:
     source = routes.read_text(encoding="utf-8")
     assert "is_product_enabled" in source
     assert '"product.knowledge"' in source
+
+
+def test_export_uses_eng0406_not_bespoke_html() -> None:
+    export_py = SRC / "export.py"
+    source = export_py.read_text(encoding="utf-8")
+    assert "venruk.reports.scan_report_renderer" in source
+    assert "generate_from_scan_report" in source
+    assert "venruk.reports.html" not in source
