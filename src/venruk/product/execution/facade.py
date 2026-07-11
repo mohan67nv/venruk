@@ -14,6 +14,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from venruk.product.execution.ci_recovery import CiRecoveryRuntime
 from venruk.product.execution.confidence import ExecutionConfidenceEngine
 from venruk.product.execution.fix_planner import FixPlanner
 from venruk.product.execution.git_runtime import GitApplyResult, GitRuntime
@@ -61,6 +62,7 @@ class EngineeringExecutionService:
         self._validator = ExecutionValidationRuntime(self._root)
         self._confidence = ExecutionConfidenceEngine()
         self._git = GitRuntime(self._root)
+        self._ci_recovery = CiRecoveryRuntime(self._root)
 
     # ── Session lifecycle (E1) ────────────────────────────────────────────────
 
@@ -427,8 +429,8 @@ class EngineeringExecutionService:
         if result.status == "awaiting_approval":
             if session.status == "validating":
                 session = self._sessions.transition(session, "awaiting_approval")
-        elif result.status in ("applied", "pr_created"):
-            if session.status == "validating" or session.status == "awaiting_approval":
+        elif result.status in ("applied", "pr_created", "auto_applied"):
+            if session.status in ("validating", "awaiting_approval"):
                 session = self._sessions.transition(session, "applying")
             self._store.append_event(
                 "execution.patch.applied",
@@ -437,6 +439,7 @@ class EngineeringExecutionService:
                     "patch_id": candidate.patch_id,
                     "branch": result.branch,
                     "pr_url": result.pr_url,
+                    "auto_applied": result.status == "auto_applied",
                     "organization": session.organization,
                 },
             )
@@ -448,6 +451,54 @@ class EngineeringExecutionService:
             "confidence": confidence.to_dict(),
             "apply_result": result.to_dict(),
             "governance_passed": True,
+            "auto_apply_used": auto_apply and confidence.recommended_action == "auto_apply",
+        }
+
+    # ── CI Recovery (E7) ───────────────────────────────────────────────────────
+
+    def recover_ci(
+        self,
+        session_id: str,
+        workspace: EngineeringWorkspace,
+    ) -> dict[str, Any]:
+        """CI-failure repair loop (program 7.11, max 3 attempts)."""
+        from venruk.product.feature_flags import is_product_enabled
+
+        session = self._require_session(session_id)
+        ci_enabled = is_product_enabled("product.execution.ci_recovery")
+
+        def _retry(sid: str, attempt_n: int) -> None:
+            self._store.append_event(
+                "execution.ci.recovery_attempted",
+                {
+                    "session_id": sid,
+                    "attempt_n": attempt_n,
+                    "organization": session.organization,
+                },
+            )
+            if session.status == "ci_watch":
+                self._sessions.transition(
+                    self._require_session(sid), "patching", detail={"attempt": attempt_n}
+                )
+            self.generate_patches(sid, workspace, use_model_router=False)
+
+        scan_result = self._ci_recovery.run_scan()
+        recovery = self._ci_recovery.recover(
+            session_id,
+            scan_result,
+            retry_callback=_retry,
+            ci_recovery_enabled=ci_enabled,
+        )
+
+        session = self._require_session(session_id)
+        if recovery.status == "recovered" and session.status == "ci_watch":
+            session = self._sessions.transition(session, "closed", detail={"ci": "passed"})
+        elif recovery.status == "max_attempts_exceeded":
+            session = self._sessions.close(session, failed=True)
+
+        return {
+            "session": session.to_dict(),
+            "recovery": recovery.to_dict(),
         }
 
     # ── Internals ─────────────────────────────────────────────────────────────

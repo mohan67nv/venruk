@@ -191,6 +191,19 @@ def register_execution_routes(app: FastAPI, root: Path, workspace_service: Any) 
             raise HTTPException(status_code=409, detail=str(exc)) from exc
         return {"status": "ok", "schema": "git-apply/1.0", **result}
 
+    @app.post("/v1/api/product/execution/sessions/{session_id}/ci-recover")
+    def post_execution_ci_recover(session_id: str) -> dict[str, Any]:
+        _require_execution()
+        service = get_execution_service(project_root=root)
+        if service.get_session(session_id) is None:
+            raise HTTPException(status_code=404, detail=f"Unknown session: {session_id}")
+        ws = _workspace_service.build(root, persist=False, notify_runtime=False)
+        try:
+            result = service.recover_ci(session_id, ws)
+        except SessionTransitionError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        return {"status": "ok", "schema": "ci-recovery/1.0", **result}
+
     @app.post("/v1/api/product/execution/sessions/{session_id}/outcome")
     async def post_execution_session_outcome(session_id: str, request: Request) -> dict[str, Any]:
         _require_execution()
