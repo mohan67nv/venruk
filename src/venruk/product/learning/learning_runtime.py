@@ -1,0 +1,197 @@
+"""Learning Runtime — session-scoped learning run over Gen3 LearningFabric (L2)."""
+from __future__ import annotations
+
+import hashlib
+import uuid
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from typing import Any
+
+from venruk.intelligence.fleet_pattern_aggregator import get_fleet_pattern_aggregator
+from venruk.learning.fabric import LearningFabric
+from venruk.product.learning.memory_update import MemoryUpdateService
+from venruk.product.learning.models import (
+    DEFAULT_OUTCOME_WINDOW_DAYS,
+    LearningRunSummary,
+    OrganizationPattern,
+    OutcomeRecord,
+)
+from venruk.product.learning.patterns import PatternDiscoveryService
+from venruk.product.learning.store import LearningRepository
+
+
+def _now_iso() -> str:
+    return datetime.now(UTC).isoformat()
+
+
+def _run_id(organization: str, window_days: int) -> str:
+    digest = hashlib.sha256(f"{organization}|{window_days}|learning_run".encode()).hexdigest()[:12]
+    return f"lrn.{digest}"
+
+
+class LearningRuntime:
+    """Orchestrate a learning_run session: outcomes → fabric → patterns."""
+
+    def __init__(
+        self,
+        project_root: Path | str,
+        *,
+        store: LearningRepository | None = None,
+        fabric: LearningFabric | None = None,
+        memory: MemoryUpdateService | None = None,
+        support_threshold: int | None = None,
+    ) -> None:
+        self._root = Path(project_root).resolve()
+        self._store = store or LearningRepository(self._root)
+        self._fabric = fabric or LearningFabric()
+        self._memory = memory or MemoryUpdateService(self._root)
+        from venruk.product.learning.models import DEFAULT_PATTERN_SUPPORT_THRESHOLD
+
+        threshold = support_threshold if support_threshold is not None else DEFAULT_PATTERN_SUPPORT_THRESHOLD
+        self._patterns = PatternDiscoveryService(
+            self._fabric,
+            fleet_aggregator=get_fleet_pattern_aggregator(self._root),
+            support_threshold=threshold,
+        )
+
+    def run(
+        self,
+        *,
+        organization: str = "default",
+        window_days: int = DEFAULT_OUTCOME_WINDOW_DAYS,
+        repository: str = "",
+    ) -> LearningRunSummary:
+        """Execute one learning run inside an Engineering Session."""
+        outcomes = self._outcomes_in_window(organization, window_days)
+        memory_before = self._memory.memory_count()
+        run_id = _run_id(organization, window_days)
+
+        existing = self._store.get_run(run_id)
+        if existing is not None:
+            return existing
+
+        session_id = self._open_learning_session(organization, repository)
+        synced = self._patterns.sync_outcomes_to_fabric(outcomes)
+        discovered = self._patterns.discover(organization, outcomes)
+        new_n, updated_n = self._persist_patterns(discovered)
+
+        for pattern in discovered:
+            self._store.emit_event(
+                "learning.pattern.discovered",
+                {
+                    "pattern_id": pattern.pattern_id,
+                    "kind": pattern.kind,
+                    "support_n": len(pattern.support_outcome_ids),
+                    "confidence": pattern.confidence,
+                },
+            )
+
+        memory_after = self._memory.memory_count()
+        summary = LearningRunSummary(
+            run_id=run_id,
+            session_id=session_id,
+            window_days=window_days,
+            organization=organization,
+            outcomes_processed=synced,
+            patterns_new=new_n,
+            patterns_updated=updated_n,
+            memory_growth=max(0, memory_after - memory_before),
+        )
+        self._store.append_run(summary)
+        self._store.emit_event(
+            "learning.run.completed",
+            {
+                "run_id": summary.run_id,
+                "outcomes_n": summary.outcomes_processed,
+                "patterns_new": summary.patterns_new,
+                "lessons_new": summary.lessons_new,
+            },
+        )
+        self._close_learning_session(session_id, summary)
+        return summary
+
+    def list_patterns(self, *, organization: str | None = None) -> list[OrganizationPattern]:
+        return self._store.list_patterns(organization=organization)
+
+    def latest_summary(self, *, organization: str | None = None) -> LearningRunSummary | None:
+        runs = self._store.list_runs(organization=organization)
+        return runs[-1] if runs else None
+
+    def summary_payload(self, *, organization: str = "default") -> dict[str, Any]:
+        """``venruk learn`` / GET /summary payload."""
+        latest = self.latest_summary(organization=organization)
+        patterns = self.list_patterns(organization=organization)
+        outcomes = self._store.list_outcomes(organization=organization)
+        fabric_summary = self._fabric.outcome_summary(organization)
+        return {
+            "organization": organization,
+            "outcome_count": len(outcomes),
+            "pattern_count": len(patterns),
+            "latest_run": latest.to_dict() if latest else None,
+            "fabric_adoption_rate": fabric_summary.adoption_rate,
+            "patterns": [p.to_dict() for p in patterns[:10]],
+        }
+
+    def _outcomes_in_window(
+        self, organization: str, window_days: int
+    ) -> list[OutcomeRecord]:
+        cutoff = datetime.now(UTC) - timedelta(days=window_days)
+        results: list[OutcomeRecord] = []
+        for outcome in self._store.list_outcomes(organization=organization):
+            try:
+                recorded = datetime.fromisoformat(outcome.recorded_at.replace("Z", "+00:00"))
+            except ValueError:
+                results.append(outcome)
+                continue
+            if recorded >= cutoff:
+                results.append(outcome)
+            analyzed = outcome.with_state("analyzed")
+            self._store.append_outcome(analyzed)
+        return results
+
+    def _persist_patterns(
+        self, discovered: list[OrganizationPattern]
+    ) -> tuple[int, int]:
+        existing = {p.pattern_id: p for p in self._store.list_patterns()}
+        new_n = 0
+        updated_n = 0
+        for pattern in discovered:
+            prior = existing.get(pattern.pattern_id)
+            if prior is None:
+                new_n += 1
+            else:
+                updated_n += 1
+            self._store.append_pattern(pattern)
+        return new_n, updated_n
+
+    def _open_learning_session(self, organization: str, repository: str) -> str:
+        try:
+            from venruk.product.execution import get_execution_service
+
+            service = get_execution_service(project_root=self._root)
+            session = service.open_session(
+                repository=repository or self._root.name,
+                organization=organization,
+                trigger="learning_run",
+            )
+            return session.session_id
+        except Exception:
+            return f"lrn-session-{uuid.uuid4().hex[:12]}"
+
+    def _close_learning_session(
+        self, session_id: str, summary: LearningRunSummary
+    ) -> None:
+        if not session_id.startswith("lrn-session-"):
+            try:
+                from venruk.product.execution import get_execution_service
+
+                service = get_execution_service(project_root=self._root)
+                service.close_session(
+                    session_id,
+                    final_outcome="improvement",
+                    patch_id=summary.run_id,
+                    confidence_predicted=1.0,
+                    confidence_actual=1.0,
+                )
+            except Exception:
+                pass
