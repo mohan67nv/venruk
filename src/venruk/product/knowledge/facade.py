@@ -29,6 +29,7 @@ from venruk.product.knowledge.models import (
 from venruk.product.knowledge.passport import PassportService
 from venruk.product.knowledge.publishing import PublishingRuntime
 from venruk.product.knowledge.reports import ReportGenerators
+from venruk.product.knowledge.sync import DocumentationSync, SyncResult
 from venruk.product.knowledge.store import KnowledgeRepository
 
 if TYPE_CHECKING:
@@ -59,6 +60,12 @@ class KnowledgePublishingService:
         self._reports = ReportGenerators(project_root=self._root)
         self._passport = PassportService(project_root=self._root)
         self._publisher = PublishingRuntime(project_root=self._root)
+        self._sync = DocumentationSync(
+            self._store,
+            self._generator,
+            project_root=self._root,
+            derive_intelligence=self._core.derive_intelligence,
+        )
 
     def generate_objects(
         self,
@@ -214,6 +221,34 @@ class KnowledgePublishingService:
         return self._store.list_manifests(
             artifact_id=artifact_id, artifact_kind=artifact_kind
         )
+
+    def sync_documentation(
+        self,
+        workspace: EngineeringWorkspace,
+        *,
+        force: bool = False,
+    ) -> SyncResult:
+        """Living documentation sync — refreshes stale objects only (K6)."""
+        from venruk.product.feature_flags import is_product_enabled
+
+        if is_product_enabled("product.knowledge.sync"):
+            self._sync.register_subscribers()
+        return self._sync.sync(workspace, force=force)
+
+    def schedule_documentation_sync(
+        self,
+        workspace: EngineeringWorkspace,
+        *,
+        cron_expr: str = "0 6 * * *",
+    ) -> SyncResult:
+        return self._sync.schedule_sync(workspace, cron_expr=cron_expr)
+
+    def register_sync_subscribers(self) -> None:
+        """Wire event subscribers when product.knowledge.sync is enabled."""
+        from venruk.product.feature_flags import is_product_enabled
+
+        if is_product_enabled("product.knowledge.sync"):
+            self._sync.register_subscribers()
 
     def _load_artifact(
         self,

@@ -15,6 +15,13 @@ from venruk.product.knowledge.export import ENG0406_MODULE, ExportPipeline
 from venruk.product.knowledge.passport import PassportService
 from venruk.product.knowledge.publishing import DEFAULT_TARGETS, PublishingRuntime
 from venruk.product.knowledge.reports import ReportGenerators
+from venruk.product.knowledge.sync import (
+    DEFAULT_STALE_THRESHOLD_DAYS,
+    DEFAULT_SYNC_SCHEDULE,
+    DocumentationSync,
+    SyncResult,
+    reset_sync_subscriber_registry,
+)
 from venruk.product.knowledge.models import (
     BLUEPRINT_KINDS,
     BLUEPRINT_VERSION,
@@ -51,6 +58,9 @@ __all__ = [
     "Blueprint",
     "BlueprintEngine",
     "DEFAULT_TARGETS",
+    "DEFAULT_STALE_THRESHOLD_DAYS",
+    "DEFAULT_SYNC_SCHEDULE",
+    "DocumentationSync",
     "ENG0406_MODULE",
     "ExportPipeline",
     "EngineeringPassport",
@@ -63,8 +73,10 @@ __all__ = [
     "PublicationManifest",
     "PublishingRuntime",
     "ReportGenerators",
+    "SyncResult",
     "content_hash",
     "get_knowledge_service",
     "reset_knowledge_service",
+    "reset_sync_subscriber_registry",
     "template_kinds",
 ]
