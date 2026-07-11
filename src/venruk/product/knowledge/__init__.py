@@ -1,0 +1,55 @@
+"""Engineering Knowledge Publishing Program (EKPP) — product package.
+
+Implements `docs/PRODUCT_STRATEGY/IMPLEMENTATION/13_ENGINEERING_KNOWLEDGE_PUBLISHING_PROGRAM.md`.
+Consumes frozen VPAS capabilities only; registers as PC-07 in the non-VPAS
+ProductCapabilityRegistry.
+"""
+from venruk.product.knowledge.facade import (
+    KnowledgePublishingService,
+    get_knowledge_service,
+    reset_knowledge_service,
+)
+from venruk.product.knowledge.knowledge_objects import KnowledgeObjectGenerator
+from venruk.product.knowledge.models import (
+    BLUEPRINT_KINDS,
+    BLUEPRINT_VERSION,
+    ENGINEERING_PASSPORT_VERSION,
+    ENGINEERING_REPORT_VERSION,
+    KNOWLEDGE_OBJECT_VERSION,
+    OBJECT_STATES,
+    OBJECT_TYPES,
+    PUBLICATION_MANIFEST_VERSION,
+    REPORT_AUDIENCES,
+    REPORT_KINDS,
+    Blueprint,
+    EngineeringPassport,
+    EngineeringReport,
+    KnowledgeObject,
+    PublicationManifest,
+    content_hash,
+)
+from venruk.product.knowledge.store import KnowledgeRepository
+
+__all__ = [
+    "BLUEPRINT_KINDS",
+    "BLUEPRINT_VERSION",
+    "ENGINEERING_PASSPORT_VERSION",
+    "ENGINEERING_REPORT_VERSION",
+    "KNOWLEDGE_OBJECT_VERSION",
+    "OBJECT_STATES",
+    "OBJECT_TYPES",
+    "PUBLICATION_MANIFEST_VERSION",
+    "REPORT_AUDIENCES",
+    "REPORT_KINDS",
+    "Blueprint",
+    "EngineeringPassport",
+    "EngineeringReport",
+    "KnowledgeObject",
+    "KnowledgeObjectGenerator",
+    "KnowledgePublishingService",
+    "KnowledgeRepository",
+    "PublicationManifest",
+    "content_hash",
+    "get_knowledge_service",
+    "reset_knowledge_service",
+]
