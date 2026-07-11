@@ -17,6 +17,7 @@ from venruk.product.learning.models import (
     OrganizationPattern,
     OutcomeRecord,
     ValidationVerdict,
+    WisdomEntry,
 )
 
 OUTCOMES_FILENAME = "outcome_records.jsonl"
@@ -27,6 +28,7 @@ PATTERNS_FILENAME = "organization_patterns.jsonl"
 RUNS_FILENAME = "learning_runs.jsonl"
 VERDICTS_FILENAME = "validation_verdicts.jsonl"
 CALIBRATION_FILENAME = "calibration_models.jsonl"
+WISDOM_FILENAME = "wisdom_entries.jsonl"
 
 
 def _now_iso() -> str:
@@ -47,6 +49,7 @@ class LearningRepository:
         self._runs_path = self._learning_dir / RUNS_FILENAME
         self._verdicts_path = self._learning_dir / VERDICTS_FILENAME
         self._calibration_path = self._learning_dir / CALIBRATION_FILENAME
+        self._wisdom_path = self._learning_dir / WISDOM_FILENAME
         self._lock = threading.Lock()
 
     @property
@@ -290,6 +293,50 @@ class LearningRepository:
             if organization is None or model.organization == organization:
                 models.append(model)
         return models
+
+    def append_wisdom(self, entry: WisdomEntry) -> WisdomEntry:
+        with self._lock:
+            self._learning_dir.mkdir(parents=True, exist_ok=True)
+            with self._wisdom_path.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(entry.to_dict(), default=str) + "\n")
+        return entry
+
+    def list_wisdom(
+        self,
+        *,
+        organization: str | None = None,
+        status: str | None = None,
+    ) -> list[WisdomEntry]:
+        if not self._wisdom_path.exists():
+            return []
+        latest: dict[str, WisdomEntry] = {}
+        for line in self._wisdom_path.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                entry = WisdomEntry.from_dict(json.loads(line))
+            except (json.JSONDecodeError, KeyError, ValueError):
+                continue
+            if organization is not None and entry.org_scope != organization:
+                continue
+            if status is not None and entry.status != status:
+                continue
+            latest[entry.lesson_id] = entry
+        return sorted(latest.values(), key=lambda e: e.last_validated_at)
+
+    def wisdom_summary(self, *, organization: str | None = None) -> dict[str, Any]:
+        entries = self.list_wisdom(organization=organization)
+        active = [e for e in entries if e.status == "active"]
+        retired = [e for e in entries if e.status == "retired"]
+        return {
+            "total": len(entries),
+            "active": len(active),
+            "retired": len(retired),
+            "mean_confidence": round(
+                sum(e.confidence for e in active) / len(active), 4
+            ) if active else 0.0,
+        }
 
     def _index(self) -> dict[str, OutcomeRecord]:
         if not self._outcomes_path.exists():
