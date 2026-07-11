@@ -66,6 +66,28 @@ class EngineeringExecutionService:
         self._ci_recovery = CiRecoveryRuntime(self._root)
         self._learning = ExecutionLearningRuntime(self._root)
 
+    def _score_confidence(
+        self,
+        candidate: PatchCandidate,
+        validation: ValidationResult,
+        *,
+        root_cause_confidence: float = 0.0,
+    ) -> Any:
+        """Score with OLP calibration factor when product.learning.calibration is ON."""
+        from venruk.product.learning.calibration import resolve_calibration_factor
+
+        factor = resolve_calibration_factor(
+            self._root, organization="default"
+        )
+        if factor == 1.0:
+            return self._confidence.score(
+                candidate, validation, root_cause_confidence=root_cause_confidence
+            )
+        calibrated = ExecutionConfidenceEngine(calibration_factor=factor)
+        return calibrated.score(
+            candidate, validation, root_cause_confidence=root_cause_confidence
+        )
+
     # ── Session lifecycle (E1) ────────────────────────────────────────────────
 
     def open_session(
@@ -306,7 +328,7 @@ class EngineeringExecutionService:
             session = self._sessions.transition(session, "validating")
 
         validation = self._validator.validate(candidate, finding)
-        confidence = self._confidence.score(
+        confidence = self._score_confidence(
             candidate, validation, root_cause_confidence=root_cause_confidence
         )
 
@@ -423,7 +445,7 @@ class EngineeringExecutionService:
         validation = self._validator.validate(candidate, finding)
         root_causes = self._root_causes.identify(session_id, tuple(workspace.findings))
         rc_conf = root_causes[0].confidence if root_causes else 0.0
-        confidence = self._confidence.score(
+        confidence = self._score_confidence(
             candidate, validation, root_cause_confidence=rc_conf
         )
 
