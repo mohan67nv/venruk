@@ -31,6 +31,21 @@ OUTCOME_SOURCES: tuple[str, ...] = (
 
 OUTCOME_STATES: tuple[str, ...] = ("ingested", "memorized", "analyzed")
 
+ORGANIZATION_PATTERN_VERSION = "organization-pattern/1.0"
+LEARNING_RUN_SUMMARY_VERSION = "learning-run-summary/1.0"
+
+PATTERN_KINDS: tuple[str, ...] = (
+    "recurring_issue",
+    "ci_failure",
+    "recurring_decision",
+    "knowledge_growth",
+)
+
+PATTERN_STATES: tuple[str, ...] = ("candidate", "confirmed", "retired")
+
+DEFAULT_PATTERN_SUPPORT_THRESHOLD = 3
+DEFAULT_OUTCOME_WINDOW_DAYS = 90
+
 
 def _now_iso() -> str:
     return datetime.now(UTC).isoformat()
@@ -212,4 +227,150 @@ class OutcomeRecord:
                 "session_id": session_id,
             },
             outcome_id=explicit_id,
+        )
+
+
+@dataclass(frozen=True)
+class OrganizationPattern:
+    """Discovered organization pattern from outcome window (§15, L2)."""
+
+    pattern_id: str
+    kind: str
+    statement: str
+    support_outcome_ids: tuple[str, ...]
+    first_seen: str
+    last_seen: str
+    confidence: float
+    evidence_refs: tuple[str, ...]
+    organization: str = "default"
+    state: str = "confirmed"
+    schema_version: str = ORGANIZATION_PATTERN_VERSION
+
+    @classmethod
+    def build(
+        cls,
+        *,
+        kind: str,
+        statement: str,
+        support_outcome_ids: tuple[str, ...],
+        first_seen: str,
+        last_seen: str,
+        organization: str = "default",
+        confidence: float = 0.0,
+        evidence_refs: tuple[str, ...] = (),
+        pattern_id: str = "",
+        state: str = "confirmed",
+    ) -> OrganizationPattern:
+        if kind not in PATTERN_KINDS:
+            raise ValueError(f"Unknown pattern kind: {kind}")
+        pid = pattern_id or _det_id("pat", organization, kind, statement[:40])
+        conf = confidence if confidence > 0 else min(0.95, len(support_outcome_ids) / 10.0)
+        return cls(
+            pattern_id=pid,
+            kind=kind,
+            statement=statement,
+            support_outcome_ids=support_outcome_ids,
+            first_seen=first_seen,
+            last_seen=last_seen,
+            confidence=round(conf, 4),
+            evidence_refs=evidence_refs,
+            organization=organization,
+            state=state,
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "pattern_id": self.pattern_id,
+            "kind": self.kind,
+            "statement": self.statement,
+            "support_outcome_ids": list(self.support_outcome_ids),
+            "first_seen": self.first_seen,
+            "last_seen": self.last_seen,
+            "confidence": self.confidence,
+            "evidence_refs": list(self.evidence_refs),
+            "organization": self.organization,
+            "state": self.state,
+            "schema_version": self.schema_version,
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> OrganizationPattern:
+        return cls(
+            pattern_id=str(data["pattern_id"]),
+            kind=str(data.get("kind", "recurring_issue")),
+            statement=str(data.get("statement", "")),
+            support_outcome_ids=tuple(str(x) for x in data.get("support_outcome_ids", [])),
+            first_seen=str(data.get("first_seen", _now_iso())),
+            last_seen=str(data.get("last_seen", _now_iso())),
+            confidence=float(data.get("confidence", 0.0)),
+            evidence_refs=tuple(str(x) for x in data.get("evidence_refs", [])),
+            organization=str(data.get("organization", "default")),
+            state=str(data.get("state", "confirmed")),
+            schema_version=str(data.get("schema_version", ORGANIZATION_PATTERN_VERSION)),
+        )
+
+
+@dataclass(frozen=True)
+class LearningRunSummary:
+    """Result of a session-scoped learning run (§15, L2)."""
+
+    run_id: str
+    session_id: str
+    window_days: int
+    organization: str
+    outcomes_processed: int
+    patterns_new: int
+    patterns_updated: int
+    validations_accepted: int = 0
+    validations_rejected: int = 0
+    validations_regressions: int = 0
+    calibration_updates_n: int = 0
+    lessons_new: int = 0
+    lessons_retired: int = 0
+    memory_growth: int = 0
+    status: str = "completed"
+    schema_version: str = LEARNING_RUN_SUMMARY_VERSION
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "run_id": self.run_id,
+            "session_id": self.session_id,
+            "window_days": self.window_days,
+            "organization": self.organization,
+            "outcomes_processed": self.outcomes_processed,
+            "patterns": {"new": self.patterns_new, "updated": self.patterns_updated},
+            "validations": {
+                "accepted": self.validations_accepted,
+                "rejected": self.validations_rejected,
+                "regressions": self.validations_regressions,
+            },
+            "calibration_updates_n": self.calibration_updates_n,
+            "lessons": {"new": self.lessons_new, "retired": self.lessons_retired},
+            "memory_growth": self.memory_growth,
+            "status": self.status,
+            "schema_version": self.schema_version,
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> LearningRunSummary:
+        patterns = data.get("patterns", {})
+        validations = data.get("validations", {})
+        lessons = data.get("lessons", {})
+        return cls(
+            run_id=str(data["run_id"]),
+            session_id=str(data.get("session_id", "")),
+            window_days=int(data.get("window_days", DEFAULT_OUTCOME_WINDOW_DAYS)),
+            organization=str(data.get("organization", "default")),
+            outcomes_processed=int(data.get("outcomes_processed", 0)),
+            patterns_new=int(patterns.get("new", data.get("patterns_new", 0))),
+            patterns_updated=int(patterns.get("updated", data.get("patterns_updated", 0))),
+            validations_accepted=int(validations.get("accepted", 0)),
+            validations_rejected=int(validations.get("rejected", 0)),
+            validations_regressions=int(validations.get("regressions", 0)),
+            calibration_updates_n=int(data.get("calibration_updates_n", 0)),
+            lessons_new=int(lessons.get("new", 0)),
+            lessons_retired=int(lessons.get("retired", 0)),
+            memory_growth=int(data.get("memory_growth", 0)),
+            status=str(data.get("status", "completed")),
+            schema_version=str(data.get("schema_version", LEARNING_RUN_SUMMARY_VERSION)),
         )
