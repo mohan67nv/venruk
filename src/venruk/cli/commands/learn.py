@@ -42,4 +42,47 @@ def learn(
     console.print(f"  Outcomes:   {summary.outcomes_processed}")
     console.print(f"  Patterns:   {summary.patterns_new} new, {summary.patterns_updated} updated")
     console.print(f"  Memory Δ:   +{summary.memory_growth}")
+    console.print(f"  Lessons:    {summary.lessons_new} new, {summary.lessons_retired} retired")
     console.print(f"  Total patterns: {payload['pattern_count']}")
+    if payload.get("lesson_count"):
+        console.print(f"  Active lessons: {payload['lesson_count']}")
+
+
+@app.command(name="organization")
+def organization(
+    path: Path = typer.Argument(Path("."), help="Project directory"),
+    organization: str = typer.Option("default", "--org", help="Organization scope"),
+) -> None:
+    """Render organization learning summary and engineering wisdom."""
+    _require_learning()
+    print_banner()
+    console.print("[bold cyan]OLP — Organization Learning Summary[/bold cyan]\n")
+
+    from venruk.product.learning import get_learning_service
+
+    root = path.resolve()
+    service = get_learning_service(project_root=root)
+    payload = service.organization_report(organization=organization)
+
+    console.print(f"[green]Organization: {payload['organization']}[/green]")
+    console.print("\n[bold]Most Common Problems[/bold]")
+    for item in payload.get("most_common_problems", [])[:5]:
+        console.print(f"  • {item.get('statement', '')[:80]}")
+
+    console.print("\n[bold]Engineering Wisdom[/bold]")
+    wisdom = payload.get("engineering_wisdom", [])
+    if not wisdom:
+        console.print("  [dim]No active lessons yet (enable product.learning.wisdom).[/dim]")
+    for lesson in wisdom[:10]:
+        console.print(
+            f"  • [{lesson.get('category', 'general')}] "
+            f"{lesson.get('statement', '')[:100]}"
+        )
+
+    progress = payload.get("learning_progress", {})
+    latest = progress.get("latest_run")
+    if latest:
+        console.print(f"\n[bold]Learning Progress[/bold]")
+        console.print(f"  Last run:     {latest.get('run_id', '')}")
+        console.print(f"  Outcomes:     {progress.get('outcome_count', 0)}")
+        console.print(f"  Patterns:     {progress.get('pattern_count', 0)}")

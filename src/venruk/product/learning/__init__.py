@@ -19,6 +19,7 @@ from venruk.product.learning.memory_update import MemoryUpdateService, repo_fing
 from venruk.product.learning.models import (
     CALIBRATION_MODEL_VERSION,
     DEFAULT_CALIBRATION_MIN_SAMPLES,
+    DEFAULT_LESSON_CONFIDENCE_FLOOR,
     DEFAULT_OUTCOME_WINDOW_DAYS,
     DEFAULT_PATTERN_SUPPORT_THRESHOLD,
     LEARNING_RUN_SUMMARY_VERSION,
@@ -31,11 +32,14 @@ from venruk.product.learning.models import (
     VALIDATION_VERDICT_VERSION,
     VERDICT_LABELS,
     VERDICT_TARGET_KINDS,
+    WISDOM_ENTRY_VERSION,
+    WISDOM_CATEGORIES,
     CalibrationModel,
     LearningRunSummary,
     OrganizationPattern,
     OutcomeRecord,
     ValidationVerdict,
+    WisdomEntry,
 )
 from venruk.product.learning.outcome_runtime import (
     OutcomeRuntime,
@@ -53,6 +57,11 @@ from venruk.product.learning.recommendation_validation import (
 )
 from venruk.product.learning.seed_ingest import SeedCorpusIngestor, SeedIngestResult
 from venruk.product.learning.store import LearningRepository
+from venruk.product.learning.wisdom import (
+    WisdomDistillResult,
+    WisdomService,
+    load_wisdom_for_bundle,
+)
 
 __all__ = [
     "CALIBRATION_MODEL_VERSION",
@@ -60,6 +69,7 @@ __all__ = [
     "CalibrationModel",
     "ConfidenceCalibrator",
     "DEFAULT_CALIBRATION_MIN_SAMPLES",
+    "DEFAULT_LESSON_CONFIDENCE_FLOOR",
     "DEFAULT_OUTCOME_WINDOW_DAYS",
     "DEFAULT_PATTERN_SUPPORT_THRESHOLD",
     "LEARNING_RUN_SUMMARY_VERSION",
@@ -72,6 +82,8 @@ __all__ = [
     "VALIDATION_VERDICT_VERSION",
     "VERDICT_LABELS",
     "VERDICT_TARGET_KINDS",
+    "WISDOM_CATEGORIES",
+    "WISDOM_ENTRY_VERSION",
     "LearningRepository",
     "LearningRunSummary",
     "LearningRuntime",
@@ -88,10 +100,14 @@ __all__ = [
     "SeedCorpusIngestor",
     "SeedIngestResult",
     "ValidationVerdict",
+    "WisdomDistillResult",
+    "WisdomEntry",
+    "WisdomService",
     "ensure_outcome_runtime",
     "get_learning_service",
     "repo_fingerprint",
     "reset_learning_service",
     "reset_outcome_runtime_registry",
     "resolve_calibration_factor",
+    "load_wisdom_for_bundle",
 ]
