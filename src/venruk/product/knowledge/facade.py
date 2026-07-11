@@ -18,7 +18,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from venruk.product.knowledge.knowledge_objects import KnowledgeObjectGenerator
-from venruk.product.knowledge.models import KnowledgeObject
+from venruk.product.knowledge.blueprint_engine import BlueprintEngine
+from venruk.product.knowledge.models import Blueprint, KnowledgeObject
 from venruk.product.knowledge.store import KnowledgeRepository
 
 if TYPE_CHECKING:
@@ -45,6 +46,7 @@ class KnowledgePublishingService:
         self._root = Path(project_root or ".").resolve()
         self._store = KnowledgeRepository(self._root)
         self._generator = KnowledgeObjectGenerator()
+        self._blueprints = BlueprintEngine()
 
     def generate_objects(
         self,
@@ -87,6 +89,33 @@ class KnowledgePublishingService:
 
     def coverage(self) -> dict[str, Any]:
         return self._store.coverage()
+
+    def generate_blueprint(
+        self,
+        workspace: EngineeringWorkspace,
+        kind: str,
+        *,
+        ensure_objects: bool = True,
+    ) -> Blueprint:
+        """Compose and publish a blueprint from Knowledge Objects (K2)."""
+        if ensure_objects:
+            self.generate_objects(workspace, record_session=False)
+        objects = self.list_objects(
+            snapshot_id=workspace.snapshot_id,
+            include_stale=False,
+        )
+        blueprint = self._blueprints.compose(
+            kind,
+            objects,
+            source_snapshot_id=workspace.snapshot_id,
+        )
+        return self._store.publish_blueprint(blueprint)
+
+    def get_blueprint(self, blueprint_id: str) -> Blueprint | None:
+        return self._store.get_blueprint(blueprint_id)
+
+    def list_blueprints(self, *, kind: str | None = None) -> list[Blueprint]:
+        return self._store.list_blueprints(kind=kind)
 
     def _record_publish_session(
         self,
