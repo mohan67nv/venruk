@@ -21,6 +21,7 @@ from venruk.dashboard.routes.common import (
     _require_domain,
 )
 from venruk.dashboard.routes.enterprise_routes import register_enterprise_routes
+from venruk.dashboard.routes.execution_routes import register_execution_routes
 from venruk.dashboard.routes.os_routes import register_os_routes
 from venruk.dashboard.routes.product_routes import register_product_routes
 from venruk.dashboard.routes.workspace_routes import (
@@ -57,3 +58,4 @@ def register_v1_routes(
     register_os_routes(app, root, os_coordinator)
     register_enterprise_routes(app, root, org, enterprise_coordinator, policy_compiler)
     register_product_routes(app, root, workspace_services.workspace_service)
+    register_execution_routes(app, root, workspace_services.workspace_service)

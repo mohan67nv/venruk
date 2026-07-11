@@ -1,0 +1,118 @@
+"""EEP /v1/api/product/execution/* routes (E1, program §13).
+
+Pattern: ``product_routes.py`` — feature-flag guarded, thin delegation to the
+EngineeringExecutionService facade. All responses follow the product route
+convention ``{"status": "ok", "schema": "<dto>/1.0", ...}``.
+"""
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
+
+from fastapi import FastAPI, HTTPException, Request
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+
+def register_execution_routes(app: FastAPI, root: Path, workspace_service: Any) -> None:
+    _workspace_service = workspace_service
+
+    from venruk.product.execution import (
+        ENGINEERING_OUTCOME_VERSION,
+        ENGINEERING_SESSION_VERSION,
+        OUTCOME_KINDS,
+        get_execution_service,
+    )
+    from venruk.product.execution.session import SessionTransitionError
+    from venruk.product.feature_flags import is_product_enabled
+
+    def _require_execution() -> None:
+        if not is_product_enabled("product.execution"):
+            raise HTTPException(
+                status_code=404, detail="Product capability 'product.execution' is disabled"
+            )
+
+    @app.post("/v1/api/product/execution/sessions")
+    async def post_execution_session(request: Request) -> dict[str, Any]:
+        _require_execution()
+        body = await request.json()
+        repository = str(body.get("repository", "")).strip() or root.name
+        session = get_execution_service(project_root=root).open_session(
+            repository=repository,
+            commit_sha=str(body.get("commit_sha", "")),
+            branch=str(body.get("branch", "")),
+            organization=str(body.get("organization", "default")),
+            user=str(body.get("user", "anonymous")),
+            trigger=str(body.get("trigger", "api")),
+        )
+        return {
+            "status": "ok",
+            "schema": ENGINEERING_SESSION_VERSION,
+            "session": session.to_dict(),
+        }
+
+    @app.get("/v1/api/product/execution/sessions/{session_id}")
+    def get_execution_session(session_id: str) -> dict[str, Any]:
+        _require_execution()
+        session = get_execution_service(project_root=root).get_session(session_id)
+        if session is None:
+            raise HTTPException(status_code=404, detail=f"Unknown session: {session_id}")
+        return {
+            "status": "ok",
+            "schema": ENGINEERING_SESSION_VERSION,
+            "session": session.to_dict(),
+        }
+
+    @app.post("/v1/api/product/execution/sessions/{session_id}/plan")
+    def post_execution_session_plan(session_id: str) -> dict[str, Any]:
+        _require_execution()
+        service = get_execution_service(project_root=root)
+        if service.get_session(session_id) is None:
+            raise HTTPException(status_code=404, detail=f"Unknown session: {session_id}")
+        ws = _workspace_service.build(root, persist=False, notify_runtime=False)
+        try:
+            result = service.plan_session(session_id, ws)
+        except SessionTransitionError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        return {"status": "ok", "schema": "root-cause/1.0", **result}
+
+    @app.post("/v1/api/product/execution/sessions/{session_id}/outcome")
+    async def post_execution_session_outcome(session_id: str, request: Request) -> dict[str, Any]:
+        _require_execution()
+        body = await request.json()
+        final_outcome = str(body.get("final_outcome", "deferred"))
+        if final_outcome not in OUTCOME_KINDS:
+            raise HTTPException(
+                status_code=400,
+                detail=f"final_outcome must be one of {list(OUTCOME_KINDS)}",
+            )
+        service = get_execution_service(project_root=root)
+        try:
+            session, outcome = service.close_session(
+                session_id,
+                final_outcome=final_outcome,
+                patch_id=str(body.get("patch_id", "")),
+                pr_url=str(body.get("pr_url", "")),
+                confidence_predicted=float(body.get("confidence_predicted", 0.0)),
+                confidence_actual=float(body.get("confidence_actual", 0.0)),
+            )
+        except KeyError as exc:
+            raise HTTPException(
+                status_code=404, detail=f"Unknown session: {session_id}"
+            ) from exc
+        return {
+            "status": "ok",
+            "schema": ENGINEERING_OUTCOME_VERSION,
+            "session": session.to_dict(),
+            "outcome": outcome.to_dict(),
+        }
+
+    @app.get("/v1/api/product/execution/sessions")
+    def list_execution_sessions() -> dict[str, Any]:
+        _require_execution()
+        service = get_execution_service(project_root=root)
+        return {
+            "status": "ok",
+            "schema": ENGINEERING_SESSION_VERSION,
+            "session_ids": service.list_session_ids(),
+        }
