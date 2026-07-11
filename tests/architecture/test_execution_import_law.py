@@ -17,6 +17,7 @@ FORBIDDEN_PREFIXES: tuple[str, ...] = (
     "venruk.scanners",
     "venruk.stages",
     "venruk.pipeline",
+    "venruk.ai.providers",  # ModelRouter (ENG-0111) is the ONLY LLM seam
     "openai",
     "anthropic",
     "google.generativeai",
