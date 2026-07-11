@@ -51,3 +51,60 @@ def blueprint(
     console.print(f"  Diagrams:  {len(bp.diagrams)}")
     console.print(f"  Objects:   {len(bp.object_ids)}")
     console.print(f"  Hash:      {bp.content_hash[:16]}…")
+
+
+@app.command(name="report")
+def report(
+    kind: str = typer.Argument("cto", help="Report kind"),
+    path: Path = typer.Argument(Path("."), help="Project directory"),
+) -> None:
+    """Generate an engineering report (CTO, executive, technical-debt, …)."""
+    _require_knowledge()
+    print_banner()
+    console.print(f"[bold cyan]EKPP — {kind} report[/bold cyan]\n")
+
+    from venruk.product.knowledge import REPORT_KINDS, get_knowledge_service
+    from venruk.workspace import create_workspace
+
+    if kind not in REPORT_KINDS:
+        print_error(f"Unknown report kind: {kind}. Choose from: {', '.join(REPORT_KINDS)}")
+        raise typer.Exit(code=1)
+
+    root = path.resolve()
+    ws = create_workspace(root, persist=False, notify_runtime=False)
+    service = get_knowledge_service(project_root=root)
+    try:
+        rpt = service.generate_report(ws, kind)
+    except ValueError as exc:
+        print_error(str(exc))
+        raise typer.Exit(code=1) from exc
+
+    console.print(f"[green]Report {rpt.report_id}[/green]")
+    console.print(f"  Kind:      {rpt.kind}")
+    console.print(f"  Audience:  {rpt.audience}")
+    console.print(f"  Sections:  {len(rpt.sections)}")
+    if rpt.narrative_refs:
+        console.print(f"  Narrative: {', '.join(rpt.narrative_refs)}")
+
+
+@app.command(name="passport")
+def passport(
+    path: Path = typer.Argument(Path("."), help="Project directory"),
+) -> None:
+    """Show the Engineering Passport for a repository."""
+    _require_knowledge()
+    print_banner()
+    console.print("[bold cyan]EKPP — Engineering Passport[/bold cyan]\n")
+
+    from venruk.product.knowledge import get_knowledge_service
+    from venruk.workspace import create_workspace
+
+    root = path.resolve()
+    ws = create_workspace(root, persist=False, notify_runtime=False)
+    pp = get_knowledge_service(project_root=root).get_passport(ws)
+
+    console.print(f"[green]{pp.repo_id}[/green]")
+    console.print(f"  Level:     {pp.identity.get('identity_level', 'n/a')}")
+    console.print(f"  Grade:     {pp.identity.get('grade', 'n/a')}")
+    console.print(f"  Timeline:  {len(pp.timeline)} entries")
+    console.print(f"  Version:   {pp.version}")
