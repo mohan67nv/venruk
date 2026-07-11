@@ -96,6 +96,17 @@ _CATALOG: tuple[ProductCapabilityRecord, ...] = (
         ),
         status="partial",
     ),
+    ProductCapabilityRecord(
+        "PC-08", "Organization Learning", "venruk.product.learning", "product.learning",
+        "14_ORGANIZATION_LEARNING_PROGRAM.md",
+        (
+            "ENG-0004", "ENG-0005", "ENG-0006", "ENG-0007",
+            "ENG-0100", "ENG-0109", "ENG-0207", "ENG-0209",
+            "ENG-0210", "ENG-0305", "ENG-0401", "ENG-0402",
+            "ENG-0703", "ENG-0704", "ENG-0714", "ENG-0801", "ENG-0807",
+        ),
+        status="partial",
+    ),
 )
 
 
