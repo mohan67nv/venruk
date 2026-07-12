@@ -5,8 +5,6 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from tests.benchmark.scanner.test_owasp_corpus import _rule_ids_for_file
-
 from tests.benchmark.scanner.metrics import _rule_ids_for_file
 
 MANIFEST = Path(__file__).parent / "manifest.json"

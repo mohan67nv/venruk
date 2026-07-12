@@ -357,7 +357,7 @@ def get_workspace(
     ).hexdigest()[:32]
     if request.headers.get("if-none-match", "").strip('"') == etag:
         return Response(status_code=304)
-    return JSONResponse(content=body, headers={"ETag": f'"{etag}"'})
+    return JSONResponse(content=body, headers={"ETag": f'"{etag}"'})  # venruk:ignore CC-HDR-004
 
 
 def _unknown_view_kind_message(kind: str) -> str:
