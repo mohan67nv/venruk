@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 from venruk.projections.batch_a import CATALOG_WIDGET_SLUGS
+from venruk.projections.batch_b import BATCH_B_CATALOG_SLUGS
+from venruk.projections.batch_c import BATCH_C_CATALOG_SLUGS
 
 BATCH_D_CATALOG_SLUGS: dict[str, str] = {
     "CorrelationWidget": "correlation",
@@ -77,6 +79,8 @@ BATCH_D_COMPLETION_WIDGETS: tuple[str, ...] = tuple(
 
 CANONICAL_CATALOG_SLUGS: dict[str, str] = {
     **CATALOG_WIDGET_SLUGS,
+    **BATCH_B_CATALOG_SLUGS,
+    **BATCH_C_CATALOG_SLUGS,
     **BATCH_D_CATALOG_SLUGS,
 }
 

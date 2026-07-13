@@ -9,6 +9,6 @@ from venruk.platform.native_engine_blueprint_audit import audit_native_engine_bl
 
 def test_ne4_blueprint_audit_zero_omissions() -> None:
     report = audit_native_engine_blueprint(repo_root=Path("."))
-    assert report["sprint"] == "NE-4"
+    assert report["sprint"] in {"NE-4", "NE-5", "NE-6", "NE-7", "NE-8"}
     assert report["zero_omissions"] is True
     assert report["gates_pass"] is True

@@ -121,11 +121,11 @@ def register_marketplace_routes(app, *, project_root: Path) -> None:
         identity: IdentityContext = Depends(require_scope(Scope.ORG_READ)),
     ) -> dict:
         del identity
-        from venruk.scanners.rulepack.publish import RulePackPublisher
+        from venruk.ecosystem.marketplace_service import MarketplaceService
 
         root = Path(project_root_param or project_root)
-        publications = RulePackPublisher(root).list_publications()
+        service = MarketplaceService(root)
         return {
             "status": "ok",
-            "rule_packs": [item.to_dict() for item in publications],
+            "rule_packs": service.list_rule_pack_publications(),
         }
