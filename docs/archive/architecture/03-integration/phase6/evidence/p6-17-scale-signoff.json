@@ -1,0 +1,13 @@
+{
+  "schema": "phase6-scale-signoff/1.0",
+  "generated_at": "2026-07-11T01:44:26.268274+00:00",
+  "sprint": "P6-17",
+  "principal_architect": "simulated_panel",
+  "repo_count": 2000,
+  "fleet_proof": "docs/architecture/03-integration/phase6/evidence/p6-5-fleet-2000-proof.json",
+  "monorepo_proof": "docs/architecture/03-integration/phase6/evidence/p6-2-monorepo-benchmark.json",
+  "scale_doc": "docs/architecture/03-integration/phase6/P6-5_SCALE_PROOF.md",
+  "fleet_passed": true,
+  "monorepo_passed": true,
+  "status": "passed"
+}
