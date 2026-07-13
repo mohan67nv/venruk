@@ -1,0 +1,23 @@
+{
+  "schema": "master-scorecard/1.0",
+  "weighted_score": 90.92,
+  "gate_d1_min": 85,
+  "gate_d1_ready": true,
+  "categories": {
+    "PQP-1": 96,
+    "PQP-2": 86,
+    "PQP-3": 91,
+    "PQP-4": 93,
+    "PQP-5": 93,
+    "PQP-6-IR": 91,
+    "PQP-6-AR": 93,
+    "PQP-6-IF": 86,
+    "PQP-6-ENT": 87,
+    "PQP-7": 93,
+    "PQP-8": 86,
+    "PQP-9": 96,
+    "PQP-10": 91
+  },
+  "baseline_score": 83,
+  "target_score": 85
+}

@@ -4,7 +4,9 @@ from __future__ import annotations
 from typing import Any
 
 from venruk.governance.models import GovernanceAnalysisPayload, GovernedRecommendation
+from venruk.learning.ingestion import LearningIngestionService
 from venruk.platform import PlatformResult
+from venruk.platform.outcome_contracts import OutcomeEvent
 
 
 def extract_governance_payload(result: PlatformResult) -> GovernanceAnalysisPayload | None:
@@ -26,18 +28,20 @@ def record_governed_to_learning(
         return 0
 
     recorded = 0
+    ingestion = LearningIngestionService(learning_fabric)
     for gov in payload.recommendations:
-        try:
-            learning_fabric.record_outcome(
+        outcome = ingestion.ingest(
+            OutcomeEvent(
                 organization_id=organization_id,
                 recommendation_id=gov.governed_id,
                 recommendation_title=gov.recommendation.title,
                 outcome_type="governed",
+                source="governance",
                 evidence=gov.governance.reasoning,
             )
+        )
+        if outcome is not None:
             recorded += 1
-        except Exception:
-            continue
     return recorded
 
 

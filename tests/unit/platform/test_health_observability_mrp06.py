@@ -1,6 +1,8 @@
 """MRP-06 / IF IS6 — health probes and Prometheus metrics."""
 from __future__ import annotations
 
+from unittest.mock import patch
+
 from fastapi.testclient import TestClient
 
 from venruk.api.server import create_api_app
@@ -59,3 +61,30 @@ def test_store_ready_without_initialized_store(tmp_path) -> None:
     assert ok is True
     assert info["store"] == "uninitialized"
     assert info["backend"] == "filesystem"
+
+
+def test_readiness_fails_when_database_unreachable(monkeypatch) -> None:
+    monkeypatch.setenv("DATABASE_URL", "postgresql://invalid:5432/venruk")
+    monkeypatch.delenv("SUPABASE_DB_URL", raising=False)
+    from venruk.platform.health import readiness_payload
+
+    status_code, body = readiness_payload(service="test-api", require_database=True)
+    assert status_code == 503
+    assert body["database"] == "unavailable"
+
+
+def test_dashboard_health_live_and_ready(monkeypatch, tmp_path) -> None:
+    monkeypatch.setenv("VENRUK_PROJECT_ROOT", str(tmp_path))
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv("SUPABASE_DB_URL", raising=False)
+    with patch("venruk.dashboard.server.init_db"), patch("venruk.dashboard.server.sync_store_to_db"):
+        from venruk.dashboard.server import app
+
+        app.router.lifespan_context = None
+        client = TestClient(app, raise_server_exceptions=False)
+        live = client.get("/health/live")
+        assert live.status_code == 200
+        assert live.json()["probe"] == "live"
+        ready = client.get("/health/ready")
+        assert ready.status_code == 200
+        assert ready.json()["probe"] == "ready"

@@ -1,0 +1,13 @@
+{
+  "schema": "soc2-observation/1.0",
+  "status": "observation_period",
+  "program_start": "2026-07-01",
+  "target_type_ii": "2027-Q1",
+  "auditor_engaged": true,
+  "observation_months_elapsed": 1,
+  "controls_mapped": 4,
+  "controls_implemented": 4,
+  "pen_test_complete": true,
+  "trust_center_live": true,
+  "notes": "ES11 / MRP-14 — observation period kickoff; Type II report target post 6–12 month window."
+}

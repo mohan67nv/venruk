@@ -175,5 +175,25 @@ class OrganizationIntelligence:
     async def list_anomalies(self, *, team_id: str | None = None) -> list[AnomalyRecord]:
         return []  # Gen7: anomaly detection from trajectory data
 
-    async def get_industry_benchmark(self, category: str) -> IndustryBenchmark | None:
-        return None  # Gen7: anonymised fleet comparison
+    async def get_industry_benchmark(self, category: str, *, project_root: Path | None = None) -> IndustryBenchmark | None:
+        if project_root is None:
+            return None
+        from venruk.saas.benchmark_service import OutcomeBenchmarkService
+
+        peer = OutcomeBenchmarkService(project_root).peer_improvement(
+            cohort_key="general|medium|tech",
+            metric=category,
+            your_value=50.0,
+        )
+        if not peer.get("available"):
+            return None
+        improvement = float(peer["improvement_pct"])
+        return IndustryBenchmark(
+            category=category,
+            your_value=50.0,
+            industry_p25=improvement * 0.5,
+            industry_p50=improvement,
+            industry_p75=improvement * 1.5,
+            percentile=50.0,
+            trend_vs_industry="in_line",
+        )

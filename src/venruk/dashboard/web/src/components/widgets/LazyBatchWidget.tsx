@@ -31,6 +31,7 @@ const BC_EXPORTS: Record<string, string> = {
   "repository-ranking": "RepositoryRankingWidget",
   "portfolio-trend": "PortfolioTrendWidget",
   "benchmark-against-fleet": "BenchmarkAgainstFleetWidget",
+  "outcome-peer-benchmark": "OutcomePeerBenchmarkWidget",
   "language-distribution": "LanguageDistributionWidget",
   "dependency-graph": "DependencyGraphWidget",
   ownership: "OwnershipWidget",

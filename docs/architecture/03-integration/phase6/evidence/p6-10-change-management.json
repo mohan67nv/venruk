@@ -1,0 +1,8 @@
+{
+  "sprint": "P6-10",
+  "workflow": "production-release.yml",
+  "requires_environment_approval": true,
+  "trigger": "workflow_dispatch",
+  "regression_gate": "scripts/ci/test-gate-paths.txt",
+  "status": "passed"
+}

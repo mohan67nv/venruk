@@ -77,6 +77,11 @@ def review_pr(
             "GA-3A guardrails. By default a warning is emitted but the gate passes."
         ),
     ),
+    delta_auth: bool = typer.Option(
+        False,
+        "--delta-auth",
+        help="Block PR when newly added API routes lack auth or rate limits (CC-DELTA-*).",
+    ),
 ):
     """
     Run a strict scan optimized for Pull Requests.
@@ -112,6 +117,29 @@ def review_pr(
             f"Found {len(blocking_high)} HIGH findings."
         )
         raise typer.Exit(code=1)
+
+    if delta_auth:
+        from venruk.core.git import get_changed_files, is_git_repo
+        from venruk.scanners.delta import scan_delta_auth
+
+        if is_git_repo(path.resolve()):
+            changed = get_changed_files(path.resolve())
+            violations = scan_delta_auth(path.resolve(), changed)
+            if violations:
+                console.print(
+                    f"\n[bold red]❌ PR BLOCKED (delta auth):[/bold red] "
+                    f"{len(violations)} new API surface issue(s)."
+                )
+                for violation in violations:
+                    console.print(
+                        f"  [red]{violation.rule_id}[/red] "
+                        f"{violation.file_path}:{violation.line} — {violation.message}"
+                    )
+                raise typer.Exit(code=1)
+        else:
+            console.print(
+                "[yellow]⚠ --delta-auth skipped:[/yellow] not a git repository."
+            )
 
     # F-RC1-3: warn (or block in strict mode) when reachability analysis incomplete.
     analysis_ok = _check_analysis_complete(result, console, strict=strict_reachability)

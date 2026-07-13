@@ -1,0 +1,13 @@
+{
+  "schema": "iso27001-gap/1.0",
+  "sprint": "P6-9",
+  "status": "gap_assessment_complete",
+  "soc2_overlap_pct": 70,
+  "controls_mapped": 8,
+  "gaps_identified": 4,
+  "certification_target": "2027-Q1",
+  "references": [
+    "docs/compliance/SOC2_READINESS.md",
+    "docs/compliance/ISO27001_GAP_ASSESSMENT.md"
+  ]
+}

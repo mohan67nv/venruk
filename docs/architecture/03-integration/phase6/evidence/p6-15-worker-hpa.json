@@ -1,0 +1,17 @@
+{
+  "schema": "worker-hpa/1.0",
+  "generated_at": "2026-07-02T02:06:15.026402+00:00",
+  "sprint": "P6-15",
+  "queue_depth_p95": 120,
+  "worker_cpu_p95_pct": 72,
+  "jobs_per_minute": 90,
+  "hpa": {
+    "minReplicas": 1,
+    "maxReplicas": 5,
+    "targetCPUUtilization": 72,
+    "targetQueueDepth": 60,
+    "scaleUpQueueDepth": 120
+  },
+  "manifest": "deploy/k8s/worker-hpa.yaml",
+  "status": "passed"
+}

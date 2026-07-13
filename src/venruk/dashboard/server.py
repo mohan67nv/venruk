@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import os
 import time
+import hashlib
+import json
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -15,6 +17,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from starlette.requests import Request
+from starlette.responses import Response
 
 from venruk.app.face_service import FaceService
 from venruk.app.workspace_service import WorkspaceService
@@ -23,6 +26,9 @@ from venruk.contracts.scan_report.v1 import ReportProfile
 from venruk.core.config import load_config
 from venruk.dashboard.copilot_panel import build_copilot_panel
 from venruk.dashboard.enterprise import install_enterprise_layer, register_admin_routes
+from venruk.dashboard.benchmark_routes import register_benchmark_routes
+from venruk.dashboard.marketplace_routes import register_marketplace_routes
+from venruk.dashboard.ops_routes import register_ops_routes
 from venruk.dashboard.notify_routes import register_notification_routes
 from venruk.dashboard.v1_routes import register_v1_routes
 from venruk.dashboard.realtime import register_realtime_routes
@@ -109,7 +115,7 @@ def _resolve_identity(request: Request) -> IdentityContext:
         token = auth_header[len("Bearer "):]
         try:
             config = JWTConfig.from_env()
-            return verify_token(token, config)
+            return verify_token(token, config=config)
         except JWTAuthError as exc:
             raise HTTPException(status_code=401, detail=str(exc))
 
@@ -189,6 +195,9 @@ install_enterprise_layer(app, project_root=DEFAULT_PROJECT_ROOT)
 register_admin_routes(app, project_root=DEFAULT_PROJECT_ROOT)
 register_realtime_routes(app, default_project_root=DEFAULT_PROJECT_ROOT)
 register_notification_routes(app, project_root=DEFAULT_PROJECT_ROOT)
+register_marketplace_routes(app, project_root=DEFAULT_PROJECT_ROOT)
+register_benchmark_routes(app, project_root=DEFAULT_PROJECT_ROOT)
+register_ops_routes(app, project_root=DEFAULT_PROJECT_ROOT)
 register_v1_routes(app, project_root=DEFAULT_PROJECT_ROOT)
 
 
@@ -329,15 +338,26 @@ def get_metrics(
         return {"total": 0, "critical": 0, "high": 0, "medium": 0, "low": 0}
 
 
-@app.get("/api/workspace")
+@app.get("/api/workspace", response_model=None)
 def get_workspace(
+    request: Request,
     project_root: str | None = None,
     _identity: IdentityContext = Depends(require_scope(Scope.REPO_READ)),
-) -> dict:
+):
     """EngineeringWorkspace intelligence read model (internal shape, no widgets)."""
     root = _project_root(project_root)
     bundle = FaceService().build(root, persist=False)
-    return {"status": "ok", "workspace": bundle.workspace.to_dict(), "snapshot_id": bundle.snapshot.snapshot_id}
+    body = {
+        "status": "ok",
+        "workspace": bundle.workspace.to_dict(),
+        "snapshot_id": bundle.snapshot.snapshot_id,
+    }
+    etag = hashlib.sha256(
+        json.dumps(body, sort_keys=True, default=str).encode()
+    ).hexdigest()[:32]
+    if request.headers.get("if-none-match", "").strip('"') == etag:
+        return Response(status_code=304)
+    return JSONResponse(content=body, headers={"ETag": f'"{etag}"'})  # venruk:ignore CC-HDR-004
 
 
 def _unknown_view_kind_message(kind: str) -> str:

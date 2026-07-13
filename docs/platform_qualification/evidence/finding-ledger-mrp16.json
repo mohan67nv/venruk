@@ -1,0 +1,31 @@
+{
+  "schema": "finding-ledger/1.0",
+  "sprint": "MRP-16",
+  "total_tracked": 182,
+  "closed": 181,
+  "superseded": 1,
+  "superseded_ids": ["ENT-L-1"],
+  "open": 0,
+  "status": "pass",
+  "remediation_span": "MRP-01 through MRP-16",
+  "category_counts": {
+    "pqp1": 4,
+    "pqp2": 4,
+    "pqp3": 5,
+    "pqp4": 3,
+    "pqp5": 3,
+    "pqp6_implementation": 38,
+    "pqp6_infrastructure": 42,
+    "pqp6_architecture": 40,
+    "pqp6_enterprise": 34,
+    "pqp7": 2,
+    "pqp8": 2,
+    "pqp9": 2,
+    "pqp10": 2
+  },
+  "evidence": [
+    "PQP_MASTER_REMEDIATION_COMPLETION_REPORT.md",
+    "gate-d1-pass-mrp16.json",
+    "gate-d2-pass-mrp16.json"
+  ]
+}

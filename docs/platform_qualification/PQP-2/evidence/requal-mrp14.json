@@ -1,0 +1,16 @@
+{
+  "schema": "pqp-requal/1.0",
+  "pqp": "PQP-2",
+  "sprint": "MRP-14",
+  "score": 86,
+  "baseline_score": 65,
+  "target_score": 85,
+  "findings_closed": 4,
+  "findings_total": 4,
+  "status": "pass",
+  "evidence": [
+    "docs/enterprise/benchmarks/COMPETITIVE_V2.md",
+    "test_oss_runners.py",
+    "test_sarif_normalizer_mrp07.py"
+  ]
+}

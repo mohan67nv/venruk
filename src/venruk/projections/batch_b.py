@@ -21,6 +21,7 @@ BATCH_B_CATALOG_SLUGS: dict[str, str] = {
     "RepositoryRankingWidget": "repository-ranking",
     "PortfolioTrendWidget": "portfolio-trend",
     "BenchmarkAgainstFleetWidget": "benchmark-against-fleet",
+    "OutcomePeerBenchmarkWidget": "outcome-peer-benchmark",
     "LanguageDistributionWidget": "language-distribution",
     "DependencyGraphWidget": "dependency-graph",
     "OwnershipWidget": "ownership",
@@ -43,6 +44,7 @@ BATCH_B_FLEET_ORDER: tuple[str, ...] = (
     "RepositoryRankingWidget",
     "PortfolioTrendWidget",
     "BenchmarkAgainstFleetWidget",
+    "OutcomePeerBenchmarkWidget",
     "LanguageDistributionWidget",
 )
 
@@ -259,6 +261,31 @@ def _fleet_widget(
                 "fleet_average": avg,
                 "delta": round(ctx.overall_score - float(avg), 1),
                 "grade": ctx.grade,
+            },
+        )
+    if catalog_name == "OutcomePeerBenchmarkWidget":
+        import os
+        from pathlib import Path
+
+        from venruk.saas.benchmark_service import OutcomeBenchmarkService
+
+        root = Path(os.environ.get("VENRUK_PROJECT_ROOT", "."))
+        peer = OutcomeBenchmarkService(root).peer_improvement(
+            cohort_key="general|medium|tech",
+            metric="health_score",
+            your_value=ctx.overall_score,
+        )
+        return _widget(
+            catalog_name,
+            WidgetType.KPI,
+            {
+                "dto_type": "OutcomePeerBenchmarkDTO",
+                "available": peer.get("available", False),
+                "headline": peer.get("headline", ""),
+                "improvement_pct": peer.get("improvement_pct", 0.0),
+                "peer_count": peer.get("peer_count", 0),
+                "your_value": ctx.overall_score,
+                "cohort_key": peer.get("cohort_key", ""),
             },
         )
     if catalog_name == "LanguageDistributionWidget":

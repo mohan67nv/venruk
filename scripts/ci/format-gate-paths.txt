@@ -5,7 +5,15 @@ src/venruk/stages/scanning.py
 src/venruk/scanners/external/
 src/venruk/platform/capability_taxonomy.py
 src/venruk/workspace/api.py
-tests/benchmark/scanner/
+tests/benchmark/scanner/build_manifest_v6.py
+tests/benchmark/scanner/infra_corpus_runner.py
+tests/benchmark/scanner/metrics.py
+tests/benchmark/scanner/test_benchmark_harness_v2_ne1.py
+tests/benchmark/scanner/test_gate_ne1.py
+tests/benchmark/scanner/test_java_go_beta.py
+tests/benchmark/scanner/test_owasp_corpus.py
+tests/benchmark/scanner/test_recall_gate.py
+tests/benchmark/scanner/test_taint_coverage_metrics.py
 tests/unit/scanners/test_oss_runners.py
 tests/unit/platform/test_capability_taxonomy.py
 tests/unit/app/test_workspace_service.py

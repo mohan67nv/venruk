@@ -1,0 +1,27 @@
+# CI regression — ensure compose gap paths remain wired (NE-8)
+
+checks:
+  - name: codeql-compose-doc
+    path: docs/enterprise/compose-with-codeql.md
+    required: true
+
+  - name: trivy-compose-doc
+    path: docs/enterprise/TRIVY_COMPOSE_INFRA.md
+    required: true
+
+  - name: semgrep-native-gap-pack
+    path: docs/enterprise/compose-packs/semgrep-native-gap.yaml
+    required: true
+
+  - name: codeql-workflow-template
+    path: .github/workflows/venruk-with-codeql.yml
+    required: true
+
+  - name: gate-ne1-manifest
+    path: tests/benchmark/scanner/gate_ne1_manifest.json
+    required: true
+
+metadata:
+  venruk_compose_pack: test-gap-coverage
+  sprint: NE-8
+  purpose: "Regression guard for compose-not-replace documentation and templates"

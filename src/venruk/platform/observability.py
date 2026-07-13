@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import functools
+import os
 import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
@@ -44,6 +45,8 @@ diff_latency = _histogram("venruk.workspace.diff.latency")
 sarif_export_latency = _histogram("venruk.export.sarif.latency")
 fleet_portfolio_latency = _histogram("venruk.fleet.portfolio.latency")
 snapshot_read_latency = _histogram("venruk.snapshot.read.latency")
+compose_latency = _histogram("venruk.adaptive.compose.latency")
+intent_confidence = _histogram("venruk.intent.classification.confidence", unit="1")
 
 if meter is not None:
     error_budget_gauge = meter.create_gauge("venruk.slo.error_budget_remaining", unit="%")
@@ -162,7 +165,62 @@ def record_snapshot_deser_error() -> None:
 
 def record_api_response(*, route: str, status_code: int) -> None:
     """Track 5xx as availability signal (FND1 — full SLO burn in FND6)."""
+    from venruk.platform.slo_monitor import get_sla_monitor
+
+    get_sla_monitor().record(status_code=status_code)
     if status_code >= 500:
         set_gauge(api_error_rate, 1.0, route=route, status=str(status_code))
     elif status_code < 400:
         set_gauge(api_error_rate, 0.0, route=route, status=str(status_code))
+
+
+def record_compose_duration(
+    elapsed_ms: float,
+    *,
+    strategy: str,
+    intent_kind: str = "unknown",
+    confidence: float = 1.0,
+) -> None:
+    record_histogram(compose_latency, "adaptive_compose", elapsed_ms, strategy=strategy)
+    record_histogram(
+        intent_confidence,
+        "intent_confidence",
+        confidence * 100.0,
+        intent=intent_kind,
+        strategy=strategy,
+    )
+    from venruk.platform.composition_metrics import record_compose_latency
+
+    record_compose_latency(
+        elapsed_ms,
+        strategy=strategy,
+        intent_kind=intent_kind,
+        confidence=confidence,
+    )
+
+
+def otel_enabled_from_env() -> bool:
+    return os.environ.get("VENRUK_OTEL_ENABLED", "").lower() in ("1", "true", "yes")
+
+
+def configure_otel_from_env() -> bool:
+    """
+    GATE-C1 observability stack entry — enable when ``VENRUK_OTEL_ENABLED=1``.
+
+    Uses OpenTelemetry SDK when installed (``venruk[observability]`` extra);
+    otherwise marks API tracers ready for manual export wiring.
+    """
+    if not otel_enabled_from_env() or not _OTEL_AVAILABLE:
+        return False
+    try:
+        from opentelemetry.sdk.resources import Resource
+        from opentelemetry.sdk.trace import TracerProvider
+        from opentelemetry.sdk.trace.export import ConsoleSpanExporter, SimpleSpanProcessor
+
+        resource = Resource.create({"service.name": "venruk"})
+        provider = TracerProvider(resource=resource)
+        provider.add_span_processor(SimpleSpanProcessor(ConsoleSpanExporter()))
+        trace.set_tracer_provider(provider)
+        return True
+    except ImportError:
+        return True

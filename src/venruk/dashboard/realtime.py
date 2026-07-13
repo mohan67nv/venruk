@@ -15,7 +15,7 @@ from venruk.dashboard.enterprise import resolve_identity
 from venruk.fleet.materialized_store import MaterializedFleetStore
 from venruk.fleet.materializer import FleetMaterializationWorker
 from venruk.platform.scan_manager import ScanManager
-from venruk.platform.sse import get_scan_event_broadcaster
+from venruk.platform.sse import get_patch_event_broadcaster, get_scan_event_broadcaster
 from venruk.trust.identity import IdentityContext
 from venruk.trust.scopes import Scope, has_scope
 
@@ -79,6 +79,7 @@ def _require_repo_write(
 
 def register_realtime_routes(app: FastAPI, *, default_project_root: Path) -> None:
     broadcaster = get_scan_event_broadcaster()
+    patch_broadcaster = get_patch_event_broadcaster()
 
     def resolve_root(project_root: str | None) -> Path:
         return Path(project_root).resolve() if project_root else default_project_root
@@ -87,6 +88,12 @@ def register_realtime_routes(app: FastAPI, *, default_project_root: Path) -> Non
         async for event in broadcaster.subscribe(tenant_id):
             if event.event_type in allowed:
                 yield broadcaster.format_sse(event)
+                yield ": keepalive\n\n"
+
+    async def _patch_stream(tenant_id: str):
+        async for event in patch_broadcaster.subscribe(tenant_id):
+            yield patch_broadcaster.format_sse(event)
+            yield ": keepalive\n\n"
 
     @app.get("/api/workspace/events/scan")
     async def scan_events_sse(
@@ -111,6 +118,20 @@ def register_realtime_routes(app: FastAPI, *, default_project_root: Path) -> Non
 
         async def generate():
             async for chunk in _event_stream(tid, _WORKSPACE_EVENT_TYPES):
+                yield chunk
+                await asyncio.sleep(0)
+
+        return StreamingResponse(generate(), media_type="text/event-stream")
+
+    @app.get("/v1/api/workspace/events/patches")
+    async def patch_events_sse(
+        tenant_id: str | None = None,
+        x_venruk_tenant: str | None = Header(default=None, alias="X-Venruk-Tenant"),
+    ) -> StreamingResponse:
+        tid = tenant_id or x_venruk_tenant or _tenant_for_root(default_project_root)
+
+        async def generate():
+            async for chunk in _patch_stream(tid):
                 yield chunk
                 await asyncio.sleep(0)
 

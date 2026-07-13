@@ -1,0 +1,40 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: venruk-backup
+  namespace: venruk
+spec:
+  schedule: "0 2 * * *"
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: backup
+              image: venruk:rc1
+              command: ["/bin/sh", "-c"]
+              args:
+                - /app/scripts/backup/venruk-backup.sh /backups/venruk-$(date +%Y%m%d-%H%M%S)
+              envFrom:
+                - configMapRef:
+                    name: venruk-config
+                - secretRef:
+                    name: venruk-secrets
+              env:
+                - name: VENRUK_PROJECT_ROOT
+                  value: /data
+              volumeMounts:
+                - name: data
+                  mountPath: /data
+                - name: backups
+                  mountPath: /backups
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: venruk-data
+            - name: backups
+              persistentVolumeClaim:
+                claimName: venruk-backups

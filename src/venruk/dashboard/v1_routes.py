@@ -26,7 +26,7 @@ from venruk.intelligence.organization import OrganizationIntelligence
 from venruk.intelligence.prediction import PredictionIntelligence
 from venruk.intelligence.business_impact import estimate_business_impact, portfolio_exposure, ExposureLevel
 from venruk.intelligence.threat_intelligence import ThreatIntelligenceMonitor
-from venruk.intelligence.memory_store import EngineeringMemoryStore
+from venruk.intelligence.memory_factory import create_engineering_memory_store
 
 DEFAULT_PROJECT_ROOT = Path(".").resolve()
 
@@ -93,7 +93,7 @@ def register_v1_routes(
     _org = OrganizationIntelligence()
     _pred = PredictionIntelligence()
     _threat = ThreatIntelligenceMonitor(root)
-    _memory = EngineeringMemoryStore(root)
+    _memory = create_engineering_memory_store(root)
     _personalization = PersonalizationEngine(root)
     _intent_clf = UserIntentClassifier()
 

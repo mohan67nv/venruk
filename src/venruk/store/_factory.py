@@ -163,7 +163,8 @@ class StoreFactory:
             from venruk.store._postgres import PostgreSQLStore
 
             store = PostgreSQLStore(project_root)
-            store._ensure_schema()
+            if store._database_url:
+                store._verify_schema()
             return store
         raise ValueError(
             f"Backend '{resolved_backend}' does not support resolve(). "

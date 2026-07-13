@@ -1,62 +1,68 @@
-# Scanner Depth Scorecard — Wave A Baseline (MRP-01)
+# Scanner Depth Scorecard — v2 (NE-7 GATE-NE1)
 
-**Date:** 2026-06-27  
-**ADR:** [ADR-010 Scanner Baseline First](../adr/ADR-010-scanner-baseline-first.md)  
-**Gate target:** GATE-A1 — native recall ≥60% OR composed ≥80%
-
----
-
-## Native SAST coverage
-
-| Category | Rule IDs (sample) | Python | JS/TS | Java | Go |
-|---|---|:---:|:---:|:---:|:---:|
-| Hardcoded secrets | CC-CRY-001…003 | ✅ | ✅ | 🔴 MRP-03 | 🔴 MRP-03 |
-| Injection (pattern) | CC-INJ-001…004 | ✅ | ✅ | 🔴 | 🔴 |
-| Taint (local) | CC-TNT-001…005 | ✅ Phase 1 | 🔴 | 🔴 | 🔴 |
-| TLS/SSL | CC-TLS-* | ✅ | — | — | — |
-| Weak crypto | CC-CRY-003 | ✅ | ✅ | — | — |
-
-**Python rule count:** 60+ (see `src/venruk/scanners/sast/`)
+**Date:** 2026-07-01  
+**Sprint:** NE-7 — benchmark certification  
+**Gate:** GATE-NE1 PASS — 116-sample unified corpus, ≥90% recall
 
 ---
 
-## OWASP benchmark corpus (MRP-01)
+## Published recall (native corpus)
 
-| Sample | Expected rules | Harness |
-|---|---|---|
-| hardcoded_secret.py | CC-CRY-001 | `tests/benchmark/scanner/` |
-| sql_injection_concat.py | CC-INJ-001 | manifest-driven pytest |
-| command_injection.py | CC-INJ-004 | |
-| insecure_deserialization.py | CC-INJ-011 | |
-| path_traversal.py | CC-INJ-007 | |
-| weak_hash_md5.py | CC-CRY-003 | |
-
-Run: `pytest tests/benchmark/scanner/ -v`  
-Full report: `python tests/benchmark/run_benchmark.py tests/benchmark/scanner/vulnerable_samples`
-
----
-
-## Fixture recall (PQP-1)
-
-| Fixture | Pre-MRP-01 | Post-MRP-01 seed | Target |
+| Language | Corpus samples | Recall | Status |
 |---|---:|---:|---|
-| medium-python-app | ≥2 findings | — | Stable |
-| large-python-app | **0** | **≥3** (seed_vulnerabilities.py) | MRP-02 audit |
+| Python | 106 | **100%** | ✅ Strong |
+| JavaScript/TypeScript | 10 | **100%** | ✅ Native pass |
+| Infrastructure (Docker/K8s/TF/conf) | 15 entries | **100%** | ✅ CC-INFRA-* |
+| Java | 1 beta fixture | beta only | 🔴 compose required |
+| Go | 1 beta fixture | beta only | 🔴 compose required |
+
+Run: `pytest tests/benchmark/scanner/test_gate_ne1.py -v`
 
 ---
 
-## Composed mode (OSS hub — MRP-04)
+## Rule depth by category
 
-| Runner | Status | Sprint |
+| Category | Rule prefix | Count | Corpus |
+|---|---|---:|---|
+| Injection + taint | CC-INJ, CC-TNT | 18+ | OWASP v6 |
+| Auth / IDOR | CC-AUTH, CC-AUTH-JS | 14 | auth + js manifests |
+| API security | CC-API | 8 | api_manifest |
+| AI trust | CC-AI | 10 | ai_manifest |
+| Privacy | CC-PRV | 10 | privacy_manifest |
+| Logic hints | CC-LOGIC | 6 | logic_manifest |
+| Infrastructure | CC-INFRA | 18 | infra_manifest |
+| Web / headers | CC-WEB, CC-HDR | 12+ | OWASP v6 |
+
+**Python rule count:** 60+ native SAST rules  
+**JS/TS rule count:** 12 (CC-JS + CC-AUTH-JS)
+
+---
+
+## Reachability & taint
+
+| Metric | Target | NE-7 result |
 |---|---|---|
-| Semgrep | Design | MRP-03 |
-| `--with semgrep` | Ship | MRP-04 |
-| SARIF import | Wave B | MRP-07 |
+| GA-3A reachability hook (auth/AI/JS) | ≥80% attach | **100%** |
+| Local taint path coverage (CC-TNT fixtures) | measured | **100%** |
+| `analysis_complete` badge | shipped | ✅ GA-3A caps documented |
 
 ---
 
-## Next actions (MRP-02)
+## Compose-not-replace (gaps)
 
-1. Expand OWASP pack to 20+ samples  
-2. Publish recall delta after each sprint  
-3. Java/Go beta rules (MRP-03–04)
+| Gap | Compose partner | Doc |
+|---|---|---|
+| Java/Go depth | CodeQL / Semgrep | `compose-with-codeql.md` |
+| Container CVEs | Trivy SARIF import | `TRIVY_COMPOSE_INFRA.md` |
+| JS/TS below 60% | Semgrep Pro pack | `compose-with-semgrep` (NE-8) |
+
+When native JS/TS recall falls below 60%, Venruk marks findings with **compose-required** badge rather than inflating native scores.
+
+---
+
+## History
+
+| Version | Date | Corpus | Notes |
+|---|---|---|---|
+| v1 (MRP-01) | 2026-06-27 | 6 samples | Wave A baseline |
+| **v2 (NE-7)** | **2026-07-01** | **116+ unified** | GATE-NE1 certified |

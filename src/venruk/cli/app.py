@@ -36,6 +36,7 @@ from venruk.cli.commands.autonomous import app as autonomous_app
 from venruk.cli.commands.saas import app as saas_app
 from venruk.cli.commands.compliance import app as compliance_app
 from venruk.cli.commands.platform import app as platform_app
+from venruk.cli.commands.worker import app as worker_app
 from venruk.cli.commands.owner import main as owner_cmd, ownership as ownership_cmd
 console = Console(stderr=True)
 
@@ -82,6 +83,7 @@ app.add_typer(autonomous_app, name="autonomous")
 app.add_typer(saas_app, name="saas")
 app.add_typer(compliance_app, name="compliance")
 app.add_typer(platform_app, name="platform")
+app.add_typer(worker_app, name="worker")
 app.command(name="owner", help="Inspect ownership for a specific finding.")(owner_cmd)
 app.command(name="ownership", help="Alias for 'owner'.")(ownership_cmd)
 

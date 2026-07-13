@@ -1,0 +1,54 @@
+global:
+  namespace: venruk
+  image:
+    repository: venruk
+    tag: rc1
+    pullPolicy: IfNotPresent
+
+cells:
+  api:
+    enabled: true
+    replicas: 1
+    port: 8080
+    command:
+      - uvicorn
+      - venruk.api.server:app
+      - --host
+      - "0.0.0.0"
+      - --port
+      - "8080"
+  dashboard:
+    enabled: true
+    replicas: 1
+    port: 8000
+    command:
+      - uvicorn
+      - venruk.dashboard.server:app
+      - --host
+      - "0.0.0.0"
+      - --port
+      - "8000"
+  worker:
+    enabled: true
+    replicas: 1
+    command:
+      - venruk
+      - worker
+      - run
+      - --once
+
+config:
+  VENRUK_AUTH_MODE: production
+  VENRUK_STORE_BACKEND: postgresql
+  VENRUK_QUEUE_BACKEND: redis
+  VENRUK_WORKER_MODE: consumer
+
+autoscaling:
+  api:
+    minReplicas: 1
+    maxReplicas: 4
+    targetCPUUtilization: 70
+  worker:
+    minReplicas: 1
+    maxReplicas: 8
+    targetQueueDepth: 50

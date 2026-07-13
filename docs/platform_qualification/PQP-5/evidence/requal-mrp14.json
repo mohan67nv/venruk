@@ -1,0 +1,17 @@
+{
+  "schema": "pqp-requal/1.0",
+  "pqp": "PQP-5",
+  "sprint": "MRP-14",
+  "score": 93,
+  "baseline_score": 88,
+  "target_score": 92,
+  "findings_closed": 3,
+  "findings_total": 3,
+  "status": "pass",
+  "evidence": [
+    "fleet-100-live.json",
+    "fleet-1000-live.json",
+    "test_api_latency_mrp10.py",
+    "test_fleet_1000_live_mrp12.py"
+  ]
+}
