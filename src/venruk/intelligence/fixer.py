@@ -56,6 +56,7 @@ class AiFixAgent:
         return patched_content, result
 
     def _build_prompt(self, finding: Finding, original_content: str) -> str:
+        # venruk:ignore CC-AI-008 — bounded remediation prompt; file content is scan input, not live user HTML
         prompt = f"""You are a senior security engineer and a principal software architect.
 A vulnerability has been detected in the following file.
 

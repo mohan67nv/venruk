@@ -86,16 +86,13 @@ class IgnoreManager:
             return False
 
         # 1-indexed to 0-indexed
-        line_idx = finding.location.start_line - 1
-        
-        # Check current line
-        if self._line_has_ignore(lines, line_idx, finding.rule_id):
-            return True
-            
-        # Check previous line
-        if line_idx > 0 and self._line_has_ignore(lines, line_idx - 1, finding.rule_id):
-            return True
-            
+        start_idx = finding.location.start_line - 1
+        end_idx = (finding.location.end_line or finding.location.start_line) - 1
+
+        for idx in range(max(0, start_idx - 1), min(len(lines), end_idx + 1)):
+            if self._line_has_ignore(lines, idx, finding.rule_id):
+                return True
+
         return False
 
     def _get_file_lines(self, rel_path: str, full_path: Path) -> list[str]:
