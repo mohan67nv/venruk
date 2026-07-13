@@ -96,6 +96,16 @@ class TenantPersistence:
             authenticated_at=datetime.fromisoformat(item["authenticated_at"]),
         )
 
+    def delete_sso_session(self, subject: str) -> bool:
+        data = self.load()
+        sessions = data.get("sso_sessions", {})
+        if subject not in sessions:
+            return False
+        del sessions[subject]
+        data["sso_sessions"] = sessions
+        self.save(data)
+        return True
+
 
 def default_persistence_path() -> Path | None:
     override = os.environ.get("VENRUK_SAAS_PERSIST_PATH")

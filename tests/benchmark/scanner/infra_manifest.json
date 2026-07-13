@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "description": "Infrastructure corpus — NE-6 GATE (recall ≥85%)",
+  "min_recall_pct": 85,
+  "corpus_root": "vulnerable_samples",
+  "fp_panel": [
+    "infra/safe_docker/Dockerfile",
+    "infra/safe_nginx.conf"
+  ],
+  "samples": [
+    {"file": "infra/docker_unpinned/Dockerfile", "expected_rule_ids": ["CC-INFRA-001"], "min_findings": 1},
+    {"file": "infra/docker_secret/Dockerfile", "expected_rule_ids": ["CC-INFRA-003"], "min_findings": 1},
+    {"file": "infra/docker_ssh/Dockerfile", "expected_rule_ids": ["CC-INFRA-004"], "min_findings": 1},
+    {"file": "infra/docker_cap/Dockerfile", "expected_rule_ids": ["CC-INFRA-005"], "min_findings": 1},
+    {"file": "infra/k8s_privileged.yaml", "expected_rule_ids": ["CC-INFRA-006"], "min_findings": 1},
+    {"file": "infra/k8s_hostpath.yaml", "expected_rule_ids": ["CC-INFRA-007"], "min_findings": 1},
+    {"file": "infra/k8s_internal_lb.yaml", "expected_rule_ids": ["CC-INFRA-018"], "min_findings": 1},
+    {"file": "infra/tf_open_sg.tf", "expected_rule_ids": ["CC-INFRA-011"], "min_findings": 1},
+    {"file": "infra/tf_unencrypted_s3.tf", "expected_rule_ids": ["CC-INFRA-012"], "min_findings": 1},
+    {"file": "infra/tf_hardcoded_key.tf", "expected_rule_ids": ["CC-INFRA-013"], "min_findings": 1},
+    {"file": "infra/tf_iam_wildcard.tf", "expected_rule_ids": ["CC-INFRA-014"], "min_findings": 1},
+    {"file": "infra/tf_public_rds.tf", "expected_rule_ids": ["CC-INFRA-015"], "min_findings": 1},
+    {"file": "infra/nginx_no_csp.conf", "expected_rule_ids": ["CC-INFRA-016"], "min_findings": 1},
+    {"file": "infra/nginx_no_frame.conf", "expected_rule_ids": ["CC-INFRA-017"], "min_findings": 1},
+    {"file": "infra/docker_unpinned/Dockerfile", "expected_rule_ids": ["CC-INFRA-002"], "min_findings": 1, "note": "root user on unpinned sample"},
+    {"file": "infra/safe_docker/Dockerfile", "expected_rule_ids": [], "min_findings": 0, "fp_safe": true},
+    {"file": "infra/safe_nginx.conf", "expected_rule_ids": [], "min_findings": 0, "fp_safe": true}
+  ]
+}

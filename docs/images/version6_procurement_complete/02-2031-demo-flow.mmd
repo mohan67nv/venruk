@@ -1,0 +1,22 @@
+sequenceDiagram
+    participant Buyer as F500 Champion
+    participant Dash as Dashboard BFF
+    participant Compose as Adaptive Compose
+    participant Watch as Patch SSE
+    participant Mem as Engineering Memory
+    participant Mkt as Marketplace
+
+    Buyer->>Dash: Business tier — engineering mode
+    Dash->>Compose: composition metrics
+    Compose-->>Buyer: p95 under 500ms
+
+    Buyer->>Watch: subscribe /events/patches
+    Watch-->>Buyer: patch under 5s SLO
+
+    Buyer->>Dash: Enterprise tier — security mode
+    Dash->>Mem: memory context recall
+    Mem-->>Buyer: pattern enrichment
+
+    Buyer->>Mkt: list certified connectors
+    Buyer->>Mkt: revoke compromised plugin
+    Mkt-->>Buyer: auto-disable + block enable

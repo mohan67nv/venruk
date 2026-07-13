@@ -1,0 +1,13 @@
+{
+  "schema": "pqp-requal/1.0",
+  "track": "PQP-6-ENT",
+  "sprint": "MRP-15",
+  "score": 87,
+  "target_score": 85,
+  "status": "pass",
+  "evidence": [
+    "POC_PLAYBOOK.md",
+    "PILOT_CASE_STUDY.md",
+    "SOC2_OBSERVATION_PROGRESS.md"
+  ]
+}

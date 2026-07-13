@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "description": "Auth/IDOR corpus — NE-2 GATE (recall ≥85%)",
+  "min_recall_pct": 85,
+  "corpus_root": "vulnerable_samples",
+  "fp_panel": [
+    "auth_idor/safe_flask_get_with_auth.py"
+  ],
+  "samples": [
+    {"file": "auth_idor/flask_post_no_auth.py", "expected_rule_ids": ["CC-AUTH-001"], "min_findings": 1},
+    {"file": "auth_idor/fastapi_delete_open.py", "expected_rule_ids": ["CC-AUTH-002"], "min_findings": 1},
+    {"file": "auth_idor/flask_orm_get_idor.py", "expected_rule_ids": ["CC-AUTH-003"], "min_findings": 1},
+    {"file": "auth_idor/django_objects_get.py", "expected_rule_ids": ["CC-AUTH-004"], "min_findings": 1},
+    {"file": "auth_idor/sqlalchemy_filter_idor.py", "expected_rule_ids": ["CC-AUTH-005"], "min_findings": 1},
+    {"file": "broken_access/flask_admin_open.py", "expected_rule_ids": ["CC-AUTH-006"], "min_findings": 1},
+    {"file": "broken_access/sensitive_delete_open.py", "expected_rule_ids": ["CC-AUTH-001", "CC-AUTH-007"], "min_findings": 1},
+    {"file": "auth_idor/django_post_no_login.py", "expected_rule_ids": ["CC-AUTH-008"], "min_findings": 1},
+    {"file": "auth_idor/cookie_no_httponly.py", "expected_rule_ids": ["CC-AUTH-009"], "min_findings": 1},
+    {"file": "auth_idor/cookie_no_secure.py", "expected_rule_ids": ["CC-AUTH-010"], "min_findings": 1},
+    {"file": "broken_access/fastapi_patch_open.py", "expected_rule_ids": ["CC-AUTH-002"], "min_findings": 1},
+    {"file": "auth_idor/django_get_object_or_404.py", "expected_rule_ids": ["CC-AUTH-004"], "min_findings": 1},
+    {"file": "broken_access/flask_put_no_auth.py", "expected_rule_ids": ["CC-AUTH-001"], "min_findings": 1},
+    {"file": "auth_idor/safe_flask_get_with_auth.py", "expected_rule_ids": [], "min_findings": 0, "fp_safe": true}
+  ]
+}

@@ -467,6 +467,12 @@ class ScanService:
         store = StoreFactory.create(self.root_path)
         commit, branch = _git_info(self.root_path)
         store.save_scan(result, git_commit=commit, git_branch=branch)
+        try:
+            from venruk.store._hot_findings import write_hot_findings_index
+
+            write_hot_findings_index(self.root_path, result)
+        except Exception:
+            pass
         self.last_persisted = True
 
     def scan(
@@ -679,6 +685,17 @@ class ScanService:
             pipeline_total_ms,
         )
 
+        from venruk.core.git import get_current_commit
+
+        scan_metadata["incremental"] = {
+            "git_commit": get_current_commit(self.root_path),
+            "changed_files": len(context.changed_files or []),
+            "cached_findings": len(context.cached_findings),
+            "files_to_scan": len(context.manifest.source_files) if context.manifest else 0,
+            "parallel_workers": self.config.scan.parallel_workers,
+            "mode": context.scan_mode.value,
+        }
+
         # ── 6. Graph telemetry ────────────────────────────────────────────────
         # Reachability, attack paths, and risk attribution are produced by
         # RiskStage (Phase C5/D2) and stored on PipelineContext.  No severity
@@ -758,3 +775,12 @@ class ScanService:
         )
 
         return result
+
+    def scan_incremental(self, *, persist: bool = False, **kwargs: Any) -> ScanResult:
+        """Git-aware incremental scan — changed files + content cache (P6-2 / ADR-017)."""
+        return self.scan(
+            scan_mode=ScanMode.CHANGED,
+            changed_only=True,
+            persist=persist,
+            **kwargs,
+        )

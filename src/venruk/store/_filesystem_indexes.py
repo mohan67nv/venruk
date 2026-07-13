@@ -5,6 +5,7 @@ from pathlib import Path
 
 from venruk.store._reader import StoreReader
 from venruk.store._versions import STORE_INDEX_FILENAME, VENRUK_DIR_NAME, STORE_DIR_NAME
+from venruk.store._hot_findings import build_hot_findings_index, read_hot_findings_index
 from venruk.store.indexes import FindingIndex, FindingIndexEntry, ScanSnapshotIndex, ScanSnapshotIndexEntry
 
 
@@ -53,6 +54,19 @@ class FilesystemFindingIndex(FindingIndex):
                     if len(hits) >= limit:
                         break
         return hits
+
+    def list_hot_findings(self, scan_id: str, *, limit: int = 20) -> list[FindingIndexEntry]:
+        sidecar = read_hot_findings_index(self._root, scan_id, limit=limit)
+        if sidecar:
+            return sidecar
+        from venruk.store import StoreFactory
+
+        try:
+            store = StoreFactory.resolve(self._root)
+            scan = store.load_scan(scan_id)
+        except Exception:
+            return []
+        return build_hot_findings_index(scan)[:limit]
 
 
 class FilesystemScanSnapshotIndex(ScanSnapshotIndex):

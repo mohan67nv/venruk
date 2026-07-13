@@ -1,0 +1,14 @@
+{
+  "schema": "pqp-requal/1.0",
+  "pqp": "PQP-9",
+  "sprint": "MRP-15",
+  "score": 96,
+  "baseline_score": 88,
+  "target_score": 95,
+  "status": "pass",
+  "evidence": [
+    "PACKAGING.md",
+    "IDE_MCP_GOLDEN_PATH.md",
+    "test_packaging_mrp12.py"
+  ]
+}

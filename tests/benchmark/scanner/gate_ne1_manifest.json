@@ -1,0 +1,894 @@
+{
+  "version": 1,
+  "description": "GATE-NE1 certification corpus \u2014 unified native engine benchmark",
+  "min_recall_pct": 90,
+  "max_fp_panel_pct": 15,
+  "corpus_root": "vulnerable_samples",
+  "fp_panel": [
+    "safe_static_log.py",
+    "safe_static_headers.py",
+    "auth_idor/safe_flask_get_with_auth.py",
+    "api_security/safe_explicit_fields.py",
+    "agent_vulnerable/safe_grounded_prompt.py",
+    "privacy/safe_redacted_log.py",
+    "infra/safe_docker/Dockerfile",
+    "infra/safe_nginx.conf",
+    "js/safe_express_auth.js"
+  ],
+  "design_partner_fp_panel": [
+    "safe_static_log.py",
+    "auth_idor/safe_flask_get_with_auth.py",
+    "agent_vulnerable/safe_grounded_prompt.py"
+  ],
+  "samples": [
+    {
+      "file": "hardcoded_secret.py",
+      "expected_rule_ids": [
+        "CC-CRY-001"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "sql_injection_concat.py",
+      "expected_rule_ids": [
+        "CC-INJ-001"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "sql_injection_fstring.py",
+      "expected_rule_ids": [
+        "CC-INJ-001"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "sql_injection_percent.py",
+      "expected_rule_ids": [
+        "CC-INJ-001"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "command_injection.py",
+      "expected_rule_ids": [
+        "CC-INJ-004"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "eval_code_exec.py",
+      "expected_rule_ids": [
+        "CC-INJ-006"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "insecure_deserialization.py",
+      "expected_rule_ids": [
+        "CC-INJ-011"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "yaml_deserialization.py",
+      "expected_rule_ids": [
+        "CC-INJ-012"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "path_traversal.py",
+      "expected_rule_ids": [
+        "CC-INJ-007"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "ssrf_requests.py",
+      "expected_rule_ids": [
+        "CC-INJ-009"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "xxe_elementtree.py",
+      "expected_rule_ids": [
+        "CC-INJ-010"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "open_redirect.py",
+      "expected_rule_ids": [
+        "CC-INJ-013"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "weak_hash_md5.py",
+      "expected_rule_ids": [
+        "CC-CRY-003"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "taint_sql_via_replace.py",
+      "expected_rule_ids": [
+        "CC-TNT-001"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "taint_cmd_via_alias.py",
+      "expected_rule_ids": [
+        "CC-TNT-002"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "taint_path_via_alias.py",
+      "expected_rule_ids": [
+        "CC-TNT-003"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "header_injection_response.py",
+      "expected_rule_ids": [
+        "CC-HDR-001"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "header_injection_add_header.py",
+      "expected_rule_ids": [
+        "CC-HDR-002"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "header_injection_set_cookie.py",
+      "expected_rule_ids": [
+        "CC-HDR-003"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "header_injection_response_dict.py",
+      "expected_rule_ids": [
+        "CC-HDR-004"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "pii_email_in_log.py",
+      "expected_rule_ids": [
+        "CC-PRV-001"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "pii_ssn_in_log.py",
+      "expected_rule_ids": [
+        "CC-PRV-002"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "jinja2_ssti_string.py",
+      "expected_rule_ids": [
+        "CC-WEB-002"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "mako_user_template.py",
+      "expected_rule_ids": [
+        "CC-WEB-003"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "django_mark_safe_user.py",
+      "expected_rule_ids": [
+        "CC-WEB-004"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "jwt_verify_disabled.py",
+      "expected_rule_ids": [
+        "CC-WEB-006"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "cors_wildcard_origin.py",
+      "expected_rule_ids": [
+        "CC-WEB-007"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "subprocess_shell_true.py",
+      "expected_rule_ids": [
+        "CC-INJ-005"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "sqlalchemy_text_dynamic.py",
+      "expected_rule_ids": [
+        "CC-INJ-002",
+        "CC-TNT-001"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "pickle_loads_user.py",
+      "expected_rule_ids": [
+        "CC-INJ-011"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "yaml_load_user.py",
+      "expected_rule_ids": [
+        "CC-INJ-012"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "ssl_verify_false_requests.py",
+      "expected_rule_ids": [
+        "CC-TLS-001"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "assert_auth_check.py",
+      "expected_rule_ids": [
+        "CC-CFG-001"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "chmod_world_writable.py",
+      "expected_rule_ids": [
+        "CC-CFG-002"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "bind_all_interfaces_flask.py",
+      "expected_rule_ids": [
+        "CC-CFG-003"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "flask_debug_mode.py",
+      "expected_rule_ids": [
+        "CC-CFG-007"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "hardcoded_api_token.py",
+      "expected_rule_ids": [
+        "CC-CRY-001"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "path_open_user.py",
+      "expected_rule_ids": [
+        "CC-INJ-007"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "jinja2_autoescape_off.py",
+      "expected_rule_ids": [
+        "CC-WEB-001"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "httpx_ssrf.py",
+      "expected_rule_ids": [
+        "CC-INJ-009"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "safe_static_log.py",
+      "expected_rule_ids": [],
+      "min_findings": 0,
+      "fp_safe": true
+    },
+    {
+      "file": "safe_static_headers.py",
+      "expected_rule_ids": [],
+      "min_findings": 0,
+      "fp_safe": true
+    },
+    {
+      "file": "auth_idor/flask_post_no_auth.py",
+      "expected_rule_ids": [
+        "CC-AUTH-001"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "auth_idor/fastapi_delete_open.py",
+      "expected_rule_ids": [
+        "CC-AUTH-002"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "auth_idor/flask_orm_get_idor.py",
+      "expected_rule_ids": [
+        "CC-AUTH-003"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "auth_idor/django_objects_get.py",
+      "expected_rule_ids": [
+        "CC-AUTH-004"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "auth_idor/sqlalchemy_filter_idor.py",
+      "expected_rule_ids": [
+        "CC-AUTH-005"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "broken_access/flask_admin_open.py",
+      "expected_rule_ids": [
+        "CC-AUTH-006"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "broken_access/sensitive_delete_open.py",
+      "expected_rule_ids": [
+        "CC-AUTH-001",
+        "CC-AUTH-007"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "auth_idor/django_post_no_login.py",
+      "expected_rule_ids": [
+        "CC-AUTH-008"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "auth_idor/cookie_no_httponly.py",
+      "expected_rule_ids": [
+        "CC-AUTH-009"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "auth_idor/cookie_no_secure.py",
+      "expected_rule_ids": [
+        "CC-AUTH-010"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "broken_access/fastapi_patch_open.py",
+      "expected_rule_ids": [
+        "CC-AUTH-002"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "auth_idor/django_get_object_or_404.py",
+      "expected_rule_ids": [
+        "CC-AUTH-004"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "broken_access/flask_put_no_auth.py",
+      "expected_rule_ids": [
+        "CC-AUTH-001"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "auth_idor/safe_flask_get_with_auth.py",
+      "expected_rule_ids": [],
+      "min_findings": 0,
+      "fp_safe": true
+    },
+    {
+      "file": "api_security/mass_assign_flask.py",
+      "expected_rule_ids": [
+        "CC-API-001"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "api_security/mass_assign_orm.py",
+      "expected_rule_ids": [
+        "CC-API-002"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "api_security/no_rate_limit_admin.py",
+      "expected_rule_ids": [
+        "CC-API-003"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "api_security/no_rate_limit_post.py",
+      "expected_rule_ids": [
+        "CC-API-004"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "api_security/orm_jsonify_leak.py",
+      "expected_rule_ids": [
+        "CC-API-005"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "api_security/sensitive_dict_response.py",
+      "expected_rule_ids": [
+        "CC-API-006"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "api_security/drf_api_view_open.py",
+      "expected_rule_ids": [
+        "CC-API-007"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "api_security/drf_fields_all.py",
+      "expected_rule_ids": [
+        "CC-API-008"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "api_security/safe_explicit_fields.py",
+      "expected_rule_ids": [],
+      "min_findings": 0,
+      "fp_safe": true
+    },
+    {
+      "file": "agent_vulnerable/llm_to_subprocess.py",
+      "expected_rule_ids": [
+        "CC-AI-001"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "agent_vulnerable/llm_to_eval.py",
+      "expected_rule_ids": [
+        "CC-AI-002"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "agent_vulnerable/llm_to_sql.py",
+      "expected_rule_ids": [
+        "CC-AI-003"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "agent_vulnerable/auto_approve_tool.py",
+      "expected_rule_ids": [
+        "CC-AI-004"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "agent_vulnerable/mcp_no_approval.py",
+      "expected_rule_ids": [
+        "CC-AI-005"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "agent_vulnerable/fail_open_tool_handler.py",
+      "expected_rule_ids": [
+        "CC-AI-006"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "agent_vulnerable/render_llm_unsafe.py",
+      "expected_rule_ids": [
+        "CC-AI-007"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "agent_vulnerable/fstring_system_prompt.py",
+      "expected_rule_ids": [
+        "CC-AI-008"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "agent_vulnerable/concat_system_prompt.py",
+      "expected_rule_ids": [
+        "CC-AI-009"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "agent_vulnerable/jinja_llm_output.py",
+      "expected_rule_ids": [
+        "CC-AI-010"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "agent_vulnerable/agent_run_shell.py",
+      "expected_rule_ids": [
+        "CC-AI-001"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "agent_vulnerable/openai_response_sql.py",
+      "expected_rule_ids": [
+        "CC-AI-003"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "agent_vulnerable/tool_config_auto.py",
+      "expected_rule_ids": [
+        "CC-AI-004"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "agent_vulnerable/except_pass_agent.py",
+      "expected_rule_ids": [
+        "CC-AI-006"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "agent_vulnerable/prompt_injection_handler.py",
+      "expected_rule_ids": [
+        "CC-AI-008"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "agent_vulnerable/exec_agent_output.py",
+      "expected_rule_ids": [
+        "CC-AI-002"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "agent_vulnerable/safe_grounded_prompt.py",
+      "expected_rule_ids": [],
+      "min_findings": 0,
+      "fp_safe": true
+    },
+    {
+      "file": "privacy/passport_in_log.py",
+      "expected_rule_ids": [
+        "CC-PRV-003"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "privacy/credit_card_in_log.py",
+      "expected_rule_ids": [
+        "CC-PRV-004"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "privacy/request_body_in_log.py",
+      "expected_rule_ids": [
+        "CC-PRV-005"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "privacy/print_pii.py",
+      "expected_rule_ids": [
+        "CC-PRV-006"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "privacy/segment_track_email.py",
+      "expected_rule_ids": [
+        "CC-PRV-007"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "privacy/mixpanel_identify_ssn.py",
+      "expected_rule_ids": [
+        "CC-PRV-008"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "privacy/export_ssn_response.py",
+      "expected_rule_ids": [
+        "CC-PRV-009"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "privacy/csv_export_password_col.py",
+      "expected_rule_ids": [
+        "CC-PRV-010"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "privacy/safe_redacted_log.py",
+      "expected_rule_ids": [],
+      "min_findings": 0,
+      "fp_safe": true
+    },
+    {
+      "file": "logic_flaws/toctou_exists_open.py",
+      "expected_rule_ids": [
+        "CC-LOGIC-001"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "logic_flaws/temp_file_delete_false.py",
+      "expected_rule_ids": [
+        "CC-LOGIC-002"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "logic_flaws/global_flag_race.py",
+      "expected_rule_ids": [
+        "CC-LOGIC-003"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "logic_flaws/singleton_no_lock.py",
+      "expected_rule_ids": [
+        "CC-LOGIC-004"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "logic_flaws/shared_state_mutation.py",
+      "expected_rule_ids": [
+        "CC-LOGIC-005"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "logic_flaws/counter_increment_race.py",
+      "expected_rule_ids": [
+        "CC-LOGIC-006"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "infra/docker_unpinned/Dockerfile",
+      "expected_rule_ids": [
+        "CC-INFRA-001"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "infra/docker_secret/Dockerfile",
+      "expected_rule_ids": [
+        "CC-INFRA-003"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "infra/docker_ssh/Dockerfile",
+      "expected_rule_ids": [
+        "CC-INFRA-004"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "infra/docker_cap/Dockerfile",
+      "expected_rule_ids": [
+        "CC-INFRA-005"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "infra/k8s_privileged.yaml",
+      "expected_rule_ids": [
+        "CC-INFRA-006"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "infra/k8s_hostpath.yaml",
+      "expected_rule_ids": [
+        "CC-INFRA-007"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "infra/k8s_internal_lb.yaml",
+      "expected_rule_ids": [
+        "CC-INFRA-018"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "infra/tf_open_sg.tf",
+      "expected_rule_ids": [
+        "CC-INFRA-011"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "infra/tf_unencrypted_s3.tf",
+      "expected_rule_ids": [
+        "CC-INFRA-012"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "infra/tf_hardcoded_key.tf",
+      "expected_rule_ids": [
+        "CC-INFRA-013"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "infra/tf_iam_wildcard.tf",
+      "expected_rule_ids": [
+        "CC-INFRA-014"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "infra/tf_public_rds.tf",
+      "expected_rule_ids": [
+        "CC-INFRA-015"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "infra/nginx_no_csp.conf",
+      "expected_rule_ids": [
+        "CC-INFRA-016"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "infra/nginx_no_frame.conf",
+      "expected_rule_ids": [
+        "CC-INFRA-017"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "infra/docker_unpinned/Dockerfile",
+      "expected_rule_ids": [
+        "CC-INFRA-002"
+      ],
+      "min_findings": 1,
+      "note": "root user on unpinned sample"
+    },
+    {
+      "file": "infra/safe_docker/Dockerfile",
+      "expected_rule_ids": [],
+      "min_findings": 0,
+      "fp_safe": true
+    },
+    {
+      "file": "infra/safe_nginx.conf",
+      "expected_rule_ids": [],
+      "min_findings": 0,
+      "fp_safe": true
+    },
+    {
+      "file": "js/express_post_no_auth.js",
+      "expected_rule_ids": [
+        "CC-AUTH-JS-001"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "js/jwt_verify_false.js",
+      "expected_rule_ids": [
+        "CC-AUTH-JS-002"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "js/admin_route_open.js",
+      "expected_rule_ids": [
+        "CC-AUTH-JS-003"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "js/idor_findone.js",
+      "expected_rule_ids": [
+        "CC-AUTH-JS-004"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "js/sql_template.js",
+      "expected_rule_ids": [
+        "CC-JS-001"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "js/exec_dynamic.js",
+      "expected_rule_ids": [
+        "CC-JS-002"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "js/fs_readfile.js",
+      "expected_rule_ids": [
+        "CC-JS-004"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "js/innerhtml_xss.js",
+      "expected_rule_ids": [
+        "CC-JS-006"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "js/hardcoded_key.js",
+      "expected_rule_ids": [
+        "CC-JS-007"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "js/fetch_ssrf.js",
+      "expected_rule_ids": [
+        "CC-JS-005"
+      ],
+      "min_findings": 1
+    },
+    {
+      "file": "js/safe_express_auth.js",
+      "expected_rule_ids": [],
+      "min_findings": 0,
+      "fp_safe": true
+    }
+  ]
+}

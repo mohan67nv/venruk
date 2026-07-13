@@ -1,0 +1,25 @@
+{{- if .Values.cells.dashboard.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: venruk-dashboard
+  namespace: {{ .Values.global.namespace }}
+spec:
+  replicas: {{ .Values.cells.dashboard.replicas }}
+  selector:
+    matchLabels:
+      app: venruk-dashboard
+  template:
+    metadata:
+      labels:
+        app: venruk-dashboard
+        venruk.dev/cell: dashboard
+    spec:
+      containers:
+        - name: dashboard
+          image: "{{ .Values.global.image.repository }}:{{ .Values.global.image.tag }}"
+          imagePullPolicy: {{ .Values.global.image.pullPolicy }}
+          command: {{ toJson .Values.cells.dashboard.command }}
+          ports:
+            - containerPort: {{ .Values.cells.dashboard.port }}
+{{- end }}

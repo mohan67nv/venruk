@@ -464,6 +464,19 @@ class IntelligenceRuntimeOrchestrator:
             warnings=warnings,
         )
 
+    def analyze_incremental(
+        self,
+        *,
+        scan_id: str | None = None,
+        persist: bool = False,
+    ) -> IntelligenceRunResult:
+        """
+        Re-run Gen1–Gen3 on persisted scan data without re-scanning (P6-3).
+
+        Used by fleet analyze jobs when scan artifacts already exist in the store.
+        """
+        return self.run(scan=False, scan_id=scan_id, persist=persist)
+
     def resolve_fabric(self) -> Any | None:
         """Public API: load Gen2 fabric when profile enables org context (W-E3)."""
         if not self.profile.enables_gen2:

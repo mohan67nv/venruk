@@ -48,6 +48,11 @@ class DeploymentProfile(str, Enum):
         return self is DeploymentProfile.ENTERPRISE
 
     @property
+    def requires_sso(self) -> bool:
+        """Organization+ profiles require OIDC SSO when enforcement enabled (P4-S2)."""
+        return self in (DeploymentProfile.ORGANIZATION, DeploymentProfile.ENTERPRISE)
+
+    @property
     def label(self) -> str:
         return {
             DeploymentProfile.SOLO: "Solo Developer",

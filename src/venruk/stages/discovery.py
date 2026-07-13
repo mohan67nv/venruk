@@ -113,8 +113,10 @@ class DiscoveryStage:
           - context.manifest.source_files  narrowed to files that need scanning
         """
         from venruk.core.cache import CacheManager
+        from venruk.core.git import get_current_commit
 
         cache_manager = CacheManager(context.root_path)
+        cache_manager.invalidate_if_commit_changed(get_current_commit(context.root_path))
         original_source_files = list(context.manifest.source_files)  # type: ignore[union-attr]
         context.original_source_files = original_source_files
 

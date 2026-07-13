@@ -1,0 +1,21 @@
+{
+  "generated_at": "2026-07-01T23:40:08.641126+00:00",
+  "sprint": "P6-5",
+  "gates": [
+    {
+      "gate": "monorepo_full_scan",
+      "budget_seconds": 300.0,
+      "observed_seconds": 1.79,
+      "gate_pass": true,
+      "evidence": "docs/architecture/03-integration/phase6/evidence/p6-2-monorepo-benchmark.json"
+    },
+    {
+      "gate": "fleet_2000_nightly",
+      "budget_seconds": 300.0,
+      "observed_seconds": 0.132,
+      "gate_pass": true,
+      "evidence": "docs/architecture/03-integration/phase6/evidence/p6-5-fleet-2000-proof.json"
+    }
+  ],
+  "status": "passed"
+}

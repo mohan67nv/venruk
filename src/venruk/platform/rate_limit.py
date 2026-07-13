@@ -11,6 +11,7 @@ RATE_LIMITS: dict[str, str] = {
     "GET /api/workspace/view/{kind}": "100/minute",
     "GET /api/workspace/report": "20/minute",
     "GET /api/workspace/events/scan": "10/minute",
+    "GET /v1/api/workspace/events/patches": "10/minute",
     "POST /api/workspace/scan": "5/minute",
     "GET /api/workspace/search": "60/minute",
     "GET /api/admin/*": "10/minute",

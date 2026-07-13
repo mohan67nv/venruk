@@ -1,0 +1,6 @@
+{
+  "sprint": "P6-10",
+  "jwks_refresh_on_kid_miss": true,
+  "production_requires_jwks": true,
+  "status": "passed"
+}

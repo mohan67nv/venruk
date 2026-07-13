@@ -1,0 +1,29 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: venruk-worker
+  labels:
+    app: venruk
+    component: worker
+spec:
+  schedule: "0 * * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: worker
+              image: venruk:latest
+              command: ["venruk", "worker", "run", "--once"]
+              env:
+                - name: VENRUK_WORKER_MODE
+                  value: consumer
+                - name: VENRUK_QUEUE_BACKEND
+                  value: redis
+                - name: VENRUK_REDIS_URL
+                  valueFrom:
+                    secretKeyRef:
+                      name: venruk-redis
+                      key: url

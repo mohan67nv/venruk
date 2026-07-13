@@ -1,0 +1,25 @@
+{{- if .Values.cells.api.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: venruk-api
+  namespace: {{ .Values.global.namespace }}
+spec:
+  replicas: {{ .Values.cells.api.replicas }}
+  selector:
+    matchLabels:
+      app: venruk-api
+  template:
+    metadata:
+      labels:
+        app: venruk-api
+        venruk.dev/cell: api
+    spec:
+      containers:
+        - name: api
+          image: "{{ .Values.global.image.repository }}:{{ .Values.global.image.tag }}"
+          imagePullPolicy: {{ .Values.global.image.pullPolicy }}
+          command: {{ toJson .Values.cells.api.command }}
+          ports:
+            - containerPort: {{ .Values.cells.api.port }}
+{{- end }}

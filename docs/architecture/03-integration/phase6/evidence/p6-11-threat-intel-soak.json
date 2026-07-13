@@ -1,0 +1,7 @@
+{
+  "sprint": "P6-11",
+  "slo_seconds": 60.0,
+  "samples": 10,
+  "max_latency_seconds": 39.0,
+  "status": "passed"
+}

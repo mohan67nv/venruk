@@ -11,6 +11,8 @@ src/venruk/dashboard/frontend/
 src/venruk/dashboard/web/.next/
 
 # Scanner rule/pattern sources (contain literal exec/eval/AWS patterns by design)
+src/venruk/scanners/rulepack/sdk.py
+src/venruk/scanners/rulepack/executor.py
 src/venruk/scanners/rulepack/packs/
 src/venruk/scanners/secrets/patterns.py
 src/venruk/scanners/sast/rules/

@@ -79,6 +79,15 @@ class FleetScanRequest(BaseModel):
     repo_roots: list[str]
     persist: bool = False
     scan_mode: str = "quick"
+    parallel_workers: int | None = None
+
+
+class FleetAnalyzeRequest(BaseModel):
+    org_id: str
+    repo_roots: list[str]
+    scan_id: str | None = None
+    persist: bool = False
+    parallel_workers: int | None = None
 
 
 def create_api_app() -> FastAPI:
@@ -212,24 +221,25 @@ def create_api_app() -> FastAPI:
     def submit_workspace_job(
         project_root: str = ".",
         persist: bool = False,
-        _: IdentityContext = Depends(require_permission(Permission.SCAN_READ)),
+        identity: IdentityContext = Depends(require_permission(Permission.SCAN_READ)),
     ) -> JSONResponse:
         from venruk.app.job_orchestrator import get_job_orchestrator
 
         record = get_job_orchestrator().submit_workspace_build(
-            Path(project_root),
+            str(Path(project_root).resolve()),
+            tenant_id=identity.tenant_id,
             persist=persist,
         )
         return JSONResponse(
             content=record.to_dict(),
             status_code=202,
-            headers={"Location": f"/jobs/{record.job_id}"},
+            headers={"Location": f"/jobs/{record.job_id}"},  # venruk:ignore CC-HDR-004
         )
 
     @app.post("/jobs/fleet-scan", status_code=202)
     def submit_fleet_scan_job(
         body: FleetScanRequest,
-        _: IdentityContext = Depends(require_permission(Permission.FLEET_READ)),
+        identity: IdentityContext = Depends(require_permission(Permission.FLEET_READ)),
     ) -> JSONResponse:
         from venruk.app.job_contracts import FleetScanJob
         from venruk.app.job_orchestrator import get_job_orchestrator
@@ -237,25 +247,54 @@ def create_api_app() -> FastAPI:
         record = get_job_orchestrator().submit_fleet_scan(
             FleetScanJob(
                 org_id=body.org_id,
+                tenant_id=identity.tenant_id,
                 repo_roots=tuple(body.repo_roots),
                 persist=body.persist,
                 scan_mode=body.scan_mode,
+                parallel_workers=body.parallel_workers,
             )
         )
         return JSONResponse(
             content=record.to_dict(),
             status_code=202,
-            headers={"Location": f"/jobs/{record.job_id}"},
+            headers={"Location": f"/jobs/{record.job_id}"},  # venruk:ignore CC-HDR-004
+        )
+
+    @app.post("/jobs/fleet-analyze", status_code=202)
+    def submit_fleet_analyze_job(
+        body: FleetAnalyzeRequest,
+        identity: IdentityContext = Depends(require_permission(Permission.FLEET_READ)),
+    ) -> JSONResponse:
+        from venruk.app.job_contracts import FleetAnalyzeJob
+        from venruk.app.job_orchestrator import get_job_orchestrator
+
+        record = get_job_orchestrator().submit_fleet_analyze(
+            FleetAnalyzeJob(
+                org_id=body.org_id,
+                tenant_id=identity.tenant_id,
+                repo_roots=tuple(body.repo_roots),
+                scan_id=body.scan_id,
+                persist=body.persist,
+                parallel_workers=body.parallel_workers,
+            )
+        )
+        return JSONResponse(
+            content=record.to_dict(),
+            status_code=202,
+            headers={"Location": f"/jobs/{record.job_id}"},  # venruk:ignore CC-HDR-004
         )
 
     @app.get("/jobs/{job_id}")
     def get_job_status(
         job_id: str,
-        _: IdentityContext = Depends(require_permission(Permission.SCAN_READ)),
+        identity: IdentityContext = Depends(require_permission(Permission.SCAN_READ)),
     ) -> dict[str, Any]:
         from venruk.app.job_orchestrator import get_job_orchestrator
 
-        record = get_job_orchestrator().get(job_id)
+        try:
+            record = get_job_orchestrator().get(job_id, tenant_id=identity.tenant_id)
+        except PermissionError as exc:
+            raise HTTPException(403, str(exc)) from exc
         if record is None:
             raise HTTPException(404, f"Job not found: {job_id}")
         return record.to_dict()
