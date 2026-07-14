@@ -1,0 +1,133 @@
+%% Venruk Top-Level Architectural Data Workflow v9.1
+%% Three presentation paths from one intelligence spine: Static · Adaptive · Hook
+%% Static  = fixed mode → widget lists (Face S1–S10, Community–Team tiers)
+%% Adaptive = intent-aware composition (2031, Business/Enterprise tiers)
+%% Hook    = event-driven continuous updates (watch · SSE · webhooks · materializer)
+%% Last updated: 2026-07-02
+%%{init: {'flowchart': {'curve': 'basis', 'padding': 14, 'nodeSpacing': 32, 'rankSpacing': 40, 'htmlLabels': false, 'useMaxWidth': false}}}%%
+flowchart TB
+    classDef trigger fill:#f5f3ff,stroke:#7c3aed,stroke-width:2px,color:#4c1d95;
+    classDef spine fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0369a1;
+    classDef store fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f;
+    classDef static fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e3a8a;
+    classDef adaptive fill:#ccfbf1,stroke:#0d9488,stroke-width:2px,color:#134e4a;
+    classDef hook fill:#fce7f3,stroke:#db2777,stroke-width:2px,color:#9d174d;
+    classDef surface fill:#e0e7ff,stroke:#4338ca,stroke-width:2px,color:#312e81;
+    classDef legend fill:#f3f4f6,stroke:#9ca3af,stroke-width:1px,color:#374151;
+
+    %% ── Triggers (all paths) ─────────────────────────────────────────────────
+    subgraph TRIGGERS ["Triggers"]
+        t_cli["CLI<br/>venruk scan · review-pr · ingest"]:::trigger
+        t_ci["CI / GitHub<br/>PR gate · Actions · App"]:::trigger
+        t_api["API / Jobs<br/>POST scan · fleet jobs"]:::trigger
+    end
+
+    %% ── Shared intelligence spine (single SSOT) ───────────────────────────────
+    subgraph SPINE ["Shared Data Spine — one ScanResult authority"]
+        scan["ScanService + 6-stage pipeline<br/>Discovery → Scanning → Correlation → Graph → Enrichment → Risk"]:::spine
+        ssot[("IntelligenceStore SSOT<br/>ScanResult · manifest · indexes")]:::store
+        snap["derive_intelligence<br/>IntelligenceSnapshot · IntelligenceBundle"]:::spine
+        ws["EngineeringWorkspace<br/>presentation-free domain contexts"]:::spine
+        proj["EngineeringProjection<br/>ProjectionBuilder — 65 widget DTOs"]:::spine
+    end
+
+    t_cli --> scan
+    t_ci --> scan
+    t_api --> scan
+    scan --> ssot
+    ssot --> snap
+    snap --> ws
+    ws --> proj
+
+    %% ── Tier gate (routes Static vs Adaptive) ────────────────────────────────
+    gate{"TierFeatureGate<br/>Community · Free · Pro · Team → static<br/>Business · Enterprise → adaptive"}:::spine
+
+    proj --> gate
+
+    %% ══════════════════════════════════════════════════════════════════════════
+    %% PATH A — STATIC (pull-based Face BFF)
+    %% ══════════════════════════════════════════════════════════════════════════
+    subgraph STATIC ["A · Static Path — fixed composition"]
+        st_comp["StaticModeComposition<br/>fixed widget list per mode<br/>platform/composition.py"]:::static
+        st_modes["10 Face modes<br/>engineering · security · executive · fleet · …"]:::static
+        st_bff["Pull BFF<br/>GET /api/workspace/view/{kind}<br/>GET /api/workspace/meta · /report"]:::static
+        st_ui["React shell (shipped)<br/>view-routes.ts → static FACE_MODES"]:::surface
+    end
+
+    gate -->|static tiers| st_comp
+    st_comp --> st_modes
+    st_modes --> st_bff
+    st_bff --> st_ui
+    ssot -.->|read on request| st_bff
+
+    %% ══════════════════════════════════════════════════════════════════════════
+    %% PATH B — ADAPTIVE (2031 experience layer)
+    %% ══════════════════════════════════════════════════════════════════════════
+    subgraph ADAPTIVE ["B · Adaptive Path — intent-aware composition"]
+        ad_exp["ExperienceEngine<br/>brief · focus · density · alert priority"]:::adaptive
+        ad_pers["PersonalizationEngine<br/>pins · dismiss · layout learning"]:::adaptive
+        ad_intent["UserIntentClassifier<br/>kind · confidence · widget boost"]:::adaptive
+        ad_comp["AdaptiveCompositionEngine<br/>select + order widgets per user/context"]:::adaptive
+        ad_bff["Compose BFF<br/>POST /v1/api/workspace/compose<br/>GET /v1/api/workspace/modes · /predictions · /memory/recall"]:::adaptive
+        ad_ui["2031 console (pending wire)<br/>tier-gated modes + adaptive layout"]:::surface
+    end
+
+    gate -->|business / enterprise| ad_exp
+    ad_exp --> ad_intent
+    ad_pers --> ad_comp
+    ad_intent --> ad_comp
+    proj --> ad_comp
+    ad_comp --> ad_bff
+    ad_bff --> ad_ui
+    ssot -.->|recall · provenance| ad_bff
+
+    %% ══════════════════════════════════════════════════════════════════════════
+    %% PATH C — HOOK (push / event-driven — no full page refresh)
+    %% ══════════════════════════════════════════════════════════════════════════
+    subgraph HOOK ["C · Hook Path — continuous & integration events"]
+        h_watch["venruk watch<br/>ContinuousIntelligenceEngine<br/>file-change → incremental scan"]:::hook
+        h_patch["WorkspacePatch<br/>scan_delta · changed_paths · SLO 5s"]:::hook
+        h_life["Scan lifecycle hooks<br/>ScanManager → scan.started · completed · failed"]:::hook
+        h_rt["Runtime hooks (inbound)<br/>POST /api/runtime/webhook/{source}<br/>deployment · container · k8s"]:::hook
+        h_out["Outbound webhooks (HMAC)<br/>POST registered URLs on lifecycle"]:::hook
+        h_fleet["Fleet materializer hook<br/>scan.completed → portfolio views"]:::hook
+        h_sse["SSE push streams<br/>/api/workspace/events/scan<br/>/api/workspace/events/workspace<br/>/v1/api/workspace/events/patches"]:::hook
+        h_bus["FaceEventBus<br/>SnapshotPersisted · ProjectionBuilt → cache invalidate"]:::hook
+    end
+
+    t_cli -.->|venruk watch| h_watch
+    scan -.->|lifecycle| h_life
+    h_watch --> h_patch
+    h_life --> h_sse
+    h_patch --> h_sse
+    h_rt --> ws
+    h_life --> h_out
+    h_life --> h_fleet
+    h_fleet --> ssot
+    snap -.->|realtime_bridge| h_sse
+    proj -.->|FaceEvent| h_bus
+    h_bus -.->|invalidate| st_bff
+    h_bus -.->|invalidate| ad_bff
+    h_sse --> st_ui
+    h_sse --> ad_ui
+
+    %% ── Shared presentation surfaces ─────────────────────────────────────────
+    subgraph SURFACES ["Presentation (no business logic)"]
+        cli_out["CLI · MCP · SARIF · PDF"]:::surface
+        copilot["Copilot / conversation<br/>snapshot-grounded only"]:::surface
+    end
+
+    ssot --> cli_out
+    proj --> copilot
+
+    %% ── Legend ───────────────────────────────────────────────────────────────
+    subgraph LEGEND ["Legend"]
+        lg_trig["Trigger"]:::trigger
+        lg_spine["Shared spine"]:::spine
+        lg_static["Static path — pull, fixed modes"]:::static
+        lg_adapt["Adaptive path — compose per user"]:::adaptive
+        lg_hook["Hook path — push, events, watch"]:::hook
+        lg_surf["UI / export surface"]:::surface
+        lg_data["Data flow — solid"]:::legend
+        lg_event["Event / hook — dashed"]:::legend
+    end
