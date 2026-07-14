@@ -1,6 +1,6 @@
 # Venruk Roadmap
 
-**Last updated:** 2026-07-01
+**Last updated:** 2026-07-02
 
 ---
 
@@ -65,3 +65,4 @@ These programs are **done**; they are reference-only, not open work items.
 5. [Phase 6 Sprint Plan](architecture/03-integration/PHASE6_SPRINT_PLAN.md)
 6. [Platform roadmap & gap matrix](architecture/00-platform/PLATFORM_ROADMAP.md) · [BUILD_STATUS_GAP_MATRIX.md](architecture/00-platform/BUILD_STATUS_GAP_MATRIX.md)
 7. [Product assessment — July 2026](vision/VENRUK_PRODUCT_ASSESSMENT_2026-07.md)
+8. [PR / CI issue learning registry](engineering/PR_ISSUE_LEARNING_REGISTRY.md) · [dataset JSON](engineering/pr_issue_learning_dataset.json) — append via `scripts/engineering/pr_issue_learning.py`; CI enforces on gate-fix PRs
