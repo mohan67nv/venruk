@@ -184,6 +184,8 @@ These three items were added to the 2031 scope **after** [FINAL_VENRUK_2031.md](
 | UX copy | Decision Queue: e.g. *"Fleet-wide: 23% false positive rate for this rule in Go"* |
 | Opt-in | **Default ON**; tenant settings toggle. Opting out stops **both** contributing to and reading from fleet stats |
 
+**Interim learning corpus (until Y-A1 ships):** append resolved PR/CI incidents to [PR Issue Learning Registry](../../engineering/PR_ISSUE_LEARNING_REGISTRY.md) · [pr_issue_learning_dataset.json](../../engineering/pr_issue_learning_dataset.json) — maps to `false_positive` / `fixed` outcomes and auto-fix patterns.
+
 **Close-out IDs:** Y-A1 (aggregator + storage) · Y-A2 (BFF endpoint + tier gate) · Y-A3 (Decision Queue surfacing) · Y-A4 (tenant opt-out setting)
 
 ---
