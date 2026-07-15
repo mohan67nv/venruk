@@ -1,0 +1,215 @@
+%% Venruk Full-Stack Architectural Workflow v9.0 — Platform Runtime Wiring
+%% Scope: Dual HTTP surfaces · 6-stage scan · IntelligenceStore SSOT · Face BFF · SSE/event spine · Fleet/Learning/Trust
+%% Supersedes: version8_e2e_data_event_flow · extends version7_2031_rc_architecture route inventory
+%% Last updated: 2026-07-02
+%%{init: {'flowchart': {'curve': 'basis', 'padding': 12, 'nodeSpacing': 28, 'rankSpacing': 36, 'htmlLabels': false, 'useMaxWidth': false}}}%%
+flowchart TB
+    %% ── Styling ──────────────────────────────────────────────────────────────
+    classDef surface fill:#f5f3ff,stroke:#7c3aed,stroke-width:2px,color:#4c1d95;
+    classDef pipeline fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0369a1;
+    classDef scanner fill:#dbeafe,stroke:#2563eb,stroke-width:1px,color:#1e3a8a;
+    classDef store fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f;
+    classDef intelligence fill:#ccfbf1,stroke:#0d9488,stroke-width:2px,color:#134e4a;
+    classDef bff fill:#e0e7ff,stroke:#4338ca,stroke-width:2px,color:#312e81;
+    classDef platform fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d;
+    classDef event fill:#fce7f3,stroke:#db2777,stroke-width:2px,color:#9d174d;
+    classDef legend fill:#f3f4f6,stroke:#9ca3af,stroke-width:1px,color:#374151;
+
+    %% ── 1. Entry surfaces ────────────────────────────────────────────────────
+    subgraph SURFACE ["1. Product Surfaces & Entry Points"]
+        cli["CLI<br/>scan · watch · review-pr · ingest · fleet · trust · learning · mcp"]:::surface
+        dash_ui["Dashboard Server<br/>FastAPI + React shell<br/>dashboard/server.py"]:::surface
+        int_api["Integration API<br/>api/server.py<br/>fleet · scans · policy · jobs · copilot/ask"]:::surface
+        mcp["MCP stdio server<br/>integrations/mcp_server.py"]:::surface
+        ci["CI / GitHub<br/>venruk-check · review-pr · github_app · runtime webhooks"]:::surface
+    end
+
+    %% ── 2. Scan orchestration ────────────────────────────────────────────────
+    subgraph ORCH ["2. Scan Orchestration & Jobs"]
+        scan_svc["ScanService<br/>app/scan_service.py"]:::pipeline
+        scan_mgr["ScanManager<br/>scan.started · completed · failed"]:::pipeline
+        job_orch["JobOrchestrator<br/>workspace · fleet-scan · fleet-analyze jobs"]:::pipeline
+        runtime_bridge["Runtime Bridge<br/>deployment · container · k8s webhooks"]:::pipeline
+    end
+
+    %% ── 3. Six-stage pipeline ────────────────────────────────────────────────
+    subgraph PIPELINE ["3. Core 6-Stage Scan Pipeline"]
+        s1["1 Discovery<br/>stages/discovery.py"]:::pipeline
+        s2["2 Scanning<br/>stages/scanning.py"]:::pipeline
+        s3["3 Correlation<br/>stages/correlation.py"]:::pipeline
+        s4["4 Graph<br/>reachability · attack paths"]:::pipeline
+        s5["5 Enrichment<br/>CWE · CVSS · threat intel"]:::pipeline
+        s6["6 Risk<br/>ScoreCard · ScanResult"]:::pipeline
+        s1 --> s2 --> s3 --> s4 --> s5 --> s6
+    end
+
+    %% ── 4. Scanner fleet ─────────────────────────────────────────────────────
+    subgraph SCANNERS ["4. Scanner Fleet (native + compose)"]
+        sc_sast["SAST · taint · delta<br/>CC-* rules"]:::scanner
+        sc_sec["Secrets · Dependencies · Quality · Architecture"]:::scanner
+        sc_infra["Infra<br/>docker · k8s · terraform · config_audit"]:::scanner
+        sc_ext["External / SARIF<br/>Semgrep · Trivy · Gitleaks · CodeQL ingest"]:::scanner
+        oss["OSS compose runners<br/>--with semgrep,trivy,gitleaks"]:::scanner
+    end
+
+    %% ── 5. Persistence ───────────────────────────────────────────────────────
+    subgraph STORAGE ["5. Persistence & Read Models"]
+        intel_store[("IntelligenceStore SSOT<br/>FilesystemStore · PostgreSQLStore<br/>.venruk/store/ JSONL")]:::store
+        snap_store[("SnapshotStore<br/>IntelligenceSnapshot tiered files")]:::store
+        mem_store[("EngineeringMemoryStore<br/>fingerprints · recall")]:::store
+        dash_db[("Dashboard DB projection<br/>store_sync · SQLite/Postgres")]:::store
+        fleet_mat[("MaterializedFleetStore<br/>portfolio summaries")]:::store
+        rem_pol[("RemediationStore · PolicyStore · AIUsageTracker")]:::store
+    end
+
+    %% ── 6. Intelligence runtime ──────────────────────────────────────────────
+    subgraph RUNTIME ["6. Intelligence Runtime & 2031 Engines"]
+        orch["IntelligenceRuntimeOrchestrator<br/>Gen1 platform · Gen2 fabric · Gen3 learning merge"]:::intelligence
+        derive["derive_intelligence<br/>IntelligenceBundle"]:::intelligence
+        ws_svc["WorkspaceService · WorkspaceBuilder<br/>EngineeringWorkspace"]:::intelligence
+        aug["IntelligenceAugmentation<br/>brief · decision queue · autofix candidates"]:::intelligence
+        reason["Reasoning stack<br/>Prediction · Explainability · DecisionIntelligenceV2"]:::intelligence
+        tier["TierFeatureGate · AdaptiveComposition<br/>Experience · Personalization · Intent"]:::intelligence
+        threat["ThreatIntelligenceMonitor<br/>CVE feed SLO 60s"]:::intelligence
+    end
+
+    %% ── 7. Face composition ──────────────────────────────────────────────────
+    subgraph FACE ["7. Face Composition & Projections"]
+        face_svc["FaceService.build<br/>app/face_service.py"]:::intelligence
+        proj["ProjectionBuilder<br/>65 WidgetDTO · ViewDTO · ScanReport"]:::intelligence
+        cache["ReadModelCache<br/>invalidated by FaceEventBus"]:::intelligence
+    end
+
+    %% ── 8. BFF routes ────────────────────────────────────────────────────────
+    subgraph BFF ["8. Dashboard BFF Routes"]
+        bff_legacy["Legacy stable<br/>/api/workspace/* · /meta · /report · /copilot"]:::bff
+        bff_v1["2031 tier-gated<br/>/v1/api/workspace/* · /memory/* · /remediation/* · /conversation/* · /policies/*"]:::bff
+        bff_sse["SSE streams<br/>/api/workspace/events/scan<br/>/api/workspace/events/workspace<br/>/v1/api/workspace/events/patches"]:::bff
+        bff_hooks["Outbound webhooks<br/>/api/webhooks · HMAC notify_routes"]:::bff
+    end
+
+    %% ── 9. Gen platforms ─────────────────────────────────────────────────────
+    subgraph GEN ["9. Copilot · Trust · Fleet · Learning"]
+        copilot["Gen4 CopilotKernel<br/>planner · context · ModelRouter · skills"]:::platform
+        trust["Trust Foundation<br/>JWT/RBAC · signing · GDPR purge · provenance"]:::platform
+        fleet["Gen2 Fleet<br/>registry · scheduler · materializer worker"]:::platform
+        learning["Gen3 LearningFabric<br/>patterns · trends · fleet privacy"]:::platform
+    end
+
+    %% ── 10. Event spine ──────────────────────────────────────────────────────
+    subgraph EVENTS ["10. Event Spine (parallel buses)"]
+        face_bus["FaceEventBus<br/>SnapshotPersisted · IntelligenceDerived · ProjectionBuilt"]:::event
+        scan_bus["ScanEventBroadcaster<br/>scan.* · snapshot.* · workspace.invalidated"]:::event
+        patch_bus["PatchEventBroadcaster<br/>WorkspacePatch · watch deltas"]:::event
+        watch["ContinuousIntelligenceEngine<br/>venruk watch file observer"]:::event
+    end
+
+    %% ═══════════════════════════════════════════════════════════════════════════
+    %% DATA FLOWS — solid arrows (request/response & persistence)
+    %% ═══════════════════════════════════════════════════════════════════════════
+
+    cli --> scan_svc
+    cli --> watch
+    cli --> copilot
+    cli --> fleet
+    cli --> learning
+    cli --> trust
+    ci --> scan_svc
+    ci --> sc_ext
+    int_api --> job_orch
+    int_api --> fleet
+    int_api --> copilot
+    mcp --> intel_store
+    mcp --> face_svc
+    mcp --> bff_legacy
+
+    job_orch --> scan_svc
+    scan_svc --> scan_mgr
+    scan_svc --> s1
+    runtime_bridge --> derive
+
+    oss --> s2
+    s2 --> sc_sast
+    s2 --> sc_sec
+    s2 --> sc_infra
+    s2 --> sc_ext
+    sc_sast --> s2
+    sc_sec --> s2
+    sc_infra --> s2
+    sc_ext --> s2
+
+    s6 --> intel_store
+    scan_mgr --> intel_store
+
+    intel_store --> orch
+    orch --> derive
+    derive --> ws_svc
+    ws_svc --> face_svc
+    face_svc --> snap_store
+    face_svc --> proj
+    proj --> bff_legacy
+    proj --> bff_v1
+    tier --> proj
+
+    intel_store --> dash_db
+    dash_ui --> dash_db
+    dash_ui --> bff_legacy
+    dash_ui --> bff_v1
+    dash_ui --> bff_sse
+
+    derive --> aug
+    derive --> reason
+    aug --> reason
+    mem_store --> aug
+    s3 --> mem_store
+
+    bff_v1 --> tier
+    bff_v1 --> reason
+    bff_v1 --> threat
+    bff_v1 --> mem_store
+    bff_v1 --> rem_pol
+    bff_legacy --> face_svc
+
+    copilot --> intel_store
+    copilot --> rem_pol
+    fleet --> fleet_mat
+    learning --> intel_store
+
+    %% ═══════════════════════════════════════════════════════════════════════════
+    %% EVENT FLOWS — dashed arrows (async invalidation · SSE · side effects)
+    %% ═══════════════════════════════════════════════════════════════════════════
+
+    scan_mgr -.->|ScanLifecycleEvent| scan_bus
+    scan_bus -.->|tenant SSE| bff_sse
+
+    face_svc -.->|FaceEvent| face_bus
+    face_bus -.->|invalidate| cache
+    cache -.->|cache miss rebuild| face_svc
+
+    face_svc -.->|realtime_bridge| scan_bus
+    scan_bus -.->|scan.completed| fleet
+    fleet -.->|FleetMaterializationWorker| fleet_mat
+
+    watch -.->|file change| patch_bus
+    threat -.->|CVE alert patch| patch_bus
+    patch_bus -.->|SSE patches| bff_sse
+
+    bff_hooks -.->|HMAC POST| ci
+    scan_mgr -.->|lifecycle hooks| bff_hooks
+
+    copilot -.->|usage log| rem_pol
+    reason -.->|rank fixes| rem_pol
+
+    %% ── Legend ───────────────────────────────────────────────────────────────
+    subgraph LEGEND ["Diagram Legend"]
+        lg_surf["Surface / entry"]:::surface
+        lg_pipe["Pipeline / orchestration"]:::pipeline
+        lg_scan["Scanners"]:::scanner
+        lg_store["Persistence"]:::store
+        lg_intel["Intelligence / Face"]:::intelligence
+        lg_bff["BFF / API routes"]:::bff
+        lg_plat["Gen2–4 platforms"]:::platform
+        lg_evt["Event buses / SSE"]:::event
+        lg_data["Data flow — solid arrow"]:::legend
+        lg_event["Event flow — dashed arrow"]:::legend
+    end

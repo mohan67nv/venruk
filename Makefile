@@ -1,4 +1,4 @@
-.PHONY: help install dev test lint format typecheck clean build docs benchmark-scanner lint-gate check check-full tech-debt-dashboard dashboard-forensic pr-check lint-imports post-phase6-maintenance
+.PHONY: help install dev test lint format typecheck clean build docs benchmark-scanner lint-gate check check-full tech-debt-dashboard dashboard-forensic pr-check lint-imports post-phase6-maintenance validate-pr-learning check-pr-learning-reminder
 
 PYTHON := python3
 UV := uv
@@ -76,7 +76,13 @@ test-gate: ## Wave regression tests (scoped — see EXCLUDED_TESTS.md)
 post-phase6-maintenance: ## MP6 frozen baseline + GTM gate (production release)
 	bash scripts/ci/run-post-phase6-maintenance.sh
 
-check: lint-gate lint-imports format-check-gate typecheck-gate test-gate benchmark-scanner ## PR CI gate (progressive hardening)
+validate-pr-learning: ## Validate PR/CI issue learning dataset JSON
+	$(UV) run python scripts/engineering/pr_issue_learning.py validate
+
+check-pr-learning-reminder: ## Fail if CI-fix paths changed without dataset append (PRs)
+	$(UV) run python scripts/engineering/pr_issue_learning.py check-pr-reminder --base origin/main
+
+check: validate-pr-learning lint-gate lint-imports format-check-gate typecheck-gate test-gate benchmark-scanner ## PR CI gate (progressive hardening)
 
 check-full: lint format-check typecheck test ## Full repo check (MRP-08 target)
 

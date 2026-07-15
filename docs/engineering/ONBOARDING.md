@@ -1,7 +1,7 @@
 # Venruk Engineering Onboarding
 
 **Audience:** Contributors, reviewers, and AI coding agents  
-**Last updated:** 2026-06-27  
+**Last updated:** 2026-07-02  
 
 ---
 
@@ -38,6 +38,8 @@ Instead:
 | `make lint` | Full-repo Ruff (informational / burn-down) |
 | `make lint-gate` | Essential rules F,E,W,I on gate paths only |
 | `make benchmark-scanner` | OWASP recall + taint coverage tests |
+| `make validate-pr-learning` | Validate `pr_issue_learning_dataset.json` schema |
+| `make check-pr-learning-reminder` | Warn/fail when CI paths change without dataset update |
 | `make tech-debt-dashboard` | Internal Face dogfood — Rich terminal + `docs/engineering/dashboard.{md,html,json}` |
 
 Gate paths are **not hidden in Makefile** — they live in:
@@ -67,8 +69,30 @@ Current status: **Wave A complete (GATE-A1 PASS)**. Wave B prep engineering docs
 2. Implement change — **gate paths must pass** `ruff check --select F,E,W,I`  
 3. Add/update tests in gate scope when touching gated modules  
 4. Run `make check`  
-5. Open PR — GitHub Actions runs `make check` (`.github/workflows/venruk-check.yml`)  
-6. If excluding a test, update [EXCLUDED_TESTS.md](./EXCLUDED_TESTS.md) (discouraged)  
+5. **If fixing CI/PR gates:** append to [pr_issue_learning_dataset.json](./pr_issue_learning_dataset.json) — see [PR_ISSUE_LEARNING_REGISTRY.md](./PR_ISSUE_LEARNING_REGISTRY.md)  
+6. Open PR — GitHub Actions runs `make check` (`.github/workflows/venruk-check.yml`)  
+7. If excluding a test, update [EXCLUDED_TESTS.md](./EXCLUDED_TESTS.md) (discouraged)  
+
+---
+
+## PR / CI issue learning (mandatory for gate fixes)
+
+When you fix a CI failure, PR review block, or workflow issue, append one structured entry **in the same PR**:
+
+```bash
+uv run python scripts/engineering/pr_issue_learning.py append \
+  --category ci_dogfood_gate \
+  --subsystem "..." \
+  --symptom "..." \
+  --root-cause "..." \
+  --fix-pattern "..." \
+  --fix-type code \
+  --files-touched path/to/file.py \
+  --commit-refs "$(git rev-parse --short HEAD)"
+make validate-pr-learning
+```
+
+CI enforces: changing CI-fix paths without updating the dataset fails the PR check. Agents: see `.cursor/rules/pr-issue-learning-dataset.mdc`.
 
 ---
 
@@ -111,6 +135,7 @@ uv run python scripts/venruk_dashboard.py   # Venruk analyzing Venruk (shim: tec
 ## Related
 
 - [TECHNICAL_DEBT.md](./TECHNICAL_DEBT.md)  
+- [PR_ISSUE_LEARNING_REGISTRY.md](./PR_ISSUE_LEARNING_REGISTRY.md)  
 - [EXCLUDED_TESTS.md](./EXCLUDED_TESTS.md)  
 - [TECH_DEBT_DASHBOARD.md](./TECH_DEBT_DASHBOARD.md)  
 - [CONTRIBUTING.md](../../CONTRIBUTING.md)  
