@@ -13,9 +13,10 @@ from venruk.contracts.scan_report.exporter import export_scan_report
 from venruk.contracts.scan_report.v1 import ReportProfile, ScanReport
 from venruk.contracts.snapshot import IntelligenceSnapshot, SnapshotStore
 from venruk.contracts.trend_store import TrendStore
+from venruk.app.core_coordinator import get_platform_core_coordinator
 from venruk.core.config import load_config
 from venruk.core.models import ScanMode
-from venruk.intelligence.services.bundle import IntelligenceBundle, derive_intelligence
+from venruk.intelligence.services.bundle import IntelligenceBundle
 from venruk.intelligence.trends import derive_trends
 from venruk.platform.composition import (
     FACE_MODE_IDS,
@@ -163,7 +164,9 @@ class FaceService:
         )
 
         trend_series = TrendStore(root).all_series()
-        intelligence = derive_intelligence(workspace, project_root=root, trend_series=trend_series)
+        intelligence = get_platform_core_coordinator().derive_intelligence(
+            workspace, project_root=root, trend_series=trend_series
+        )
         self._event_bus.publish(
             FaceEvent(
                 event_type=FaceEventType.INTELLIGENCE_DERIVED,
@@ -263,7 +266,7 @@ class FaceService:
             if cached is not None:
                 return cached, True
 
-        intel = intelligence or derive_intelligence(workspace)
+        intel = intelligence or get_platform_core_coordinator().derive_intelligence(workspace)
         if target in PERSONA_ONLY_VIEW_KINDS or target.value not in FACE_MODE_IDS:
             view = self._projection_builder.build(workspace, intel, target, density=density)
         else:
@@ -327,5 +330,5 @@ class FaceService:
         )
 
     def list_views(self, workspace: EngineeringWorkspace) -> tuple[dict[str, Any], ...]:
-        intel = derive_intelligence(workspace)
+        intel = get_platform_core_coordinator().derive_intelligence(workspace)
         return tuple(v.to_dict() for v in self._projection_builder.build_all(workspace, intel))

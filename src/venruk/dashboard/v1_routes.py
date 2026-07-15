@@ -553,6 +553,20 @@ def register_v1_routes(
             "next_cursor": next_cursor,
         }
 
+    # ── Sprint 2: Fleet pattern stats (2031 Amendment A) ─────────────────────
+
+    from venruk.intelligence.coordinator import get_intelligence_coordinator
+
+    @app.get("/v1/api/intelligence/fleet-stats/{rule_id}")
+    def get_fleet_stats(
+        rule_id: str,
+        x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
+        x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
+    ) -> dict[str, Any]:
+        _parse_tenant_config(x_venruk_tier, x_venruk_byok)
+        stats = get_intelligence_coordinator().get_fleet_stats(rule_id, project_root=root)
+        return {"status": "ok", "fleet_stats": stats.to_dict()}
+
     # ── Y36: Live status + SSE patches (all tiers) ────────────────────────────
 
     from venruk.intelligence.watch_service import get_idle_watch_status
