@@ -151,6 +151,22 @@ def test_knowledge_workspace_home_bff() -> None:
     assert isinstance(data.get("coverage"), dict)
 
 
+def test_workspace_customer_segment_bff() -> None:
+    """K-08: GET /v1/api/workspace/segment drives sidebar and org sub-nav policy."""
+    from venruk.dashboard.server import app
+
+    client = TestClient(app)
+    resp = client.get("/v1/api/workspace/segment", headers=_AUTH_HEADERS)
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data.get("status") == "ok"
+    assert data.get("segment") in {"solo", "small_team", "medium", "organization"}
+    signals = data.get("signals")
+    assert isinstance(signals, dict)
+    assert "repo_count" in signals
+    assert "tier" in signals
+
+
 def test_organization_teams_and_ownership_bff() -> None:
     """M011 data_sources: organization teams + ownership."""
     from venruk.dashboard.server import app

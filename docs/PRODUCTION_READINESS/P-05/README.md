@@ -41,7 +41,7 @@ See [THEME_ADDENDA_REGISTRY_VDS_MAP.md](../FRONTEND/THEME_ADDENDA_REGISTRY_VDS_M
 | K-05 | `/organization/reports` | M013 | ✅ Done |
 | K-06 | `/organization/projects/:slug/scans` | M016 | ✅ Done |
 | K-07 | Knowledge workspace home | M009 | ✅ Done |
-| K-08 | `useCustomerSegment()` nav + tier gates | registry | ◻ Planned |
+| K-08 | `useCustomerSegment()` nav + tier gates | registry | ✅ Done |
 | K-09 | Integration smoke | — | ◻ Planned |
 
 ## Wave 2 — Diagram Generator (G-25)

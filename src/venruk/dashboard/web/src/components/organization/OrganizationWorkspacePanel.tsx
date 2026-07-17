@@ -10,6 +10,8 @@ import OrganizationProjectOverviewPanel from "@/components/organization/Organiza
 import OrganizationProjectScansPanel from "@/components/organization/OrganizationProjectScansPanel";
 import OrganizationProjectsPanel from "@/components/organization/OrganizationProjectsPanel";
 import { isOrganizationProjectScansPath } from "@/lib/organization-project-routes";
+import { isOrganizationSubviewAllowed } from "@/lib/customer-segment";
+import { useCustomerSegment } from "@/lib/hooks/useCustomerSegment";
 import type { OrganizationSubview } from "@/lib/organization-workspace";
 import type { Density, ReportProfile } from "@/lib/types";
 import EmptyState from "@/vds/primitives/EmptyState";
@@ -47,6 +49,25 @@ export default function OrganizationWorkspacePanel({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const repoId = searchParams.get("repo_id");
+  const { segment, policy } = useCustomerSegment();
+
+  if (!policy.showOrganizationInSidebar) {
+    return (
+      <EmptyState
+        title="Organization unavailable"
+        description={policy.emptyStateCopy.organizationHidden}
+      />
+    );
+  }
+
+  if (!isOrganizationSubviewAllowed(segment, subview)) {
+    return (
+      <EmptyState
+        title="View not available"
+        description={policy.emptyStateCopy.organizationSubviewBlocked}
+      />
+    );
+  }
 
   const isPortfolio = subview === "portfolio";
   const isProjects = subview === "projects";
