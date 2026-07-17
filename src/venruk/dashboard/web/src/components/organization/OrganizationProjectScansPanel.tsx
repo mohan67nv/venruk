@@ -327,9 +327,9 @@ export default function OrganizationProjectScansPanel({
         >
           <div style={{ display: "flex", flexWrap: "wrap", gap: "1.25rem", alignItems: "center" }}>
             {latestScan.grade ? (
-              <Badge tone="primary" style={{ fontSize: "1.125rem", padding: "0.35rem 0.65rem" }}>
-                {latestScan.grade}
-              </Badge>
+              <span style={{ fontSize: "1.125rem" }}>
+                <Badge tone="primary">{latestScan.grade}</Badge>
+              </span>
             ) : null}
             <div style={{ display: "grid", gap: "0.25rem" }}>
               <span>
@@ -396,7 +396,11 @@ export default function OrganizationProjectScansPanel({
               description="Run a scan on this project to populate the timeline."
             />
           ) : (
-            <Table columns={columns} rows={filteredScans} rowKey={(row) => row.scan_id} />
+            <Table<ProjectScanRow>
+              columns={columns}
+              rows={filteredScans}
+              getRowKey={(row) => row.scan_id}
+            />
           )}
         </WidgetFrame>
 
