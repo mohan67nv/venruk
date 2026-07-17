@@ -11,6 +11,7 @@ import EngineeringSubNav from "@/components/EngineeringSubNav";
 import PrReviewPanel from "@/components/PrReviewPanel";
 import HomeWorkspacePanel from "@/components/platform/HomeWorkspacePanel";
 import OrganizationSubNav from "@/components/organization/OrganizationSubNav";
+import KnowledgeWorkspacePanel from "@/components/knowledge/KnowledgeWorkspacePanel";
 import OrganizationWorkspacePanel from "@/components/organization/OrganizationWorkspacePanel";
 import PlatformWorkspacePanel from "@/components/platform/PlatformWorkspacePanel";
 import { organizationSubviewFromPathname } from "@/lib/organization-workspace";
@@ -506,6 +507,9 @@ function WorkspaceShellInner() {
             subview={orgSubview}
           />
         );
+      }
+      if (platformId === "knowledge") {
+        return <KnowledgeWorkspacePanel />;
       }
       return <PlatformWorkspacePanel platformId={platformId} />;
     })();
