@@ -3,12 +3,12 @@
 # Canonical Engineering Execution Roadmap — Today → General Availability
 # ==============================================================================
 
-Version: 1.2  
+Version: 1.3  
 Status: **ACTIVE** — sole execution roadmap until GA  
 Owner: Lead Staff Engineer / Platform Engineering  
 Classification: Production Execution  
 Date: 2026-07-14  
-**Updated:** 2026-07-17 — PR Velocity + Platform Velocity market tracks (PR-01…PR-05, PV-01…PV-05); Face UX / MOCK_REGISTRY (G-16…G-22)
+**Updated:** 2026-07-17 — P-05 Diagram Generator + graph lens wiring (G-25); PR Velocity + Platform Velocity (PR-01…PR-05, PV-01…PV-05); Face UX / MOCK_REGISTRY (G-16…G-22)
 
 ---
 
@@ -95,6 +95,7 @@ Every open item from `BUILD_STATUS_GAP_MATRIX.md` and the production readiness a
 | G-22 | Mock registry | P-05, **P-09** | Onboarding wizard (`/onboarding` M023); motion + overlay polish in P-09 |
 | G-23 | Market / PR | **PR-01…PR-05** | **PR Velocity** — bot install → review on next PR < 3 min; sandbox + fix-on-PR |
 | G-24 | Market / moat | **PV-01…PV-05** | **Platform Velocity** — five moat leaps vs Greptile-class point tools |
+| G-25 | EKPP / viz | **P-05** | **Diagram Generator + graph lens wiring** — M004 interactive lenses, real ImportGraph, `venruk graph --kind`, mermaid→PNG/SVG, EKPP flow blueprints |
 | G-09 | Tech debt | P-00, P-06 | Ruff burn-down; gate-path cleanliness |
 | G-10 | Packaging | P-00, P-10 | Alpha → Production PyPI classifier |
 | G-11 | Observability | P-07 | Metrics/tracing/alerting pack |
@@ -129,6 +130,7 @@ Every mock surface (M001–M039) maps to exactly one primary sprint. Gaps listed
 | **BFF:** notifications | **P-02** ✓ | `/api/workspace/notifications` (align registry path) |
 | **Execution:** timeline SSE, validation, E2E | **P-04** W2 | Closes Understand → Execute loop |
 | **Segment nav:** `useCustomerSegment()` solo → org | **P-05** | Sidebar visibility + empty states per segment |
+| **Diagram Generator + M004 graph lenses** | **P-05** | G-25; `DiagramGenerator` seam; ImportGraph → BFF; six lenses; replace `DependencyGraphWidget` placeholder |
 | **Plugin marketplace UI** | **Post-GA** | M038; backend stub only at GA |
 
 **Coverage rule:** No new dashboard route ships without a MOCK_REGISTRY entry and sprint owner.
@@ -140,7 +142,7 @@ Every mock surface (M001–M039) maps to exactly one primary sprint. Gaps listed
 | **P-02** | M001 | Home mission control |
 | **P-03** | M002, M003, M016 | Engineering (Obsidian, Security mode), scan history |
 | **P-04** | M008, M019, M020 | Execution workspace, finding detail, Workflow face mode |
-| **P-05** | M004–M006, M009–M011, M013–M015, M018, M023–M029, M035 | Org drill-downs, Knowledge, face modes (Trends/Benchmarks/Repo/Executive), onboarding, notifications, copilot, PR reviews, command palette |
+| **P-05** | M004–M006, M009–M011, M013–M015, M018, M023–M029, M035 | Org drill-downs, Knowledge, face modes (Trends/Benchmarks/Repo/Executive), **M004 graph lenses (G-25)**, onboarding, notifications, copilot, PR reviews, command palette |
 | **P-06** | M012, M022, M036 | Platform ops mode, policy editor, suppressions |
 | **P-08** | M017, M021, M030–M034, M037 | Compliance mode, settings admin (integrations, billing, RBAC, audit, SSO, webhooks, API keys) |
 | **P-09** | M007, M039 | Executive Hybrid theme reference, responsive spec, **visual regression vs all mock PNGs** |
@@ -726,11 +728,11 @@ FE-04 scope + PC-03 (Fix Agent) + PC-06 (Execution Program) presentation depth. 
 
 ## Sprint goal
 
-Complete the **Knowledge + Organization workspace surfaces** — blueprints, reports, passport, org drill-downs, face modes, onboarding, and copilot chat per **`MOCK_REGISTRY.json`** (18 mocks).
+Complete the **Knowledge + Organization workspace surfaces** — blueprints, reports, passport, org drill-downs, face modes, onboarding, copilot chat, and **customer architecture graphs** per **`MOCK_REGISTRY.json`** (18 mocks). Closes **G-25** (Diagram Generator + M004 graph lenses).
 
 ## Purpose
 
-FE-05 + FE-08 scope + PC-07 (Knowledge Publishing) + Organization workspace (FE-06). Closes **Execute → Document** loop and org portfolio visibility.
+FE-05 + FE-08 scope + PC-07 (Knowledge Publishing) + Organization workspace (FE-06). Closes **Execute → Document** loop, org portfolio visibility, and **Understand → Visualize** (real dependency/architecture/flow diagrams — not hotspot list placeholders).
 
 ## Repository modules
 
@@ -741,6 +743,12 @@ FE-05 + FE-08 scope + PC-07 (Knowledge Publishing) + Organization workspace (FE-
 | Reports | `src/venruk/reports/generator.py`, `html.py`, `sarif.py` |
 | Projections | `src/venruk/projections/engineering_projection.py` |
 | DNA / topology | `src/venruk/intelligence/` |
+| Import graph | `src/venruk/scanners/architecture/import_graph.py` |
+| Knowledge graph | `src/venruk/intelligence/graph.py`, `knowledge_graph_query.py` |
+| Reachability / attack paths | `src/venruk/intelligence/reachability_analyzer.py` |
+| Graph CLI | `src/venruk/cli/commands/graph.py` |
+| Diagram standards | `docs/architecture/06-Venruk_VPAS/DIAGRAM_STANDARDS.md` |
+| M004 widgets | `DependencyGraphWidget`, `ArchitectureHealthWidget` — `dashboard/web` batch-bc |
 | BFF knowledge routes | dashboard knowledge route module |
 | Export engine | `src/venruk/reports/` |
 | Org workspace routes | `dashboard/web` organization sub-router |
@@ -763,6 +771,11 @@ FE-05 + FE-08 scope + PC-07 (Knowledge Publishing) + Organization workspace (FE-
 | Copilot chat panel | **Design only** (M035) |
 | PR review surface | Partial (M026) |
 | Command palette overlay spec | Partial (M024) |
+| **M004 interactive architecture graph** | **Mock only** — `DependencyGraphWidget` is PanelList placeholder; `_dependency_graph_dto` uses hotspot files, not real edges |
+| **`derive_topology_view`** | **Weak** — finding hotspots only; `ImportGraph` not wired to EKPP or dashboard |
+| **`venruk graph`** | JSON + Mermaid only; no `--kind`; no PNG/SVG |
+| **EKPP flow blueprints** | Strategy doc lists data/event/control flow — **not implemented** (only architecture/security/dependency templates exist) |
+| **Mermaid → image render** | **Missing** — publish pipeline outputs md/html/pdf text; no PNG/SVG render step |
 
 ## Dependencies
 
@@ -789,6 +802,49 @@ FE-05 + FE-08 scope + PC-07 (Knowledge Publishing) + Organization workspace (FE-
 17. **Command palette overlay** per M024 spec (extends P-02 shell)
 18. **`useCustomerSegment()`:** sidebar items, empty states, tier gates per registry `segment_visibility`
 
+### Diagram Generator + Graph Lens Wiring (G-25)
+
+**Closes G-25.** One engine, two surfaces: **live dashboard (M004)** + **CLI/publish (EKPP PC-07)**. Reuses existing scanners — no new PC-* capability ID; extends PC-07 and M004.
+
+**Architecture rule:** Visualization consumes engineering knowledge; it does not invent facts (VPAS `06_ENGINEERING_VISUALIZATION.md`, EKPP K1 guardrails).
+
+| ID | Deliverable | Modules / paths | Closes gap |
+|----|-------------|-----------------|------------|
+| **DG-01** | **`DiagramGenerator` service** — canonical `DiagramSpec` (kind, nodes, edges, mermaid, metadata, snapshot_id) | New thin module under `product/knowledge/` or `intelligence/diagrams/`; consumed by BFF + CLI + BlueprintEngine | Single source for all customer diagrams |
+| **DG-02** | **Diagram kinds (phase 1)** — `architecture`, `dependency`, `security` wired to real scan data | `ImportGraph`, `KnowledgeGraph`, `reachability_analyzer` | Replaces hotspot-only `derive_topology_view` for component objects |
+| **DG-03** | **Diagram kinds (phase 2)** — `data_flow`, `event_flow`, `control_flow` (scoped: repo-wide data/API; inferred events; entrypoint sequence slice) | Route/OpenAPI inference, job/webhook catalog, call-graph slice | EKPP strategy blueprints not yet built |
+| **DG-04** | **M004 graph lens UI** — Repository face mode (`/engineering?mode=repository`) with lens tabs: Structure · Dependencies · Security paths · Data flow · Events · Control | `ArchitectureHealthWidget` hero canvas, `DependencyGraphWidget` → interactive graph (not PanelList); motion: `graph_node_focus`, `graph_layer_expand` | M004 mock fidelity |
+| **DG-05** | **BFF graph payload** — `/v1/api/workspace/view/repository` returns `DiagramSpec` per lens + node drill-down (findings, ownership) | `projections/batch_b.py`, workspace routes | Registry `data_sources` for M004 |
+| **DG-06** | **Wire `ImportGraph` → Knowledge Objects** — `component` object uses module nodes/edges + cycle/coupling metrics, not file hotspots only | `knowledge_objects.py`, `dna_topology.py` | EKPP blueprint diagram quality |
+| **DG-07** | **CLI: `venruk graph --kind`** — `architecture \| dependency \| security \| dataflow \| events \| control`; `-f json \| mermaid \| png \| svg` | `cli/commands/graph.py` | Customer CI/docs export |
+| **DG-08** | **Mermaid render pipeline** — `DiagramSpec` → PNG/SVG/PDF embed via headless render (mermaid-cli or Playwright); attach to publish manifest | `product/knowledge/export.py`, `publishing.py`, ENG-0406 | Image export gap |
+| **DG-09** | **EKPP blueprint templates** — add `data_flow`, `event_flow` kinds; `control_flow` as report section or blueprint subsection | `templates/__init__.py`, `blueprint_engine.py` | Strategy doc § Blueprint Engine |
+| **DG-10** | **Blueprint viewer embed** — M027 `/knowledge/blueprints/:id` renders embedded diagrams (Mermaid + optional PNG) | Knowledge drill-down UI | Publish + view loop |
+| **DG-11** | **Export from graph UI** — “Export lens” → `.mmd` / `.png` / add to blueprint | M004 toolbar action → BFF export | Day-One delight |
+
+**Explicitly deferred from G-25 (post-GA or P-09 polish unless pulled forward):**
+
+| Item | Reason |
+|------|--------|
+| EKPP blueprints: infrastructure, deployment, migration, scalability, modernization | Listed in strategy; no K2 template — schedule post-GA |
+| Publishing targets: Confluence, Notion, SharePoint, GitBook, GitHub Wiki | External integrations — post-GA |
+| Graphify as customer feature | Dev/agent tool only — not product UI |
+| Separate mock M040 full-screen Graph Explorer | Optional; M004 lenses sufficient for GA unless UX review demands it |
+| Fleet/portfolio multi-repo graph merge | PV-01 / P-08 — not P-05 scope |
+
+**DG dependency order:**
+
+```
+ImportGraph + KnowledgeGraph (scan artifacts)
+    └─► DG-01 DiagramGenerator
+         ├─► DG-02/03 diagram kinds
+         ├─► DG-06 Knowledge Objects (component topology)
+         ├─► DG-05 BFF → DG-04 M004 lenses
+         ├─► DG-07 CLI venruk graph --kind
+         ├─► DG-08 mermaid → PNG/SVG
+         └─► DG-09/10 EKPP blueprints + M027 viewer
+```
+
 ## Acceptance criteria
 
 - [ ] Day-One: blueprint by minute 25; passport by minute 30
@@ -802,11 +858,22 @@ FE-05 + FE-08 scope + PC-07 (Knowledge Publishing) + Organization workspace (FE-
 - [ ] Onboarding wizard completes Day-One path without CLI (M023)
 - [ ] Face mode switch updates engineering widgets without full page reload
 - [ ] `/copilot` and `/notifications` reachable from shell nav
+- [ ] **G-25:** M004 Repository mode shows interactive graph (not list placeholder) with ≥3 lenses switching without full reload
+- [ ] **G-25:** Dependency lens shows real import edges from `ImportGraph`; ≥1 cycle or coupling metric surfaced on fixture repo
+- [ ] **G-25:** Security lens shows finding-linked nodes; click node opens finding drawer
+- [ ] **G-25:** `venruk graph . --kind dependency -f mermaid` writes valid `.mmd`; `--kind security -f json` matches BFF payload schema
+- [ ] **G-25:** `venruk publish blueprint <id> . -t markdown,html,png` (or svg) includes rendered diagram asset in manifest
+- [ ] **G-25:** `venruk blueprint dataflow` and `venruk blueprint eventflow` compose from Knowledge Objects (no invented nodes)
+- [ ] **G-25:** Blueprint viewer (M027) displays embedded Mermaid + exported PNG for architecture blueprint
+- [ ] **G-25:** `tests/unit/product/knowledge/` + new diagram generator tests green; no regression on K1–K7 gates
 
 ## Testing
 
 - Product knowledge test suite
 - `tests/unit/reports/`
+- **`tests/unit/intelligence/` or `tests/unit/product/knowledge/test_diagram_generator*.py`** — DiagramSpec golden files per kind; ImportGraph fixture cycles
+- **`tests/integration/devex/test_repository_graph_lenses*.py`** — BFF `/v1/api/workspace/view/repository` returns edges for dependency lens
+- E2E: M004 lens switch + node focus + export `.mmd` (Playwright)
 - E2E Day-One journey minutes 18–35
 - Snapshot test for passport JSON schema
 
@@ -820,11 +887,14 @@ FE-05 + FE-08 scope + PC-07 (Knowledge Publishing) + Organization workspace (FE-
 |------|------------|
 | Report fidelity | Gate on real fixture repos |
 | PDF pipeline | Fallback to HTML export if PDF flaky |
+| Diagram scope creep | Phase 1 (DG-02) gates M004 GA; phase 2 flow lenses (DG-03) may slip to P-05 tail or P-06 without blocking org/knowledge routes |
+| Mermaid render flakiness | Cache rendered PNG per snapshot_id; fallback to Mermaid source in UI |
 
 ## Exit criteria
 
 ✓ Knowledge workspace completes the **document** pillar  
-✓ **Customer value:** Team shares engineering intelligence with stakeholders
+✓ **Diagram Generator (G-25)** closes M004 graph placeholder — customers see real architecture, dependency, and security topology  
+✓ **Customer value:** Team shares engineering intelligence **and visual architecture** with stakeholders
 
 ---
 
@@ -1343,7 +1413,7 @@ All items from `06_GA_CHECKLIST.md` and `00_GA_MASTER_EXECUTION_PLAN.md` GA defi
 | E2E Day-One | P-09, P-10 |
 | **PR Velocity E2E** | PR-01 gate; PR-05 before P-10 |
 | **Platform Velocity demo** | PV-04 before P-09; PV-05 at P-10 |
-| **Visual regression vs mocks** | P-09 gate; expand per sprint from P-05 |
+| **Visual regression vs mocks** | P-09 gate; expand per sprint from P-05; **M004 graph canvas** baseline in P-05 |
 | Load/fleet | P-06, P-08 regression |
 
 ## Observability (from P-07 onward)
@@ -1385,6 +1455,7 @@ Every sprint ships with: structured logs, metric counters for new paths, correla
 | ✓ Roadmap leads directly to GA | P-10 GA declaration |
 | ✓ Mock registry gaps scheduled | G-16…G-22 + Face UX allocation section |
 | ✓ PR + Platform Velocity scheduled | G-23 (PR-01…PR-05), G-24 (PV-01…PV-05) |
+| ✓ Diagram Generator + graph lenses scheduled | G-25 (DG-01…DG-11) in P-05 |
 
 ---
 
