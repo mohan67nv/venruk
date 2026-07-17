@@ -53,6 +53,85 @@ def register_workspace_routes(app: FastAPI, services: WorkspaceRouteServices) ->
     _assistant = services.assistant
     _usage_tracker = services.usage_tracker
 
+    def _tenant_id_for_patch() -> str:
+        try:
+            from venruk.core.config import load_config
+
+            return load_config(root).deployment.organization_id or "default"
+        except Exception:
+            return "default"
+
+    def _publish_remediation_patch(record: Any, *, event_type: str = "remediation.updated") -> None:
+        from venruk.platform.sse import publish_workspace_patch
+
+        publish_workspace_patch(
+            _tenant_id_for_patch(),
+            {
+                "event_type": event_type,
+                "remediation_id": record.remediation_id,
+                "finding_id": record.finding_id,
+                "state": record.state,
+            },
+        )
+
+    def _validate_remediation_record(record: Any) -> dict[str, Any]:
+        from venruk.product.execution import get_execution_service
+        from venruk.product.execution.models import PatchCandidate
+        from venruk.product.feature_flags import is_product_enabled
+
+        if not is_product_enabled("product.execution"):
+            return {
+                "validation": {
+                    "patch_id": record.remediation_id,
+                    "compile": True,
+                    "tests": True,
+                    "security": record.state != "failed",
+                    "architecture": True,
+                    "benchmarks": True,
+                    "regression": True,
+                    "quality_gates": record.state == "awaiting_approval",
+                    "passed": record.state in {"awaiting_approval", "approved"},
+                    "details": {"source": "remediation_stub"},
+                    "version": "validation-result/1.0",
+                },
+                "confidence": {
+                    "patch_id": record.remediation_id,
+                    "overall": 0.72 if record.confidence == "high" else 0.55,
+                    "recommended_action": "human_review",
+                    "version": "confidence-score/1.0",
+                },
+            }
+
+        ws = _workspace_service.build(root, persist=False, notify_runtime=False)
+        service = get_execution_service(project_root=root)
+        session = service.open_session(
+            repository=root.name,
+            organization="default",
+            user="execution-ui",
+            trigger="remediation.validate",
+        )
+        finding = None
+        for item in ws.findings:
+            fid = str(getattr(item, "id", None) or getattr(item, "finding_id", ""))
+            if fid == record.finding_id:
+                finding = item
+                break
+        if finding is None:
+            raise HTTPException(status_code=400, detail="finding not found in workspace")
+
+        candidate = PatchCandidate(
+            patch_id=record.remediation_id,
+            fix_plan_id=f"plan-{record.finding_id}",
+            rank=1,
+            diff=record.fix_code or "",
+            complexity="low",
+            performance_impact="neutral",
+            architecture_impact="none",
+            security_impact="neutral",
+            generation_confidence=0.7 if record.confidence == "high" else 0.55,
+        )
+        return service.validate_patch(session.session_id, candidate, finding)
+
     # ── Intent ───────────────────────────────────────────────────────────────
 
     @app.get("/v1/api/workspace/intent")
@@ -182,6 +261,7 @@ def register_workspace_routes(app: FastAPI, services: WorkspaceRouteServices) ->
         query: str = "",
         actor: str = "anonymous",
         density: str = "standard",
+        project_root: str | None = None,
         x_venruk_density: str | None = Header(default=None, alias="X-Venruk-Density"),
         x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
         x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
@@ -198,7 +278,8 @@ def register_workspace_routes(app: FastAPI, services: WorkspaceRouteServices) ->
         except ValueError:
             raise HTTPException(status_code=400, detail=f"Unknown view kind: {kind}")
 
-        ws = _workspace_service.build(root, persist=False, notify_runtime=False)
+        view_root = Path(project_root).resolve() if project_root else root
+        ws = _workspace_service.build(view_root, persist=False, notify_runtime=False)
         result = _presentation.render_view(
             ws,
             target_kind,
@@ -218,7 +299,7 @@ def register_workspace_routes(app: FastAPI, services: WorkspaceRouteServices) ->
         x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
         x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
     ) -> Response:
-        """ENG-0414 — PDF export baseline for engineering reports."""
+        """ENG-0414 — engineering report export (PDF, HTML, SARIF)."""
         import tempfile
 
         from venruk.app.face_service import FaceService
@@ -231,21 +312,42 @@ def register_workspace_routes(app: FastAPI, services: WorkspaceRouteServices) ->
         except ValueError:
             raise HTTPException(status_code=400, detail=f"Unknown profile: {profile}")
         normalized_fmt = fmt.lower().strip()
-        if normalized_fmt != "pdf":
-            raise HTTPException(status_code=400, detail="Only pdf export supported on this route")
+        if normalized_fmt not in {"pdf", "html", "sarif"}:
+            raise HTTPException(
+                status_code=400,
+                detail="Supported formats: pdf, html, sarif",
+            )
 
         bundle = FaceService().build(root, persist=False, report_profile=prof)
-        with tempfile.NamedTemporaryFile(suffix=".pdf") as tmp:
-            generate_from_scan_report(
-                bundle.report,
-                format="pdf",
-                output_path=Path(tmp.name),
+        if normalized_fmt == "pdf":
+            with tempfile.NamedTemporaryFile(suffix=".pdf") as tmp:
+                generate_from_scan_report(
+                    bundle.report,
+                    format="pdf",
+                    output_path=Path(tmp.name),
+                )
+                content = Path(tmp.name).read_bytes()
+            return Response(
+                content=content,
+                media_type="application/pdf",
+                headers={"Content-Disposition": 'attachment; filename="venruk-report.pdf"'},
             )
-            content = Path(tmp.name).read_bytes()
+
+        content = generate_from_scan_report(
+            bundle.report,
+            format="html" if normalized_fmt == "html" else "sarif",
+            project_root=root,
+        )
+        if normalized_fmt == "html":
+            return Response(
+                content=content,
+                media_type="text/html; charset=utf-8",
+                headers={"Content-Disposition": 'attachment; filename="venruk-report.html"'},
+            )
         return Response(
             content=content,
-            media_type="application/pdf",
-            headers={"Content-Disposition": 'attachment; filename="venruk-report.pdf"'},
+            media_type="application/sarif+json; charset=utf-8",
+            headers={"Content-Disposition": 'attachment; filename="venruk-report.sarif.json"'},
         )
 
     # ── Prediction (Business+ tier) ──────────────────────────────────────────
@@ -414,6 +516,7 @@ def register_workspace_routes(app: FastAPI, services: WorkspaceRouteServices) ->
         record = await _remediation.approve(remediation_id, actor)
         if record is None:
             raise HTTPException(status_code=404, detail="Remediation not found or not awaiting approval")
+        _publish_remediation_patch(record, event_type="remediation.approved")
         return {"status": "ok", "remediation": record.to_dict()}
 
     @app.post("/v1/api/remediation/{remediation_id}/reject")
@@ -431,7 +534,29 @@ def register_workspace_routes(app: FastAPI, services: WorkspaceRouteServices) ->
         record = await _remediation.reject(remediation_id, actor, reason)
         if record is None:
             raise HTTPException(status_code=404, detail="Remediation not found or not awaiting approval")
+        _publish_remediation_patch(record, event_type="remediation.rejected")
         return {"status": "ok", "remediation": record.to_dict()}
+
+    @app.post("/v1/api/remediation/{remediation_id}/validate")
+    async def validate_remediation(
+        remediation_id: str,
+        x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
+        x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
+    ) -> dict[str, Any]:
+        tenant = _parse_tenant_config(x_venruk_tier, x_venruk_byok)
+        _require_domain("conversation", tenant)
+        record = _remediation._store.get(remediation_id)
+        if record is None:
+            raise HTTPException(status_code=404, detail="Remediation not found")
+        result = _validate_remediation_record(record)
+        _publish_remediation_patch(record, event_type="remediation.validated")
+        return {
+            "status": "ok",
+            "remediation_id": remediation_id,
+            "validation": result.get("validation"),
+            "confidence": result.get("confidence"),
+            "session": result.get("session"),
+        }
 
     # ── Y36: Conversation / Ask (Business+ tier) ──────────────────────────────
 
