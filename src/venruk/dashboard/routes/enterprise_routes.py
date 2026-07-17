@@ -89,12 +89,19 @@ def register_enterprise_routes(
     async def get_org_health(
         x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
         x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
+        x_venruk_tenant: str | None = Header(default=None, alias="X-Venruk-Tenant"),
     ) -> dict[str, Any]:
         tenant = _parse_tenant_config(x_venruk_tier, x_venruk_byok)
         _require_domain("organization", tenant)
-        _, _ = await _org.list_teams()
-        summary = _org.health_summary([])
-        return {"status": "ok", "health": summary.to_dict()}
+        org_id = x_venruk_tenant or tenant.tenant_id
+        teams, _ = await _org.list_teams()
+        if not teams:
+            teams = _org.teams_from_fleet(root, org_id)
+        anomalies = await _org.list_anomalies()
+        summary = _org.health_summary(teams)
+        summary_dict = summary.to_dict()
+        summary_dict["open_anomalies"] = len(anomalies)
+        return {"status": "ok", "health": summary_dict}
 
     @app.get("/v1/api/organization/teams")
     async def list_org_teams(
@@ -102,15 +109,31 @@ def register_enterprise_routes(
         limit: int = 20,
         x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
         x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
+        x_venruk_tenant: str | None = Header(default=None, alias="X-Venruk-Tenant"),
     ) -> dict[str, Any]:
         tenant = _parse_tenant_config(x_venruk_tier, x_venruk_byok)
         _require_domain("organization", tenant)
         teams, next_cursor = await _org.list_teams(cursor=cursor, limit=limit)
+        org_id = x_venruk_tenant or tenant.tenant_id
+        if not teams:
+            teams = _org.teams_from_fleet(root, org_id)
         return {
             "status": "ok",
             "teams": [t.to_dict() for t in teams],
             "next_cursor": next_cursor,
         }
+
+    @app.get("/v1/api/organization/ownership")
+    async def get_org_ownership(
+        x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
+        x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
+        x_venruk_tenant: str | None = Header(default=None, alias="X-Venruk-Tenant"),
+    ) -> dict[str, Any]:
+        tenant = _parse_tenant_config(x_venruk_tier, x_venruk_byok)
+        _require_domain("organization", tenant)
+        org_id = x_venruk_tenant or tenant.tenant_id
+        ownership = _org.ownership_from_fleet(root, org_id)
+        return {"status": "ok", "ownership": ownership}
 
     @app.get("/v1/api/organization/propagations")
     async def list_propagations(

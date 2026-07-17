@@ -34,7 +34,7 @@ Quick **human index** of all 39 dashboard surfaces: mock id, official PNG filena
 | **M008** | Execution workspace | `venruk-dashboard-mock-execution-workspace.png` | `/execution` | ✅ P-04 | `/v1/api/remediation/queue` |
 | **M009** | Knowledge workspace | `venruk-dashboard-mock-knowledge-workspace.png` | `/knowledge` | P-05 | `/v1/api/workspace/knowledge` |
 | **M010** | Organization — portfolio | `venruk-dashboard-mock-portfolio-organization.png` | `/organization` | P-05 | `/v1/api/workspace/view/fleet` |
-| **M011** | People & teams | `venruk-dashboard-mock-people-teams.png` | `/organization/people` | P-05 | `/v1/api/enterprise/ownership` |
+| **M011** | People & teams | `venruk-dashboard-mock-people-teams.png` | `/organization/people` | P-05 | `/v1/api/organization/teams` |
 | **M012** | Platform operations | `venruk-dashboard-mock-platform-operations.png` | `/engineering?mode=platform` | P-06 | `/v1/api/workspace/view/platform` |
 | **M013** | Reports | `venruk-dashboard-mock-reports.png` | `/organization/reports` | P-05 | `/v1/api/reports/export` |
 | **M014** | Organization projects | `venruk-dashboard-mock-organization-projects.png` | `/organization/projects` | P-05 | `/api/workspace/repos` |

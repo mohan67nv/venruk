@@ -69,3 +69,25 @@ def test_engineering_view_scoped_by_repo_id() -> None:
     view = data.get("view")
     assert isinstance(view, dict)
     assert isinstance(view.get("widgets"), list)
+
+
+def test_organization_teams_and_ownership_bff() -> None:
+    """M011 data_sources: organization teams + ownership."""
+    from venruk.dashboard.server import app
+
+    client = TestClient(app)
+    teams = client.get("/v1/api/organization/teams", headers=_AUTH_HEADERS)
+    assert teams.status_code == 200
+    teams_data = teams.json()
+    assert teams_data.get("status") == "ok"
+    assert isinstance(teams_data.get("teams"), list)
+
+    health = client.get("/v1/api/organization/health", headers=_AUTH_HEADERS)
+    assert health.status_code == 200
+    assert health.json().get("status") == "ok"
+
+    ownership = client.get("/v1/api/organization/ownership", headers=_AUTH_HEADERS)
+    assert ownership.status_code == 200
+    payload = ownership.json()
+    assert payload.get("status") == "ok"
+    assert "ownership" in payload
