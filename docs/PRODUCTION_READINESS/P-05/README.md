@@ -38,7 +38,7 @@ See [THEME_ADDENDA_REGISTRY_VDS_MAP.md](../FRONTEND/THEME_ADDENDA_REGISTRY_VDS_M
 | K-02 | `/organization/projects` | M014 | ✅ Done |
 | K-03 | `/organization/projects/:slug` overview | M015 | ✅ Done |
 | K-04 | `/organization/people` | M011 | ✅ Done |
-| K-05 | `/organization/reports` | M013 | ◻ Planned |
+| K-05 | `/organization/reports` | M013 | ✅ Done |
 | K-06 | `/organization/projects/:slug/scans` | M016 | ◻ Planned |
 | K-07 | Knowledge workspace home | M009 | ◻ Planned |
 | K-08 | `useCustomerSegment()` nav + tier gates | registry | ◻ Planned |

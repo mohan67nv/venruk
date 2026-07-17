@@ -71,6 +71,37 @@ def test_engineering_view_scoped_by_repo_id() -> None:
     assert isinstance(view.get("widgets"), list)
 
 
+def test_organization_reports_catalog_and_schedule() -> None:
+    """M013 data_sources: GET/POST /v1/api/reports/export and /v1/api/reports/schedule"""
+    from venruk.dashboard.server import app
+
+    client = TestClient(app)
+    catalog = client.get("/v1/api/reports/export", headers=_AUTH_HEADERS)
+    assert catalog.status_code == 200
+    data = catalog.json()
+    assert data.get("status") == "ok"
+    reports = data.get("reports")
+    assert isinstance(reports, list)
+    assert len(reports) >= 1
+
+    schedules = client.get("/v1/api/reports/schedule", headers=_AUTH_HEADERS)
+    assert schedules.status_code == 200
+    assert schedules.json().get("status") == "ok"
+
+    created = client.post(
+        "/v1/api/reports/schedule",
+        headers={**_AUTH_HEADERS, "Content-Type": "application/json"},
+        json={
+            "report_id": reports[0]["id"],
+            "cadence": "weekly",
+            "fmt": "pdf",
+            "recipients": ["team@example.com"],
+        },
+    )
+    assert created.status_code == 200
+    assert created.json().get("schedule", {}).get("report_id") == reports[0]["id"]
+
+
 def test_organization_teams_and_ownership_bff() -> None:
     """M011 data_sources: organization teams + ownership."""
     from venruk.dashboard.server import app
