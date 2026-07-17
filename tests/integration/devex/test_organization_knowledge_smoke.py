@@ -1,0 +1,49 @@
+"""P-05 Wave 1 — organization workspace integration smoke (K-01, K-09)."""
+
+from __future__ import annotations
+
+from fastapi.testclient import TestClient
+
+_AUTH_HEADERS = {
+    "X-Venruk-Subject": "developer@local",
+    "X-Venruk-Tenant": "default",
+    "X-Venruk-Tier": "business",
+}
+
+
+def test_fleet_view_matches_organization_portfolio_bff() -> None:
+    """M010 data_sources: GET /v1/api/workspace/view/fleet"""
+    from venruk.dashboard.server import app
+
+    client = TestClient(app)
+    resp = client.get("/v1/api/workspace/view/fleet", headers=_AUTH_HEADERS)
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data.get("status") == "ok"
+    view = data.get("view")
+    assert isinstance(view, dict)
+    assert view.get("kind") == "fleet"
+    assert isinstance(view.get("widgets"), list)
+
+
+def test_workspace_repos_lists_projects() -> None:
+    """M014 primary data_sources: GET /api/workspace/repos"""
+    from venruk.dashboard.server import app
+
+    client = TestClient(app)
+    resp = client.get("/api/workspace/repos", headers=_AUTH_HEADERS)
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data.get("status") == "ok"
+    assert isinstance(data.get("repos"), list)
+
+
+def test_fleet_summary_supports_projects_hero() -> None:
+    from venruk.dashboard.server import app
+
+    client = TestClient(app)
+    resp = client.get("/api/workspace/fleet/summary", headers=_AUTH_HEADERS)
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data.get("status") == "ok"
+    assert "repo_count" in data

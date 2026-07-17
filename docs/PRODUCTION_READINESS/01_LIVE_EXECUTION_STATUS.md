@@ -15,10 +15,10 @@
 | Field | Value |
 |-------|-------|
 | **Sprint** | **P-05 — Knowledge Workspace** |
-| **Status** | **PLANNED** (P-04 closed 2026-07-17) |
-| **Started** | — |
+| **Status** | **IN PROGRESS** (started 2026-07-17) |
+| **Started** | 2026-07-17 |
 | **Sprint goal** | Knowledge + org surfaces, face modes, onboarding, **G-25** diagram lenses |
-| **Scope** | [Master plan § P-05](./99_MASTER_PRODUCTION_SPRINT_PLAN.md#sprint-p-05--knowledge-workspace) |
+| **Scope** | [Master plan § P-05](./99_MASTER_PRODUCTION_SPRINT_PLAN.md#sprint-p-05--knowledge-workspace) · [P-05/SCOPE_GRAPH.md](./P-05/SCOPE_GRAPH.md) |
 | **Mock index** | [FRONTEND/MOCK_REGISTRY_MAP.md](./FRONTEND/MOCK_REGISTRY_MAP.md) |
 | **P-04 exit** | [P-04/SPRINT_EXIT.md](./P-04/SPRINT_EXIT.md) |
 
@@ -53,7 +53,7 @@ Cumulative **target** percentages per track at each phase exit. **Bold** = measu
 | 2 | P-02 Platform shell | ✅ Complete | 65% | 88% | 58% | 38% | 74% |
 | 3 | P-03 Engineering workspace | ✅ Complete | 78% | 88% | 66% | 38% | 79% |
 | 4 | P-04 Execution workspace | ✅ Complete | **88%** | **88%** | **72%** | **38%** | **84%** |
-| 5 | P-05 Knowledge workspace | ◻ Planned | 92% | 88% | 78% | 40% | 86% |
+| 5 | P-05 Knowledge workspace | ◻ **In progress** | 92% | 88% | 78% | 40% | 86% |
 | 6 | P-06 Backend hardening | ◻ Planned | 88% | 94% | 82% | 42% | 88% |
 | 7 | P-07 Cloud platform | ◻ Planned | 88% | 96% | 86% | 50% | 90% |
 | 8 | P-08 Enterprise operations | ◻ Planned | 95% | 98% | 92% | 65% | 94% |
@@ -184,6 +184,7 @@ Cumulative **target** percentages per track at each phase exit. **Bold** = measu
 
 | Date | Decision | Rationale |
 |------|----------|-----------|
+| 2026-07-17 | **P-05 IN PROGRESS** | Wave 1: org sub-routes + knowledge shell (K-01…K-09); see [P-05/SCOPE_GRAPH.md](./P-05/SCOPE_GRAPH.md) |
 | 2026-07-17 | **P-04 COMPLETE** | Wave 1 + Wave 2 exit; G-17 bridge shipped; M019 full page → P-05 |
 | 2026-07-17 | **Mock registry merge** | Claude content layer + repo truth in build script; 39 mocks, schema 2.0.0 |
 | 2026-07-17 | **P-05 PLANNED next** | Knowledge, org, face modes, G-25; see [MOCK_REGISTRY_MAP](./FRONTEND/MOCK_REGISTRY_MAP.md) |
@@ -217,15 +218,17 @@ See **[Live phase dashboard](#live-phase-dashboard)** for Frontend / Backend / I
 
 ---
 
-## Next sprint's goals (P-05)
+## Next sprint's goals (P-05 — active)
 
-**Sprint P-05 — Knowledge Workspace** (~3 weeks) — **PLANNED**
+**Sprint P-05 — Knowledge Workspace** (~3 weeks) — **IN PROGRESS** (Wave 1)
 
-1. Knowledge workspace: blueprints, reports, passport, gallery (M009, M027, M028)
-2. Organization sub-routes (M010–M016) per [MOCK_REGISTRY_MAP](./FRONTEND/MOCK_REGISTRY_MAP.md)
-3. Face modes: Repository/M004, Executive, Trends, Benchmarks (G-18, **G-25** diagram lenses)
-4. Onboarding wizard M023, notifications M025, copilot M035
-5. `/findings/:id` full page (M019) — deferred from P-04
+1. **Wave 1 (now):** Organization portfolio + sub-routes K-01…K-06; knowledge home K-07; segment hook K-08
+2. Knowledge drill-downs (M027, M028) — Wave 3
+3. Face modes + **G-25** diagram lenses (M004) — Wave 2
+4. Onboarding M023, notifications page M025, copilot M035 — Wave 3
+5. `/findings/:id` full page (M019) — Wave 3
+
+**Tracker:** [P-05/README.md](./P-05/README.md)
 
 **Customer value:** Team shares engineering intelligence and visual architecture with stakeholders.
 
@@ -240,7 +243,7 @@ See **[Live phase dashboard](#live-phase-dashboard)** for Frontend / Backend / I
 | **P-02** | **COMPLETE** ✅ | 2026-07-15 | Platform shell, auth, notifications, OIDC stub |
 | **P-03** | **COMPLETE** ✅ | 2026-07-15 | Engineering workspace, scan SSE, E2E, tier guards |
 | **P-04** | **COMPLETE** ✅ | 2026-07-17 | Execution W1+W2; bridge; E2E; mock registry merge |
-| **P-05** | **PLANNED** | — | Knowledge + org + face modes + G-25 |
+| **P-05** | **IN PROGRESS** | 2026-07-17 | Wave 1: org + knowledge shell |
 | P-06 … P-10 | Planned | — | See master plan |
 
 ---
@@ -248,6 +251,7 @@ See **[Live phase dashboard](#live-phase-dashboard)** for Frontend / Backend / I
 ## Quick links
 
 - [Master sprint plan](./99_MASTER_PRODUCTION_SPRINT_PLAN.md)
+- [P-05 scope graph](./P-05/SCOPE_GRAPH.md)
 - [Official mock index (M001–M039)](./FRONTEND/MOCK_REGISTRY_MAP.md)
 - [P-04 exit record](./P-04/SPRINT_EXIT.md)
 - [P-04 scope graph](./P-04/SCOPE_GRAPH.md)
