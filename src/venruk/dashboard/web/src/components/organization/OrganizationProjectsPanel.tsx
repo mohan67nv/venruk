@@ -3,6 +3,9 @@
 import Link from "next/link";
 import React, { useMemo, useState } from "react";
 
+import {
+  organizationProjectOverviewHref,
+} from "@/lib/organization-project-routes";
 import { useOrganizationProjects, type OrganizationProjectRow } from "@/lib/hooks/useOrganizationProjects";
 import Badge from "@/vds/primitives/Badge";
 import EmptyState from "@/vds/primitives/EmptyState";
@@ -30,7 +33,7 @@ function filterByTab(rows: OrganizationProjectRow[], tab: ProjectTab): Organizat
 }
 
 function projectHref(repoId: string): string {
-  return `/organization/projects?repo_id=${encodeURIComponent(repoId)}`;
+  return organizationProjectOverviewHref(repoId);
 }
 
 /** M014 — Organization projects list. BFF: GET /api/workspace/repos (+ fleet/portfolio summary). */

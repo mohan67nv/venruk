@@ -1,9 +1,13 @@
 "use client";
 
+import { usePathname, useSearchParams } from "next/navigation";
 import React from "react";
 
 import DashboardShell from "@/components/DashboardShell";
+import OrganizationProjectOverviewPanel from "@/components/organization/OrganizationProjectOverviewPanel";
+import OrganizationProjectScansPanel from "@/components/organization/OrganizationProjectScansPanel";
 import OrganizationProjectsPanel from "@/components/organization/OrganizationProjectsPanel";
+import { isOrganizationProjectScansPath } from "@/lib/organization-project-routes";
 import type { OrganizationSubview } from "@/lib/organization-workspace";
 import type { Density, ReportProfile } from "@/lib/types";
 import EmptyState from "@/vds/primitives/EmptyState";
@@ -38,27 +42,61 @@ export default function OrganizationWorkspacePanel({
   density,
   subview,
 }: OrganizationWorkspacePanelProps) {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const repoId = searchParams.get("repo_id");
+
   const isPortfolio = subview === "portfolio";
   const isProjects = subview === "projects";
+  const isScansRoute = isOrganizationProjectScansPath(pathname);
   const subHeader = !isPortfolio ? SUBVIEW_HEADERS[subview] : null;
+
+  const projectsBody = (() => {
+    if (isScansRoute) {
+      if (!repoId) {
+        return (
+          <EmptyState
+            title="Select a project"
+            description="Open a project from the list to view scan history."
+          />
+        );
+      }
+      return <OrganizationProjectScansPanel repoId={repoId} />;
+    }
+    if (repoId) {
+      return (
+        <OrganizationProjectOverviewPanel
+          repoId={repoId}
+          profile={profile}
+          density={density}
+          activeTab="overview"
+        />
+      );
+    }
+    return <OrganizationProjectsPanel />;
+  })();
+
+  const showListHeader = isProjects && !repoId && !isScansRoute;
 
   return (
     <div style={{ display: "grid", gap: "var(--space-3)" }}>
-      <header>
-        <h2 className="text-xl font-bold" style={{ margin: 0 }}>
-          Organization
-        </h2>
-        <p className="text-muted" style={{ marginTop: "var(--space-1)" }}>
-          {isPortfolio
-            ? "Portfolio overview, fleet health, and repos needing attention."
-            : subHeader?.description}
-        </p>
-      </header>
+      {showListHeader || !isProjects ? (
+        <header>
+          <h2 className="text-xl font-bold" style={{ margin: 0 }}>
+            Organization
+          </h2>
+          <p className="text-muted" style={{ marginTop: "var(--space-1)" }}>
+            {isPortfolio
+              ? "Portfolio overview, fleet health, and repos needing attention."
+              : subHeader?.description}
+          </p>
+        </header>
+      ) : null}
 
       {isPortfolio ? (
         <DashboardShell viewKind="fleet" profile={profile} density={density} />
       ) : isProjects ? (
-        <OrganizationProjectsPanel />
+        projectsBody
       ) : (
         <EmptyState
           title={subHeader?.title ?? "Organization"}

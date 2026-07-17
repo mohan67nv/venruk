@@ -47,3 +47,25 @@ def test_fleet_summary_supports_projects_hero() -> None:
     data = resp.json()
     assert data.get("status") == "ok"
     assert "repo_count" in data
+
+
+def test_engineering_view_scoped_by_repo_id() -> None:
+    """M015 data_sources: GET /v1/api/workspace/view/engineering with repo_id."""
+    from venruk.dashboard.server import app
+
+    client = TestClient(app)
+    repos = client.get("/api/workspace/repos", headers=_AUTH_HEADERS)
+    assert repos.status_code == 200
+    repo_list = repos.json().get("repos") or []
+    repo_id = repo_list[0]["repo_id"] if repo_list else "venruk"
+
+    resp = client.get(
+        f"/v1/api/workspace/view/engineering?repo_id={repo_id}",
+        headers=_AUTH_HEADERS,
+    )
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data.get("status") == "ok"
+    view = data.get("view")
+    assert isinstance(view, dict)
+    assert isinstance(view.get("widgets"), list)
