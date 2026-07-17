@@ -102,6 +102,41 @@ def test_organization_reports_catalog_and_schedule() -> None:
     assert created.json().get("schedule", {}).get("report_id") == reports[0]["id"]
 
 
+def test_organization_project_scans_list_and_compare() -> None:
+    """M016 data_sources: GET /v1/api/workspace/scans and /v1/api/workspace/scans/compare"""
+    from venruk.dashboard.server import app
+
+    client = TestClient(app)
+    repos = client.get("/api/workspace/repos", headers=_AUTH_HEADERS)
+    assert repos.status_code == 200
+    repo_list = repos.json().get("repos") or []
+    repo_id = repo_list[0]["repo_id"] if repo_list else "venruk"
+    project_root = repo_list[0].get("project_root") if repo_list else None
+
+    params = f"repo_id={repo_id}"
+    if project_root:
+        params += f"&project_root={project_root}"
+
+    listing = client.get(f"/v1/api/workspace/scans?{params}", headers=_AUTH_HEADERS)
+    assert listing.status_code == 200
+    payload = listing.json()
+    assert payload.get("status") == "ok"
+    scans = payload.get("scans")
+    assert isinstance(scans, list)
+
+    if len(scans) >= 2:
+        scan_a = scans[0]["scan_id"]
+        scan_b = scans[1]["scan_id"]
+        compare = client.get(
+            f"/v1/api/workspace/scans/compare?scan_a={scan_a}&scan_b={scan_b}&{params}",
+            headers=_AUTH_HEADERS,
+        )
+        assert compare.status_code == 200
+        data = compare.json()
+        assert data.get("status") == "ok"
+        assert "delta" in data
+
+
 def test_organization_teams_and_ownership_bff() -> None:
     """M011 data_sources: organization teams + ownership."""
     from venruk.dashboard.server import app

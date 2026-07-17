@@ -65,7 +65,9 @@ export default function OrganizationWorkspacePanel({
           />
         );
       }
-      return <OrganizationProjectScansPanel repoId={repoId} />;
+      return (
+        <OrganizationProjectScansPanel repoId={repoId} profile={profile} density={density} />
+      );
     }
     if (repoId) {
       return (
