@@ -617,37 +617,162 @@
     background: rgba(14, 13, 22, 0.45);
   }
 
+  /* Left: live native scanner telemetry */
+  .scan-live-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    margin-bottom: 16px;
+    border: 1px solid var(--hairline-v311);
+    background: rgba(14, 13, 22, 0.45);
+  }
+
+  .scan-stat {
+    padding: 12px 8px;
+    text-align: center;
+    border-right: 1px solid var(--hairline-v311);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--muted-v311);
+  }
+
+  .scan-stat:last-child { border-right: none; }
+
+  .scan-stat b {
+    display: block;
+    font-family: 'Manrope', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--text-v311);
+    letter-spacing: -0.5px;
+    margin-bottom: 4px;
+    text-transform: none;
+  }
+
+  .scan-live-log {
+    margin-bottom: 20px;
+    padding: 12px 14px;
+    border: 1px solid var(--hairline-v311);
+    background: rgba(13, 17, 23, 0.65);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    line-height: 1.65;
+    min-height: 96px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .scan-log-line {
+    color: rgba(126, 125, 146, 0.55);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    transition: color 0.3s ease;
+  }
+
+  .scan-log-line.is-active { color: var(--text-v311); }
+  .scan-log-line.is-done { color: var(--muted-v311); }
+
+  .scan-log-line .ts {
+    color: rgba(126, 125, 146, 0.45);
+    flex-shrink: 0;
+    width: 32px;
+  }
+
+  .scan-log-line .chip {
+    font-size: 8px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 2px 5px;
+    border: 1px solid var(--hairline-v311);
+    flex-shrink: 0;
+  }
+
+  .scan-log-line .chip.discover { color: #79c0ff; border-color: rgba(121, 192, 255, 0.25); }
+  .scan-log-line .chip.fleet { color: #d2a8ff; border-color: rgba(210, 168, 255, 0.25); }
+  .scan-log-line .chip.correlate { color: #ffa657; border-color: rgba(255, 166, 87, 0.25); }
+  .scan-log-line .chip.graph { color: #3fb950; border-color: rgba(63, 185, 80, 0.25); }
+  .scan-log-line .chip.rank { color: var(--signal-bright); border-color: rgba(139, 124, 252, 0.3); }
+  .scan-log-line .chip.validate { color: #3fb950; border-color: rgba(63, 185, 80, 0.3); }
+
+  /* Right: GitHub-style Venruk AI review */
   .scan-ai-panel {
     padding: 28px clamp(20px, 3vw, 40px) 32px;
     display: flex;
     flex-direction: column;
-    min-height: 320px;
+    min-height: 380px;
     background:
-      radial-gradient(ellipse 70% 55% at 80% 20%, rgba(139, 124, 252, 0.07) 0%, transparent 70%);
+      radial-gradient(ellipse 90% 60% at 85% 15%, rgba(139, 124, 252, 0.09) 0%, transparent 65%),
+      linear-gradient(165deg, rgba(22, 18, 38, 0.4) 0%, transparent 45%);
   }
 
-  .scan-ai-head {
+  .scan-ai-comment {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .scan-ai-bot-head {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
+    flex-wrap: wrap;
     margin-bottom: 14px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--hairline-v311);
+  }
+
+  .scan-ai-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(139, 124, 252, 0.15);
+    border: 1px solid rgba(139, 124, 252, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .scan-ai-avatar svg { width: 16px; height: 16px; }
+
+  .scan-ai-bot-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-v311);
+  }
+
+  .scan-ai-bot-badge {
     font-family: 'JetBrains Mono', monospace;
     font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(139, 124, 252, 0.12);
+    border: 1px solid rgba(139, 124, 252, 0.28);
+    color: var(--signal-bright);
+    letter-spacing: 0.3px;
+  }
+
+  .scan-ai-bot-meta {
+    margin-left: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
     color: var(--muted-v311);
+    text-transform: lowercase;
   }
 
-  .scan-ai-head b { color: var(--text-v311); }
-
-  .scan-ai-finding {
-    border-left: 2px solid rgba(255, 92, 114, 0.65);
-    padding: 10px 0 10px 14px;
-    margin-bottom: 16px;
+  .scan-ai-finding-inline {
+    margin-bottom: 14px;
+    padding: 10px 12px;
+    border: 1px solid rgba(255, 92, 114, 0.2);
+    border-radius: 8px;
+    background: rgba(255, 92, 114, 0.04);
   }
 
-  .scan-ai-finding .fid {
+  .scan-ai-finding-inline .fid {
     font-family: 'JetBrains Mono', monospace;
     font-size: 9px;
     letter-spacing: 1px;
@@ -655,51 +780,143 @@
     margin-bottom: 4px;
   }
 
-  .scan-ai-finding .ftitle {
+  .scan-ai-finding-inline .ftitle {
     font-family: 'Manrope', sans-serif;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 700;
     color: var(--text-v311);
-    margin-bottom: 4px;
+    margin-bottom: 2px;
   }
 
-  .scan-ai-finding .fpath {
+  .scan-ai-finding-inline .fpath {
     font-family: 'JetBrains Mono', monospace;
     font-size: 10px;
     color: var(--muted-v311);
     text-transform: lowercase;
   }
 
-  .scan-ai-block {
-    margin-bottom: 14px;
-  }
-
-  .scan-ai-block .scan-ai-kicker {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 9px;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
-    color: var(--signal-bright);
-    margin-bottom: 6px;
-  }
-
-  .scan-ai-block p {
-    margin: 0;
+  .scan-ai-bot-body p {
+    margin: 0 0 12px;
     font-family: 'Manrope', sans-serif;
     font-size: 13px;
-    line-height: 1.55;
-    color: var(--muted-v311);
+    line-height: 1.62;
+    color: var(--text-v311);
   }
 
-  .scan-ai-suggest {
-    padding: 10px 12px;
-    border: 1px solid rgba(139, 124, 252, 0.18);
-    background: rgba(139, 124, 252, 0.06);
+  .scan-ai-bot-body p:last-of-type { margin-bottom: 16px; }
+
+  .scan-ai-bot-body code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--signal-bright);
+    background: rgba(139, 124, 252, 0.08);
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+
+  .scan-ai-bot-body strong { font-weight: 600; color: var(--text-v311); }
+
+  .scan-autofix-card {
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.03);
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+  }
+
+  .scan-autofix-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--hairline-v311);
+    background: rgba(14, 13, 22, 0.55);
+  }
+
+  .scan-autofix-icon {
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    background: linear-gradient(135deg, rgba(139, 124, 252, 0.35), rgba(179, 167, 255, 0.2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    color: var(--signal-bright);
+  }
+
+  .scan-autofix-title {
+    font-family: 'Manrope', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-v311);
+  }
+
+  .scan-autofix-ai-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: rgba(139, 124, 252, 0.15);
+    border: 1px solid rgba(139, 124, 252, 0.35);
+    color: var(--signal-bright);
+    letter-spacing: 0.5px;
+  }
+
+  .scan-autofix-diff {
     font-family: 'JetBrains Mono', monospace;
     font-size: 11px;
     line-height: 1.55;
-    color: var(--text-v311);
-    text-transform: lowercase;
+    overflow-x: auto;
+  }
+
+  .scan-diff-line {
+    display: flex;
+    align-items: stretch;
+    min-height: 22px;
+    white-space: pre;
+  }
+
+  .scan-diff-line .ln {
+    flex-shrink: 0;
+    width: 36px;
+    padding: 2px 8px 2px 10px;
+    text-align: right;
+    color: rgba(126, 125, 146, 0.5);
+    user-select: none;
+    background: rgba(0, 0, 0, 0.15);
+  }
+
+  .scan-diff-line .sign {
+    flex-shrink: 0;
+    width: 18px;
+    text-align: center;
+    padding: 2px 0;
+    user-select: none;
+  }
+
+  .scan-diff-line .code {
+    flex: 1;
+    padding: 2px 12px 2px 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .scan-diff-line.ctx { background: rgba(13, 17, 23, 0.4); color: var(--muted-v311); }
+  .scan-diff-line.del { background: rgba(248, 81, 73, 0.12); }
+  .scan-diff-line.del .sign { color: #ff7b72; }
+  .scan-diff-line.del .code { color: #ffa198; }
+  .scan-diff-line.add { background: rgba(63, 185, 80, 0.12); }
+  .scan-diff-line.add .sign { color: #3fb950; }
+  .scan-diff-line.add .code { color: #7ee787; }
+
+  .scan-diff-line .kw { color: #ff7b72; }
+  .scan-diff-line .fn { color: #d2a8ff; }
+  .scan-diff-line .str { color: #a5d6ff; }
+  .scan-diff-line .hl {
+    background: rgba(46, 160, 67, 0.35);
+    border-radius: 2px;
+    padding: 0 2px;
   }
 
   .scan-ai-foot {
@@ -738,6 +955,11 @@
     .scan-stage { border-right: none; border-bottom: 1px solid var(--hairline-v311); min-height: 0; }
     .scan-stage:last-child { border-bottom: none; }
     .scan-validator-grid { grid-template-columns: 1fr; }
+    .scan-live-stats { grid-template-columns: repeat(2, 1fr); }
+    .scan-stat:nth-child(2) { border-right: none; }
+    .scan-stat:nth-child(1), .scan-stat:nth-child(2) { border-bottom: 1px solid var(--hairline-v311); }
+    .scan-autofix-diff { font-size: 10px; }
+    .scan-ai-bot-meta { margin-left: 0; width: 100%; }
   }
 
   /* ── GitHub App connect + VEN-JWT-001 loop (side by side) ── */
@@ -3228,6 +3450,21 @@
 
       <div class="scan-engine-body">
         <div class="scan-validators">
+          <div class="scan-block-label">Native scanner · live run</div>
+          <div class="scan-live-stats">
+            <div class="scan-stat"><b>847</b> signals</div>
+            <div class="scan-stat"><b>34</b> repos</div>
+            <div class="scan-stat"><b>9</b> scanners</div>
+            <div class="scan-stat"><b>6</b> decisions</div>
+          </div>
+          <div class="scan-live-log" id="scanLiveLog" aria-live="polite">
+            <div class="scan-log-line" data-step="0"><span class="ts">00:01</span><span class="chip discover">discover</span> acme-org · 34 repos · entry points mapped</div>
+            <div class="scan-log-line" data-step="1"><span class="ts">00:04</span><span class="chip fleet">fleet</span> secrets · sast · deps · 847 raw signals</div>
+            <div class="scan-log-line" data-step="2"><span class="ts">00:08</span><span class="chip correlate">correlate</span> ven-jwt-001 fingerprint · deduped across 3 repos</div>
+            <div class="scan-log-line" data-step="3"><span class="ts">00:11</span><span class="chip graph">graph</span> 3-hop path auth-service → payments-core</div>
+            <div class="scan-log-line" data-step="4"><span class="ts">00:14</span><span class="chip rank">rank</span> #1 decision queue · exploitability score 72</div>
+            <div class="scan-log-line" data-step="5"><span class="ts">00:17</span><span class="chip validate">validate</span> evidence gates passed · draft PR #847</div>
+          </div>
           <div class="scan-block-label">Validation layers · all native</div>
           <div class="scan-validator-grid">
             <div class="scan-validator-cell"><b>Reachability</b>3-hop path to prod entry</div>
@@ -3253,25 +3490,39 @@
         </div>
 
         <div class="scan-ai-panel" id="scanAiPanel">
-          <div class="scan-block-label">Venruk AI · explain &amp; suggest</div>
-          <div class="scan-ai-head">
-            <span><b>auth-service</b> · security mode</span>
-            <span class="section-eyebrow">copilot</span>
+          <div class="scan-block-label">Venruk AI · security review</div>
+          <div class="scan-ai-comment">
+            <div class="scan-ai-bot-head">
+              <span class="scan-ai-avatar"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="13" width="12" height="7" rx="1.5" stroke="#8B7CFC" stroke-width="1.1" opacity="0.7"/><rect x="7" y="9" width="12" height="7" rx="1.5" stroke="#B3A7FF" stroke-width="1.1"/><rect x="9" y="5" width="12" height="7" rx="1.5" stroke="#B3A7FF" stroke-width="1.3"/><circle cx="17" cy="8.5" r="1.6" fill="#FF5C72"/></svg></span>
+              <span class="scan-ai-bot-name">venruk-ai</span>
+              <span class="scan-ai-bot-badge">bot</span>
+              <span class="scan-ai-bot-meta">auth-service · security mode</span>
+            </div>
+            <div class="scan-ai-finding-inline">
+              <div class="fid">VEN-JWT-001 · critical</div>
+              <div class="ftitle">JWT validation bypass</div>
+              <div class="fpath">src/jwt.ts:42 · rank #1 · 3-hop path · reachable</div>
+            </div>
+            <div class="scan-ai-bot-body">
+              <p>The vulnerability in <code>src/jwt.ts</code> is due to user-provided JWT tokens being validated without enforcing the <code>iss</code> (issuer) claim or restricting allowed algorithms. An attacker can supply <code>alg:none</code> or forge tokens for any identity, enabling authentication bypass and a <strong>3-hop path to payments-core</strong>.</p>
+              <p>To fix this, enforce RS256-only verification and validate the issuer against your org allowlist. Venruk AI can apply the remediation directly in-repo — no ticket queue, no context switch.</p>
+              <div class="scan-autofix-card">
+                <div class="scan-autofix-head">
+                  <span class="scan-autofix-icon">◈</span>
+                  <span class="scan-autofix-title">Venruk AI Autofix</span>
+                  <span class="scan-autofix-ai-badge">AI</span>
+                </div>
+                <div class="scan-autofix-diff">
+                  <div class="scan-diff-line ctx"><span class="ln">40</span><span class="code">  <span class="kw">const</span> publicKey = getOrgPublicKey();</span></div>
+                  <div class="scan-diff-line ctx"><span class="ln">41</span><span class="code"><span class="kw">function</span> <span class="fn">verifyToken</span>(token) {</span></div>
+                  <div class="scan-diff-line del"><span class="ln">42</span><span class="sign">−</span><span class="code">  <span class="kw">return</span> jwt.verify(token, secret, { algorithms: [<span class="str">'HS256'</span>, <span class="str">'none'</span>] });</span></div>
+                  <div class="scan-diff-line add"><span class="ln">42</span><span class="sign">+</span><span class="code">  <span class="kw">return</span> jwt.verify(token, publicKey, { algorithms: [<span class="str">'RS256'</span>], issuer: <span class="hl">ALLOWED_ISSUERS</span> });</span></div>
+                  <div class="scan-diff-line ctx"><span class="ln">43</span><span class="code">}</span></div>
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="scan-ai-finding">
-            <div class="fid">VEN-JWT-001 · critical</div>
-            <div class="ftitle">JWT validation bypass</div>
-            <div class="fpath">src/jwt.ts:42 · rank #1 · 3-hop path</div>
-          </div>
-          <div class="scan-ai-block">
-            <div class="scan-ai-kicker">Explain</div>
-            <p id="scanAiExplain">Issuer check is optional — an attacker can forge tokens with any <code>iss</code> claim and bypass auth on downstream services.</p>
-          </div>
-          <div class="scan-ai-block">
-            <div class="scan-ai-kicker">Suggest</div>
-            <div class="scan-ai-suggest" id="scanAiSuggest">+ enforce RS256 only · + validate issuer against allowlist · + reject alg:none · re-scan before merge</div>
-          </div>
-          <div class="scan-ai-foot"><span class="ok">✓</span> <span id="scanAiFoot">venruk fix VEN-JWT-001 . → draft PR #847 ready</span></div>
+          <div class="scan-ai-foot"><span class="ok">✓</span> <span id="scanAiFoot">pipeline stage: validate · draft PR #847 ready</span></div>
         </div>
       </div>
 
@@ -4357,43 +4608,18 @@
   const root = document.getElementById('scanPipeline');
   if (!root) return;
   const stages = Array.from(root.querySelectorAll('.scan-stage'));
-  const explainEl = document.getElementById('scanAiExplain');
-  const suggestEl = document.getElementById('scanAiSuggest');
   const footEl = document.getElementById('scanAiFoot');
+  const logLines = Array.from(document.querySelectorAll('#scanLiveLog .scan-log-line'));
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let cur = 0;
 
-  const copy = [
-    {
-      explain: 'Mapping repo surfaces — languages, entry points, and service boundaries before scanners run.',
-      suggest: 'full org sweep · 34 repos · incremental cache enabled',
-      foot: 'discover → scan fleet queued',
-    },
-    {
-      explain: 'Nine native scanners run in parallel — secrets, SAST, deps, arch, config, docker, k8s, terraform, SARIF.',
-      suggest: '847 raw signals collected · dedupe fingerprint active',
-      foot: 'scan fleet → correlate next',
-    },
-    {
-      explain: 'Findings deduped by fingerprint — VEN-JWT-001 linked across auth-service, platform-api, payments-core.',
-      suggest: 'jwt-bypass pattern tagged · cross-repo lock applied',
-      foot: 'correlate → attack graph build',
-    },
-    {
-      explain: 'Attack graph connects services — 3-hop path from auth-service to payments-core elevates severity.',
-      suggest: '1,204 attack paths mapped · ven-jwt-001 on critical chain',
-      foot: 'graph → exploitability rank',
-    },
-    {
-      explain: 'Decision queue ranks by exploitability — VEN-JWT-001 locked #1 with reachable prod blast radius.',
-      suggest: '6 decisions surfaced · 1 critical lock · grade C → action',
-      foot: 'rank → evidence validation',
-    },
-    {
-      explain: 'Issuer check is optional — attacker can forge tokens with any iss claim and bypass auth downstream.',
-      suggest: '+ enforce RS256 only · + validate issuer · + reject alg:none · re-scan pre-merge',
-      foot: 'venruk fix VEN-JWT-001 . → draft PR #847 ready',
-    },
+  const stageFoot = [
+    'pipeline stage: discover · repo map complete',
+    'pipeline stage: scan fleet · 847 signals collected',
+    'pipeline stage: correlate · ven-jwt-001 fingerprint locked',
+    'pipeline stage: graph · 3-hop path mapped',
+    'pipeline stage: rank · #1 in decision queue',
+    'pipeline stage: validate · evidence gates passed · PR #847 ready',
   ];
 
   function go(n) {
@@ -4403,9 +4629,12 @@
       if (i < cur) s.classList.add('is-done');
       else if (i === cur) s.classList.add('is-active');
     });
-    if (explainEl) explainEl.textContent = copy[cur].explain;
-    if (suggestEl) suggestEl.textContent = copy[cur].suggest;
-    if (footEl) footEl.textContent = copy[cur].foot;
+    logLines.forEach(function (line, i) {
+      line.classList.remove('is-active', 'is-done');
+      if (i < cur) line.classList.add('is-done');
+      else if (i === cur) line.classList.add('is-active');
+    });
+    if (footEl) footEl.textContent = stageFoot[cur];
   }
 
   stages.forEach(function (s) {
