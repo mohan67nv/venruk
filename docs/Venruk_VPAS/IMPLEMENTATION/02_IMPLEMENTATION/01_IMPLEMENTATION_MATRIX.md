@@ -12,8 +12,8 @@
 | Layer | VPAS | Registry | Implemented | Partial | Missing | Layer % |
 |-------|------|----------|-------------|---------|---------|---------|
 | Part 01 Foundation | ✅ | N/A | — | 6 | 1 | 58% |
-| Part 02 Platform Core | ✅ | 12 | 4 | 8 | 0 | 88% |
-| Part 03 Platform Intelligence | ✅ | 15 | 0 | 15 | 0 | 70% |
+| Part 02 Platform Core | ✅ | 12 | 4 | 8 | 0 | 67% |
+| Part 03 Platform Intelligence | ✅ | 15 | 0 | 15 | 0 | 50% |
 | Part 04 Engineering Reasoning | ✅ | 13 | 0 | 7 | 6 | 38% |
 | Part 05 Engineering Experience | ✅ | 12 | 0 | 9 | 3 | 48% |
 | Part 06 Presentation Platform | ✅ | 18 | 6 | 8 | 4 | 68% |
@@ -22,7 +22,8 @@
 | Part 09 Future Evolution | ✅ | 8 | 0 | 0 | 8 | 0% |
 | **Total** | | **116** | **10** | **68** | **38** | **~51%** |
 
-Module mapping: `04_MODULE_MAPPING.md` (Sprint 0).
+Module mapping: `04_MODULE_MAPPING.md` (Sprint 0).  
+Live trackers: `livetracker/` — [Part 02](./livetracker/PART_02_PLATFORM_CORE_GAP_TRACKER.md) · [Part 03](./livetracker/PART_03_INTELLIGENCE_GAP_TRACKER.md)
 
 ---
 

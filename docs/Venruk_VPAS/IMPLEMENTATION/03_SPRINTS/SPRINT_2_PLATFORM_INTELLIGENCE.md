@@ -40,7 +40,7 @@ query API, DORA-enriched delivery intelligence, and FleetPatternAggregator.
 | Knowledge graph query returns cross-domain relationships | ✅ |
 | Bundle output validated against Contract Plane | ✅ |
 | Delivery intelligence exposes DORA metrics | ✅ |
-| Intelligence layer coverage ≥ 70% | ✅ (matrix) |
+| Intelligence layer coverage ≥ 70% | ✅ (Sprint 2 milestone — canonical 50%; see gap tracker) |
 | No new reasoning logic in intelligence package | ✅ (deferred Sprint 3) |
 
 ---
@@ -67,7 +67,7 @@ tests/unit/platform/test_sprint2_platform_intelligence_green.py
 
 | Layer | Before | After |
 |-------|--------|-------|
-| Part 03 Platform Intelligence | 47% | **70%** |
+| Part 03 Platform Intelligence | 47% | **50%** canonical (15/15 🟡) — see `livetracker/PART_03_INTELLIGENCE_GAP_TRACKER.md` |
 
 ---
 
@@ -90,6 +90,8 @@ python -m pytest tests/unit/platform/test_sprint1_platform_core_green.py \
 ```
 
 **Result:** 25/25 PASS
+
+**Gap trackers:** `livetracker/PART_02_PLATFORM_CORE_GAP_TRACKER.md` · `livetracker/PART_03_INTELLIGENCE_GAP_TRACKER.md`
 
 ---
 

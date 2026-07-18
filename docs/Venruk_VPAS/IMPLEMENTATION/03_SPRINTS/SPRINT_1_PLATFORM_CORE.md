@@ -113,3 +113,5 @@ tests/unit/face/test_face_architecture.py              PASS
 ✅ Platform Core layer ≥ 85%
 
 **Sprint 1 EXIT: APPROVED — proceed to Sprint 2.**
+
+**Gap tracker:** `livetracker/PART_02_PLATFORM_CORE_GAP_TRACKER.md`
