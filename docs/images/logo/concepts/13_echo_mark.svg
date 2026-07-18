@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-label="venruk">
+  <title>venruk — echo</title>
+  <circle cx="10" cy="14" r="6" stroke="#8B7CFC" stroke-width="1" opacity="0.25"/>
+  <circle cx="10" cy="14" r="3.5" stroke="#B3A7FF" stroke-width="1.2" opacity="0.55"/>
+  <circle cx="10" cy="14" r="2" fill="#B3A7FF"/>
+  <circle cx="16" cy="10" r="4.5" stroke="#FF5C72" stroke-width="1" opacity="0.4"/>
+  <circle cx="16" cy="10" r="1.8" fill="#FF5C72"/>
+</svg>

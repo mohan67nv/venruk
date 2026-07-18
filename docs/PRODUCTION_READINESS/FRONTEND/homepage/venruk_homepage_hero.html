@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Venruk — Engineering Intelligence Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #0A0704;
+    --bg-vignette: #120C07;
+    --gold-bright: #F0C868;
+    --gold-mid: #C9922E;
+    --bronze: #6B4423;
+    --copper: #B5651D;
+    --text-warm: #F4ECDD;
+    --text-muted: #9C8D77;
+    --hairline: rgba(240, 200, 104, 0.14);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg-deep);
+    color: var(--text-warm);
+    font-family: 'IBM Plex Sans', -apple-system, sans-serif;
+  }
+
+  .hero {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-deep);
+  }
+
+  canvas#wave {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+  }
+
+  .vignette {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background:
+      linear-gradient(105deg, rgba(10,7,4,0.88) 0%, rgba(10,7,4,0.55) 32%, transparent 60%),
+      linear-gradient(to bottom, rgba(10,7,4,0.1) 0%, rgba(10,7,4,0.5) 75%, var(--bg-deep) 100%);
+  }
+
+  nav {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 32px;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .wordmark {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 500;
+    font-size: 14px;
+    letter-spacing: 0.2px;
+    color: var(--text-warm);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .wordmark .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--gold-bright);
+    display: inline-block;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 26px;
+  }
+
+  .nav-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.1px;
+    transition: color 0.2s ease;
+  }
+
+  .nav-links a:hover { color: var(--text-warm); }
+
+  .nav-cta {
+    color: var(--bg-deep) !important;
+    background: var(--gold-bright);
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-weight: 600 !important;
+    font-size: 12.5px !important;
+  }
+
+  .nav-cta:hover { background: #f7d585 !important; color: var(--bg-deep) !important; }
+
+  .hero-content {
+    position: relative;
+    z-index: 5;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 60px 32px;
+    max-width: 620px;
+  }
+
+  .eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: var(--gold-mid);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    animation: rise 0.7s ease-out 0.1s forwards;
+  }
+
+  .eyebrow .pulse {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--gold-bright);
+  }
+
+  h1 {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-weight: 600;
+    font-size: clamp(21px, 2.3vw, 27px);
+    line-height: 1.35;
+    letter-spacing: -0.1px;
+    margin: 0 0 14px;
+    color: var(--text-warm);
+    opacity: 0;
+    animation: rise 0.8s ease-out 0.22s forwards;
+  }
+
+  h1 span {
+    color: var(--gold-bright);
+  }
+
+  .subhead {
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--text-muted);
+    max-width: 460px;
+    margin: 0 0 28px;
+    opacity: 0;
+    animation: rise 0.8s ease-out 0.32s forwards;
+  }
+
+  .cta-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 40px;
+    opacity: 0;
+    animation: rise 0.8s ease-out 0.42s forwards;
+  }
+
+  .btn-primary {
+    background: var(--gold-bright);
+    color: var(--bg-deep);
+    border: none;
+    padding: 9px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.2s ease;
+  }
+
+  .btn-primary:hover { background: #f7d585; }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-warm);
+    border: 1px solid var(--hairline);
+    padding: 9px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    transition: border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .btn-ghost:hover { border-color: var(--gold-mid); color: var(--gold-bright); }
+
+  .stat-panel {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--hairline);
+    border: 1px solid var(--hairline);
+    border-radius: 8px;
+    overflow: hidden;
+    width: 100%;
+    max-width: 480px;
+    opacity: 0;
+    animation: rise 0.8s ease-out 0.52s forwards;
+  }
+
+  .stat-cell {
+    background: rgba(18, 12, 7, 0.7);
+    padding: 12px 14px;
+  }
+
+  .stat-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 6px;
+  }
+
+  .stat-label .led {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+  }
+
+  .led-gold { background: var(--gold-bright); }
+  .led-idle { background: #5a4a30; }
+
+  .stat-value {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-warm);
+  }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .eyebrow, h1, .subhead, .cta-row, .stat-panel { animation: none; opacity: 1; }
+  }
+
+  @media (max-width: 640px) {
+    nav { padding: 16px 20px; }
+    .nav-links { display: none; }
+    .hero-content { padding: 40px 20px; }
+    .cta-row { width: 100%; }
+    .btn-primary, .btn-ghost { flex: 1; }
+    .stat-panel { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero" id="heroBoundary">
+  <canvas id="wave"></canvas>
+  <div class="vignette"></div>
+
+  <nav>
+    <div class="wordmark"><span class="dot"></span>venruk</div>
+    <div class="nav-links">
+      <a href="#">Platform</a>
+      <a href="#">Pricing</a>
+      <a href="#">Docs</a>
+      <a href="#" class="nav-cta">Start free</a>
+    </div>
+  </nav>
+
+  <div class="hero-content">
+    <div class="eyebrow"><span class="pulse"></span>Engineering intelligence platform</div>
+    <h1>Everything your codebase is hiding, <span>surfaced</span> in one scan.</h1>
+    <p class="subhead">Security holes, architecture debt, and the fixes for them — before your next release finds them for you.</p>
+    <div class="cta-row">
+      <button class="btn-primary">Start free — no card</button>
+      <button class="btn-ghost">Watch a live scan</button>
+    </div>
+
+    <div class="stat-panel">
+      <div class="stat-cell">
+        <div class="stat-label"><span class="led led-gold"></span>Status</div>
+        <div class="stat-value">Scanning</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label"><span class="led led-idle"></span>Findings</div>
+        <div class="stat-value">1,842</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label"><span class="led led-idle"></span>Auto-fixed</div>
+        <div class="stat-value">96%</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const canvas = document.getElementById('wave');
+  const ctx = canvas.getContext('2d');
+  const container = document.getElementById('heroBoundary');
+
+  let time = 0;
+  let reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  const cfg = {
+    spacing: 17,
+    baseR: 0.6,
+    rDelta: 1.5,
+    swellA: { speed: 0.010, len: 130, amp: 1.0, dir: 1 },
+    swellB: { speed: 0.007, len: 210, amp: 0.65, dir: -0.6 },
+    beamSpeed: 0.0016,
+    beamWidth: 260
+  };
+
+  function resize() {
+    const w = container.offsetWidth;
+    const h = container.offsetHeight;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function lerpColor(c1, c2, t) {
+    const r = Math.round(c1[0] + (c2[0] - c1[0]) * t);
+    const g = Math.round(c1[1] + (c2[1] - c1[1]) * t);
+    const b = Math.round(c1[2] + (c2[2] - c1[2]) * t);
+    return [r, g, b];
+  }
+
+  const bronzeRGB = [107, 68, 35];
+  const goldRGB = [240, 200, 104];
+
+  function draw() {
+    const w = container.offsetWidth;
+    const h = container.offsetHeight;
+    ctx.clearRect(0, 0, w, h);
+
+    const beamX = ((Math.sin(time * cfg.beamSpeed) + 1) / 2) * (w + cfg.beamWidth * 2) - cfg.beamWidth;
+
+    for (let x = cfg.spacing / 2; x < w; x += cfg.spacing) {
+      for (let y = cfg.spacing / 2; y < h; y += cfg.spacing) {
+        const projA = (x * cfg.swellA.dir + y) / cfg.swellA.len;
+        const projB = (x * cfg.swellB.dir + y * 1.3) / cfg.swellB.len;
+
+        const waveA = Math.sin(projA - time * cfg.swellA.speed) * cfg.swellA.amp;
+        const waveB = Math.sin(projB - time * cfg.swellB.speed) * cfg.swellB.amp;
+
+        let swell = (waveA + waveB) / (cfg.swellA.amp + cfg.swellB.amp);
+        swell = (swell + 1) / 2;
+
+        const beamDist = Math.abs(x - beamX);
+        const beamGlow = Math.max(0, 1 - beamDist / cfg.beamWidth);
+        const beamBoost = Math.pow(beamGlow, 2) * 0.55;
+
+        const intensity = Math.min(1, swell + beamBoost);
+
+        const radius = cfg.baseR + cfg.rDelta * intensity;
+        const opacity = 0.04 + 0.30 * intensity;
+
+        const col = lerpColor(bronzeRGB, goldRGB, intensity);
+
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${col[0]}, ${col[1]}, ${col[2]}, ${opacity})`;
+        ctx.fill();
+      }
+    }
+
+    if (!reduced) {
+      time += 1;
+      requestAnimationFrame(draw);
+    }
+  }
+
+  window.addEventListener('resize', () => { resize(); if (reduced) draw(); });
+  resize();
+  draw();
+</script>
+
+</body>
+</html>
