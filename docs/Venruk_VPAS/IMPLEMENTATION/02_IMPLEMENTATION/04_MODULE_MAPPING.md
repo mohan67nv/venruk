@@ -60,19 +60,19 @@ repository evidence as of Sprint 0.
 
 | ENG ID | Capability | Status | Primary Module(s) | Notes |
 |--------|------------|--------|-------------------|-------|
-| ENG-0200 | Reasoning Layer | 🟡 | `reasoning/__init__.py` | Thin package — Sprint 3 facade |
-| ENG-0201 | Reasoning Coordinator | ⬜ | — | Sprint 3 target: `reasoning/coordinator.py` |
-| ENG-0202 | Reasoning Strategy Registry | 🟡 | `fabric/reasoning_engine.py` (org-level) | Sprint 3 formal registry |
+| ENG-0200 | Reasoning Layer | 🟡 | `reasoning/__init__.py` | Sprint 3 — ENG-0200 facade exports coordinator + runtime |
+| ENG-0201 | Reasoning Coordinator | 🟡 | `reasoning/coordinator.py` | Sprint 3 — `reason()` canonical entry |
+| ENG-0202 | Reasoning Strategy Registry | 🟡 | `reasoning/strategy_registry.py` | Sprint 3 — built-in strategies |
 | ENG-0204 | Reasoning Engines | 🟡 | `reasoning/`, `fabric/reasoning_engine.py` | Finding vs org boundary |
-| ENG-0205 | Reasoning Graph | 🟡 | `intelligence/graph.py`, `intelligence/graph_schema.py`, pipeline graph stage | |
-| ENG-0206 | Decision Intelligence | 🟡 | `reasoning/decision_intelligence.py`, `intelligence/decision_intelligence/` | **Duplicate — Sprint 3 merge** |
-| ENG-0207 | Prediction Engine | 🟡 | `reasoning/prediction_engine.py`, `intelligence/prediction/` | **Duplicate — Sprint 3 merge** |
-| ENG-0208 | Scenario Engine | ⬜ | `intelligence/simulation.py` (stub proxy) | Sprint 3 target |
-| ENG-0209 | Recommendation Engine | 🟡 | `projections/builder.py` recommendations, intelligence insight engines | |
-| ENG-0210 | Reasoning Explainability | 🟡 | `reasoning/explainability.py`, `intelligence/explainability/` | **Duplicate — Sprint 3 merge** |
-| ENG-0211 | Reasoning Governance | 🟡 | `governance/evaluator.py`, `reasoning/` (partial) | Sprint 3 completion |
-| ENG-0212 | Reasoning Observability | 🟡 | `trust/audit.py` (partial), reasoning traces TBD | Sprint 3 target |
-| ENG-0213 | Reasoning Runtime | ⬜ | — | Sprint 3 target: `reasoning/runtime.py` |
+| ENG-0205 | Reasoning Graph | 🟡 | `reasoning/reasoning_graph.py`, `intelligence/graph.py` | Sprint 3 graph consumer |
+| ENG-0206 | Decision Intelligence | 🟡 | `reasoning/comparative_decision.py`, `reasoning/decision_intelligence.py` | Sprint 3 — intelligence shim deprecated |
+| ENG-0207 | Prediction Engine | 🟡 | `reasoning/prediction_engine.py`, `reasoning/prediction_models.py` | Sprint 3 — intelligence shim deprecated |
+| ENG-0208 | Scenario Engine | 🟡 | `reasoning/scenario_engine.py` | Sprint 3 — MVP what-if |
+| ENG-0209 | Recommendation Engine | 🟡 | `reasoning/recommendation_engine.py` | Sprint 3 |
+| ENG-0210 | Reasoning Explainability | 🟡 | `reasoning/explainability.py`, `intelligence/explainability/` (GA-7E) | Face trail vs GA-7E boundary |
+| ENG-0211 | Reasoning Governance | 🟡 | `reasoning/governance.py` | Sprint 3 |
+| ENG-0212 | Reasoning Observability | 🟡 | `reasoning/observability.py` | Sprint 3 |
+| ENG-0213 | Reasoning Runtime | 🟡 | `reasoning/runtime.py` | Sprint 3 orchestrator |
 
 ---
 

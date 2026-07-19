@@ -16,6 +16,7 @@ from venruk.contracts.trend_store import TrendStore
 from venruk.app.core_coordinator import get_platform_core_coordinator
 from venruk.core.config import load_config
 from venruk.core.models import ScanMode
+from venruk.reasoning.result import ReasoningResult
 from venruk.intelligence.services.bundle import IntelligenceBundle
 from venruk.intelligence.trends import derive_trends
 from venruk.platform.composition import (
@@ -47,6 +48,7 @@ class FaceBundle:
     snapshot: IntelligenceSnapshot
     workspace: EngineeringWorkspace
     intelligence: IntelligenceBundle
+    reasoning: ReasoningResult
     report: ScanReport
     diff: DiffResult | None = None
 
@@ -167,6 +169,7 @@ class FaceService:
         intelligence = get_platform_core_coordinator().derive_intelligence(
             workspace, project_root=root, trend_series=trend_series
         )
+        reasoning = get_platform_core_coordinator().reason(workspace, intelligence)
         self._event_bus.publish(
             FaceEvent(
                 event_type=FaceEventType.INTELLIGENCE_DERIVED,
@@ -206,6 +209,7 @@ class FaceService:
             snapshot=snapshot,
             workspace=workspace,
             intelligence=intelligence,
+            reasoning=reasoning,
             report=report,
             diff=ws_diff,
         )

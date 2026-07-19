@@ -67,7 +67,7 @@ Layer % = (✅ count × 1.0 + 🟡 count × 0.5 + ⬜ count × 0.0) / registry c
 | **1** | 2026-07-05 | Prerequisites only (ENG-0008 registry, ENG-0007 contracts) — no Part 03 code |
 | **1.5** | 2026-07-05 | ENG-0100 seam started; `derive_intelligence` path via Platform Core |
 | **2** | 2026-07-05 | Coordinator, domain facades, ENG-0114, graph query, DNA/topology stubs, DORA proxy, FleetPatternAggregator |
-| **3** | — | Reasoning consolidation — **does not** complete Part 03; removes duplicate reasoning from `intelligence/` |
+| **3** | 2026-07-05 | Reasoning consolidation — decision/prediction authority in `reasoning/`; intelligence deprecated shims; V-02 partially closed |
 | **4–7** | — | Experience / Presentation / OS / Enterprise may consume intelligence APIs |
 | **8** | — | **MVP recheck** — target Part 03 → ✅ where VPAS requires; document Gen6+ deferrals |
 
@@ -106,7 +106,7 @@ Layer % = (✅ count × 1.0 + 🟡 count × 0.5 + ⬜ count × 0.0) / registry c
 | Engineering DNA | Part 03 §35, G-P2-06 | `engineering_dna/1.0` in bundle | Full DNA model per VPAS spec | 8 |
 | Engineering Topology | Part 03 §36 | `engineering_topology/1.0` (file hotspots) | Module/layer/service topology | 8 |
 | FleetPatternAggregator | 2031 Amend A, G-P2-18 | `fleet_pattern_aggregator.py` + `GET /v1/api/intelligence/fleet-stats/{rule_id}` | Decision Queue surfacing (Y-A3), tenant opt-out (Y-A4) | 5 + 8 |
-| Intelligence / Reasoning boundary | V-02 | Duplicates remain in `intelligence/decision_intelligence/`, `prediction/`, `explainability/` | Consolidate under `reasoning/`; intelligence re-exports only | **3** |
+| Intelligence / Reasoning boundary | V-02 | Decision + prediction authority in `reasoning/`; intelligence deprecated re-exports | GA-7E explainability remains in intelligence by design; full V-02 close Sprint 8 | 8 |
 | Consumer migration | V-09 | `derive_intelligence` → coordinator; FaceService via Platform Core | Remaining test/direct bundle callers acceptable in tests; prod paths only | 8 |
 
 ---
@@ -181,4 +181,4 @@ Use this section at MVP freeze. Mark each row ✅ only with file + test evidence
 
 ---
 
-**Next planned work:** Sprint 3 — Engineering Reasoning (Part 04). Part 03 depth continues toward MVP recheck; do not block critical path on Part 03 → 100% before Sprint 8.
+**Next planned work:** Sprint 4 — Engineering Experience (Part 05). Part 03 depth continues toward MVP recheck; do not block critical path on Part 03 → 100% before Sprint 8.

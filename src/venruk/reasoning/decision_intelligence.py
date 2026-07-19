@@ -17,7 +17,6 @@ from dataclasses import dataclass, field
 from typing import Any, Literal
 
 from venruk.intelligence.business_impact import estimate_business_impact, ExposureLevel
-from venruk.intelligence.decision_intelligence.models import ComparativeDecision
 
 
 @dataclass(frozen=True)
