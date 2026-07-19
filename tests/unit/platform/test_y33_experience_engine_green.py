@@ -18,6 +18,16 @@ from venruk.projections.models import WidgetDTO, WidgetType
 from venruk.projections.builder import Density
 
 
+# ── ExperienceCoordinator + Layout (Sprint 4) ─────────────────────────────────
+
+def test_experience_coordinator_exports_from_package() -> None:
+    from venruk.experience import ExperienceCoordinator, LayoutEngine, experience_search
+
+    assert ExperienceCoordinator.ENG_ID == "ENG-0300"
+    assert LayoutEngine is not None
+    assert callable(experience_search)
+
+
 # ── Intent Classifier ─────────────────────────────────────────────────────────
 
 def test_intent_classifier_triage_from_query() -> None:

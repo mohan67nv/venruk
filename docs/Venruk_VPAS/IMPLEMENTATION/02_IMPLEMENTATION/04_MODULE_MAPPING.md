@@ -80,17 +80,17 @@ repository evidence as of Sprint 0.
 
 | ENG ID | Capability | Status | Primary Module(s) | Notes |
 |--------|------------|--------|-------------------|-------|
-| ENG-0300 | Experience Coordinator | ⬜ | — | Sprint 4 target |
-| ENG-0301 | Context Engine | 🟡 | `copilot/context/`, `intelligence/context/` | |
-| ENG-0302 | Intent Engine | 🟡 | `platform/intent.py` | |
-| ENG-0303 | Experience Engine | 🟡 | `platform/composition.py` (experience hooks) | |
-| ENG-0304 | Personalization Engine | 🟡 | `platform/personalization.py`, `platform/feedback.py` | |
+| ENG-0300 | Experience Coordinator | 🟡 | `experience/coordinator.py` | Sprint 4 — `compose()` canonical entry |
+| ENG-0301 | Context Engine | 🟡 | `experience/context_engine.py`, `copilot/context/` | Sprint 4 facade |
+| ENG-0302 | Intent Engine | 🟡 | `platform/intent.py` | Wired in coordinator |
+| ENG-0303 | Experience Engine | 🟡 | `platform/composition.py` | ExperienceEngine in coordinator |
+| ENG-0304 | Personalization Engine | 🟡 | `platform/personalization.py`, `platform/feedback.py` | Wired in coordinator |
 | ENG-0305 | Adaptive Composition Engine | 🟡 | `platform/composition.py`, `platform/tier_gate.py` | UI wire Sprint 5 |
-| ENG-0306 | Layout Engine | ⬜ | — | Sprint 4 target |
+| ENG-0306 | Layout Engine | 🟡 | `experience/layout_engine.py` | Sprint 4 — tier × intent zones |
 | ENG-0307 | Notification Engine | 🟡 | `dashboard/notify_routes.py` | |
-| ENG-0308 | Workspace Memory | 🟡 | `intelligence/memory_store.py` | |
-| ENG-0309 | Workspace Navigation | 🟡 | Face shell modes in `dashboard/web/` | |
-| ENG-0310 | Experience Search | 🟡 | `search/api.py` | UI wire Sprint 5 |
+| ENG-0308 | Workspace Memory | 🟡 | `experience/workspace_memory.py` | Sprint 4 session continuity |
+| ENG-0309 | Workspace Navigation | 🟡 | `experience/navigation.py` | Sprint 4 modes + deep links |
+| ENG-0310 | Experience Search | 🟡 | `experience/search.py` | Sprint 4 BFF route |
 | ENG-0311 | Experience Analytics | ⬜ | — | Gen6 — Sprint 10+ |
 
 ---

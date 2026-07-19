@@ -15,7 +15,7 @@
 | Part 02 Platform Core | ✅ | 12 | 4 | 8 | 0 | 67% |
 | Part 03 Platform Intelligence | ✅ | 15 | 0 | 15 | 0 | 50% |
 | Part 04 Engineering Reasoning | ✅ | 13 | 0 | 13 | 0 | 50% |
-| Part 05 Engineering Experience | ✅ | 12 | 0 | 9 | 3 | 48% |
+| Part 05 Engineering Experience | ✅ | 11 | 0 | 11 | 0 | 50% |
 | Part 06 Presentation Platform | ✅ | 18 | 6 | 8 | 4 | 68% |
 | Part 07 Engineering OS | ✅ | 22 | 0 | 12 | 10 | 42% |
 | Part 08 Enterprise Platform | ✅ | 16 | 0 | 11 | 5 | 47% |
@@ -92,17 +92,17 @@ Live trackers: `livetracker/` — [Part 02](./livetracker/PART_02_PLATFORM_CORE_
 
 | ID | Capability | Status | Repository Module(s) | Tests |
 |----|------------|--------|----------------------|-------|
-| ENG-0300 | Experience Coordinator | ⬜ | — | — |
-| ENG-0301 | Context Engine | 🟡 | `copilot/context/`, `intelligence/context/` | copilot |
-| ENG-0302 | Intent Engine | 🟡 | `platform/intent.py` | Y33 green |
-| ENG-0303 | Experience Engine | 🟡 | composition experience hooks | Y33 |
-| ENG-0304 | Personalization Engine | 🟡 | `platform/personalization.py` | Y33 |
-| ENG-0305 | Adaptive Composition | 🟡 | `TierFeatureGate`, adaptive engine — **UI not wired** | 2031 arch |
-| ENG-0306 | Layout Engine | ⬜ | — | — |
+| ENG-0300 | Experience Coordinator | 🟡 | `experience/coordinator.py` | Sprint 4 |
+| ENG-0301 | Context Engine | 🟡 | `experience/context_engine.py`, `copilot/context/` | Sprint 4 |
+| ENG-0302 | Intent Engine | 🟡 | `platform/intent.py` | Y33, Sprint 4 |
+| ENG-0303 | Experience Engine | 🟡 | `platform/composition.py` | Y33, Sprint 4 |
+| ENG-0304 | Personalization Engine | 🟡 | `platform/personalization.py` | Y33, Sprint 4 |
+| ENG-0305 | Adaptive Composition | 🟡 | `platform/composition.py`, `tier_gate.py` — **UI wire Sprint 5** | 2031 arch, Sprint 4 |
+| ENG-0306 | Layout Engine | 🟡 | `experience/layout_engine.py` | Sprint 4 |
 | ENG-0307 | Notification Engine | 🟡 | `dashboard/notify_routes.py` | FND5 tests |
-| ENG-0308 | Workspace Memory | 🟡 | memory store | Y32 |
-| ENG-0309 | Workspace Navigation | 🟡 | Face shell modes | S10 |
-| ENG-0310 | Experience Search | 🟡 | `search/api.py` — UI not wired | search foundation |
+| ENG-0308 | Workspace Memory | 🟡 | `experience/workspace_memory.py` | Sprint 4 |
+| ENG-0309 | Workspace Navigation | 🟡 | `experience/navigation.py` | Sprint 4 |
+| ENG-0310 | Experience Search | 🟡 | `experience/search.py` — UI wire Sprint 5 | Sprint 4 |
 | ENG-0311 | Experience Analytics | ⬜ | Gen6 | — |
 
 ---

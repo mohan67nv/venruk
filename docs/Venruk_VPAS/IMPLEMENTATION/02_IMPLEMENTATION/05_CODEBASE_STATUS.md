@@ -29,7 +29,7 @@ Evidence standard: module exists + routes/CLI/tests + integration seam. No infer
 | Part 02 Platform Core | **Partially Implemented** | ~67% | `app/core_coordinator.py`, `platform/eng_capability_*`, `contracts/`, `event_spine.py` |
 | Part 03 | Platform Intelligence | **Partially Implemented** | ~50% | `intelligence/` (149 files), `intelligence/domains/`, `fabric/`, `ai/` |
 | Part 04 | Engineering Reasoning | **Partially Implemented** | ~50% | `reasoning/` (14 modules), `app/core_coordinator.py` reason seam |
-| Part 05 | Engineering Experience | **Partially Implemented** | ~48% | `platform/composition.py`, `intent.py`, `personalization.py`, `copilot/` |
+| Part 05 | Engineering Experience | **Partially Implemented** | ~50% | `experience/` (8 modules), `platform/composition.py`, `intent.py` |
 | Part 06 | Presentation Platform | **Partially Implemented** | ~68% | `dashboard/`, `cli/`, `projections/`, `reports/`, `integrations/` |
 | Part 07 | Engineering Operating System | **Partially Implemented** | ~42% | `platform/` (queue, scan_manager, sse), `fleet/`, `app/job_orchestrator.py` |
 | Part 08 | Enterprise Platform | **Partially Implemented** | ~47% | `saas/`, `ecosystem/`, `trust/` (JWT/RBAC), `compliance/` |
@@ -137,24 +137,28 @@ Evidence standard: module exists + routes/CLI/tests + integration seam. No infer
 
 ## Part 05 — Engineering Experience
 
-**Status:** Partially Implemented
+**Status:** Partially Implemented (Sprint 4 — coordinator + layout + APIs live)
 
 | ENG ID | Capability | Status | Evidence |
 |--------|------------|--------|----------|
-| ENG-0300 | Experience Coordinator | **Missing** | No coordinator |
-| ENG-0301 | Engineering Context Engine | Partial | `copilot/context/`, `intelligence/context/` |
-| ENG-0302 | Intent Engine | Partial | `platform/intent.py`; `test_y33_experience_engine_green.py` |
-| ENG-0303 | Experience Engine | Partial | `platform/composition.py` experience hooks |
-| ENG-0304 | Personalization Engine | Partial | `platform/personalization.py`, `platform/feedback.py` |
-| ENG-0305 | Adaptive Composition Engine | Partial | `TierFeatureGate` + adaptive path; **frontend not wired** to `/v1/api/*` |
-| ENG-0306 | Layout Engine | **Missing** | No dedicated layout engine |
-| ENG-0307 | Notification Engine | Partial | `dashboard/notify_routes.py`, webhooks |
-| ENG-0308 | Workspace Memory | Partial | Memory store; workspace continuity partial |
-| ENG-0309 | Workspace Navigation | Partial | Face shell modes; search UI not wired |
-| ENG-0310 | Experience Search | Partial | `search/api.py`; shell ⌘K local-only |
+| ENG-0300 | Experience Coordinator | Partial | `experience/coordinator.py`; `PlatformCoreCoordinator.compose_experience()` |
+| ENG-0301 | Engineering Context Engine | Partial | `experience/context_engine.py` |
+| ENG-0302 | Intent Engine | Partial | `platform/intent.py`; integrated in coordinator |
+| ENG-0303 | Experience Engine | Partial | `platform/composition.py` ExperienceEngine |
+| ENG-0304 | Personalization Engine | Partial | `platform/personalization.py` |
+| ENG-0305 | Adaptive Composition Engine | Partial | Coordinator compose + reasoning decision queue; **UI wire Sprint 5** |
+| ENG-0306 | Layout Engine | Partial | `experience/layout_engine.py`; `ProjectionBuilder.apply_layout_spec` |
+| ENG-0307 | Notification Engine | Partial | `dashboard/notify_routes.py` |
+| ENG-0308 | Workspace Memory | Partial | `experience/workspace_memory.py` session continuity |
+| ENG-0309 | Workspace Navigation | Partial | `experience/navigation.py`; `GET /v1/api/workspace/navigation` |
+| ENG-0310 | Experience Search | Partial | `experience/search.py`; `GET /v1/api/workspace/search` |
 | ENG-0311 | Experience Analytics | **Missing** | Gen6 — not implemented |
 
-**Critical gap (repository-verified):** React shell uses `/api/workspace/view/*` only; `/v1/api/*` and SSE not consumed (`FACE_FOUNDATION_2031_CLOSEOUT.md` §4).
+**Tests:** `test_sprint4_engineering_experience_green.py` (8/8), `test_y33_experience_engine_green.py`
+
+**Gap tracker:** `livetracker/PART_05_EXPERIENCE_GAP_TRACKER.md`
+
+**Critical gap (unchanged):** React shell uses `/api/workspace/view/*` only; full `/v1/api/*` wire deferred to Sprint 5.
 
 ---
 
