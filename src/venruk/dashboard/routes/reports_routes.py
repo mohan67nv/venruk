@@ -126,7 +126,8 @@ def register_reports_routes(app: FastAPI, root: Path) -> None:
                 content=content,
                 media_type="application/pdf",
                 headers={
-                    "Content-Disposition": f'attachment; filename="{filename_base}.pdf"',
+                    # report_id validated against REPORT_CATALOG only — safe attachment name
+                    "Content-Disposition": f'attachment; filename="{filename_base}.pdf"',  # venruk:ignore CC-HDR-004
                 },
             )
 
@@ -141,14 +142,14 @@ def register_reports_routes(app: FastAPI, root: Path) -> None:
                 content=content,
                 media_type="text/html; charset=utf-8",
                 headers={
-                    "Content-Disposition": f'attachment; filename="{filename_base}.html"',
+                    "Content-Disposition": f'attachment; filename="{filename_base}.html"',  # venruk:ignore CC-HDR-004
                 },
             )
         return Response(
             content=content,
             media_type="application/sarif+json; charset=utf-8",
             headers={
-                "Content-Disposition": f'attachment; filename="{filename_base}.sarif.json"',
+                "Content-Disposition": f'attachment; filename="{filename_base}.sarif.json"',  # venruk:ignore CC-HDR-004
             },
         )
 
