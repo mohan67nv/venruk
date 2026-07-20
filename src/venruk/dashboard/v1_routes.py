@@ -44,6 +44,7 @@ _DOMAIN_MIN_TIER: dict[str, set[Tier]] = {
     "repository":    {Tier.ENTERPRISE},
     "quality":       {Tier.ENTERPRISE},
     "ownership":     {Tier.ENTERPRISE},
+    "enterprise":    {Tier.TEAM, Tier.BUSINESS, Tier.ENTERPRISE},
 }
 
 
@@ -299,6 +300,130 @@ def register_v1_routes(
             media_type="application/pdf",
             headers={"Content-Disposition": 'attachment; filename="venruk-report.pdf"'},
         )
+
+    # ── Sprint 6 — Engineering OS (ENG-0700 / ENG-0712 / ENG-0710) ───────────
+
+    from venruk.engineering_os.coordinator import get_engineering_os_coordinator
+
+    _os = get_engineering_os_coordinator(project_root=root)
+
+    @app.get("/v1/api/os/health")
+    def get_os_health(
+        x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
+        x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
+    ) -> dict[str, Any]:
+        _parse_tenant_config(x_venruk_tier, x_venruk_byok)
+        payload = _os.health()
+        payload["status"] = "ok"
+        return payload
+
+    @app.get("/v1/api/os/feature-flags")
+    def get_os_feature_flags(
+        x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
+        x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
+    ) -> dict[str, Any]:
+        tenant = _parse_tenant_config(x_venruk_tier, x_venruk_byok)
+        return {"status": "ok", "tenant_id": tenant.tenant_id, **_os.feature_flags()}
+
+    @app.post("/v1/api/os/commands")
+    async def post_os_command(
+        request: Request,
+        x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
+        x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
+    ) -> dict[str, Any]:
+        tenant = _parse_tenant_config(x_venruk_tier, x_venruk_byok)
+        body = await request.json()
+        result = _os.dispatch(
+            str(body.get("command", "")),
+            payload=body.get("payload"),
+            actor=str(body.get("actor", "anonymous")),
+            tenant_id=tenant.tenant_id,
+        )
+        return {"status": "ok", "command_result": result.to_dict()}
+
+    @app.post("/v1/api/os/capabilities/{eng_id}/invoke")
+    async def post_os_capability_invoke(
+        eng_id: str,
+        request: Request,
+        x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
+        x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
+    ) -> dict[str, Any]:
+        tenant = _parse_tenant_config(x_venruk_tier, x_venruk_byok)
+        body = await request.json()
+        result = _os.invoke_capability(
+            eng_id,
+            tenant_id=tenant.tenant_id,
+            actor=str(body.get("actor", "anonymous")),
+            **{k: v for k, v in body.items() if k not in {"actor"}},
+        )
+        return {"status": "ok", "capability_result": result.to_dict()}
+
+    # ── Sprint 7 — Enterprise Platform (ENG-0800 / ENG-0808 / ENG-0812) ──────
+
+    from venruk.dashboard.enterprise import resolve_identity
+    from venruk.enterprise.coordinator import get_enterprise_coordinator
+
+    _enterprise = get_enterprise_coordinator(project_root=root)
+
+    @app.get("/v1/api/enterprise/health")
+    def get_enterprise_health(
+        x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
+        x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
+    ) -> dict[str, Any]:
+        tenant = _parse_tenant_config(x_venruk_tier, x_venruk_byok)
+        _require_domain("enterprise", tenant)
+        payload = _enterprise.health(tenant)
+        payload["status"] = "ok"
+        return payload
+
+    @app.get("/v1/api/enterprise/license")
+    def get_enterprise_license(
+        x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
+        x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
+    ) -> dict[str, Any]:
+        tenant = _parse_tenant_config(x_venruk_tier, x_venruk_byok)
+        _require_domain("enterprise", tenant)
+        result = _enterprise.check_license(tenant)
+        return {"status": "ok", "license": result.to_dict()}
+
+    @app.get("/v1/api/enterprise/portfolio/{org_id}")
+    def get_enterprise_portfolio(
+        org_id: str,
+        recompute: bool = False,
+        x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
+        x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
+    ) -> dict[str, Any]:
+        tenant = _parse_tenant_config(x_venruk_tier, x_venruk_byok)
+        _require_domain("enterprise", tenant)
+        result = _enterprise.get_portfolio(org_id, recompute=recompute)
+        return {"status": "ok", "portfolio_view": result.to_dict()}
+
+    @app.post("/v1/api/enterprise/operations")
+    async def post_enterprise_operation(
+        request: Request,
+        x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
+        x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
+        authorization: str | None = Header(default=None, alias="Authorization"),
+        x_venruk_subject: str | None = Header(default=None, alias="X-Venruk-Subject"),
+        x_venruk_roles: str | None = Header(default=None, alias="X-Venruk-Roles"),
+        x_venruk_tenant: str | None = Header(default=None, alias="X-Venruk-Tenant"),
+    ) -> dict[str, Any]:
+        tenant = _parse_tenant_config(x_venruk_tier, x_venruk_byok)
+        _require_domain("enterprise", tenant)
+        identity = resolve_identity(
+            authorization=authorization,
+            x_venruk_subject=x_venruk_subject,
+            x_venruk_roles=x_venruk_roles,
+            x_venruk_tenant=x_venruk_tenant or tenant.tenant_id,
+        )
+        body = await request.json()
+        result = _enterprise.dispatch(
+            str(body.get("operation", "")),
+            identity=identity,
+            payload=body.get("payload"),
+            tenant=tenant,
+        )
+        return {"status": "ok", "enterprise_result": result.to_dict()}
 
     # ── Organization (Team+ tier) ────────────────────────────────────────────
 

@@ -153,7 +153,7 @@ repository evidence as of Sprint 0.
 
 | ENG ID | Capability | Status | Primary Module(s) | Notes |
 |--------|------------|--------|-------------------|-------|
-| ENG-0800 | Enterprise Coordinator | ⬜ | — | Sprint 7 target |
+| ENG-0800 | Enterprise Coordinator | 🟡 | `enterprise/coordinator.py` | Sprint 7 target |
 | ENG-0801 | Organization Management | 🟡 | `fabric/`, `intelligence/organization/` | |
 | ENG-0802 | Multi-Tenancy | 🟡 | `store/tenant_router.py`, `saas/region_cells.py` | |
 | ENG-0803 | Identity Management | 🟡 | `trust/jwt_auth.py`, `trust/identity.py` | |
@@ -161,11 +161,11 @@ repository evidence as of Sprint 0.
 | ENG-0805 | Enterprise Policy Engine | 🟡 | `governance/` | Use `governance/` not `policy/` |
 | ENG-0806 | Compliance Management | 🟡 | `compliance/` | |
 | ENG-0807 | Audit Platform | 🟡 | `trust/audit.py` | |
-| ENG-0808 | Licensing Platform | ⬜ | — | Sprint 7 target |
+| ENG-0808 | Licensing Platform | 🟡 | `enterprise/licensing.py` | Sprint 7 |
 | ENG-0809 | Capability Packs | ⬜ | — | Gen6 |
 | ENG-0810 | Plugin Marketplace | 🟡 | `ecosystem/marketplace.py` | |
 | ENG-0811 | Fleet Management | 🟡 | `fleet/` | Proven 1000/2000 |
-| ENG-0812 | Portfolio Management | ⬜ | fleet materializer partial | Sprint 7 target |
+| ENG-0812 | Portfolio Management | 🟡 | `enterprise/portfolio.py` | Sprint 7 |
 | ENG-0813 | Enterprise Analytics | ⬜ | — | Gen6 |
 | ENG-0814 | Data Residency | 🟡 | `store/residency.py`, `store/tiers.py` | |
 | ENG-0815 | Enterprise Administration | 🟡 | `dashboard/enterprise.py`, `saas/control_plane.py` | |

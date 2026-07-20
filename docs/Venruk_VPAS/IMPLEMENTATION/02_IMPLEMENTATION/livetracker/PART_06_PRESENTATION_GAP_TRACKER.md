@@ -76,4 +76,4 @@
 
 ---
 
-**Next planned work:** Sprint 6 — Engineering Operating System (command bus, workflow, capability runtime).
+**Next planned work:** Sprint 8 — Venruk MVP Freeze.

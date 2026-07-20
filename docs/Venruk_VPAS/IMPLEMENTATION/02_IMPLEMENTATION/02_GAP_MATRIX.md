@@ -43,12 +43,12 @@
 | G-P1-01 | Platform Core Coordinator | Core | ENG-0000 | `app/core_coordinator.py` live | **Sprint 1 — partial** |
 | G-P1-02 | Experience Coordinator | Experience | ENG-0300 | | **Sprint 4** |
 | G-P1-03 | Presentation Coordinator | Presentation | ENG-0400 | `presentation/coordinator.py` live | ✅ **Sprint 5 — partial** |
-| G-P1-04 | Engineering OS Coordinator | OS | ENG-0700 | | **Sprint 6** |
-| G-P1-05 | Enterprise Coordinator | Enterprise | ENG-0800 | | **Sprint 7** |
-| G-P1-06 | Capability Runtime | OS | ENG-0710 | | **Sprint 6** |
-| G-P1-07 | Command Bus | OS | ENG-0712 | | **Sprint 6** |
-| G-P1-08 | Licensing Platform | Enterprise | ENG-0808 | | **Sprint 7** |
-| G-P1-09 | Portfolio Management | Enterprise | ENG-0812 | Fleet materializer partial | **Sprint 7** |
+| G-P1-04 | Engineering OS Coordinator | OS | ENG-0700 | `engineering_os/coordinator.py` live | ✅ **Sprint 6 — partial** |
+| G-P1-05 | Enterprise Coordinator | Enterprise | ENG-0800 | `enterprise/coordinator.py` live | ✅ **Sprint 7 — partial** |
+| G-P1-06 | Capability Runtime | OS | ENG-0710 | `engineering_os/capability_runtime.py` live | ✅ **Sprint 6 — partial** |
+| G-P1-07 | Command Bus | OS | ENG-0712 | `engineering_os/command_bus.py` live | ✅ **Sprint 6 — partial** |
+| G-P1-08 | Licensing Platform | Enterprise | ENG-0808 | `enterprise/licensing.py` live | ✅ **Sprint 7 — partial** |
+| G-P1-09 | Portfolio Management | Enterprise | ENG-0812 | `enterprise/portfolio.py` on materialized store | ✅ **Sprint 7 — partial** |
 | G-P1-10 | Scenario Engine | Reasoning | ENG-0208 | | **Sprint 3** |
 | G-P1-11 | Capability Intelligence | Intelligence | ENG-0114 | | **Sprint 2** |
 | G-P1-12 | Decision actions → backend | Experience | ENG-0305 | UI wired to v1 decision API (Sprint 5) | ✅ **Sprint 4+5 — CLOSED** |

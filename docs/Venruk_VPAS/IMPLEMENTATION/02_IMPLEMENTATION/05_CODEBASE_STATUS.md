@@ -32,7 +32,7 @@ Evidence standard: module exists + routes/CLI/tests + integration seam. No infer
 | Part 05 | Engineering Experience | **Partially Implemented** | ~50% | `experience/` (8 modules), `platform/composition.py`, `intent.py` |
 | Part 06 | Presentation Platform | **Partially Implemented** | ~68% | `dashboard/`, `cli/`, `projections/`, `reports/`, `integrations/` |
 | Part 07 | Engineering Operating System | **Partially Implemented** | ~42% | `platform/` (queue, scan_manager, sse), `fleet/`, `app/job_orchestrator.py` |
-| Part 08 | Enterprise Platform | **Partially Implemented** | ~47% | `saas/`, `ecosystem/`, `trust/` (JWT/RBAC), `compliance/` |
+| Part 08 | Enterprise Platform | **Partially Implemented** | ~75% | `enterprise/`, `saas/`, `trust/`, `fleet/` |
 | Part 09 | Future Evolution | **Missing** | ~8% | `intelligence/evolution/` (stub only) |
 
 **Weighted implementation coverage (103 registry capabilities):** **~51%**  
@@ -197,42 +197,50 @@ Evidence standard: module exists + routes/CLI/tests + integration seam. No infer
 
 ## Part 07 — Engineering Operating System
 
-**Status:** Partially Implemented
+**Status:** Partially Implemented (~70% milestone post Sprint 6)
 
 | ENG ID | Capability | Status | Evidence |
 |--------|------------|--------|----------|
-| ENG-0700 | Engineering OS Coordinator | **Missing** | No coordinator |
-| ENG-0701 | Platform Runtime | Partial | `app/runtime` patterns, `platform/health.py` |
-| ENG-0702 | Workflow Engine | Partial | `workflow/engine.py` |
+| ENG-0700 | Engineering OS Coordinator | Partial | `engineering_os/coordinator.py`; `core_coordinator.operate()` |
+| ENG-0701 | Platform Runtime | Partial | `engineering_os/platform_runtime.py` |
+| ENG-0702 | Workflow Engine | Partial | `workflow/engine.py`; CapabilityRuntime resolve |
 | ENG-0703 | Scheduler | Partial | `fleet/scheduler.py` |
-| ENG-0704 | Job Engine | Partial | `app/job_orchestrator.py`, `platform/queue_backend.py` |
-| ENG-0705 | Agent Runtime | Partial | `autonomous/engine.py`, `copilot/kernel.py` |
+| ENG-0704 | Job Engine | Partial | `app/job_orchestrator.py`; CommandBus + CapabilityRuntime |
+| ENG-0705 | Agent Runtime | Partial | `engineering_os/agent_runtime.py` + `autonomous/engine.py` |
 | ENG-0706 | Automation Engine | Partial | `fixes/autonomous.py`, `platform/scan_manager.py` |
 | ENG-0707–0709 | User/Tenant/Licensing Runtime | Partial | `trust/identity.py`, `saas/control_plane.py` |
-| ENG-0710 | Capability Runtime | **Missing** | No ENG-ID loader |
+| ENG-0710 | Capability Runtime | Partial | `engineering_os/capability_runtime.py` (Sprint 6) |
 | ENG-0711 | Plugin Runtime | Partial | `plugins/loader.py` |
-| ENG-0712 | Command Bus | **Missing** | No command bus |
-| ENG-0713 | Event Bus (OS) | Partial | `platform/event_bus.py` (outcome ingestion) |
-| ENG-0714–0721 | Feature flags, cluster, ops, health | Partial/Missing | `platform/slo_monitor.py` partial; cluster Gen6 missing |
+| ENG-0712 | Command Bus | Partial | `engineering_os/command_bus.py` (Sprint 6) |
+| ENG-0713 | Event Bus (OS) | Partial | `engineering_os/event_router.py` (Sprint 6) |
+| ENG-0714–0721 | Feature flags, cluster, ops, health | Partial | `engineering_os/feature_flags.py`, `operations.py` |
+
+**Tests:** `test_sprint6_engineering_os_green.py` (9/9), `test_autonomous_limits_p6_11.py`
+
+**Gap tracker:** `livetracker/PART_07_ENGINEERING_OS_GAP_TRACKER.md`
 
 ---
 
 ## Part 08 — Enterprise Platform
 
-**Status:** Partially Implemented
+**Status:** Partially Implemented (Sprint 7 milestone ~75%)
 
 | ENG ID | Capability | Status | Evidence |
 |--------|------------|--------|----------|
-| ENG-0800 | Enterprise Coordinator | **Missing** | |
-| ENG-0801 | Organization Management | Partial | `fabric/`, `intelligence/organization/` |
+| ENG-0800 | Enterprise Coordinator | **Partial** | `enterprise/coordinator.py`, `core_coordinator.manage_enterprise()` |
+| ENG-0801 | Organization Management | Partial | `enterprise/organization.py`, `intelligence/organization/` |
 | ENG-0802 | Multi-Tenancy | Partial | `store/tenant_router.py`, `saas/region_cells.py` |
 | ENG-0803 | Identity Management | Partial | `trust/identity.py`, `trust/jwt_auth.py` |
-| ENG-0804 | RBAC Authorization | Partial | `trust/scopes.py`, dashboard enterprise |
+| ENG-0804 | RBAC Authorization | Partial | `trust/scopes.py`, `enterprise/admin.py` |
 | ENG-0805 | Enterprise Policy Engine | Partial | `governance/`, `policy/` (deprecated shim) |
 | ENG-0806 | Compliance Management | Partial | `compliance/`, officer packs, SOC2 tests |
-| ENG-0807 | Audit Platform | Partial | `trust/audit.py`, copilot audit logs |
-| ENG-0808 | Licensing Platform | **Missing** | Billing meter partial; no full licensing |
-| ENG-0809–0815 | Capability packs, marketplace, fleet, portfolio, analytics, residency, admin | Partial | `ecosystem/marketplace.py`, `fleet/`, `saas/` |
+| ENG-0807 | Audit Platform | Partial | `trust/audit.py`, `enterprise/coordinator.py` audit emit |
+| ENG-0808 | Licensing Platform | **Partial** | `enterprise/licensing.py` |
+| ENG-0809–0811 | Capability packs, marketplace, fleet | Partial | `ecosystem/marketplace.py`, `fleet/` |
+| ENG-0812 | Portfolio Management | **Partial** | `enterprise/portfolio.py`, fleet materialized store |
+| ENG-0813–0815 | Analytics, residency, admin | Partial | `enterprise/admin.py`, `store/residency.py` |
+
+**Gap tracker:** `livetracker/PART_08_ENTERPRISE_GAP_TRACKER.md`
 
 ---
 
@@ -263,6 +271,6 @@ Evidence standard: module exists + routes/CLI/tests + integration seam. No infer
 | Intelligence | 86+ | architecture 2031 |
 | Face / Presentation | 14+ unit + S10 | `test_face_s10_green.py` |
 | Architecture boundaries | 8 files | import law green |
-| Enterprise / compliance | 20+ | P6-10, FND3 |
+| Enterprise / compliance | 21+ | P6-10, FND3, `test_sprint7_enterprise_platform_green.py` |
 
 **Total pytest collection:** 1200+ tests (`make test-gate`)

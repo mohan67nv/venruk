@@ -28,8 +28,11 @@ if TYPE_CHECKING:
     from venruk.intelligence.services.bundle import IntelligenceBundle
     from venruk.platform.tier_gate import TenantConfig
     from venruk.presentation.result import PresentationRenderResult
+    from venruk.engineering_os.result import CommandDispatchResult, CapabilityInvokeResult
+    from venruk.enterprise.result import EnterpriseOperationResult, LicenseCheckResult, PortfolioViewResult
     from venruk.reasoning.coordinator import ReasoningCoordinator
     from venruk.reasoning.result import ReasoningResult
+    from venruk.trust.identity import IdentityContext
     from venruk.workspace.models import EngineeringWorkspace
 
 
@@ -194,6 +197,75 @@ class PlatformCoreCoordinator:
             tenant=tenant,
             query=query,
             actor=actor,
+        )
+
+    def operate(
+        self,
+        command: str,
+        *,
+        payload: dict[str, Any] | None = None,
+        actor: str = "system",
+        tenant_id: str = "default",
+        project_root: Path | str | None = None,
+    ) -> CommandDispatchResult:
+        """Canonical OS seam (ENG-0000 → ENG-0700 → ENG-0712)."""
+        from venruk.engineering_os.coordinator import get_engineering_os_coordinator
+
+        coord = get_engineering_os_coordinator(project_root=project_root)
+        return coord.dispatch(command, payload=payload, actor=actor, tenant_id=tenant_id)
+
+    def invoke_os_capability(
+        self,
+        eng_id: str,
+        *,
+        tenant_id: str = "default",
+        actor: str = "system",
+        project_root: Path | str | None = None,
+        **kwargs: Any,
+    ) -> CapabilityInvokeResult:
+        """Canonical capability runtime seam (ENG-0000 → ENG-0710)."""
+        from venruk.engineering_os.coordinator import get_engineering_os_coordinator
+
+        coord = get_engineering_os_coordinator(project_root=project_root)
+        return coord.invoke_capability(eng_id, tenant_id=tenant_id, actor=actor, **kwargs)
+
+    def manage_enterprise(
+        self,
+        operation: str,
+        *,
+        identity: IdentityContext,
+        payload: dict[str, Any] | None = None,
+        tenant: TenantConfig | None = None,
+        project_root: Path | str | None = None,
+    ) -> EnterpriseOperationResult:
+        """Canonical enterprise seam (ENG-0000 → ENG-0800)."""
+        from venruk.enterprise.coordinator import get_enterprise_coordinator
+
+        coord = get_enterprise_coordinator(project_root=project_root)
+        return coord.dispatch(operation, identity=identity, payload=payload, tenant=tenant)
+
+    def check_enterprise_license(
+        self,
+        tenant: TenantConfig,
+        *,
+        project_root: Path | str | None = None,
+    ) -> LicenseCheckResult:
+        from venruk.enterprise.coordinator import get_enterprise_coordinator
+
+        return get_enterprise_coordinator(project_root=project_root).check_license(tenant)
+
+    def get_enterprise_portfolio(
+        self,
+        org_id: str,
+        *,
+        project_root: Path | str | None = None,
+        recompute: bool = False,
+    ) -> PortfolioViewResult:
+        from venruk.enterprise.coordinator import get_enterprise_coordinator
+
+        return get_enterprise_coordinator(project_root=project_root).get_portfolio(
+            org_id,
+            recompute=recompute,
         )
 
 

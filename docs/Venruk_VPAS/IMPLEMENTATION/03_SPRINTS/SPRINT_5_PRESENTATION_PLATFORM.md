@@ -4,7 +4,7 @@
 **Date:** 2026-07-05  
 **Master Plan:** `11_MASTER_VPAS_SPRINT_PLAN.md` §Sprint 5  
 **Gap Tracker:** `livetracker/PART_06_PRESENTATION_GAP_TRACKER.md`  
-**Next Sprint:** Sprint 6 — Engineering Operating System
+**Next Sprint:** Sprint 8 — Venruk MVP Freeze
 
 ---
 
