@@ -3,9 +3,224 @@
 **Purpose:** Forward-thinking context for competitive enhancement discussions.  
 **Audience:** Claude Fable (strategy + architecture partner)  
 **Author:** Cursor Composer (implementation agent)  
-**Date:** 2026-07-20  
-**Branch:** `dev` (Wave 2 G-25 ready to push; Wave 3 not started)  
+**Date:** 2026-07-20 (updated)  
+**Branch:** `dev` @ commit `a9f1849` (Wave 2 G-25 pushed; Wave 3 not started)  
 **Authority:** [99_MASTER_PRODUCTION_SPRINT_PLAN.md](./99_MASTER_PRODUCTION_SPRINT_PLAN.md) · [01_LIVE_EXECUTION_STATUS.md](./01_LIVE_EXECUTION_STATUS.md)
+
+---
+
+## 0. What Venruk is — product definition (read this first)
+
+### 0.1 One-line definition
+
+**Venruk is a CTO-in-a-Box engineering intelligence platform.** It scans codebases, builds a unified engineering model, helps teams understand and fix problems, publishes knowledge artifacts, and learns from outcomes — locally via CLI or through a web dashboard (Face).
+
+It is **not** a single-purpose AI PR reviewer. Competitors like Greptile optimize one step (PR comments). Venruk owns the **full engineering system loop**:
+
+```
+Install → Scan → Understand → Fix → Document → Learn
+```
+
+**North-star customer outcome (Day One):** Stranger → install → connect repo → first scan → first blueprint → dashboard delight in **< 15 minutes**.
+
+**North-star PR outcome (PR Velocity):** Install GitHub App → open PR → Check + review comment in **< 3 minutes** — table stakes for acquisition, scheduled in P-08.
+
+**North-star moat outcome (Platform Velocity):** Customers stay for portfolio intelligence, fix-with-proof, outcome learning, executive artifacts, and local/cloud unity — things point PR tools cannot copy quickly.
+
+### 0.2 Who Venruk serves
+
+| Persona | Primary value today | Primary workspace |
+|---------|---------------------|-------------------|
+| **Solo developer / founder** | Fast scan, CLI, local dashboard, AI ask | Engineering + CLI |
+| **Engineering lead** | Findings, fix queue, architecture graphs, exports | Engineering + Execution |
+| **Platform / DevOps team** | Fleet view, org portfolio, scan history | Organization |
+| **Security / compliance** | Reachability, SARIF, security lens graphs | Engineering (Security mode) |
+| **CTO / executive** | Reports, passport, benchmarks *(partial)* | Knowledge + Executive modes *(planned)* |
+
+Customer segments are wired via `useCustomerSegment()` — solo vs org nav visibility and tier gates (P-05 Wave 1).
+
+### 0.3 Three-layer product model
+
+Venruk separates **architecture** (frozen) from **product capabilities** (evolvable) from **presentation** (what users touch):
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│  PRESENTATION — what users interact with                    │
+│  • CLI (`venruk scan`, `venruk graph`, `venruk fix`, …)     │
+│  • Face dashboard (Next.js static export + FastAPI BFF)     │
+│  • HTTP API (`/v1/api/*`)                                   │
+│  • Exports (PDF, HTML, SARIF, Mermaid, Markdown)            │
+└───────────────────────────┬─────────────────────────────────┘
+                            │ consumes
+┌───────────────────────────▼─────────────────────────────────┐
+│  PRODUCT CAPABILITIES (PC-01 … PC-08) — user-facing programs│
+│  Identity, Voice, Fix Agent, Copilot, Enterprise, Execution,│
+│  Knowledge Publishing, Organization Learning                │
+│  Registry: src/venruk/product/registry.py                   │
+└───────────────────────────┬─────────────────────────────────┘
+                            │ built on
+┌───────────────────────────▼─────────────────────────────────┐
+│  VPAS PLATFORM (frozen) — scanners, intelligence, workspace │
+│  ~1,100+ Python modules · 473+ test files                   │
+│  Spec: docs/architecture/06-Venruk_VPAS/                    │
+└─────────────────────────────────────────────────────────────┘
+```
+
+**Key rule:** Product capabilities consume VPAS; they never redefine architecture. Visualization (G-25 diagrams) consumes scan artifacts — it does not invent facts.
+
+### 0.4 VPAS platform architecture (frozen — do not redesign)
+
+VPAS is **100% complete and frozen**. The master plan reuses existing modules; it does not create new platform capabilities or Gen10 runtimes.
+
+#### Compute plane (scan + analyze)
+
+```
+Repository
+  ├── Native Scanner, Semgrep, Trivy, Gitleaks, SBOM Engine
+  ├── Reachability Engine, Correlation Engine, Review Engine
+  ├── Governance Engine, Benchmark Engine, AI Risk Engine
+  ├── Ownership Engine, Dependency Analyzer, Architecture Analyzer
+  └── Policy Evaluation
+           │
+           ▼
+    Capability Registry Engine
+```
+
+**Key modules:** `src/venruk/scanners/`, `src/venruk/intelligence/`, `src/venruk/governance/`, `src/venruk/workflow/`
+
+#### Persistence plane (single source of truth)
+
+After scan, everything lands in an **IntelligenceSnapshot** stored under `.venruk/store/`:
+
+```
+IntelligenceSnapshot
+  ├── Repository + scan metadata
+  ├── Findings + correlated findings
+  ├── Technical debt, architecture/security/quality/delivery metrics
+  ├── Ownership, benchmarks, trends, historical references
+  ├── Evidence links, decision references, repository memory
+  └── Schema version
+```
+
+Nothing in the dashboard reads scanner output directly — all UI goes through projections.
+
+#### Engineering workspace (canonical context — no UI)
+
+```
+EngineeringWorkspace
+  ├── Repository, Engineering, Security, Architecture contexts
+  ├── Quality, Delivery, Ownership, Benchmark, Trend contexts
+  ├── Historical, Policy, Capability, Goal contexts
+  └── Workspace State
+```
+
+Pure domain model. No widgets, no rendering. Path: `src/venruk/platform/` workspace composition.
+
+#### Projection builder (bridge to UI)
+
+```
+ProjectionBuilder
+  ├── Merge contexts → normalize → aggregate metrics
+  ├── Build immutable EngineeringProjection DTO
+  └── batch_a / batch_b / batch_c → widget contracts
+           │
+           ▼
+  GET /v1/api/workspace/view/{engineering|repository|fleet|…}
+           │
+           ▼
+  WidgetRenderer → React components (Face dashboard)
+```
+
+Path: `src/venruk/projections/builder.py`, `batch_a.py`, `batch_b.py`, `batch_c.py`
+
+#### Face (presentation layer B)
+
+Face is the **product shell** — not the platform core:
+
+```
+Face = Next.js 14 (static export) + FastAPI BFF + VDS design system
+  ├── WorkspaceShell (6 workspace routes)
+  ├── Widget grid (39 mock surfaces M001–M039)
+  ├── Auth (OIDC stub), org switcher, command palette
+  └── Served by face_service.py + face_static.py
+```
+
+Path: `src/venruk/dashboard/web/`, `src/venruk/dashboard/routes/`
+
+Full Face architecture doc: `docs/architecture/05-face(B)/VENRUK_FACE_ARCHITECTURE2.md`
+
+### 0.5 Product capabilities PC-01–PC-08 — what exists in code
+
+These are the **user-facing programs** registered in `src/venruk/product/registry.py`. Most backend logic predates the production sprint; the sprint **wired them to the dashboard**.
+
+| ID | Program | CLI entry | Backend | Dashboard UI today |
+|----|---------|-----------|---------|-------------------|
+| **PC-01** | Engineering Identity | `venruk product identity` | ✅ Complete | Partial (DNA widgets) |
+| **PC-02** | Engineering Voice | `venruk product story` | ✅ Complete | Reports panel (org) |
+| **PC-03** | AI Fix Agent | `venruk fix <id>` | ✅ Complete | Execution workspace ✅ (P-04) |
+| **PC-04** | Engineering Copilot | `venruk copilot`, `venruk ask` | ✅ Complete | Drawer/partial; `/copilot` page ◻ Wave 3 |
+| **PC-05** | Enterprise | fleet, SaaS, compliance APIs | ✅ ~88% | Org workspace ✅ (P-05 W1); settings → P-08 |
+| **PC-06** | Engineering Execution (EEP) | `venruk execute` | ✅ Complete | Execution workspace ✅ (P-04) |
+| **PC-07** | Knowledge Publishing (EKPP) | `venruk blueprint`, `venruk passport` | ✅ Partial | Knowledge home ✅; drill-downs ◻ Wave 3 |
+| **PC-08** | Organization Learning (OLP) | learning subscribers | ✅ Partial | Backend only; UI hooks → P-06 |
+
+**Feature flags** (most ON by default): `product.identity`, `product.voice`, `product.fix_agent`, `product.copilot`, `product.execution`, `product.knowledge`, `product.learning` — see `docs/VENRUK_COMPLETE_PRODUCT_GUIDE.md` §10.
+
+### 0.6 Runtime surfaces — how Venruk runs today
+
+| Surface | Command / entry | Port | Status |
+|---------|-----------------|------|--------|
+| **CLI** | `venruk scan .`, `venruk graph . --kind dependency`, `venruk fix`, `venruk dashboard start` | — | ✅ Production-capable |
+| **Face dashboard** | `venruk dashboard start` → `http://127.0.0.1:8000` | 8000 | ✅ Static export + BFF |
+| **HTTP API** | `/v1/api/*` (OpenAPI: `openapi_v1.json`) | 8000 | ✅ BFF routes live |
+| **Worker** | `venruk worker run` | — | ✅ Backend; sandbox MVP → P-06/PR-03 |
+| **Watch mode** | `venruk watch` | — | ✅ Incremental scan on file save |
+| **CI gate** | `venruk ci` / GitHub Actions | — | ✅ Partial; GitHub App GA → P-08 |
+| **Cloud SaaS** | deploy/ manifests | — | ~60%; P-07 hardening |
+
+**Typical Day-1 flow:**
+
+```bash
+./install.sh                    # or: make dev
+cd your-repo && venruk init && venruk scan .
+venruk dashboard start            # open Face in browser
+venruk graph . --kind architecture -f mermaid -o arch.mmd
+venruk ask "What are the top security risks?"
+```
+
+### 0.7 Honest current state (July 2026)
+
+| Dimension | Status | Notes |
+|-----------|--------|-------|
+| **VPAS / architecture** | 100% frozen | Do not redesign |
+| **Backend runtime depth** | ~88% | 98/116 ENG capabilities `partial` in audit |
+| **Frontend / Face experience** | ~92% target (P-05 W2) | Was 45% at sprint start; shell + 4 workspaces wired |
+| **Cloud / SaaS ops** | ~60% | P-07 |
+| **Enterprise (OIDC, billing, SSO admin)** | ~50% | OIDC stub ✅; live billing → P-06/P-08 |
+| **Launch readiness** | ~40% | P-09/P-10 |
+| **PyPI packaging** | Alpha classifier | Production at P-10 |
+| **Honest overall readiness** | **~86%** | GA target 100% @ P-10 |
+
+**The gap in one sentence:** Code breadth is high (~1,100+ modules); **product shell depth** was the bottleneck — P-00…P-05 is closing that by wiring backend capabilities to Face per the 39-mock registry.
+
+### 0.8 What existed before vs what Cursor Composer built
+
+**Already existed (pre-production sprint):** The entire VPAS platform — scanners, intelligence engines, fix agent, copilot, knowledge/blueprint engines, learning subscribers, CLI commands, worker, projections engine, partial dashboard backend, enterprise fleet APIs, governance, tier gates, GitHub integration stubs, 473+ test files.
+
+**Cursor Composer built (P-00 → P-05 Wave 2)** — the **production product shell** and **CI truth**:
+
+| Sprint | What Composer added |
+|--------|---------------------|
+| **P-00** | Master plan, live tracker, full test suite green, CI gates, gate path expansion |
+| **P-01** | Venruk Design System (VDS): tokens, primitives, 5 themes, motion, a11y fixtures |
+| **P-02** | Platform shell: 6 routes, auth, OIDC stub, command palette, notifications, org switcher |
+| **P-03** | Engineering workspace: scan SSE, widget grid, exports, finding drawer, E2E |
+| **P-04** | Execution workspace: fix queue, timeline, validation, Engineering→Execution bridge, E2E |
+| **P-05 W0** | Theme registry tokens (partial) |
+| **P-05 W1** | Organization + Knowledge workspaces, org drill-downs, Option C sidebar, segment hook |
+| **P-05 W2** | G-25 DiagramGenerator, real M004 graph lenses, CLI `--kind`, ImportGraph wiring |
+
+**Composer did not rebuild the platform** — it **surfaced** existing intelligence through Face, mock registry, BFF contracts, and integration tests.
 
 ---
 
@@ -198,7 +413,7 @@ flowchart TB
 
 **Shell UX shipped:** Option C two-column sidebar; profile/density in top-right chip menu.
 
-#### P-05 Wave 2 — Diagram Generator G-25 ✅ (2026-07-20, push pending)
+#### P-05 Wave 2 — Diagram Generator G-25 ✅ (2026-07-20, pushed `a9f1849`)
 
 | ID | Deliverable | Evidence |
 |----|-------------|----------|
@@ -464,7 +679,7 @@ Fable should treat these as **in-progress parallel tracks**, not shipped.
 
 ## 11. Summary for Claude Fable
 
-**Cursor Composer has delivered P-00 through P-04 completely, P-05 Wave 1 (org/knowledge shell) completely, and P-05 Wave 2 (G-25 real architecture graphs) ready to push.** The platform has a working static-export dashboard, BFF-backed workspaces for engineering/execution/organization/knowledge, real ImportGraph visualization, and green CI test gates.
+**Venruk** is a CTO-in-a-Box platform (VPAS frozen, PC-01…PC-08 product programs, Face dashboard + CLI). **Cursor Composer** did not rebuild the platform — it wired existing backend intelligence to a production product shell (P-00…P-05 Wave 2). Delivered: VDS design system, 4 live workspaces (engineering/execution/organization/knowledge), G-25 real architecture graphs, green CI test gates on `dev` @ `a9f1849`.
 
 **Wave 3 is intentionally not started** — onboarding, copilot, blueprint drill-downs, face modes, and E2E remain. **GA is ~14–18 weeks of sprint work away** (P-05 W3 + P-06…P-10), with PR Velocity and Platform Velocity tracks running in parallel.
 
