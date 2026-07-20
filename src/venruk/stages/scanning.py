@@ -109,6 +109,10 @@ class ScannerStage:
 
             logger.debug("plugins_ready", count=context.registry.count)
 
+        from venruk.scanners.registry import get_scanner_registry
+
+        get_scanner_registry().sync_pipeline_registry(context.registry)
+
     # ── Module resolution ─────────────────────────────────────────────────────
 
     def _resolve_modules(self, context: PipelineContext) -> list[str]:

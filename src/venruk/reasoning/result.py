@@ -4,7 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from venruk.intelligence.decision_intelligence.models import ComparativeDecision
+from venruk.reasoning.decision_models import ComparativeDecision
 from venruk.reasoning.decision_intelligence import ScoredDecision
 from venruk.reasoning.prediction_engine import ScoredPrediction
 from venruk.reasoning.scenario_engine import ScenarioPath

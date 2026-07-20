@@ -1,0 +1,61 @@
+# Product Capability Tracker (Live) — Sprint 9
+
+**Status:** Active — non-VPAS product layer (`src/venruk/product/`)
+**Last verified:** 2026-07-05 (Phases 9.0–9.2 core)
+**Owner:** Cursor + Venruk Product Team
+**Canonical detail plan:** `PRODUCT_CAPABILITIES/06_PRODUCT_IMPLEMENTATION_PLAN.md`
+**Registry:** `ProductCapabilityRegistry` (separate from ENG-0008)
+
+---
+
+## Rollup snapshot
+
+| Metric | Value |
+|--------|-------|
+| Product capabilities | 6 (PC-01…PC-05 + DDE) |
+| ✅ MVP delivered | **2** (PC-01 Identity, PC-02 Voice core) |
+| 🟡 Foundation only | **1** (DDE guardrail/formatter core) |
+| ⬜ Pending | **3** (PC-03, PC-04, PC-05) |
+| Tests | `test_sprint9_product_foundation_green.py` — 18/18 PASS |
+| Import law | `test_product_layer_respects_import_law` — PASS |
+
+---
+
+## Per-capability tracker
+
+| Product ID | Capability | Status | Package | Feature Flag | Phase |
+|------------|------------|--------|---------|--------------|-------|
+| PC-01 | Engineering Identity | 🟡 MVP | `product/identity/` | `product.identity` | 9.1 ✅ |
+| PC-02 | Engineering Voice Engine | 🟡 core | `product/voice/` | `product.voice` | 9.2 ✅ |
+| PC-03 | AI Fix Agent | ⬜ | `product/fix_agent/` | `product.fix_agent` | 9.4 |
+| PC-04 | Engineering Copilot | ⬜ | `product/copilot/` | `product.copilot` | 9.3 |
+| PC-05 | Enterprise Features | ⬜ | `product/enterprise/` | `product.enterprise` | 9.5 |
+| DDE | Developer Delight Engine | 🟡 core | `product/delight/` | `product.delight` | 9.2/9.6 |
+
+---
+
+## DDE architectural core (delivered)
+
+| Component | Spec § | Module |
+|-----------|--------|--------|
+| Guardrail pipeline (7 stages, no bypass) | §67 | `product/delight/guardrails.py` |
+| Engineering Truth Principle | §66 | evidence-required in `ExperienceRequest` |
+| Safety Rules (no secrets, no individual targeting) | §68 | privacy + safety stages |
+| LLM Formatter (fact-preserving) | §69 | `product/voice/llm_formatter.py` |
+| Enterprise policy toggles | §72 | `disabled_experiences`, `humor_allowed` |
+
+---
+
+## Product routes (v1)
+
+| Route | Capability |
+|-------|-----------|
+| `GET /v1/api/product/catalog` | Registry |
+| `GET /v1/api/product/identity` | PC-01 |
+| `GET /v1/api/product/identity/share` | PC-01 |
+| `POST /v1/api/product/voice/narrative` | PC-02 |
+| `GET /v1/api/product/voice/executive-summary` | PC-02 |
+
+---
+
+**Next planned work:** Phase 9.3 PC-04 Copilot → 9.4 PC-03 Fix Agent → 9.5 PC-05 Enterprise → 9.6 DDE delight modules + CLI.

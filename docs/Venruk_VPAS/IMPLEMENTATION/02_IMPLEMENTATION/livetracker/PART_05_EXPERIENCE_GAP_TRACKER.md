@@ -96,4 +96,11 @@
 
 ---
 
-**Next planned work:** Sprint 6 — Engineering Operating System (command bus, workflow engine).
+## MVP freeze sign-off (pre-Sprint 9)
+
+- [x] ENG-0300…0310 bound to real modules (`test_part05_experience_mvp_green.py`)
+- [x] Adaptive compose uses public `compose_personalized` API (private `_experience` access removed)
+- [x] ENG-0311 Experience Analytics deferred → **ADR-025** Gen6
+- **Sign-off:** `part-05-experience-mvp-2026-07-05` — owner: Architecture Board
+
+**Next planned work:** Sprint 9 — Product Capabilities.

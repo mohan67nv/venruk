@@ -80,4 +80,11 @@
 
 ---
 
-**Next planned work:** Sprint 8 — Venruk MVP Freeze.
+## MVP freeze sign-off (pre-Sprint 9)
+
+- [x] In-scope ENG-0700…0714 + 0719 bound to real modules (`test_part07_os_mvp_green.py`)
+- [x] Event layering correct: `OSEventRouter` (ENG-0713) wraps `EventSpineRouter` (ENG-0006); no cycle (ADR-025 §2)
+- [x] ENG-0715/0716/0717/0718/0720/0721 deferred → **ADR-025** Gen6
+- **Sign-off:** `part-07-engineering-os-mvp-2026-07-05` — owner: Architecture Board
+
+**Next planned work:** Sprint 9 — Product Capabilities.

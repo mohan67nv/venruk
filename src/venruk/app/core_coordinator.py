@@ -57,6 +57,24 @@ class PlatformCoreCoordinator:
         self._plugin_registry = get_platform_plugin_registry()
         self._scanner_registry = get_scanner_registry()
         self._policy_registry = get_policy_registry()
+        self._register_platform_core_capabilities()
+
+    def _register_platform_core_capabilities(self) -> None:
+        from dataclasses import replace
+
+        updates = {
+            "ENG-0000": ("venruk.app.core_coordinator", "partial"),
+            "ENG-0004": ("venruk.platform.engineering_memory_service", "partial"),
+            "ENG-0006": ("venruk.platform.event_spine", "partial"),
+            "ENG-0007": ("venruk.contracts.platform_core", "partial"),
+            "ENG-0008": ("venruk.platform.eng_capability_registry", "partial"),
+            "ENG-0009": ("venruk.plugins.platform_registry", "partial"),
+            "ENG-0010": ("venruk.scanners.registry", "partial"),
+            "ENG-0011": ("venruk.governance", "partial"),
+        }
+        for eng_id, (module, status) in updates.items():
+            rec = self._capability_registry.get(eng_id)
+            self._capability_registry.register(replace(rec, module=module, status=status))
 
     @property
     def capability_registry(self) -> EngCapabilityRegistry:
@@ -99,6 +117,50 @@ class PlatformCoreCoordinator:
 
     def resolve_capability(self, eng_id: str) -> str:
         return self._capability_registry.resolve_module(eng_id)
+
+    @property
+    def foundation(self):
+        from venruk.foundation.coordinator import get_foundation_coordinator
+
+        return get_foundation_coordinator()
+
+    def build_workspace(
+        self,
+        project_root: Path | str,
+        *,
+        persist: bool = False,
+        notify_runtime: bool = True,
+        **kwargs: Any,
+    ) -> EngineeringWorkspace:
+        """Canonical workspace build seam (ENG-0000 → ENG-0003)."""
+        return self._workspace_service.build(
+            project_root,
+            persist=persist,
+            notify_runtime=notify_runtime,
+            **kwargs,
+        )
+
+    def publish_face_event(self, event: Any) -> None:
+        """Canonical face event publish (ENG-0000 → ENG-0006)."""
+        from venruk.contracts.events import FaceEvent
+
+        if isinstance(event, FaceEvent):
+            self._event_spine.publish_face(event)
+
+    def engineering_memory(self, project_root: Path | str) -> Any:
+        from venruk.platform.engineering_memory_service import EngineeringMemoryService
+
+        return EngineeringMemoryService(project_root)
+
+    def record_memory_session(
+        self,
+        workspace: EngineeringWorkspace,
+        project_root: Path | str,
+        *,
+        tenant_id: str = "default",
+    ):
+        """Canonical memory continuity seam (ENG-0000 → ENG-0004)."""
+        return self.engineering_memory(project_root).record(workspace, tenant_id=tenant_id)
 
     @property
     def intelligence_coordinator(self) -> IntelligenceCoordinator:

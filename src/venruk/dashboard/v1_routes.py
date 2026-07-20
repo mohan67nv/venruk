@@ -425,6 +425,63 @@ def register_v1_routes(
         )
         return {"status": "ok", "enterprise_result": result.to_dict()}
 
+    # ── Sprint 9 — Product Layer (PC-01 Identity · PC-02 Voice) ──────────────
+
+    from venruk.product.feature_flags import is_product_enabled
+    from venruk.product.identity import get_identity_service
+    from venruk.product.registry import get_product_registry
+    from venruk.product.voice import get_narrative_engine
+
+    def _require_product(flag: str) -> None:
+        if not is_product_enabled(flag):
+            raise HTTPException(status_code=404, detail=f"Product capability '{flag}' is disabled")
+
+    @app.get("/v1/api/product/catalog")
+    def product_catalog() -> dict[str, Any]:
+        return {"status": "ok", **get_product_registry().as_dict()}
+
+    @app.get("/v1/api/product/identity")
+    def get_product_identity() -> dict[str, Any]:
+        _require_product("product.identity")
+        ws = _workspace_service.build(root, persist=False, notify_runtime=False)
+        identity = get_identity_service(project_root=root).derive(ws)
+        return {"status": "ok", "identity": identity.to_dict()}
+
+    @app.get("/v1/api/product/identity/share")
+    def get_product_identity_share() -> dict[str, Any]:
+        _require_product("product.identity")
+        ws = _workspace_service.build(root, persist=False, notify_runtime=False)
+        identity = get_identity_service(project_root=root).derive(ws)
+        return {"status": "ok", "share_card": identity.share_card()}
+
+    @app.post("/v1/api/product/voice/narrative")
+    async def post_product_voice_narrative(request: Request) -> dict[str, Any]:
+        _require_product("product.voice")
+        from venruk.product.delight.guardrails import GuardrailRejection
+
+        body = await request.json()
+        ws = _workspace_service.build(root, persist=False, notify_runtime=False)
+        engine = get_narrative_engine(project_root=root)
+        try:
+            narrative = engine.narrative(
+                ws,
+                kind=str(body.get("kind", "story")),
+                audience=str(body.get("audience", "developer")),
+                tone=str(body.get("tone", "professional")),
+                disabled_experiences=frozenset(body.get("disabled_experiences", [])),
+                humor_allowed=bool(body.get("humor_allowed", True)),
+            )
+        except GuardrailRejection as exc:
+            return {"status": "rejected", "stage": exc.stage.value, "reason": exc.reason}
+        return {"status": "ok", "narrative": narrative.to_dict()}
+
+    @app.get("/v1/api/product/voice/executive-summary")
+    def get_product_executive_summary() -> dict[str, Any]:
+        _require_product("product.voice")
+        ws = _workspace_service.build(root, persist=False, notify_runtime=False)
+        narrative = get_narrative_engine(project_root=root).executive_summary(ws)
+        return {"status": "ok", "narrative": narrative.to_dict()}
+
     # ── Organization (Team+ tier) ────────────────────────────────────────────
 
     @app.get("/v1/api/organization/health")
@@ -709,7 +766,7 @@ def register_v1_routes(
 
     # ── Y36: Policies (Team+ tier) ────────────────────────────────────────────
 
-    from venruk.policy.natural_language import PolicyCompiler, PolicyDraft
+    from venruk.governance.natural_language import PolicyCompiler, PolicyDraft
 
     _policy_compiler = PolicyCompiler(root)
 

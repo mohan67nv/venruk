@@ -98,6 +98,8 @@ class PresentationCoordinator:
             "ENG-0405": ("venruk.dashboard.web", "partial"),
             "ENG-0406": ("venruk.reports.generator", "partial"),
             "ENG-0407": ("venruk.dashboard.v1_routes", "partial"),
+            "ENG-0409": ("venruk.integrations.jetbrains", "partial"),
+            "ENG-0412": ("venruk.copilot.integrations.github", "partial"),
             "ENG-0414": ("venruk.reports.scan_report_renderer", "partial"),
         }
         for eng_id, (module, status) in updates.items():

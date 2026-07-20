@@ -105,7 +105,7 @@ flowchart TB
 | 6 | Engineering Operating System | Part 07 | P1: G-P1-04…07 | OS ~70% |
 | 7 | Enterprise Platform | Part 08 | P1: G-P1-05…09 | Enterprise ~75% |
 | 8 | Venruk MVP Freeze | All layers | P0/P1 closure | Platform ~80%+ |
-| 9 | Product Capabilities | Product layer | PC-01…PC-05 | User-facing MVP |
+| 9 | Product Capabilities | Product layer | PC-01…PC-05 + DDE | User-facing MVP |
 | 10+ | Future Evolution | Part 09 + Gen6+ | P3/P4 | Gen10 program |
 
 ---
@@ -1229,42 +1229,75 @@ platform works**. This sprint builds the Venruk product layer without modifying
 architecture — consuming coordinators, reasoning, experience, presentation, and OS
 services from Sprints 1–8.
 
+**Canonical detail plan:** `PRODUCT_CAPABILITIES/06_PRODUCT_IMPLEMENTATION_PLAN.md`
+subdivides this sprint into phases 9.0–9.6. That document is authoritative for
+per-capability ENG-* mappings, module reuse tables, and acceptance criteria; this
+section is the master-plan summary.
+
 ## VPAS Layers
 
 | Layer | Role |
 |-------|------|
-| Product Capabilities | PC-01…PC-05 (consumes VPAS) |
-| Part 03–07 | Upstream services (read-only architecture) |
+| Product Capabilities | PC-01…PC-05 + Developer Delight Engine (consumes VPAS) |
+| Part 03–08 | Upstream services (read-only architecture) |
 
 ## Product Capabilities → VPAS Mapping
 
-| Product ID | Product Capability | Consumes (ENG-* / VPAS) |
-|------------|-------------------|-------------------------|
-| PC-01 | Engineering Identity | ENG-0101, ENG-0109, ENG-0209, ENG-0401, ENG-0406 |
-| PC-02 | Engineering Voice Engine | ENG-0209, ENG-0210, ENG-0406, ENG-0414, ENG-0110 |
-| PC-03 | AI Fix Agent | ENG-0712, ENG-0705, ENG-0706, ENG-0206, ENG-0211 |
-| PC-04 | Engineering Copilot | ENG-0110, ENG-0111, ENG-0109, ENG-0201, ENG-0301, ENG-0408 |
-| PC-05 | Enterprise Features | ENG-0800–0815, ENG-0700, ENG-0812, ENG-0808 |
+| Product ID | Product Capability | Spec | Consumes (ENG-* / VPAS) |
+|------------|-------------------|------|-------------------------|
+| PC-01 | Engineering Identity | `04_DEVELOPER_DELIGHT_ENGINE.md` §§45,60–65 | ENG-0004, 0101, 0109, 0114, 0209, 0304, 0406 |
+| PC-02 | Engineering Voice Engine | `04_DEVELOPER_DELIGHT_ENGINE.md` Parts 1–5 | ENG-0107, 0110, 0111, 0206, 0209, 0210, 0302, 0304, 0406, 0414 |
+| PC-03 | AI Fix Agent | `03_AI_FIX_AGENT.md` | ENG-0206, 0211, 0705, 0706, 0712, 0111, 0412 |
+| PC-04 | Engineering Copilot | `04_ENGINEERING_COPILOT.md` | ENG-0100, 0110, 0111, 0201, 0210, 0301, 0310, 0408 |
+| PC-05 | Enterprise Features | `05_ENTERPRISE_FEATURES.md` | ENG-0700, 0712, 0800–0815 |
+| DDE | Developer Delight Engine (composition of PC-01 + PC-02) | `04_DEVELOPER_DELIGHT_ENGINE.md` | ENG-0210, 0211 (guardrails), 0304, 0805 |
 
-**Rule:** PC-* capabilities SHALL NOT modify VPAS. They register as product-layer
-modules consuming platform APIs only.
+**Rule:** PC-* capabilities SHALL NOT modify VPAS. They live in a **product layer**
+(`src/venruk/product/`) that consumes coordinators and ENG-* services only. The
+Developer Delight Engine is **not** a sixth platform capability — it is the delight
+composition layer over PC-01 (Identity) and PC-02 (Voice).
+
+## Product Layer Architecture (Non-VPAS)
+
+```
+Product Layer (PC-01…PC-05 + DDE)  →  src/venruk/product/
+  ProductCapabilityRegistry (non-VPAS; separate from ENG-0008)
+        │ consumes only
+        ▼
+VPAS Platform (frozen)  →  Coordinators · ENG-* · Contracts
+```
+
+### Product Import Law (enforced by architecture test)
+
+| Allowed | Forbidden |
+|---------|-----------|
+| Import coordinators (`PlatformCoreCoordinator`, `ReasoningCoordinator`, …) | Direct `scanners/` import |
+| Import `FaceService`, presentation v1 routes | Direct `pipeline/` / `stages/` import |
+| Import `CommandBus`, `CapabilityRuntime`, `copilot/`, `fixes/`, `reports/` | Modify VPAS contracts |
+| Register product routes via ENG-0407 / ENG-0400 | Add new ENG-* registry entries |
+
+## Sprint 9 Phase Schedule (sub-divisions — not new sprints)
+
+| Phase | Product Focus | Feature Flag |
+|-------|---------------|--------------|
+| 9.0 | Product layer scaffold + `ProductCapabilityRegistry` + import-law test | — |
+| 9.1 | PC-01 Engineering Identity | `product.identity` |
+| 9.2 | PC-02 Engineering Voice + DDE guardrail/runtime core | `product.voice` |
+| 9.3 | PC-04 Engineering Copilot | `product.copilot` |
+| 9.4 | PC-03 AI Fix Agent | `product.fix_agent` |
+| 9.5 | PC-05 Enterprise Features packaging | `product.enterprise` |
+| 9.6 | DDE delight modules + cross-product enrichment | `product.delight` |
 
 ## Repository Modules
 
 | Module | Product | Action |
 |--------|---------|--------|
-| `copilot/` | PC-04 | Elevate to product capability facade |
-| `fixes/autonomous.py` | PC-03 | Product-grade fix agent with governance |
-| `intelligence/fingerprint.py` | PC-01 | Engineering identity surface |
-| `reports/`, `projections/` | PC-02 | Narrative/voice generation |
-| `saas/`, `dashboard/enterprise.py` | PC-05 | Enterprise product packaging |
-| New: `product/` (proposed) | All PC | Product capability registry (non-VPAS) |
-
-## Current Repository Status
-
-- Copilot, autonomous fixes, reports exist as partial platform features.
-- No formal product capability layer separating user value from platform.
-- Product catalog defined in `PRODUCT_CAPABILITIES/00_PRODUCT_CAPABILITY_CATALOG.md`.
+| `intelligence/fingerprint.py`, `intelligence/memory/identity.py` | PC-01 | Compose via facade (reuse) |
+| `reports/`, `ai/router.py`, `reasoning/explainability.py` | PC-02 / DDE | Narrative composition (reuse) |
+| `copilot/kernel.py` | PC-04 | Elevate to product facade |
+| `fixes/autonomous.py`, `autonomous/engine.py` | PC-03 | Product-grade fix agent with governance |
+| `enterprise/coordinator.py` | PC-05 | Package via product facade |
+| New: `product/` | All PC + DDE | Non-VPAS product layer + registry |
 
 ## Dependencies
 
@@ -1272,51 +1305,56 @@ modules consuming platform APIs only.
 |--------------|--------|
 | Sprint 8 MVP Freeze | Sprint 8 |
 | ENG-0700 OS + ENG-0712 Command Bus | Sprint 6 |
-| ENG-0201 Reasoning Coordinator | Sprint 3 |
+| ENG-0201 Reasoning Coordinator + ENG-0210/0211 | Sprint 3 |
 | ENG-0800 Enterprise Coordinator | Sprint 7 |
 | ENG-0408 MCP (implemented) | ✅ |
 
 ## Deliverables
 
-1. **PC-01 Engineering Identity** — fingerprint, DNA card, shareable identity export.
-2. **PC-02 Engineering Voice Engine** — narratives, executive summaries, engineering stories.
-3. **PC-03 AI Fix Agent** — recommend → generate → validate → apply via Command Bus.
-4. **PC-04 Engineering Copilot** — conversational assistance with memory + reasoning grounding.
-5. **PC-05 Enterprise Features** — packaged enterprise workflows on Sprint 7 foundation.
-6. Product capability registry (separate from ENG-0008 VPAS registry).
-7. Product-level acceptance tests per PC-* capability.
-8. User-facing documentation and CLI entry points per product capability.
+1. **Phase 9.0** — `src/venruk/product/` package, `ProductCapabilityRegistry` (non-VPAS), feature-flag gate, product import-law architecture test.
+2. **PC-01 Engineering Identity** — fingerprint/DNA card, achievements, shareable identity export.
+3. **PC-02 Engineering Voice Engine** — narratives, executive summaries, stories; DDE **Guardrail pipeline** (§67) + **LLM Formatter** (§69).
+4. **PC-03 AI Fix Agent** — recommend → generate → validate → apply via Command Bus with mandatory governance gate.
+5. **PC-04 Engineering Copilot** — conversational assistance grounded in memory + reasoning.
+6. **PC-05 Enterprise Features** — packaged enterprise workflows on Enterprise Coordinator.
+7. **DDE** — roast/compliment/wrapped/story/achievement/share engines respecting Engineering Truth Principle (§66), Safety Rules (§68), enterprise policy (§72).
+8. Product acceptance tests + CLI entry points per capability.
 
 ## Acceptance Criteria
 
-- [ ] Each PC-* maps only to existing ENG-* capabilities (no new VPAS capabilities).
-- [ ] PC-03 fix agent requires Reasoning Governance approval before apply.
-- [ ] PC-04 copilot grounds responses in Engineering Memory + Knowledge Graph.
-- [ ] PC-05 enterprise features use Enterprise Coordinator exclusively.
-- [ ] Product modules do not import `scanners/` or `pipeline/` directly.
-- [ ] Product capabilities independently deployable (feature flags per PC).
-- [ ] User acceptance scenarios documented per product capability.
+- [ ] Each PC-* / DDE maps only to existing ENG-* (no new VPAS capabilities).
+- [ ] `ProductCapabilityRegistry` is separate from ENG-0008; product modules feature-flagged.
+- [ ] Product modules do not import `scanners/`, `pipeline/`, or `stages/` (import-law test green).
+- [ ] PC-03 fix agent requires Reasoning Governance (ENG-0211) approval before apply.
+- [ ] PC-04 copilot grounds responses via ReasoningCoordinator with evidence citations.
+- [ ] PC-05 enterprise features route through Enterprise Coordinator (ENG-0800) exclusively.
+- [ ] DDE Guardrail pipeline (§67) enforced — no experience bypasses evidence→safety validation.
+- [ ] DDE never mocks individuals; humor targets code/architecture/habits only (§68).
+- [ ] Enterprise policy can disable humor/roast/share/wrapped (§72).
+- [ ] Every product capability independently deployable via feature flag.
 
 ## Estimated Complexity
 
-**High** — product packaging and UX polish across five capabilities.
+**High** — product packaging + delight composition across six phases.
 
 ## Estimated Duration
 
-**4–6 weeks**.
+**4–6 weeks** (phases 9.0–9.6 per `06_PRODUCT_IMPLEMENTATION_PLAN.md`).
 
 ## Risks
 
 | Risk | Mitigation |
 |------|------------|
-| Product features leak into VPAS layers | Import law + product boundary tests |
-| AI Fix Agent safety | Mandatory governance gates; human-in-the-loop default |
-| Scope creep into Gen6 features | PC catalog v1.0 scope only |
+| Product features leak into VPAS layers | Product import-law architecture test |
+| AI Fix Agent safety | Mandatory ENG-0211 governance gate; human-in-the-loop default |
+| DDE humor violates policy / mocks people | Guardrail pipeline + enterprise policy toggles (§67, §68, §72) |
+| LLM hallucination in narratives | LLM Formatter preserves facts; explainability citations mandatory (§66, §69) |
+| Scope creep into Gen6 (voice narration, memes video) | PC catalog v1.0 scope; §80 items → Sprint 10+ |
 
 ## Exit Criteria
 
-All five Product Capabilities shipped on frozen platform; product registry
-operational; user-facing MVP complete.
+All five Product Capabilities + DDE shipped on frozen platform; product registry
+operational; product import law green; user-facing MVP complete.
 
 ## Next Sprint Dependencies
 

@@ -76,4 +76,11 @@
 
 ---
 
-**Next planned work:** Sprint 8 — Venruk MVP Freeze.
+## MVP freeze sign-off (pre-Sprint 9)
+
+- [x] In-scope ENG-0400/0405/0406/0407/0409/0412/0414 bound (`test_part06_presentation_mvp_green.py`)
+- [x] Coordinator-only render seam via `core.present()`; adaptive + static both green
+- [x] ENG-0404 / 0415 / 0416 / 0417 deferred → **ADR-025** (Gen6–Gen8)
+- **Sign-off:** `part-06-presentation-mvp-2026-07-05` — owner: Architecture Board
+
+**Next planned work:** Sprint 9 — Product Capabilities.

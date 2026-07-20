@@ -170,7 +170,7 @@ def review_pr(
             console.print(f"[dim]PR comment not posted: {pr_result.post_error}[/dim]")
 
     try:
-        from venruk.policy.engine import PolicyEngine, PolicyVerdict
+        from venruk.governance.ci_policy import CIPolicyEngine as PolicyEngine, CIPolicyVerdict as PolicyVerdict
 
         if cfg.deployment.profile in ("team", "organization", "enterprise"):
             for ev in PolicyEngine().evaluate_scan(result):
