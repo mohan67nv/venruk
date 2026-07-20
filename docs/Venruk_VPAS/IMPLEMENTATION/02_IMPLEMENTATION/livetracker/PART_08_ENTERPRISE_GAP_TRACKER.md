@@ -73,4 +73,4 @@
 
 ---
 
-**Next planned work:** Sprint 8 — Venruk MVP Freeze (recheck all layer trackers, close remaining P0/P1 gaps).
+**Next planned work:** Sprint 9 — Product Capabilities (PC-01…PC-05).
