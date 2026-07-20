@@ -1,0 +1,15 @@
+{
+  "generated_at": "2026-07-11T01:42:54.104720+00:00",
+  "sprint": "P6-4",
+  "queue_backend": "memory",
+  "worker_mode": "consumer",
+  "tenant_isolation": true,
+  "job_types": [
+    "fleet.scan",
+    "fleet.analyze",
+    "learning.snapshot",
+    "fleet.snapshot"
+  ],
+  "worker_cli": "venruk worker run",
+  "status": "passed"
+}

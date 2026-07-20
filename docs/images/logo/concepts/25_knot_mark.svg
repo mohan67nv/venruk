@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-label="venruk">
+  <title>venruk — knot</title>
+  <path d="M12 4 C6 4 4 8 4 12 C4 16 7 18 10 17 C8 14 9 10 12 10 C15 10 16 14 14 17 C17 18 20 16 20 12 C20 8 18 4 12 4 Z" stroke="#B3A7FF" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M10 17 C11 19 13 19 14 17" stroke="#8B7CFC" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>
+</svg>

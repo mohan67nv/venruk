@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-label="venruk">
+  <title>venruk — aperture</title>
+  <path d="M12 4 L15.5 12 L12 20 L8.5 12 Z" stroke="#8B7CFC" stroke-width="1.2" opacity="0.5"/>
+  <path d="M4 12 L12 8.5 L20 12 L12 15.5 Z" stroke="#8B7CFC" stroke-width="1.2" opacity="0.5"/>
+  <circle cx="12" cy="12" r="3" fill="#B3A7FF"/>
+  <circle cx="12" cy="12" r="1.2" fill="#ECEAF3"/>
+  <circle cx="12" cy="12" r="9" stroke="#8B7CFC" stroke-width="1" opacity="0.35"/>
+</svg>

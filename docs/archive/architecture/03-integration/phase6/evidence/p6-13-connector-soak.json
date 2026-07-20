@@ -1,0 +1,83 @@
+{
+  "generated_at": "2026-07-11T01:42:57.840025+00:00",
+  "sprint": "P6-13",
+  "pilot_days": 30,
+  "cycles": 3,
+  "samples": 12,
+  "connectors": [
+    {
+      "plugin_id": "backstage",
+      "enable_ok": true,
+      "disable_ok": true,
+      "latency_ms": 0.981
+    },
+    {
+      "plugin_id": "jira",
+      "enable_ok": true,
+      "disable_ok": true,
+      "latency_ms": 0.804
+    },
+    {
+      "plugin_id": "pagerduty",
+      "enable_ok": true,
+      "disable_ok": true,
+      "latency_ms": 0.809
+    },
+    {
+      "plugin_id": "slack",
+      "enable_ok": true,
+      "disable_ok": true,
+      "latency_ms": 0.861
+    },
+    {
+      "plugin_id": "backstage",
+      "enable_ok": true,
+      "disable_ok": true,
+      "latency_ms": 0.85
+    },
+    {
+      "plugin_id": "jira",
+      "enable_ok": true,
+      "disable_ok": true,
+      "latency_ms": 0.856
+    },
+    {
+      "plugin_id": "pagerduty",
+      "enable_ok": true,
+      "disable_ok": true,
+      "latency_ms": 0.851
+    },
+    {
+      "plugin_id": "slack",
+      "enable_ok": true,
+      "disable_ok": true,
+      "latency_ms": 0.861
+    },
+    {
+      "plugin_id": "backstage",
+      "enable_ok": true,
+      "disable_ok": true,
+      "latency_ms": 0.871
+    },
+    {
+      "plugin_id": "jira",
+      "enable_ok": true,
+      "disable_ok": true,
+      "latency_ms": 0.907
+    },
+    {
+      "plugin_id": "pagerduty",
+      "enable_ok": true,
+      "disable_ok": true,
+      "latency_ms": 0.932
+    },
+    {
+      "plugin_id": "slack",
+      "enable_ok": true,
+      "disable_ok": true,
+      "latency_ms": 0.873
+    }
+  ],
+  "max_latency_ms": 0.981,
+  "status": "passed"
+}

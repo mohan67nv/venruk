@@ -1,7 +1,0 @@
-{
-  "sprint": "P6-13",
-  "samples": 40,
-  "p95_ms": 1.24,
-  "budget_ms": 500.0,
-  "status": "passed"
-}

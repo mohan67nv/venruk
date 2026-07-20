@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Venruk — Full visibility. Zero blind spots. (v3.3)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #06070A;
+    --glass: rgba(14, 13, 22, 0.68);
+    --glass-strong: rgba(16, 14, 26, 0.92);
+    --glass-border: rgba(179, 167, 255, 0.13);
+    --signal: #8B7CFC;
+    --signal-bright: #B3A7FF;
+    --signal-glow: rgba(139, 124, 252, 0.45);
+    --flag: #FF5C72;
+    --ok: #7EE8A2;
+    --text: #F0EEF6;
+    --muted: #7E7D92;
+    --hairline: rgba(255, 255, 255, 0.06);
+    --topbar-h: 56px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Manrope', -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page { min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* ── Topbar ── */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    padding: 0 clamp(20px, 4vw, 48px);
+    background: rgba(6, 7, 10, 0.88);
+    backdrop-filter: blur(20px) saturate(1.5);
+    -webkit-backdrop-filter: blur(20px) saturate(1.5);
+    border-bottom: 1px solid rgba(179, 167, 255, 0.05);
+  }
+
+  .topbar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: var(--topbar-h);
+    gap: 24px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    text-decoration: none;
+    color: var(--text);
+  }
+
+  .brand-mark-wrap {
+    position: relative;
+    width: 24px;
+    height: 24px;
+  }
+
+  .brand-mark-wrap::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 8px;
+    background: radial-gradient(circle, var(--signal-glow) 0%, transparent 70%);
+    opacity: 0.28;
+    animation: glow 3s ease-in-out infinite;
+  }
+
+  @keyframes glow {
+    0%, 100% { opacity: 0.18; }
+    50% { opacity: 0.42; }
+  }
+
+  .brand-mark { width: 24px; height: 24px; display: block; position: relative; z-index: 1; }
+
+  .brand-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 500;
+    font-size: 14px;
+    letter-spacing: 0.04em;
+  }
+
+  .topbar-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 24px;
+    margin-left: auto;
+  }
+
+  .topbar-links { display: inline-flex; gap: 24px; }
+
+  .topbar-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+
+  .topbar-links a:hover { color: var(--text); }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(139, 124, 252, 0.07);
+    border: 1px solid rgba(139, 124, 252, 0.16);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    letter-spacing: 1.2px;
+    color: var(--signal-bright);
+  }
+
+  .status-pill .dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--signal-bright);
+    box-shadow: 0 0 8px var(--signal-glow);
+    animation: blink 1.8s ease-in-out infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .nav-cta {
+    color: var(--bg) !important;
+    background: linear-gradient(135deg, #C4B8FF, #9B8AFF);
+    padding: 7px 16px;
+    border-radius: 7px;
+    font-weight: 700 !important;
+    font-size: 12.5px !important;
+    box-shadow: 0 2px 16px rgba(139, 124, 252, 0.32);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .nav-cta:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 22px rgba(139, 124, 252, 0.42);
+    color: var(--bg) !important;
+  }
+
+  /* ── Hero ── */
+  .hero {
+    position: relative;
+    flex: 1;
+    padding: clamp(40px, 6vw, 72px) clamp(20px, 4vw, 48px) clamp(32px, 5vw, 56px);
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .beam {
+    position: absolute;
+    top: -20%;
+    left: 55%;
+    width: 1px;
+    height: 140%;
+    background: linear-gradient(180deg, transparent, rgba(179,167,255,0.12) 30%, rgba(179,167,255,0.04) 70%, transparent);
+    transform: rotate(-12deg);
+    filter: blur(0.5px);
+  }
+
+  .beam-2 {
+    left: 62%;
+    opacity: 0.5;
+    transform: rotate(-12deg) translateX(40px);
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 640px;
+    height: 640px;
+    top: -10%;
+    right: -5%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(139,124,252,0.14) 0%, transparent 65%);
+    filter: blur(40px);
+  }
+
+  .hero-grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(139,124,252,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(139,124,252,0.03) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: linear-gradient(180deg, black 0%, transparent 85%);
+  }
+
+  .hero-layout {
+    position: relative;
+    z-index: 2;
+    max-width: 1320px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1.05fr;
+    gap: clamp(36px, 5vw, 80px);
+    align-items: center;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+    margin-bottom: 22px;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--signal-bright);
+    background: rgba(139,124,252,0.07);
+    border: 1px solid rgba(139,124,252,0.14);
+  }
+
+  .eyebrow .dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--signal-bright);
+    box-shadow: 0 0 6px var(--signal-glow);
+    animation: blink 1.8s ease-in-out infinite;
+  }
+
+  h1 {
+    margin: 0 0 20px;
+    font-size: clamp(30px, 3.5vw, 46px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.7px;
+  }
+
+  h1 .gradient {
+    background: linear-gradient(135deg, #E8E2FF, #B3A7FF 50%, #8B7CFC);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .subhead {
+    margin: 0 0 34px;
+    max-width: 500px;
+    font-size: clamp(14px, 1.45vw, 17px);
+    line-height: 1.72;
+    color: var(--muted);
+  }
+
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 40px;
+  }
+
+  .btn-primary {
+    position: relative;
+    overflow: hidden;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 22px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--bg);
+    cursor: pointer;
+    background: linear-gradient(135deg, #C4B8FF, #9B8AFF);
+    box-shadow: 0 4px 24px rgba(139,124,252,0.34);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 28px rgba(139,124,252,0.44);
+  }
+
+  .btn-ghost {
+    border: 1px solid var(--glass-border);
+    border-radius: 8px;
+    padding: 12px 20px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+    background: var(--glass);
+    backdrop-filter: blur(8px);
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .btn-ghost:hover {
+    border-color: rgba(179,167,255,0.28);
+    background: rgba(139,124,252,0.08);
+  }
+
+  .install-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 10px 11px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass);
+    backdrop-filter: blur(8px);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .install-chip:hover {
+    border-color: rgba(179,167,255,0.28);
+    box-shadow: 0 0 20px rgba(139,124,252,0.12);
+  }
+
+  .install-chip .copy-icon {
+    font-size: 11px;
+    color: var(--muted);
+    border: 1px solid var(--hairline);
+    border-radius: 4px;
+    padding: 3px 7px;
+  }
+
+  .proof-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px 32px;
+    padding-top: 28px;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .proof-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .proof-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .proof-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    font-weight: 500;
+  }
+
+  .proof-value.crit { color: var(--flag); }
+
+  /* ── Bento console ── */
+  .bento {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto auto;
+    gap: 10px;
+  }
+
+  .tile {
+    position: relative;
+    border-radius: 12px;
+    background: var(--glass-strong);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 16px 48px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.04);
+    overflow: hidden;
+  }
+
+  .tile::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(160deg, rgba(179,167,255,0.08) 0%, transparent 45%);
+  }
+
+  .tile-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--hairline);
+    background: rgba(0,0,0,0.22);
+  }
+
+  .tile-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .tile-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.6px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    color: var(--signal-bright);
+    background: rgba(139,124,252,0.1);
+    border: 1px solid rgba(139,124,252,0.18);
+  }
+
+  .tile-badge.crit {
+    color: var(--flag);
+    background: rgba(255,92,114,0.1);
+    border-color: rgba(255,92,114,0.2);
+  }
+
+  .tile-body { padding: 14px; position: relative; z-index: 1; }
+
+  .tile-graph { grid-column: 1 / -1; }
+
+  .tile-graph svg { width: 100%; height: auto; display: block; }
+
+  .path-flow {
+    stroke-dasharray: 5 4;
+    animation: flow 2.2s linear infinite;
+  }
+
+  @keyframes flow { to { stroke-dashoffset: -18; } }
+
+  .node-hot {
+    animation: hot 2s ease-in-out infinite;
+  }
+
+  @keyframes hot {
+    0%, 100% { opacity: 0.9; }
+    50% { opacity: 1; filter: drop-shadow(0 0 8px rgba(255,92,114,0.6)); }
+  }
+
+  .repo-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .repo-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  .repo-list li strong { color: var(--text); font-weight: 500; }
+
+  .repo-bar {
+    flex: 1;
+    height: 3px;
+    margin: 0 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.06);
+    overflow: hidden;
+  }
+
+  .repo-bar span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--signal), var(--signal-bright));
+  }
+
+  .finding-title {
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    margin-bottom: 8px;
+  }
+
+  .finding-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--flag);
+    letter-spacing: 0.4px;
+  }
+
+  .fix-code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  .fix-code .add { color: var(--ok); }
+  .fix-code .rm { color: rgba(255,92,114,0.75); }
+  .fix-code .kw { color: var(--signal-bright); }
+
+  .pr-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--hairline);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--muted);
+  }
+
+  .pr-row .ready {
+    color: var(--ok);
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(126,232,162,0.08);
+    border: 1px solid rgba(126,232,162,0.18);
+  }
+
+  .pipeline-dots {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 2px 0 4px;
+  }
+
+  .pipeline-dots span {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--signal);
+    opacity: 0.35;
+    animation: march 1.6s ease-in-out infinite;
+  }
+
+  .pipeline-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .pipeline-dots span:nth-child(3) { animation-delay: 0.4s; }
+  .pipeline-dots span:nth-child(4) { animation-delay: 0.6s; }
+  .pipeline-dots span:nth-child(5) { animation-delay: 0.8s; }
+
+  @keyframes march {
+    0%, 100% { opacity: 0.25; transform: scale(0.85); }
+    50% { opacity: 1; transform: scale(1.15); background: var(--signal-bright); }
+  }
+
+  /* ── Trust + features ── */
+  .trust-strip {
+    border-top: 1px solid var(--hairline);
+    border-bottom: 1px solid var(--hairline);
+    background: rgba(8,8,14,0.96);
+    padding: 20px clamp(20px, 4vw, 48px);
+  }
+
+  .trust-inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .trust-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .trust-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(16px, 3vw, 40px);
+  }
+
+  .trust-item {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: rgba(240,238,246,0.5);
+  }
+
+  .trust-item strong { color: var(--text); font-weight: 600; }
+
+  .feature-strip {
+    max-width: 1320px;
+    margin: 0 auto;
+    width: 100%;
+    padding: 0 clamp(20px, 4vw, 48px);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .feature-cell {
+    padding: 28px 24px 28px 0;
+    border-right: 1px solid var(--hairline);
+  }
+
+  .feature-cell:last-child { border-right: none; padding-right: 0; }
+
+  .feature-icon { color: var(--signal-bright); font-size: 16px; margin-bottom: 8px; }
+
+  .feature-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+    color: var(--signal);
+    margin-bottom: 6px;
+  }
+
+  .feature-desc { font-size: 12px; color: var(--muted); line-height: 1.5; max-width: 210px; }
+
+  .sub-footer {
+    text-align: center;
+    padding: 18px 20px 24px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    border-top: 1px solid var(--hairline);
+  }
+
+  .sub-footer span { opacity: 0.5; margin: 0 10px; }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-copy > * { opacity: 0; animation: rise 0.85s cubic-bezier(0.22,1,0.36,1) forwards; }
+  .hero-copy .eyebrow { animation-delay: 0.05s; }
+  .hero-copy h1 { animation-delay: 0.12s; }
+  .hero-copy .subhead { animation-delay: 0.2s; }
+  .hero-copy .cta-row { animation-delay: 0.28s; }
+  .hero-copy .proof-line { animation-delay: 0.36s; }
+
+  .bento { opacity: 0; animation: rise 1s cubic-bezier(0.22,1,0.36,1) 0.25s forwards; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-copy > *, .bento { animation: none; opacity: 1; }
+    .dot, .path-flow, .node-hot, .pipeline-dots span, .brand-mark-wrap::after { animation: none; }
+  }
+
+  @media (max-width: 1024px) {
+    .hero-layout { grid-template-columns: 1fr; gap: 44px; }
+  }
+
+  @media (max-width: 900px) {
+    .feature-strip { grid-template-columns: repeat(2, 1fr); }
+    .feature-cell:nth-child(2) { border-right: none; }
+    .feature-cell:nth-child(1), .feature-cell:nth-child(2) { border-bottom: 1px solid var(--hairline); }
+    .status-pill { display: none; }
+    .trust-inner { justify-content: center; text-align: center; }
+    .trust-items { justify-content: center; }
+  }
+
+  @media (max-width: 640px) {
+    .topbar-links a:not(.nav-cta) { display: none; }
+    .bento { grid-template-columns: 1fr; }
+    .tile-graph { grid-column: 1; }
+    .pipeline-dots { display: none; }
+    .feature-strip { grid-template-columns: 1fr; padding: 0 20px; }
+    .feature-cell { border-right: none !important; border-bottom: 1px solid var(--hairline); padding-right: 0; }
+    .feature-cell:last-child { border-bottom: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#" aria-label="venruk home">
+        <span class="brand-mark-wrap">
+          <svg class="brand-mark" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="12" cy="12" r="2" fill="#B3A7FF"/>
+            <path d="M12 12 L12 3 A9 9 0 0 1 20.2 16.2 Z" fill="url(#brandSweepArc)" opacity="0.35"/>
+            <path d="M12 12 L20.2 16.2" stroke="#E8E2FF" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="20.2" cy="16.2" r="1.75" fill="#E8E2FF"/>
+            <circle cx="12" cy="12" r="8.5" stroke="#8B7CFC" stroke-width="1.2" stroke-dasharray="2.5 4" opacity="0.55"/>
+            <defs>
+              <linearGradient id="brandSweepArc" x1="12" y1="3" x2="20" y2="17" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#8B7CFC" stop-opacity="0"/>
+                <stop offset="1" stop-color="#B3A7FF" stop-opacity="0.9"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="brand-name">venruk</span>
+      </a>
+      <div class="topbar-right">
+        <nav class="topbar-links" aria-label="Primary">
+          <a href="#">Platform</a>
+          <a href="#">Pricing</a>
+          <a href="#">Docs</a>
+        </nav>
+        <span class="status-pill"><span class="dot"></span>MONITORING</span>
+        <a href="#" class="nav-cta">Start free</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="hero">
+    <div class="hero-bg" aria-hidden="true">
+      <div class="hero-glow"></div>
+      <div class="beam"></div>
+      <div class="beam beam-2"></div>
+      <div class="hero-grid-bg"></div>
+    </div>
+
+    <div class="hero-layout">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="dot"></span>34 repos · 1 threat locked</div>
+        <h1>Full visibility.<br>Zero <span class="gradient">blind spots</span>.</h1>
+        <p class="subhead">From repo to exploit path to merged fix — one continuous surface for security and platform teams who can't afford gaps.</p>
+        <div class="cta-row">
+          <button class="btn-primary" type="button">Start free — no card</button>
+          <button class="btn-ghost" type="button">Book a demo</button>
+          <div class="install-chip" id="installChip" role="button" tabindex="0" title="Copy install command">
+            npx venruk init <span class="copy-icon">copy</span>
+          </div>
+        </div>
+        <div class="proof-line">
+          <div class="proof-item">
+            <span class="proof-label">Repos tracked</span>
+            <span class="proof-value">34</span>
+          </div>
+          <div class="proof-item">
+            <span class="proof-label">Traces / week</span>
+            <span class="proof-value">1.2M</span>
+          </div>
+          <div class="proof-item">
+            <span class="proof-label">Critical locked</span>
+            <span class="proof-value crit">1</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bento" aria-hidden="true">
+        <div class="tile tile-graph">
+          <div class="tile-head">
+            <span class="tile-label">Attack path</span>
+            <span class="tile-badge">live</span>
+          </div>
+          <div class="tile-body">
+            <svg viewBox="0 0 480 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="eG" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#8B7CFC" stop-opacity="0.25"/>
+                  <stop offset="100%" stop-color="#B3A7FF" stop-opacity="0.75"/>
+                </linearGradient>
+              </defs>
+              <path class="path-flow" d="M60 80 H140" stroke="url(#eG)" stroke-width="1.5"/>
+              <path class="path-flow" d="M180 80 H260" stroke="url(#eG)" stroke-width="1.5" style="animation-delay:-0.7s"/>
+              <path class="path-flow" d="M300 80 H360" stroke="#FF5C72" stroke-width="1.6" stroke-dasharray="4 3"/>
+              <rect x="20" y="58" width="80" height="44" rx="8" fill="rgba(139,124,252,0.07)" stroke="rgba(139,124,252,0.3)" stroke-width="1"/>
+              <text x="60" y="85" text-anchor="middle" fill="#F0EEF6" font-family="JetBrains Mono" font-size="10">api-gateway</text>
+              <rect x="140" y="58" width="80" height="44" rx="8" fill="rgba(139,124,252,0.07)" stroke="rgba(139,124,252,0.3)" stroke-width="1"/>
+              <text x="180" y="85" text-anchor="middle" fill="#F0EEF6" font-family="JetBrains Mono" font-size="10">auth-svc</text>
+              <rect x="260" y="58" width="80" height="44" rx="8" fill="rgba(139,124,252,0.07)" stroke="rgba(139,124,252,0.3)" stroke-width="1"/>
+              <text x="300" y="85" text-anchor="middle" fill="#F0EEF6" font-family="JetBrains Mono" font-size="10">postgres</text>
+              <g class="node-hot">
+                <rect x="360" y="58" width="96" height="44" rx="8" fill="rgba(255,92,114,0.1)" stroke="#FF5C72" stroke-width="1.4"/>
+                <text x="408" y="85" text-anchor="middle" fill="#FF5C72" font-family="JetBrains Mono" font-size="10">jwt-bypass</text>
+              </g>
+              <text x="20" y="130" fill="#7E7D92" font-family="JetBrains Mono" font-size="9">3 hops · rank #1</text>
+              <text x="460" y="130" text-anchor="end" fill="#B3A7FF" font-family="JetBrains Mono" font-size="9">FINDING-2291</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="pipeline-dots" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+
+        <div class="tile">
+          <div class="tile-head">
+            <span class="tile-label">Coverage</span>
+            <span class="tile-badge">34 repos</span>
+          </div>
+          <div class="tile-body">
+            <ul class="repo-list">
+              <li><strong>platform-api</strong><span class="repo-bar"><span style="width:92%"></span></span>92%</li>
+              <li><strong>auth-service</strong><span class="repo-bar"><span style="width:100%"></span></span>100%</li>
+              <li><strong>payments-core</strong><span class="repo-bar"><span style="width:78%"></span></span>78%</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tile">
+          <div class="tile-head">
+            <span class="tile-label">Finding</span>
+            <span class="tile-badge crit">critical</span>
+          </div>
+          <div class="tile-body">
+            <div class="finding-title">JWT validation bypass in auth-svc</div>
+            <div class="finding-meta">FINDING-2291 · exploitable</div>
+          </div>
+        </div>
+
+        <div class="tile">
+          <div class="tile-head">
+            <span class="tile-label">Venruk AI</span>
+            <span class="tile-badge">fix ready</span>
+          </div>
+          <div class="tile-body">
+            <div class="fix-code">
+              <span class="rm">- verify: false</span><br>
+              <span class="add">+ verify: RS256</span><br>
+              <span class="kw">+ issuer check</span>
+            </div>
+            <div class="pr-row">
+              <span class="ready">PR #847</span>
+              <span>ready to merge</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="trust-strip">
+    <div class="trust-inner">
+      <span class="trust-label">Enterprise-ready from day one</span>
+      <div class="trust-items">
+        <span class="trust-item"><strong>GitHub App</strong> native</span>
+        <span class="trust-item"><strong>CLI</strong> + dashboard</span>
+        <span class="trust-item"><strong>21-day</strong> Pro trial</span>
+        <span class="trust-item">No card required</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="feature-strip">
+    <div class="feature-cell">
+      <div class="feature-icon">◎</div>
+      <div class="feature-title">Find</div>
+      <div class="feature-desc">Ranked attack paths across every connected repo</div>
+    </div>
+    <div class="feature-cell">
+      <div class="feature-icon">◈</div>
+      <div class="feature-title">Venruk AI</div>
+      <div class="feature-desc">Context-aware explanations and remediation diffs</div>
+    </div>
+    <div class="feature-cell">
+      <div class="feature-icon">↗</div>
+      <div class="feature-title">Execute</div>
+      <div class="feature-desc">Open PRs and ship fixes through your workflow</div>
+    </div>
+    <div class="feature-cell">
+      <div class="feature-icon">▤</div>
+      <div class="feature-title">Learn</div>
+      <div class="feature-desc">Org intelligence that improves with every sweep</div>
+    </div>
+  </div>
+
+  <div class="sub-footer">
+    GitHub App <span>·</span> CLI + Dashboard <span>·</span> 21-day Pro trial <span>·</span> no card
+  </div>
+</div>
+
+<script>
+(function () {
+  const chip = document.getElementById('installChip');
+  if (!chip) return;
+  const cmd = 'npx venruk init';
+  const copy = () => {
+    navigator.clipboard.writeText(cmd).then(() => {
+      const icon = chip.querySelector('.copy-icon');
+      if (icon) { icon.textContent = 'copied'; setTimeout(() => { icon.textContent = 'copy'; }, 1600); }
+    }).catch(() => {});
+  };
+  chip.addEventListener('click', copy);
+  chip.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); copy(); } });
+})();
+</script>
+</body>
+</html>

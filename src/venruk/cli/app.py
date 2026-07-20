@@ -19,6 +19,9 @@ from venruk.cli.commands.db import app as db_app
 from venruk.cli.commands.report import app as report_app
 from venruk.cli.commands.ci import app as ci_app
 from venruk.cli.commands.fix import app as fix_app
+from venruk.cli.commands.execute import app as execute_app
+from venruk.cli.commands.knowledge import app as knowledge_app
+from venruk.cli.commands.learn import app as learn_app
 from venruk.cli.commands.watch import watch_app
 from venruk.cli.commands.graph import run_graph, run_merge_graphs
 from venruk.cli.commands.sbom import sbom_app
@@ -67,6 +70,9 @@ app.add_typer(report_app, name="report") # `venruk report`
 app.add_typer(watch_app, name="watch") # `venruk watch`
 app.registered_commands += ci_app.registered_commands # `venruk review-pr` and `venruk release-check`
 app.registered_commands += fix_app.registered_commands # `venruk fix`
+app.registered_commands += execute_app.registered_commands # `venruk execute`
+app.registered_commands += knowledge_app.registered_commands # `venruk blueprint`
+app.registered_commands += learn_app.registered_commands # `venruk learn`
 app.command(name="graph", help="Generate a project graph.")(run_graph)
 app.command(name="merge-graphs", help="Merge multiple JSON graphs into an Organization Graph.")(run_merge_graphs)
 app.add_typer(sbom_app, name="sbom")

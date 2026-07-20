@@ -125,6 +125,56 @@ def register_product_routes(app: FastAPI, root: Path, workspace_service: Any) ->
         )
         return {"status": "ok", "apply_result": result.to_dict()}
 
+    @app.post("/v1/api/product/fix/generate")
+    async def post_product_fix_generate(request: Request) -> dict[str, Any]:
+        _require_product("product.fix_agent")
+        from venruk.fixes.autonomous import AutonomousRemediationEngine
+
+        body = await request.json()
+        finding_id = str(body.get("finding_id", "")).strip()
+        if not finding_id:
+            raise HTTPException(status_code=400, detail="finding_id is required")
+        ws = _workspace_service.build(root, persist=False, notify_runtime=False)
+        svc = get_fix_agent_service(project_root=root)
+        finding = svc._find(ws, finding_id)
+        if finding is None:
+            raise HTTPException(status_code=404, detail=f"Finding not found: {finding_id}")
+        record = await AutonomousRemediationEngine(root).remediate(finding)
+        return {"status": "ok", "remediation": record.to_dict()}
+
+    @app.post("/v1/api/product/fix/approve")
+    async def post_product_fix_approve(request: Request) -> dict[str, Any]:
+        _require_product("product.fix_agent")
+        from venruk.fixes.autonomous import AutonomousRemediationEngine
+
+        body = await request.json()
+        remediation_id = str(body.get("remediation_id", "")).strip()
+        if not remediation_id:
+            raise HTTPException(status_code=400, detail="remediation_id is required")
+        actor = str(body.get("actor", "anonymous"))
+        record = await AutonomousRemediationEngine(root).approve(remediation_id, actor)
+        if record is None:
+            return {"status": "ok", "remediation": {"remediation_id": remediation_id, "state": "not_found"}}
+        return {"status": "ok", "remediation": record.to_dict()}
+
+    @app.post("/v1/api/product/fix/reject")
+    async def post_product_fix_reject(request: Request) -> dict[str, Any]:
+        _require_product("product.fix_agent")
+        from venruk.fixes.autonomous import AutonomousRemediationEngine
+
+        body = await request.json()
+        remediation_id = str(body.get("remediation_id", "")).strip()
+        if not remediation_id:
+            raise HTTPException(status_code=400, detail="remediation_id is required")
+        actor = str(body.get("actor", "anonymous"))
+        reason = str(body.get("reason", "")).strip()
+        if not reason:
+            raise HTTPException(status_code=400, detail="reason is required")
+        record = await AutonomousRemediationEngine(root).reject(remediation_id, actor, reason)
+        if record is None:
+            return {"status": "ok", "remediation": {"remediation_id": remediation_id, "state": "not_found"}}
+        return {"status": "ok", "remediation": record.to_dict()}
+
     # ── PC-05 Enterprise Features ────────────────────────────────────────────
 
     from venruk.product.enterprise import get_enterprise_product_service

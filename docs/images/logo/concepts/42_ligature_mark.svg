@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-label="venruk">
+  <title>venruk — ligature</title>
+  <path d="M6 6 V18 M6 12 C6 12 8 10 11 10 C14 10 15 12 15 14 C15 16 13 18 11 18 H6" stroke="#B3A7FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M15 10 C17 10 18 11 18 13 V18" stroke="#8B7CFC" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="18" cy="8" r="1.5" fill="#FF5C72"/>
+</svg>

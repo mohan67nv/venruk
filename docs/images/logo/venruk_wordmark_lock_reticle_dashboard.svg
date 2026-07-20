@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 148 28" fill="none" role="img" aria-label="venruk">
+  <title>venruk</title>
+  <rect x="2" y="4" width="16" height="16" rx="1.5" stroke="#A5B4FC" stroke-width="1.5"/>
+  <circle cx="10" cy="12" r="2.75" fill="#A5B4FC"/>
+  <circle cx="21" cy="21" r="2.25" fill="#6366F1"/>
+  <text x="30" y="19" fill="#F8FAFC" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="16" font-weight="500">venruk</text>
+</svg>
