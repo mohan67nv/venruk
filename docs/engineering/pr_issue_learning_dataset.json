@@ -600,6 +600,29 @@
       "tags": [
         "review-pr,lint-gate,dogfood"
       ]
+    },
+    {
+      "id": "PR-LRN-2026-07-019",
+      "date": "2026-07-20",
+      "category": "ci_dogfood_gate",
+      "subsystem": "make check / test-gate",
+      "symptom": "18 pytest failures: devex 404/405 on /api/workspace/repos, SSO stub, /execution; phase-6 gates failed RFP scorecard at 93.34%",
+      "root_cause": "Integration smoke tests and SSO/repos/face_static implementations were committed separately from route wiring; docs/enterprise/sales symlink untracked so COMPOSE_NOT_REPLACE.md path failed on CI",
+      "fix_pattern": "Commit register_realtime repos route, NextExportStaticFiles, oidc_flow + SSO authorize/callback, and docs/enterprise/sales symlink",
+      "fix_type": "code",
+      "files_touched": [
+        "src/venruk/dashboard/realtime.py,src/venruk/dashboard/server.py,src/venruk/dashboard/face_static.py,src/venruk/saas/sso_routes.py,src/venruk/saas/oidc_flow.py,docs/enterprise/sales"
+      ],
+      "commit_refs": [
+        "b73a6dd"
+      ],
+      "severity_if_unfixed": "medium",
+      "false_positive": false,
+      "auto_fix_candidate": false,
+      "auto_fix_confidence": 0.5,
+      "tags": [
+        "test-gate,devex,phase6"
+      ]
     }
   ],
   "auto_fix_playbook_summary": [
