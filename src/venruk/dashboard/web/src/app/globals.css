@@ -1289,6 +1289,19 @@ kbd {
   color: var(--primary-default);
 }
 
+.sidebar-mode-link--locked {
+  opacity: 0.72;
+  border-left-color: transparent;
+}
+
+.sidebar-mode-link--locked:hover {
+  background: var(--bg-surface-hover);
+}
+
+.sidebar-mode-link--locked .sidebar-mode-label {
+  color: var(--text-muted);
+}
+
 /* S10 widget polish — repository health dimensions */
 .health-dimension-row {
   display: grid;
@@ -1629,4 +1642,71 @@ kbd {
   .workspace-sidebar--compact {
     width: var(--sidebar-width-compact, 72px);
   }
+}
+
+/* G-25 — M004 dependency graph lenses */
+.dependency-graph-widget {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.dependency-graph-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.dependency-graph-tabs button {
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.12));
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.dependency-graph-tabs button.is-active {
+  color: var(--text-primary);
+  border-color: var(--accent, #38bdf8);
+  background: color-mix(in srgb, var(--accent, #38bdf8) 12%, transparent);
+}
+
+.dependency-graph-canvas {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-1, #111) 88%, transparent);
+}
+
+.dependency-graph-canvas .graph-edge {
+  stroke: color-mix(in srgb, var(--accent, #38bdf8) 55%, transparent);
+  stroke-width: 1.5;
+}
+
+.dependency-graph-canvas .graph-edge.is-dimmed {
+  opacity: 0.15;
+}
+
+.dependency-graph-canvas .graph-node circle {
+  fill: color-mix(in srgb, var(--accent, #38bdf8) 25%, transparent);
+  stroke: var(--accent, #38bdf8);
+  stroke-width: 1.5;
+  cursor: pointer;
+}
+
+.dependency-graph-canvas .graph-node.is-dimmed circle,
+.dependency-graph-canvas .graph-node.is-dimmed text {
+  opacity: 0.2;
+}
+
+.dependency-graph-canvas .graph-node text {
+  fill: var(--text-muted);
+  font-size: 10px;
+}
+
+.dependency-graph-meta {
+  padding-left: 0.25rem;
 }

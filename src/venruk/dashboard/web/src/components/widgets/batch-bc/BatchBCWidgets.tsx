@@ -3,6 +3,7 @@
 import React, { memo } from "react";
 
 import TrendChartWidget from "@/components/widgets/batch-a/TrendChartWidget";
+import DependencyGraphCanvas from "@/components/widgets/batch-bc/DependencyGraphCanvas";
 import type { BatchAWidgetProps, TrendSeriesDTO } from "@/lib/dtos/batch-a";
 import type { WorkspaceWidgetProps } from "@/lib/types";
 import WidgetFrame from "@/vds/primitives/WidgetFrame";
@@ -128,18 +129,18 @@ function LanguageDistributionWidget({ dto }: Props<Record<string, unknown>>) {
 
 function DependencyGraphWidget({ dto }: Props<Record<string, unknown>>) {
   const nodes = Array.isArray(dto.nodes) ? dto.nodes : [];
+  const lenses = Array.isArray(dto.lenses) ? dto.lenses : [];
+  const subtitle =
+    lenses.length > 0
+      ? `${lenses.length} lenses · ${nodes.length} nodes`
+      : `${nodes.length} nodes`;
   return (
-    <WidgetFrame title="Dependency Graph" subtitle={`${nodes.length} nodes`}>
-      <PanelList
-        items={nodes}
-        emptyTitle="No dependency nodes"
-        renderItem={(item) => (
-          <div style={{ display: "flex", justifyContent: "space-between", gap: "0.75rem" }}>
-            <span className="text-sm vds-truncate-path">{displayTitle(item.label, 100)}</span>
-            <span className="text-sm text-muted">{String(item.findings)} findings</span>
-          </div>
-        )}
-      />
+    <WidgetFrame title="Dependency Graph" subtitle={subtitle}>
+      {nodes.length || lenses.length ? (
+        <DependencyGraphCanvas dto={dto} />
+      ) : (
+        <PanelList items={[]} emptyTitle="No dependency graph data — run a workspace scan first" />
+      )}
     </WidgetFrame>
   );
 }

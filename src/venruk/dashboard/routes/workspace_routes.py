@@ -287,6 +287,7 @@ def register_workspace_routes(app: FastAPI, services: WorkspaceRouteServices) ->
             tenant=tenant,
             query=query,
             actor=actor,
+            project_root=view_root,
         )
         payload = result.to_dict()
         payload["status"] = "ok"

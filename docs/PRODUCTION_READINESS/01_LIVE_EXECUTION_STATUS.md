@@ -15,7 +15,7 @@
 | Field | Value |
 |-------|-------|
 | **Sprint** | **P-05 — Knowledge Workspace** |
-| **Status** | **IN PROGRESS** (started 2026-07-17) |
+| **Status** | **IN PROGRESS** (Wave 1 ✅ 2026-07-18; Wave 2 ✅ 2026-07-20; Wave 3 not started) |
 | **Started** | 2026-07-17 |
 | **Sprint goal** | Knowledge + org surfaces, face modes, onboarding, **G-25** diagram lenses |
 | **Scope** | [Master plan § P-05](./99_MASTER_PRODUCTION_SPRINT_PLAN.md#sprint-p-05--knowledge-workspace) · [P-05/SCOPE_GRAPH.md](./P-05/SCOPE_GRAPH.md) |
@@ -62,7 +62,7 @@ Cumulative **target** percentages per track at each phase exit. **Bold** = measu
 
 **P-04 integration evidence (72%):** `test_platform_shell_smoke.py`, `test_engineering_*`, `test_execution_workspace_smoke.py`, Playwright E2E (engineering + execution), OIDC stub, Engineering → Execution bridge, notifications `/api/workspace/notifications`.
 
-**Next movement (P-05):** Frontend +8 pts (org/knowledge/face modes); Integration +6 pts (new BFF surfaces + E2E); Overall +2 pts.
+**P-05 integration evidence (target 78%):** `test_organization_knowledge_smoke.py` (14 tests — org/knowledge BFF chain, Face routes, static export artifacts), `test_customer_segment_green.py`, Option C sidebar in production shell.
 
 ---
 
@@ -184,6 +184,7 @@ Cumulative **target** percentages per track at each phase exit. **Bold** = measu
 
 | Date | Decision | Rationale |
 |------|----------|-----------|
+| 2026-07-18 | **P-05 Wave 1 COMPLETE** | K-01…K-09 shipped; smoke `test_organization_knowledge_smoke.py`; [WAVE1_EXIT](./P-05/WAVE1_EXIT.md) |
 | 2026-07-17 | **P-05 IN PROGRESS** | Wave 1: org sub-routes + knowledge shell (K-01…K-09); see [P-05/SCOPE_GRAPH.md](./P-05/SCOPE_GRAPH.md) |
 | 2026-07-17 | **P-04 COMPLETE** | Wave 1 + Wave 2 exit; G-17 bridge shipped; M019 full page → P-05 |
 | 2026-07-17 | **Mock registry merge** | Claude content layer + repo truth in build script; 39 mocks, schema 2.0.0 |
@@ -220,11 +221,11 @@ See **[Live phase dashboard](#live-phase-dashboard)** for Frontend / Backend / I
 
 ## Next sprint's goals (P-05 — active)
 
-**Sprint P-05 — Knowledge Workspace** (~3 weeks) — **IN PROGRESS** (Wave 1)
+**Sprint P-05 — Knowledge Workspace** (~3 weeks) — **IN PROGRESS** (Wave 2)
 
-1. **Wave 1 (now):** Organization portfolio + sub-routes K-01…K-06; knowledge home K-07; segment hook K-08
-2. Knowledge drill-downs (M027, M028) — Wave 3
-3. Face modes + **G-25** diagram lenses (M004) — Wave 2
+1. **Wave 1 ✅ (2026-07-18):** K-01…K-09 complete — org sub-routes, knowledge home, segment hook, Option C sidebar, integration smoke
+2. **Wave 2 ✅ (2026-07-20):** G-25 diagram generator + M004 graph lenses — [WAVE2_EXIT](./P-05/WAVE2_EXIT.md)
+3. Knowledge drill-downs (M027, M028) — Wave 3 *(not started)*
 4. Onboarding M023, notifications page M025, copilot M035 — Wave 3
 5. `/findings/:id` full page (M019) — Wave 3
 
@@ -243,7 +244,7 @@ See **[Live phase dashboard](#live-phase-dashboard)** for Frontend / Backend / I
 | **P-02** | **COMPLETE** ✅ | 2026-07-15 | Platform shell, auth, notifications, OIDC stub |
 | **P-03** | **COMPLETE** ✅ | 2026-07-15 | Engineering workspace, scan SSE, E2E, tier guards |
 | **P-04** | **COMPLETE** ✅ | 2026-07-17 | Execution W1+W2; bridge; E2E; mock registry merge |
-| **P-05** | **IN PROGRESS** | 2026-07-17 | Wave 1: org + knowledge shell |
+| **P-05** | **IN PROGRESS** | 2026-07-17 | Wave 1 ✅ 2026-07-18; Wave 2 ✅ 2026-07-20; Wave 3 pending |
 | P-06 … P-10 | Planned | — | See master plan |
 
 ---
@@ -252,6 +253,7 @@ See **[Live phase dashboard](#live-phase-dashboard)** for Frontend / Backend / I
 
 - [Master sprint plan](./99_MASTER_PRODUCTION_SPRINT_PLAN.md)
 - [P-05 scope graph](./P-05/SCOPE_GRAPH.md)
+- [P-05 Wave 1 exit](./P-05/WAVE1_EXIT.md)
 - [Official mock index (M001–M039)](./FRONTEND/MOCK_REGISTRY_MAP.md)
 - [P-04 exit record](./P-04/SPRINT_EXIT.md)
 - [P-04 scope graph](./P-04/SCOPE_GRAPH.md)
