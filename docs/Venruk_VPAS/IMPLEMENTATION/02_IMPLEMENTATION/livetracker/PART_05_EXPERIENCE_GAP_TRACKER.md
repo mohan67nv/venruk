@@ -30,7 +30,17 @@
 |--------|------|----------------|
 | **0–3** | 2026-07-05 | Y33 partial: intent, personalization, adaptive composition hooks |
 | **4** | 2026-07-05 | ExperienceCoordinator, Layout Engine, context/navigation/search/decision APIs, session memory |
-| **5** | — | Presentation wire — React → `/v1/api/*`, SSE, UI decision actions |
+| **5** | 2026-07-05 | Presentation wire — React → `/v1/api/*`, SSE, UI decision actions |
+
+---
+
+## Per-capability tracker (Sprint 5 wire items)
+
+| ENG ID | Capability | Status | Sprint 5 delta |
+|--------|------------|--------|----------------|
+| ENG-0305 | Adaptive Composition | 🟡 | Frontend v1 view wire + tier headers — **wired Sprint 5** |
+| ENG-0309 | Workspace Navigation | 🟡 | Shell uses v1-backed views — partial wire |
+| ENG-0310 | Experience Search | 🟡 | ⌘K palette → `/v1/api/workspace/search` — **wired Sprint 5** |
 
 ---
 
@@ -57,8 +67,18 @@
 | Concern | Status after Sprint 4 | Gap to ✅ | Close sprint |
 |---------|----------------------|-----------|--------------|
 | G-P1-02 Experience Coordinator missing | **Closed** — coordinator live | Production paths only | 5 |
-| G-P1-12 Decision actions local-only UI | **Backend closed** — `POST .../decisions/{id}/action` | UI wire Sprint 5 | 5 |
-| Layout → Projection Builder | Partial — `ProjectionBuilder.apply_layout_spec` | All views layout-aware | 5 |
+| G-P1-12 Decision actions local-only UI | **Closed** — UI calls v1 decision API | Assign/dismiss actions | 8 |
+| Layout → Projection Builder | **Closed Sprint 5** — PresentationCoordinator applies layout | All views layout-aware in adaptive tier | 8 |
+
+---
+
+## Sprint 5 evidence (cross-layer wire)
+
+| Deliverable | Path |
+|-------------|------|
+| v1 view fetch | `dashboard/web/src/lib/bff-fetch.ts` |
+| SSE consumer | `dashboard/web/src/lib/hooks/useWorkspaceSse.ts` |
+| Decision action UI | `DecisionQueueWidget.tsx` |
 
 ---
 
@@ -76,4 +96,4 @@
 
 ---
 
-**Next planned work:** Sprint 5 — Presentation Platform wire (Part 06 UI integration).
+**Next planned work:** Sprint 6 — Engineering Operating System (command bus, workflow engine).

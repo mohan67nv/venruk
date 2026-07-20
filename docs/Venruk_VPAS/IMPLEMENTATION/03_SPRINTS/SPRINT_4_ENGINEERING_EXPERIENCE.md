@@ -4,7 +4,7 @@
 **Date:** 2026-07-05  
 **Master Plan:** `11_MASTER_VPAS_SPRINT_PLAN.md` §Sprint 4  
 **Gap Tracker:** `livetracker/PART_05_EXPERIENCE_GAP_TRACKER.md`  
-**Next Sprint:** Sprint 5 — Presentation Platform (UI wire)
+**Next Sprint:** Sprint 6 — Engineering Operating System
 
 ---
 

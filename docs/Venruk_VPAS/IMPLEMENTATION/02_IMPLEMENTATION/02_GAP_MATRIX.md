@@ -30,8 +30,8 @@
 | G-P0-03 | **Unified event spine** | Platform Core + OS | ENG-0006, ENG-0713 | `EVENT_SPINE_SPECIFICATION.md` + `platform/event_spine.py` | Experience hooks, fleet materializer | ✅ **Sprint 1** (doc + router) · **Sprint 6** (OS route) |
 | G-P0-04 | **Reasoning layer consolidation** | Reasoning | ENG-0206, ENG-0207, ENG-0210 | Duplicate paths: `intelligence/decision_*` vs `reasoning/` | Experience, Presentation decision queue | **Sprint 3** |
 | G-P0-05 | **Reasoning Coordinator + Runtime** | Reasoning | ENG-0201, ENG-0213 | Missing | Adaptive composition, copilot grounding | **Sprint 3** |
-| G-P0-06 | **2031 frontend wire** | Experience + Presentation | ENG-0305, ENG-0407 | Backend `/v1/api/*` exists; React on `/api/workspace/*` only | 2031 RC sign-off | **Sprint 5** |
-| G-P0-07 | **SSE consumer in web shell** | Experience | ENG-0305, watch | `realtime.py` exists; UI not subscribed | Continuous intelligence | **Sprint 5** |
+| G-P0-06 | **2031 frontend wire** | Experience + Presentation | ENG-0305, ENG-0407 | React wired to `/v1/api/workspace/view/*` | 2031 RC sign-off | ✅ **Sprint 5 — CLOSED** |
+| G-P0-07 | **SSE consumer in web shell** | Experience | ENG-0305, watch | `useWorkspaceSse` subscribes to patch stream | Continuous intelligence | ✅ **Sprint 5 — CLOSED** |
 | G-P0-08 | **Registry defect — Reasoning entries** | Implementation Program | `03_REASONING_CAPABILITIES.md` | Was duplicate of Intelligence file | Gap matrix accuracy | ✅ **Sprint 0 — CLOSED** |
 
 ---
@@ -42,7 +42,7 @@
 |---|-----|-------|--------|-------|--------------|
 | G-P1-01 | Platform Core Coordinator | Core | ENG-0000 | `app/core_coordinator.py` live | **Sprint 1 — partial** |
 | G-P1-02 | Experience Coordinator | Experience | ENG-0300 | | **Sprint 4** |
-| G-P1-03 | Presentation Coordinator | Presentation | ENG-0400 | FaceService partial | **Sprint 5** |
+| G-P1-03 | Presentation Coordinator | Presentation | ENG-0400 | `presentation/coordinator.py` live | ✅ **Sprint 5 — partial** |
 | G-P1-04 | Engineering OS Coordinator | OS | ENG-0700 | | **Sprint 6** |
 | G-P1-05 | Enterprise Coordinator | Enterprise | ENG-0800 | | **Sprint 7** |
 | G-P1-06 | Capability Runtime | OS | ENG-0710 | | **Sprint 6** |
@@ -51,7 +51,7 @@
 | G-P1-09 | Portfolio Management | Enterprise | ENG-0812 | Fleet materializer partial | **Sprint 7** |
 | G-P1-10 | Scenario Engine | Reasoning | ENG-0208 | | **Sprint 3** |
 | G-P1-11 | Capability Intelligence | Intelligence | ENG-0114 | | **Sprint 2** |
-| G-P1-12 | Decision actions → backend | Experience | ENG-0305 | Defer local-only in UI | **Sprint 4** + **Sprint 5** |
+| G-P1-12 | Decision actions → backend | Experience | ENG-0305 | UI wired to v1 decision API (Sprint 5) | ✅ **Sprint 4+5 — CLOSED** |
 
 ---
 

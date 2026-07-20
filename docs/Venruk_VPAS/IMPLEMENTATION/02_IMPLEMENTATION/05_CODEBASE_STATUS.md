@@ -158,34 +158,38 @@ Evidence standard: module exists + routes/CLI/tests + integration seam. No infer
 
 **Gap tracker:** `livetracker/PART_05_EXPERIENCE_GAP_TRACKER.md`
 
-**Critical gap (unchanged):** React shell uses `/api/workspace/view/*` only; full `/v1/api/*` wire deferred to Sprint 5.
+**Critical gap (closed Sprint 5):** React shell now uses `/v1/api/workspace/view/*` with tier/density headers; SSE patch consumer live.
 
 ---
 
 ## Part 06 — Presentation Platform
 
-**Status:** Partially Implemented
+**Status:** Partially Implemented (~85% milestone post Sprint 5)
 
 | ENG ID | Capability | Status | Evidence |
 |--------|------------|--------|----------|
-| ENG-0400 | Presentation Coordinator | Partial | `FaceService` acts as composition seam |
+| ENG-0400 | Presentation Coordinator | Partial | `presentation/coordinator.py`; `core_coordinator.present()` |
 | ENG-0401 | Engineering Projection Engine | **Implemented** | `projections/engineering_projection.py` |
 | ENG-0402 | Projection Builder | **Implemented** | `projections/builder.py`, 65-widget catalog |
 | ENG-0403 | Widget Registry | **Implemented** | `projections/widget_catalog.py`, `dashboard/web/` registry |
 | ENG-0404 | Widget SDK | **Missing** | Gen6 — no formal SDK package |
-| ENG-0405 | Rendering Engine | Partial | React shell `dashboard/web/`; static modes shipped |
-| ENG-0406 | Export Engine | Partial | `reports/generator.py`, `contracts/scan_report/` |
-| ENG-0407 | REST API | Partial | `dashboard/server.py`, `api/server.py`, `v1_routes.py` |
+| ENG-0405 | Rendering Engine | Partial | React shell wired to v1 views + SSE (Sprint 5) |
+| ENG-0406 | Export Engine | Partial | `reports/generator.py`; v1 PDF export route |
+| ENG-0407 | REST API | Partial | `v1_routes.py` view parity + frontend wire (Sprint 5) |
 | ENG-0408 | MCP Server | **Implemented** | `integrations/mcp_server.py`, `cli/commands/mcp.py` |
 | ENG-0409 | IDE Integration | Partial | `integrations/jetbrains/` stub; VS Code via MCP |
 | ENG-04010 | Web Dashboard | **Implemented** | `dashboard/web/`, S10 RC tests |
 | ENG-0411 | CLI Interface | **Implemented** | `cli/app.py`, 34 command files |
 | ENG-0412 | GitHub PR Renderer | Partial | `copilot/integrations/`, `review-pr` |
 | ENG-0413 | SARIF Renderer | **Implemented** | `reports/sarif.py`, SARIF codeFlows |
-| ENG-0414 | HTML/PDF Renderer | Partial | `reports/html.py`; PDF limited |
+| ENG-0414 | HTML/PDF Renderer | Partial | `reports/scan_report_renderer.py`; v1 PDF baseline |
 | ENG-0415 | Slack/Teams Renderer | **Missing** | Gen7 |
 | ENG-0416 | Wallboard Renderer | **Missing** | Gen7 |
 | ENG-0417 | Mobile Renderer | **Missing** | Gen8 |
+
+**Tests:** `test_sprint5_presentation_platform_green.py` (9/9), `test_face_s10_green.py`, `test_2031_architecture_green.py`
+
+**Gap tracker:** `livetracker/PART_06_PRESENTATION_GAP_TRACKER.md`
 
 **Import law:** `tests/architecture/test_layer_imports_green.py` — dashboard/projections do not import scanners — **PASS**
 
