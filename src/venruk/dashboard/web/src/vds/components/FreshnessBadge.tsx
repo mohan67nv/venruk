@@ -16,9 +16,9 @@ function formatAge(seconds: number): string {
 }
 
 const STATUS_STYLE: Record<DataFreshness["status"], { color: string; prefix: string }> = {
-  fresh: { color: "#1D9E75", prefix: "" },
-  warn: { color: "#BA7517", prefix: "⚠ Stale — " },
-  stale: { color: "#E24B4A", prefix: "⛔ Very stale — " },
+  fresh: { color: "var(--color-status-good)", prefix: "" },
+  warn: { color: "var(--color-status-warn)", prefix: "⚠ Stale — " },
+  stale: { color: "var(--color-status-critical)", prefix: "⛔ Very stale — " },
 };
 
 export default function FreshnessBadge({ freshness }: { freshness: DataFreshness }) {
@@ -39,9 +39,9 @@ export default function FreshnessBadge({ freshness }: { freshness: DataFreshness
         fontWeight: 500,
         padding: "0.15rem 0.5rem",
         borderRadius: "999px",
-        border: `1px solid ${cfg.color}55`,
+        border: `1px solid color-mix(in srgb, ${cfg.color} 34%, transparent)`,
         color: cfg.color,
-        background: `${cfg.color}11`,
+        background: `color-mix(in srgb, ${cfg.color} 8%, transparent)`,
         whiteSpace: "nowrap",
       }}
       title={`Snapshot computed at ${freshness.computed_at}`}

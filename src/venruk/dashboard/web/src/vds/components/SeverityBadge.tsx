@@ -3,15 +3,14 @@
 import React, { memo } from "react";
 
 const SEVERITY_CONFIG: Record<string, { symbol: string; color: string }> = {
-  blocker:  { symbol: "⬤", color: "#E24B4A" },
-  critical: { symbol: "●", color: "#E24B4A" },
-  high:     { symbol: "▲", color: "#BA7517" },
-  medium:   { symbol: "◆", color: "#534AB7" },
-  low:      { symbol: "─", color: "#1D9E75" },
-  // Indicator strip aliases
-  bad:      { symbol: "●", color: "#E24B4A" },
-  warn:     { symbol: "▲", color: "#BA7517" },
-  good:     { symbol: "✓", color: "#1D9E75" },
+  blocker:  { symbol: "⬤", color: "var(--color-status-critical)" },
+  critical: { symbol: "●", color: "var(--color-status-critical)" },
+  high:     { symbol: "▲", color: "var(--color-status-warn)" },
+  medium:   { symbol: "◆", color: "var(--color-status-medium)" },
+  low:      { symbol: "─", color: "var(--color-status-low)" },
+  bad:      { symbol: "●", color: "var(--color-status-bad)" },
+  warn:     { symbol: "▲", color: "var(--color-status-warn)" },
+  good:     { symbol: "✓", color: "var(--color-status-good)" },
 };
 
 interface SeverityBadgeProps {
@@ -21,7 +20,7 @@ interface SeverityBadgeProps {
 
 function SeverityBadge({ severity, label }: SeverityBadgeProps) {
   const key = severity.toLowerCase();
-  const cfg = SEVERITY_CONFIG[key] ?? { symbol: "◆", color: "#534AB7" };
+  const cfg = SEVERITY_CONFIG[key] ?? { symbol: "◆", color: "var(--color-status-medium)" };
   return (
     <span
       style={{
@@ -32,7 +31,7 @@ function SeverityBadge({ severity, label }: SeverityBadgeProps) {
         padding: "0.15rem 0.45rem",
         borderRadius: "999px",
         border: "1px solid",
-        borderColor: `${cfg.color}44`,
+        borderColor: `color-mix(in srgb, ${cfg.color} 28%, transparent)`,
         color: cfg.color,
         fontWeight: 500,
       }}

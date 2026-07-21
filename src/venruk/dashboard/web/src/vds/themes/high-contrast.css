@@ -1,0 +1,74 @@
+/* High Contrast — WCAG-focused; strong borders, no glass blur dependency. */
+
+[data-theme="high-contrast"] {
+  --bg-default: #000000;
+  --bg-surface: #0a0a0a;
+  --bg-surface-hover: #141414;
+  --bg-surface-active: #1f1f1f;
+  --surface-1: #0a0a0a;
+
+  --border-default: #ffffff;
+  --border-strong: #ffffff;
+
+  --text-default: #ffffff;
+  --text-muted: #d4d4d4;
+
+  --primary-default: #00e5ff;
+  --primary-hover: #66eeff;
+  --primary-active: #00b8cc;
+
+  --secondary-default: #ffe600;
+  --accent-default: #00ff88;
+
+  --danger-default: #ff4d4d;
+  --warning-default: #ffcc00;
+  --info-default: #00e5ff;
+
+  --glass-blur: 0px;
+  --glass-blur-elevated: 0px;
+  --glass-fill: #0a0a0a;
+  --glass-fill-elevated: #141414;
+  --glass-fill-floating: #1f1f1f;
+  --glass-border: #ffffff;
+  --glass-highlight: #ffffff;
+
+  --shadow-ambient: none;
+  --shadow-elevated: 0 0 0 2px #ffffff;
+  --shadow-glow: none;
+
+  --chrome-header-bg: #0a0a0a;
+  --chrome-header-backdrop: none;
+  --chrome-sidebar-bg: #0a0a0a;
+
+  --sidebar-bg: #0a0a0a;
+  --sidebar-fg: #ffffff;
+  --sidebar-fg-muted: #d4d4d4;
+  --sidebar-border: #ffffff;
+  --sidebar-control-bg: #141414;
+  --sidebar-control-fg: #ffffff;
+  --sidebar-control-border: #ffffff;
+  --sidebar-color-scheme: dark;
+  --sidebar-option-bg: #141414;
+  --sidebar-option-fg: #ffffff;
+
+  --bg-ambient: #000000;
+  --workspace-canvas: #0a0a0a;
+  --workspace-canvas-solid: #000000;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+
+  color-scheme: dark;
+}
+
+[data-theme="high-contrast"] .glass-panel,
+[data-theme="high-contrast"] .vds-widget-frame,
+[data-theme="high-contrast"] .vds-card {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+[data-theme="high-contrast"] .workspace-sidebar {
+  background: var(--sidebar-bg, var(--chrome-sidebar-bg));
+  border-right: 2px solid var(--sidebar-border, var(--border-default));
+}
