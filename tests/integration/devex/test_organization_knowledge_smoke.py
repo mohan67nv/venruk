@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
 
 _AUTH_HEADERS = {
@@ -280,3 +281,30 @@ def test_organization_teams_and_ownership_bff() -> None:
     payload = ownership.json()
     assert payload.get("status") == "ok"
     assert "ownership" in payload
+
+
+def test_k13_finding_detail_bff_and_face_route() -> None:
+    """K-13 / M019: finding detail BFF + static-export face route."""
+    from venruk.app.workspace_service import build_workspace
+
+    client = _dashboard_client()
+    root = Path(__file__).resolve().parents[3]
+    ws = build_workspace(root, persist=False, notify_runtime=False)
+    if not ws.findings:
+        pytest.skip("no findings in workspace fixture")
+
+    first = ws.findings[0]
+    finding_id = str(getattr(first, "id", None) or getattr(first, "finding_id", ""))
+    assert finding_id
+
+    detail = client.get(f"/v1/api/workspace/findings/{finding_id}", headers=_AUTH_HEADERS)
+    assert detail.status_code == 200
+    payload = detail.json()
+    assert payload.get("status") == "ok"
+    finding = payload.get("finding") or {}
+    assert finding.get("title")
+
+    face = client.get(f"/findings/detail?id={finding_id}")
+    assert face.status_code == 200
+    body = face.text.lower()
+    assert "venruk" in body or "workspace" in body

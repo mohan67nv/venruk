@@ -125,6 +125,21 @@ export interface CopilotPanelWidget {
   data?: Record<string, unknown>;
 }
 
+export interface WorkspaceFindingDetailResponse {
+  status: string;
+  finding: Record<string, unknown>;
+}
+
+export async function fetchWorkspaceFinding(findingId: string): Promise<WorkspaceFindingDetailResponse> {
+  const res = await fetch(`/v1/api/workspace/findings/${encodeURIComponent(findingId)}`, {
+    headers: v1Headers(),
+  });
+  if (!res.ok) {
+    throw new Error(`finding detail ${res.status}`);
+  }
+  return (await res.json()) as WorkspaceFindingDetailResponse;
+}
+
 export async function fetchCopilotPanel(): Promise<{
   status: string;
   copilot?: { widgets?: CopilotPanelWidget[] };

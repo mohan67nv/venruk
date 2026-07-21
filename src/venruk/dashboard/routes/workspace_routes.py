@@ -37,6 +37,62 @@ class WorkspaceRouteServices:
     usage_tracker: Any
 
 
+def _enum_value(value: Any) -> Any:
+    if hasattr(value, "value"):
+        return value.value
+    if hasattr(value, "name"):
+        return value.name
+    return value
+
+
+def _serialize_workspace_finding(item: Any) -> dict[str, Any]:
+    if hasattr(item, "to_dict"):
+        raw: dict[str, Any] = dict(item.to_dict())
+    elif isinstance(item, dict):
+        raw = dict(item)
+    else:
+        raw = {}
+
+    location = raw.get("location") or {}
+    if hasattr(item, "location"):
+        loc = item.location
+        file_path = getattr(loc, "file_path", None) or location.get("file_path")
+        line_number = getattr(loc, "start_line", None) or location.get("start_line")
+    else:
+        file_path = location.get("file_path")
+        line_number = location.get("start_line")
+
+    finding_id = str(raw.get("id") or raw.get("finding_id") or getattr(item, "id", "") or "")
+    evidence: list[str] = []
+    for key in ("references", "tags"):
+        values = raw.get(key) or []
+        if isinstance(values, list):
+            evidence.extend(str(v) for v in values if v)
+    if raw.get("rule_id"):
+        evidence.insert(0, f"Rule: {raw.get('rule_id')}")
+    if raw.get("scanner"):
+        evidence.insert(0, f"Scanner: {raw.get('scanner')}")
+    if raw.get("cwe_id"):
+        evidence.append(f"CWE: {raw.get('cwe_id')}")
+
+    return {
+        "finding_id": finding_id,
+        "id": finding_id,
+        "title": str(raw.get("title") or "Finding"),
+        "severity": str(_enum_value(raw.get("severity")) or "medium").lower(),
+        "body": str(raw.get("description") or raw.get("body") or ""),
+        "file_path": file_path,
+        "line_number": line_number,
+        "remediation": raw.get("fix_suggestion") or raw.get("remediation"),
+        "evidence": evidence,
+        "rule_id": raw.get("rule_id"),
+        "scanner": raw.get("scanner"),
+        "category": _enum_value(raw.get("category")),
+        "owner": raw.get("owner"),
+        "fingerprint": raw.get("fingerprint"),
+    }
+
+
 def register_workspace_routes(app: FastAPI, services: WorkspaceRouteServices) -> None:
     root = services.root
     _pred = services.pred
@@ -292,6 +348,16 @@ def register_workspace_routes(app: FastAPI, services: WorkspaceRouteServices) ->
         payload = result.to_dict()
         payload["status"] = "ok"
         return payload
+
+    @app.get("/v1/api/workspace/findings/{finding_id}")
+    def get_workspace_finding_detail(finding_id: str) -> dict[str, Any]:
+        """M019 / K-13 — single finding detail for /findings/detail page."""
+        ws = _workspace_service.build(root, persist=False, notify_runtime=False)
+        for item in ws.findings:
+            fid = str(getattr(item, "id", None) or getattr(item, "finding_id", ""))
+            if fid == finding_id:
+                return {"status": "ok", "finding": _serialize_workspace_finding(item)}
+        raise HTTPException(status_code=404, detail=f"Finding not found: {finding_id}")
 
     @app.get("/v1/api/workspace/report/export")
     def export_workspace_report(

@@ -98,11 +98,8 @@ export function platformFromPathname(pathname: string): PlatformWorkspaceId {
   if (normalized === "/copilot" || normalized.startsWith("/copilot/")) {
     return "home";
   }
-  if (normalized.startsWith("/onboarding")) {
-    return "home";
-  }
-  if (normalized.startsWith("/notifications")) {
-    return "settings";
+  if (normalized === "/findings/detail" || normalized.startsWith("/findings/detail")) {
+    return "engineering";
   }
   for (const workspace of PLATFORM_WORKSPACES) {
     if (workspace.path === "/") {
