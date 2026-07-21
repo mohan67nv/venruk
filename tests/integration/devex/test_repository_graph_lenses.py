@@ -1,4 +1,5 @@
 """P-05 Wave 2 — repository view graph lenses (M004 / G-25)."""
+
 from __future__ import annotations
 
 from pathlib import Path
