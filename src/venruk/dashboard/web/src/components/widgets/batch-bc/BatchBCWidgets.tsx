@@ -7,6 +7,7 @@ import DependencyGraphCanvas from "@/components/widgets/batch-bc/DependencyGraph
 import type { BatchAWidgetProps, TrendSeriesDTO } from "@/lib/dtos/batch-a";
 import type { WorkspaceWidgetProps } from "@/lib/types";
 import WidgetFrame from "@/vds/primitives/WidgetFrame";
+import EmptyState from "@/vds/primitives/EmptyState";
 
 import { PanelList, StatGrid, displayTitle } from "../batch-a/shared";
 
@@ -139,7 +140,7 @@ function DependencyGraphWidget({ dto }: Props<Record<string, unknown>>) {
       {nodes.length || lenses.length ? (
         <DependencyGraphCanvas dto={dto} />
       ) : (
-        <PanelList items={[]} emptyTitle="No dependency graph data — run a workspace scan first" />
+        <EmptyState title="No dependency graph" description="Run a workspace scan first." />
       )}
     </WidgetFrame>
   );

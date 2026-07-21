@@ -7,6 +7,8 @@ import { useQueryClient } from "@tanstack/react-query";
 
 import Header from "@/components/Header";
 import Sidebar from "@/components/Sidebar";
+import NotificationsCenterPanel from "@/components/notifications/NotificationsCenterPanel";
+import OnboardingWizardPanel from "@/components/onboarding/OnboardingWizardPanel";
 import PrReviewPanel from "@/components/PrReviewPanel";
 import HomeWorkspacePanel from "@/components/platform/HomeWorkspacePanel";
 import KnowledgeWorkspacePanel from "@/components/knowledge/KnowledgeWorkspacePanel";
@@ -252,7 +254,7 @@ function WorkspaceShellInner() {
         pushToast({
           title: UPGRADE_CTA,
           description: item.ghostMessage ?? "This workspace feature requires Pro.",
-          tone: "info",
+          tone: "neutral",
         });
         return;
       }
@@ -529,6 +531,12 @@ function WorkspaceShellInner() {
   const headerLabel = platformId === "engineering" || platformId === "home" ? activeMode.label : platform.label;
 
   const workspaceContent = (() => {
+    if (pathname.startsWith("/onboarding")) {
+      return <OnboardingWizardPanel />;
+    }
+    if (pathname.startsWith("/notifications")) {
+      return <NotificationsCenterPanel />;
+    }
     if (platformId === "home") {
       return <HomeWorkspacePanel profile={profile} density={density} />;
     }

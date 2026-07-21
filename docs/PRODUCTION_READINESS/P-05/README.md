@@ -57,12 +57,12 @@ See [THEME_ADDENDA_REGISTRY_VDS_MAP.md](../FRONTEND/THEME_ADDENDA_REGISTRY_VDS_M
 
 **Exit record:** [WAVE2_EXIT.md](./WAVE2_EXIT.md)
 
-## Wave 3 — Day-One surfaces + polish
+## Wave 3 — Day-One surfaces + polish *(in progress)*
 
 | ID | Deliverable | Mock | Status |
 |----|-------------|------|--------|
-| K-10 | Onboarding wizard | M023 | ◻ Planned |
-| K-11 | Notifications center page | M025 | ◻ Planned |
+| K-10 | Onboarding wizard | M023 | ✅ Started |
+| K-11 | Notifications center page | M025 | ✅ Started |
 | K-12 | Copilot chat panel | M035 | ◻ Planned |
 | K-13 | `/findings/:id` full page | M019 | ◻ Planned |
 | K-14 | Blueprint + passport drill-downs | M027, M028 | ◻ Planned |
