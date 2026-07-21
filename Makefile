@@ -1,9 +1,10 @@
-.PHONY: help install dev test lint format typecheck clean build docs benchmark-scanner lint-gate check check-full tech-debt-dashboard dashboard-forensic pr-check lint-imports post-phase6-maintenance validate-pr-learning check-pr-learning-reminder
+.PHONY: help install dev test lint format typecheck clean build docs benchmark-scanner lint-gate check check-full tech-debt-dashboard dashboard-forensic pr-check lint-imports post-phase6-maintenance validate-pr-learning check-pr-learning-reminder face-dev face-dev-clean face-build face-build-clean face-a11y face-e2e
 
 PYTHON := python3
 UV := uv
 VENV := venruk-env
 CI_DIR := scripts/ci
+FACE_WEB := src/venruk/dashboard/web
 
 # Gate paths — single source in scripts/ci/*.txt (see docs/engineering/ONBOARDING.md)
 GATE_LINT := $(shell $(PYTHON) $(CI_DIR)/read_paths.py $(CI_DIR)/lint-gate-paths.txt)
@@ -29,49 +30,49 @@ dev-all: ## Install with all extras (AI, dashboard, tree-sitter)
 	$(UV) pip install -e ".[all]"
 
 test: ## Run tests
-	pytest tests/ -v --tb=short
+	$(UV) run pytest tests/ -v --tb=short
 
 test-cov: ## Run tests with coverage
-	pytest tests/ -v --cov=src/venruk --cov-report=html --cov-report=term-missing
+	$(UV) run pytest tests/ -v --cov=src/venruk --cov-report=html --cov-report=term-missing
 
 test-unit: ## Run only unit tests
-	pytest tests/unit/ -v
+	$(UV) run pytest tests/unit/ -v
 
 test-integration: ## Run only integration tests
-	pytest tests/integration/ -v -m integration
+	$(UV) run pytest tests/integration/ -v -m integration
 
 lint: ## Run linter (full repo — informational)
-	ruff check src/ tests/
+	$(UV) run ruff check src/ tests/
 
 lint-fix: ## Run linter with auto-fix
-	ruff check src/ tests/ --fix
+	$(UV) run ruff check src/ tests/ --fix
 
 format: ## Format code
-	ruff format src/ tests/
+	$(UV) run ruff format src/ tests/
 
 format-check: ## Check code formatting (full repo)
-	ruff format src/ tests/ --check
+	$(UV) run ruff format src/ tests/ --check
 
 format-check-gate: ## Format check on progressive gate paths
-	ruff format $(GATE_FORMAT) --check
+	$(UV) run ruff format $(GATE_FORMAT) --check
 
 typecheck: ## Run type checker (full src/venruk)
-	mypy src/venruk
+	$(UV) run mypy src/venruk
 
 typecheck-gate: ## Typecheck progressive gate paths
-	mypy $(GATE_TYPECHECK)
+	$(UV) run mypy $(GATE_TYPECHECK)
 
 benchmark-scanner: ## OWASP scanner benchmark + recall + taint gates
-	pytest tests/benchmark/scanner/ -v --tb=short
+	$(UV) run pytest tests/benchmark/scanner/ -v --tb=short
 
 lint-gate: ## Ruff essential rules on progressive gate paths
-	ruff check --select F,E,W,I $(GATE_LINT)
+	$(UV) run ruff check --select F,E,W,I $(GATE_LINT)
 
 lint-imports: ## Enforce architecture boundaries via import-linter
-	lint-imports
+	$(UV) run lint-imports
 
 test-gate: ## Wave regression tests (scoped — see EXCLUDED_TESTS.md)
-	pytest $(GATE_TEST) -v --tb=short
+	$(UV) run pytest $(GATE_TEST) -v --tb=short
 
 post-phase6-maintenance: ## MP6 frozen baseline + GTM gate (production release)
 	bash scripts/ci/run-post-phase6-maintenance.sh
@@ -91,6 +92,24 @@ tech-debt-dashboard: ## Regenerate engineering dashboard (Rich terminal + md + h
 
 dashboard-forensic: ## Full dashboard with forensic detail
 	$(UV) run python scripts/venruk_dashboard.py --density forensic --format all
+
+face-dev: ## Face Next.js dev server (dashboard/web)
+	cd $(FACE_WEB) && npm run dev
+
+face-dev-clean: ## Clean Face .next cache, then dev server (fixes webpack chunk errors)
+	cd $(FACE_WEB) && npm run dev:clean
+
+face-build: ## Build Face static export → src/venruk/dashboard/frontend/ (cleans stale .next first)
+	cd $(FACE_WEB) && npm run build:clean
+
+face-build-clean: ## Alias — clean .next cache then static export
+	$(MAKE) face-build
+
+face-a11y: ## axe WCAG 2.2 AA on Face HTML fixtures (P-01)
+	cd $(FACE_WEB) && npm run test:a11y
+
+face-e2e: ## Playwright E2E — engineering dashboard (starts venruk dashboard on :8010)
+	cd $(FACE_WEB) && npm run test:e2e
 
 pr-check: ## PR-comment markdown (skip gates for speed)
 	$(UV) run python scripts/venruk_dashboard.py --format pr-comment --skip-gates

@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const WEB_ROOT = join(REPO_ROOT, "src/venruk/dashboard/web");
-const NEXT_DIR = join(WEB_ROOT, ".next");
+const NEXT_DIR = join(WEB_ROOT, "../frontend");
 const MANIFEST = join(NEXT_DIR, "app-build-manifest.json");
 const BUDGET_BYTES = 150 * 1024;
 const ENGINEERING_ROUTE = "/page";

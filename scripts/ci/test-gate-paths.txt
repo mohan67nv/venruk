@@ -226,3 +226,9 @@ tests/unit/presentation/test_phase_11_6_presentation_depth_green.py
 tests/unit/engineering_os/test_phase_11_7_os_depth_green.py
 tests/unit/enterprise/test_phase_11_8_enterprise_depth_green.py
 tests/architecture/test_phase_11_9_debt_closure_green.py
+# P-00 gate expansion — product programs + CLI alignment (2026-07-14)
+tests/unit/product/
+tests/unit/cli/test_attack_path.py
+tests/unit/cli/test_utils.py
+tests/unit/cli/test_p05a_utc_timestamps.py
+tests/unit/cli/test_p05b_scan_lifecycle.py
