@@ -194,7 +194,7 @@ def test_v1_wisdom_and_organization_routes(tmp_path: Path, monkeypatch) -> None:
     assert len(org_body["organization"]["engineering_wisdom"]) >= 1
 
 
-def test_wisdom_service_unit_retire_stale_pattern() -> None:
+def test_wisdom_service_unit_retire_stale_pattern(monkeypatch) -> None:
     fabric = LearningFabric()
     svc = PatternDiscoveryService(fabric, support_threshold=3)
     outcomes = _lesson_outcomes("org-l5", 3)
@@ -211,9 +211,7 @@ def test_wisdom_service_unit_retire_stale_pattern() -> None:
         result = wisdom.distill(patterns, outcomes, organization="org-l5")
         assert result.new_n == 0  # flag off
 
-        import os
-
-        os.environ["VENRUK_PRODUCT_LEARNING_WISDOM"] = "true"
+        monkeypatch.setenv("VENRUK_PRODUCT_LEARNING_WISDOM", "true")
         result_on = wisdom.distill(patterns, outcomes, organization="org-l5")
         assert result_on.new_n >= 1
 

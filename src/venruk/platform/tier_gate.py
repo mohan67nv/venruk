@@ -9,11 +9,14 @@ from venruk.platform.composition import (
     StaticModeComposition,
     WorkspaceCompositionStrategy,
 )
+from venruk.platform.entitlements import (
+    adaptive_composition_tiers_from_manifest,
+    managed_ai_ops_from_manifest,
+)
 
 # ── Workspace composition (how intelligence is presented) ─────────────────────
-# Community / Free / Pro / Team → static (fixed widgets per mode)
-# Business / Enterprise         → adaptive (intent-aware)
-# BYOK does NOT change composition — adaptive is Business/Enterprise only.
+# Free / community → static. Pro+ → adaptive (entitlements_manifest.json).
+# BYOK does NOT change composition — adaptive is tier-only.
 
 class Tier(str, Enum):
     COMMUNITY = "community"
@@ -24,14 +27,15 @@ class Tier(str, Enum):
     ENTERPRISE = "enterprise"
 
 
-COMPOSITION_STRATEGY: dict[Tier, str] = {
-    Tier.COMMUNITY: "static",
-    Tier.FREE: "static",
-    Tier.PRO: "static",
-    Tier.TEAM: "static",
-    Tier.BUSINESS: "adaptive",
-    Tier.ENTERPRISE: "adaptive",
-}
+def _build_composition_strategy() -> dict[Tier, str]:
+    adaptive = adaptive_composition_tiers_from_manifest()
+    return {
+        tier: ("adaptive" if tier.value in adaptive else "static")
+        for tier in Tier
+    }
+
+
+COMPOSITION_STRATEGY: dict[Tier, str] = _build_composition_strategy()
 
 # ── Platform intelligence domains (what the backend computes) ─────────────────
 
@@ -67,14 +71,10 @@ BYOK_UNLOCKED_DOMAINS: tuple[str, ...] = (
     "memory",
 )
 
-# Managed AI ops/month — Venruk pays up to this quota; BYOK is unlimited on all tiers.
+# Managed AI ops/month — sourced from entitlements_manifest.json (Free = 150 Ask/mo).
+_ops_by_name = managed_ai_ops_from_manifest()
 MANAGED_AI_OPS_MONTHLY: dict[Tier, int] = {
-    Tier.COMMUNITY: 0,
-    Tier.FREE: 0,
-    Tier.PRO: 200,
-    Tier.TEAM: 2_000,
-    Tier.BUSINESS: 20_000,
-    Tier.ENTERPRISE: -1,  # unlimited
+    tier: _ops_by_name.get(tier.value, 0) for tier in Tier
 }
 
 BYOK_AVAILABLE_TIERS: frozenset[Tier] = frozenset(Tier)
