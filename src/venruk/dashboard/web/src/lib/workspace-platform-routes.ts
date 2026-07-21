@@ -92,6 +92,12 @@ export function platformFromPathname(pathname: string): PlatformWorkspaceId {
   if (normalized === "/onboarding" || normalized.startsWith("/onboarding/")) {
     return "home";
   }
+  if (normalized === "/venruk-ai" || normalized.startsWith("/venruk-ai/")) {
+    return "home";
+  }
+  if (normalized === "/copilot" || normalized.startsWith("/copilot/")) {
+    return "home";
+  }
   if (normalized.startsWith("/onboarding")) {
     return "home";
   }

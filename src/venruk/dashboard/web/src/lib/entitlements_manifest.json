@@ -104,6 +104,8 @@
     }
   },
   "sidebar_gates": {
+    "home:venruk-ai": "venruk_ai",
+    "engineering:venruk-ai": "venruk_ai",
     "execution:queue": "execution",
     "knowledge:library": "knowledge_publishing"
   }
