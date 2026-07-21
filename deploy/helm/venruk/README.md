@@ -12,11 +12,29 @@ CLI ships as the container image entrypoint for CI/laptop — not a K8s Deployme
 
 ## Install
 
+Base values:
+
 ```bash
 helm upgrade --install venruk deploy/helm/venruk \
   --namespace venruk --create-namespace \
   -f deploy/helm/venruk/values.yaml
 ```
+
+### Environment profiles (P-07)
+
+| Profile | Values file | Namespace |
+|---------|-------------|-----------|
+| Dev | `values-dev.yaml` | `venruk-dev` |
+| Staging | `values-staging.yaml` | `venruk-staging` |
+| Production | `values-production.yaml` | `venruk` |
+
+```bash
+helm upgrade --install venruk-staging deploy/helm/venruk \
+  --namespace venruk-staging --create-namespace \
+  -f deploy/helm/venruk/values-staging.yaml
+```
+
+CI validates profiles via `.github/workflows/staging-deploy-validate.yml`.
 
 ## Independent replica counts
 

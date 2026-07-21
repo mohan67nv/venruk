@@ -4,6 +4,8 @@ kind: Deployment
 metadata:
   name: venruk-worker
   namespace: {{ .Values.global.namespace }}
+  labels:
+    venruk.dev/profile: {{ .Values.global.profile }}
 spec:
   replicas: {{ .Values.cells.worker.replicas }}
   selector:
@@ -14,6 +16,7 @@ spec:
       labels:
         app: venruk-worker
         venruk.dev/cell: worker
+        venruk.dev/profile: {{ .Values.global.profile }}
     spec:
       containers:
         - name: worker
@@ -21,8 +24,5 @@ spec:
           imagePullPolicy: {{ .Values.global.image.pullPolicy }}
           command: {{ toJson .Values.cells.worker.command }}
           env:
-            - name: VENRUK_WORKER_MODE
-              value: {{ .Values.config.VENRUK_WORKER_MODE | quote }}
-            - name: VENRUK_QUEUE_BACKEND
-              value: {{ .Values.config.VENRUK_QUEUE_BACKEND | quote }}
+            {{- include "venruk.configEnv" . | nindent 12 }}
 {{- end }}

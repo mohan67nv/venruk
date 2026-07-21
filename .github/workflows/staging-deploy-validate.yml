@@ -1,0 +1,46 @@
+name: Staging Deploy Validate
+
+on:
+  push:
+    branches: [dev]
+    paths:
+      - deploy/helm/**
+      - .github/workflows/staging-deploy-validate.yml
+  pull_request:
+    paths:
+      - deploy/helm/**
+  workflow_dispatch:
+
+jobs:
+  helm-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: v3.14.4
+
+      - name: Helm lint (base + profiles)
+        run: |
+          helm lint deploy/helm/venruk
+          helm lint deploy/helm/venruk -f deploy/helm/venruk/values-dev.yaml
+          helm lint deploy/helm/venruk -f deploy/helm/venruk/values-staging.yaml
+          helm lint deploy/helm/venruk -f deploy/helm/venruk/values-production.yaml
+
+      - name: Helm template staging profile
+        run: |
+          helm template venruk-staging deploy/helm/venruk \
+            -f deploy/helm/venruk/values-staging.yaml \
+            --namespace venruk-staging > /tmp/staging-manifest.yaml
+          grep -q 'venruk.dev/profile: staging' /tmp/staging-manifest.yaml
+          grep -q '/health/ready' /tmp/staging-manifest.yaml
+
+      - name: Pytest helm profile gate
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          python-version: "3.12"
+      - run: uv pip install -e ".[dev]"
+      - run: uv run pytest tests/unit/platform/test_helm_profiles_p07_green.py -q
