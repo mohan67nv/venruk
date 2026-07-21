@@ -53,10 +53,10 @@ def test_tier_gate_community_gets_static_composition() -> None:
     assert gate.is_adaptive_composition(community) is False
 
 
-def test_tier_gate_pro_gets_static_composition() -> None:
+def test_tier_gate_pro_gets_adaptive_composition() -> None:
     gate = TierFeatureGate()
     pro = TenantConfig(tier=Tier.PRO)
-    assert gate.is_adaptive_composition(pro) is False
+    assert gate.is_adaptive_composition(pro) is True
 
 
 def test_tier_gate_business_gets_adaptive_composition() -> None:
