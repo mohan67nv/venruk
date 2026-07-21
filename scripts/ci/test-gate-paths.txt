@@ -246,3 +246,6 @@ tests/unit/platform/test_api_standards_wave4_green.py
 tests/unit/app/test_worker_dlq_wave4_green.py
 tests/integration/devex/test_platform_wave4_smoke.py
 tests/unit/intelligence/query/test_engine_green.py
+# P-06 Wave 5 — INTEL Bucket 2 schema wiring
+src/venruk/platform/intel_b2.py
+tests/unit/platform/test_intel_b2_wave5_green.py

@@ -685,6 +685,29 @@
       "tags": [
         "p-06,make-check,gate-paths,import-linter,pre-pr"
       ]
+    },
+    {
+      "id": "PR-LRN-2026-07-022",
+      "date": "2026-07-21",
+      "category": "ci_dogfood_gate",
+      "subsystem": "test-gate-paths / wave5",
+      "symptom": "Wave 5 INTEL B2 tests added to test-gate-paths.txt",
+      "root_cause": "P-06 Wave 5 deliverable requires gate path registration for new test module",
+      "fix_pattern": "Append wave5 test path + intel_b2.py to lint/format gate paths when adding INTEL schema module",
+      "fix_type": "config",
+      "files_touched": [
+        "scripts/ci/test-gate-paths.txt,scripts/ci/lint-gate-paths.txt,scripts/ci/format-gate-paths.txt,src/venruk/platform/intel_b2.py"
+      ],
+      "commit_refs": [
+        "40f7de1"
+      ],
+      "severity_if_unfixed": "medium",
+      "false_positive": false,
+      "auto_fix_candidate": false,
+      "auto_fix_confidence": 0.5,
+      "tags": [
+        "p-06,wave5,intel-b2"
+      ]
     }
   ],
   "auto_fix_playbook_summary": [

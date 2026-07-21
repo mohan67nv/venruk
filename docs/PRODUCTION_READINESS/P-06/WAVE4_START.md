@@ -1,6 +1,6 @@
 # P-06 Wave 4 — API standards + platform ops — START
 
-**Status:** **IN PROGRESS**  
+**Status:** **COMPLETE**  
 **Started:** 2026-07-21  
 **Scope graph:** [SCOPE_GRAPH.md](./SCOPE_GRAPH.md)  
 **Wave 3 start:** [WAVE3_START.md](./WAVE3_START.md)

@@ -16,7 +16,7 @@
 | Field | Value |
 |-------|-------|
 | **Sprint** | **P-06 — Backend Hardening** |
-| **Status** | **IN PROGRESS** (Wave 4 API standards + platform ops) |
+| **Status** | **IN PROGRESS** (Wave 5 INTEL Bucket 2 schema wiring) |
 | **Started** | 2026-07-21 |
 | **Sprint goal** | Platform runtime depth, lint burn-down, policy/billing/entitlements, CI truth |
 | **Scope** | [P-06/SCOPE_GRAPH.md](./P-06/SCOPE_GRAPH.md) · [Master plan § P-06](./99_MASTER_PRODUCTION_SPRINT_PLAN.md#sprint-p-06--backend-production-hardening) |

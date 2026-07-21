@@ -149,6 +149,20 @@ class EngineeringExecutionService:
             actor=session.user,
         )
         session = self._sessions.close(session, outcome_id=outcome.outcome_id)
+        from venruk.platform.intel_b2 import build_attribution_envelope
+
+        attribution = build_attribution_envelope(
+            actor_type="human" if session.user not in ("system", "anonymous") else "system",
+            actor_id=(
+                f"user:{session.user}"
+                if session.user not in ("system", "anonymous")
+                else "system:venruk"
+            ),
+            task_ref=session_id,
+            trigger="manual",
+            tenant_id=session.organization,
+            repo_id=session.repository,
+        )
         self._store.append_event(
             "execution.outcome.recorded",
             {
@@ -160,6 +174,7 @@ class EngineeringExecutionService:
                 ),
                 "organization": session.organization,
             },
+            attribution=attribution,
         )
         return session, outcome
 
