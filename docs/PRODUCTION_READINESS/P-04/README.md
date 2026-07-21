@@ -1,7 +1,8 @@
 # Sprint P-04 — Execution Workspace
 
-**Status:** **IN PROGRESS** (started 2026-07-16)  
+**Status:** **COMPLETE** ✅ (exit 2026-07-17)  
 **Scope graph:** [SCOPE_GRAPH.md](./SCOPE_GRAPH.md) — read this first  
+**Exit record:** [SPRINT_EXIT.md](./SPRINT_EXIT.md)  
 **Master plan:** [§ P-04](../99_MASTER_PRODUCTION_SPRINT_PLAN.md#sprint-p-04--execution-workspace)  
 **P-03 exit:** [P-03/SPRINT_EXIT.md](../P-03/SPRINT_EXIT.md)  
 **Live status:** [01_LIVE_EXECUTION_STATUS.md](../01_LIVE_EXECUTION_STATUS.md)

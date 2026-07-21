@@ -33,12 +33,12 @@ Quick **human index** of all 39 dashboard surfaces: mock id, official PNG filena
 | **M007** | Executive Paper + dark sidebar hybrid | `venruk-dashboard-mock-executive-paper-dark-sidebar.png` | `/engineering?mode=executive` | P-09 | `/v1/api/workspace/view/executive` |
 | **M008** | Execution workspace | `venruk-dashboard-mock-execution-workspace.png` | `/execution` | ✅ P-04 | `/v1/api/remediation/queue` |
 | **M009** | Knowledge workspace | `venruk-dashboard-mock-knowledge-workspace.png` | `/knowledge` | ✅ P-05 K-07 | `/v1/api/workspace/knowledge` |
-| **M010** | Organization — portfolio | `venruk-dashboard-mock-portfolio-organization.png` | `/organization` | P-05 | `/v1/api/workspace/view/fleet` |
-| **M011** | People & teams | `venruk-dashboard-mock-people-teams.png` | `/organization/people` | P-05 | `/v1/api/organization/teams` |
+| **M010** | Organization — portfolio | `venruk-dashboard-mock-portfolio-organization.png` | `/organization` | ✅ P-05 K-01 | `/v1/api/workspace/view/fleet` |
+| **M011** | People & teams | `venruk-dashboard-mock-people-teams.png` | `/organization/people` | ✅ P-05 K-04 | `/v1/api/organization/teams` |
 | **M012** | Platform operations | `venruk-dashboard-mock-platform-operations.png` | `/engineering?mode=platform` | P-06 | `/v1/api/workspace/view/platform` |
-| **M013** | Reports | `venruk-dashboard-mock-reports.png` | `/organization/reports` | P-05 | `/v1/api/reports/export` |
-| **M014** | Organization projects | `venruk-dashboard-mock-organization-projects.png` | `/organization/projects` | P-05 | `/api/workspace/repos` |
-| **M015** | Project overview | `venruk-dashboard-mock-project-overview.png` | `/organization/projects/:slug` | P-05 | `/v1/api/workspace/view/engineering` |
+| **M013** | Reports | `venruk-dashboard-mock-reports.png` | `/organization/reports` | ✅ P-05 K-05 | `/v1/api/reports/export` |
+| **M014** | Organization projects | `venruk-dashboard-mock-organization-projects.png` | `/organization/projects` | ✅ P-05 K-02 | `/api/workspace/repos` |
+| **M015** | Project overview | `venruk-dashboard-mock-project-overview.png` | `/organization/projects/:slug` | ✅ P-05 K-03 | `/v1/api/workspace/view/engineering` |
 | **M016** | Scan history | `venruk-dashboard-mock-scan-history.png` | `/organization/projects/:slug/scans` | ✅ P-05 K-06 | `/v1/api/workspace/scans` |
 | **M017** | Compliance mode | `venruk-dashboard-mock-compliance-mode.png` | `/engineering?mode=compliance` | P-08 | `/v1/api/workspace/view/compliance` |
 | **M018** | Trends mode | `venruk-dashboard-mock-trends-mode.png` | `/engineering?mode=trends` | P-05 | `/v1/api/workspace/trends` |
