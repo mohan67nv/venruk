@@ -16,7 +16,7 @@
 | Field | Value |
 |-------|-------|
 | **Sprint** | **P-06 — Backend Hardening** |
-| **Status** | **STARTING** (2026-07-21 — scope graph + tracker published) |
+| **Status** | **IN PROGRESS** (Wave 0 ✅ — Wave 1 persistence + CI truth next) |
 | **Started** | 2026-07-21 |
 | **Sprint goal** | Platform runtime depth, lint burn-down, policy/billing/entitlements, CI truth |
 | **Scope** | [P-06/SCOPE_GRAPH.md](./P-06/SCOPE_GRAPH.md) · [Master plan § P-06](./99_MASTER_PRODUCTION_SPRINT_PLAN.md#sprint-p-06--backend-production-hardening) |
@@ -56,7 +56,7 @@ Cumulative **target** percentages per track at each phase exit. **Bold** = measu
 | 3 | P-03 Engineering workspace | ✅ Complete | 78% | 88% | 66% | 38% | 79% |
 | 4 | P-04 Execution workspace | ✅ Complete | **88%** | **88%** | **72%** | **38%** | **84%** |
 | 5 | P-05 Knowledge workspace | ✅ Complete | **92%** | **88%** | **78%** | **40%** | **86%** |
-| 6 | P-06 Backend hardening | ◻ **Starting** | 88% | 94% | 82% | 42% | 88% |
+| 6 | P-06 Backend hardening | ◻ **In progress** (W0 ✅) | 88% | 94% | 82% | 42% | 88% |
 | 7 | P-07 Cloud platform | ◻ Planned | 88% | 96% | 86% | 50% | 90% |
 | 8 | P-08 Enterprise operations | ◻ Planned | 95% | 98% | 92% | 65% | 94% |
 | 9 | P-09 Launch readiness | ◻ Planned | 98% | 99% | 96% | 85% | 97% |
@@ -64,7 +64,7 @@ Cumulative **target** percentages per track at each phase exit. **Bold** = measu
 
 **P-04 integration evidence (72%):** `test_platform_shell_smoke.py`, `test_engineering_*`, `test_execution_workspace_smoke.py`, Playwright E2E (engineering + execution), OIDC stub, Engineering → Execution bridge, notifications `/api/workspace/notifications`.
 
-**P-05 integration evidence (78%):** `test_organization_knowledge_smoke.py` (17 tests — org/knowledge/Wave 3 BFF chain, face routes, static export artifacts), `test_repository_graph_lenses.py`, `test_customer_segment_green.py`, Option C sidebar, Playwright Wave 3 specs (8/23 pass — legacy selector drift documented in [WAVE3_EXIT](./P-05/WAVE3_EXIT.md)).
+**P-05 integration evidence (78%):** `test_organization_knowledge_smoke.py` (17 tests — org/knowledge/Wave 3 BFF chain, face routes, static export artifacts), `test_repository_graph_lenses.py`, `test_customer_segment_green.py`, Option C sidebar, Playwright Wave 3 specs (**22/22 pass** after `4a6b623` E2E harness — see [P-06/WAVE0_EXIT](./P-06/WAVE0_EXIT.md)).
 
 ---
 
@@ -240,13 +240,14 @@ See **[Live phase dashboard](#live-phase-dashboard)** for Frontend / Backend / I
 
 ## Next sprint's goals (P-06 — active)
 
-**Sprint P-06 — Backend Production Hardening** (~3 weeks) — **STARTING**
+**Sprint P-06 — Backend Production Hardening** (~3 weeks) — **IN PROGRESS** (Wave 0 ✅)
 
-1. **Wave 0:** E2E commit, `BlueprintEngine` export, `check-full` baseline
-2. **Wave 1:** Postgres indexes (G-07) + gate-path lint (G-09 / B-04)
-3. **Wave 2:** Domain policy + suppressions UI (M022, M036)
-4. **Wave 3:** Billing + entitlements wiring start
-5. **Wave 4–5:** API standards, M012 platform ops, INTEL B2-1/2/8
+1. **Wave 1 (next):** Postgres indexes (G-07) + gate-path lint (G-09 / B-04) + pytest stability (H-04)
+2. **Wave 2:** Domain policy + suppressions UI (M022, M036)
+3. **Wave 3:** Billing + entitlements wiring start
+4. **Wave 4–5:** API standards, M012 platform ops, INTEL B2-1/2/8
+
+**Wave 0 exit:** [P-06/WAVE0_EXIT.md](./P-06/WAVE0_EXIT.md) — E2E committed, `BlueprintEngine` export, `check-full` baseline (4559 Ruff, 9 test failures tracked)
 
 **Tracker:** [P-06/SCOPE_GRAPH.md](./P-06/SCOPE_GRAPH.md) · [P-06/P-06_START.md](./P-06/P-06_START.md)
 

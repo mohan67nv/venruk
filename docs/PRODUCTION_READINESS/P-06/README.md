@@ -1,6 +1,6 @@
 # Sprint P-06 — Backend Production Hardening
 
-**Status:** **PLANNED** → starting 2026-07-21  
+**Status:** **IN PROGRESS** (Wave 0 ✅ 2026-07-21 — Wave 1 next)  
 **Scope graph:** [SCOPE_GRAPH.md](./SCOPE_GRAPH.md) — read this first  
 **Start tracker:** [P-06_START.md](./P-06_START.md)  
 **Exit record:** *(create at sprint close)* `SPRINT_EXIT.md`  
@@ -23,7 +23,7 @@ Harden platform runtime for multi-tenant production — Postgres, policy, billin
 
 | Wave | Focus | Tracker |
 |------|-------|---------|
-| 0 | Kickoff (E2E, export gap, baseline) | [P-06_START.md](./P-06_START.md) |
+| 0 | Kickoff (E2E, export gap, baseline) | [WAVE0_EXIT.md](./WAVE0_EXIT.md) ✅ |
 | 1 | Persistence + CI truth | H-01…H-04 |
 | 2 | Governance + settings UI (M022, M036) | H-05…H-08 |
 | 3 | Billing + entitlements | H-09…H-12 |
