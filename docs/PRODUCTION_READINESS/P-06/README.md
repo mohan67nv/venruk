@@ -1,14 +1,36 @@
 # Sprint P-06 — Backend Production Hardening
 
-**Status:** **PLANNED** (starts after P-05 exit)  
+**Status:** **PLANNED** → starting 2026-07-21  
+**Scope graph:** [SCOPE_GRAPH.md](./SCOPE_GRAPH.md) — read this first  
+**Start tracker:** [P-06_START.md](./P-06_START.md)  
+**Exit record:** *(create at sprint close)* `SPRINT_EXIT.md`  
 **Master plan:** [§ P-06](../99_MASTER_PRODUCTION_SPRINT_PLAN.md#sprint-p-06--backend-production-hardening)  
-**Intel schema spec:** [INTEL_B2_SCHEMA_SPEC.md](../INTEL_B2_SCHEMA_SPEC.md)
+**Intel schema spec:** [INTEL_B2_SCHEMA_SPEC.md](../INTEL_B2_SCHEMA_SPEC.md)  
+**P-05 exit:** [P-05/SPRINT_EXIT.md](../P-05/SPRINT_EXIT.md)  
+**Live status:** [01_LIVE_EXECUTION_STATUS.md](../01_LIVE_EXECUTION_STATUS.md)
 
 ---
 
 ## Sprint goal
 
 Harden platform runtime for multi-tenant production — Postgres, policy, billing, workers, **entitlements enforcement**, full CI truth.
+
+**Rule:** Depth only — no new product capabilities ([02_BACKEND_PROGRAM.md](../02_BACKEND_PROGRAM.md)).
+
+---
+
+## Waves
+
+| Wave | Focus | Tracker |
+|------|-------|---------|
+| 0 | Kickoff (E2E, export gap, baseline) | [P-06_START.md](./P-06_START.md) |
+| 1 | Persistence + CI truth | H-01…H-04 |
+| 2 | Governance + settings UI (M022, M036) | H-05…H-08 |
+| 3 | Billing + entitlements | H-09…H-12 |
+| 4 | API standards + platform ops (M012) | H-13…H-18 |
+| 5 | INTEL Bucket 2 | B2-1, B2-2, B2-8 |
+
+Full node list: [SCOPE_GRAPH.md](./SCOPE_GRAPH.md).
 
 ---
 
@@ -22,49 +44,44 @@ Harden platform runtime for multi-tenant production — Postgres, policy, billin
 6. Platform ops face mode (M012)
 7. **`make check-full` green**
 
-Full list: master plan § P-06.
+---
+
+## INTEL Bucket 2 — approved scope (parallel)
+
+**Approved:** 2026-07-21. Shapes per [INTEL_B2_SCHEMA_SPEC.md](../INTEL_B2_SCHEMA_SPEC.md).
+
+| ID | Deliverable | Modules |
+|----|-------------|---------|
+| **INTEL-B2-1** | Attribution envelope on audit + execution events | `trust/audit.py`, `product/execution/session.py` |
+| **INTEL-B2-2** | `OutcomeRecord.learning_metadata` extensions | `product/learning/models.py`, `store.py` |
+| **INTEL-B2-8** | `intent_id` + `external_ref` | `knowledge_objects.py`, `learning/models.py` |
+
+### Entitlements commitment
+
+Begin wiring tier gates — **complete in P-08**. No unenforced tiers at GA.
 
 ---
 
-## INTEL Bucket 2 — approved scope (parallel schema work)
+## Verification (target at sprint exit)
 
-**Approved:** 2026-07-21 (founder + Claude). Budget not a constraint — implement **complete** forward-compatible shapes per [INTEL_B2_SCHEMA_SPEC.md](../INTEL_B2_SCHEMA_SPEC.md).
-
-| ID | Deliverable | Modules | Unlock |
-|----|-------------|---------|--------|
-| **INTEL-B2-1** | Attribution envelope `attribution/1.0` on audit + execution + remediation events | `trust/audit.py`, `product/execution/session.py`, `fixes/autonomous.py` | A2, B4, B6, M2 |
-| **INTEL-B2-2** | `OutcomeRecord.learning_metadata` risk/incident/path extensions | `product/learning/models.py`, `store.py` | A1, B1, PV-03 |
-| **INTEL-B2-8** | `intent_id` + `external_ref` (GitHub Issues first) | `knowledge_objects.py`, `learning/models.py` | B2, C6 |
-
-### P-06 entitlements commitment (founder decision)
-
-Begin wiring tier gates — **complete in P-08**:
-
-- Copilot kernel: enforce `ai_ask_monthly` / `venruk_ai` before model call
-- Execution / fix: existing tier guards extended
-- Document enforcement matrix in `platform/entitlements.py` docstring + tests
-
-**No unenforced tiers at GA.**
-
-### Product positioning (P-06)
-
-- **Market PC-06 Execution** as the customer-facing fix loop (fix-with-proof)
-- PC-03 facade remains API-compatible; label internal/legacy in docs — merge post-GA
+```bash
+make check-full
+make check && make test-gate
+uv run pytest tests/ -q
+uv run pytest tests/unit/store/ tests/unit/platform/ tests/unit/trust/ \
+  tests/unit/product/learning/ tests/unit/product/execution/ -q
+make face-e2e
+```
 
 ---
 
-## Acceptance (INTEL additions)
+## Exit targets (from live dashboard)
 
-- [ ] Attribution round-trip on `scan.created`, `execution.outcome.recorded`, remediation transition fixtures
-- [ ] Outcome metadata extensions optional — old records still load
-- [ ] Intent `external_ref` with `system: github_issues` parses in unit test
-- [ ] Entitlement unit tests for copilot gate path (stub or enforce per flag)
-
----
-
-## Dependencies
-
-P-00 CI baseline · parallel with P-05 Wave 3 completion
+| Track | P-05 exit | P-06 target |
+|-------|----------:|------------:|
+| Backend | 88% | 94% |
+| Integration | 78% | 82% |
+| Overall | 86% | 88% |
 
 ---
 

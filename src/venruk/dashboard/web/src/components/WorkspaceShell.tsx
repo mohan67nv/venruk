@@ -82,7 +82,7 @@ function WorkspaceShellInner() {
   const auth = useWorkspaceAuth();
   const { pushToast } = useToast();
   const scanProgress = useScanEvents();
-  const { policy: segmentPolicy } = useCustomerSegment();
+  const { policy: segmentPolicy, isLoading: segmentLoading } = useCustomerSegment();
   const account = useAccountEntitlements();
   const platformId = platformFromPathname(pathname);
   const platform = getPlatformWorkspace(platformId);
@@ -115,6 +115,9 @@ function WorkspaceShellInner() {
   useWorkspaceSse(invalidateWorkspaceViews);
 
   useEffect(() => {
+    if (segmentLoading) {
+      return;
+    }
     if (platformId === "organization" && !segmentPolicy.showOrganizationInSidebar) {
       router.replace(segmentPolicy.defaultLanding);
       return;
@@ -126,7 +129,7 @@ function WorkspaceShellInner() {
     ) {
       router.replace(organizationSubviewPath(segmentPolicy.organizationSubviews[0]));
     }
-  }, [orgSubview, platformId, router, segmentPolicy]);
+  }, [orgSubview, platformId, router, segmentLoading, segmentPolicy]);
 
   useEffect(() => {
     if (scanProgress.status === "completed") {

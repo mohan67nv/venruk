@@ -28,8 +28,8 @@
 | P-02 Engineering Experience Platform | **COMPLETE** | [P-02/](./P-02/) |
 | P-03 Engineering Workspace | **COMPLETE** | [P-03/](./P-03/) |
 | P-04 Execution Workspace | **COMPLETE** | [P-04/](./P-04/) |
-| P-05 Knowledge Workspace | **IN PROGRESS** | [P-05/](./P-05/) |
-| P-06 Backend Hardening | **PLANNED** | [P-06/](./P-06/) — INTEL B2-1, B2-2, B2-8 |
+| P-05 Knowledge Workspace | **COMPLETE** ✅ | [P-05/](./P-05/) |
+| P-06 Backend Hardening | **NEXT** | [P-06/](./P-06/) — [SCOPE_GRAPH](./P-06/SCOPE_GRAPH.md) · INTEL B2-1, B2-2, B2-8 |
 | P-07 Cloud Platform | **PLANNED** | [P-07/](./P-07/) — INTEL B2-7 |
 | P-08 Enterprise + PR GA | **PLANNED** | [P-08/](./P-08/) — INTEL B2-3…6, B2-9 |
 | P-09 … P-10 | Planned | Create `P-XX/` at sprint start |
