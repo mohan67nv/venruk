@@ -11,6 +11,7 @@ product-layer capability with strict spec safety rules (`04_ENGINEERING_COPILOT.
 The facade is the single product entry for chat / explain / analyze across all
 surfaces (dashboard, CLI, MCP). Feature flag: ``product.copilot``.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -74,11 +75,16 @@ class CopilotService:
         self._root = Path(project_root or ".").resolve()
         self._kernel = kernel  # lazy — CopilotKernel constructed on first use
 
-    def _get_kernel(self) -> Any:
+    def _get_kernel(self, *, billing_tier: str = "free") -> Any:
         if self._kernel is None:
+            from venruk.copilot.config import CopilotConfig
             from venruk.copilot.kernel import CopilotKernel
 
-            self._kernel = CopilotKernel()
+            self._kernel = CopilotKernel(CopilotConfig(billing_tier=billing_tier))
+        elif billing_tier:
+            from dataclasses import replace
+
+            self._kernel.config = replace(self._kernel.config, billing_tier=billing_tier)
         return self._kernel
 
     def chat(
@@ -87,10 +93,21 @@ class CopilotService:
         *,
         session_id: str | None = None,
         tenant_id: str = "default",
+        billing_tier: str = "free",
     ) -> CopilotAnswer:
         """Conversational answer via kernel; enriched with grounding metadata."""
-        kernel = self._get_kernel()
-        response = kernel.ask(query, session_id=session_id)
+        from venruk.copilot.models import CopilotScope
+
+        kernel = self._get_kernel(billing_tier=billing_tier)
+        response = kernel.ask(
+            query,
+            session_id=session_id,
+            scope=CopilotScope(
+                organization_id="default",
+                tenant_id=tenant_id,
+                project_root=str(self._root),
+            ),
+        )
         confidence = self._confidence_value(response)
         citations = getattr(response, "citation_labels", ())
         return CopilotAnswer(
