@@ -81,7 +81,7 @@ class CopilotService:
             from venruk.copilot.kernel import CopilotKernel
 
             self._kernel = CopilotKernel(CopilotConfig(billing_tier=billing_tier))
-        elif billing_tier:
+        elif billing_tier and hasattr(self._kernel, "config"):
             from dataclasses import replace
 
             self._kernel.config = replace(self._kernel.config, billing_tier=billing_tier)
