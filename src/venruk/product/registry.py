@@ -53,7 +53,7 @@ _CATALOG: tuple[ProductCapabilityRecord, ...] = (
         "PC-03", "AI Fix Agent", "venruk.product.fix_agent", "product.fix_agent",
         "03_AI_FIX_AGENT.md",
         ("ENG-0206", "ENG-0211", "ENG-0705", "ENG-0706", "ENG-0712", "ENG-0111", "ENG-0412"),
-        status="missing",
+        status="partial",
     ),
     ProductCapabilityRecord(
         "PC-04", "Engineering Copilot", "venruk.product.copilot", "product.copilot",

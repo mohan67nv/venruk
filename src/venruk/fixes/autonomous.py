@@ -139,10 +139,12 @@ class RemediationStore:
         return records
 
     def get(self, remediation_id: str) -> RemediationRecord | None:
+        # Append-only log: return the LATEST record for this id (most recent state).
+        latest: RemediationRecord | None = None
         for r in self.load_all():
             if r.remediation_id == remediation_id:
-                return r
-        return None
+                latest = r
+        return latest
 
 
 class AutonomousRemediationEngine:

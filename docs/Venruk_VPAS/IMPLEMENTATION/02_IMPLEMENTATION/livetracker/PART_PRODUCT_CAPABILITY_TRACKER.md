@@ -13,10 +13,10 @@
 | Metric | Value |
 |--------|-------|
 | Product capabilities | 6 (PC-01…PC-05 + DDE) |
-| ✅ MVP delivered | **3** (PC-01 Identity, PC-02 Voice core, PC-04 Copilot) |
+| ✅ MVP delivered | **4** (PC-01 Identity, PC-02 Voice core, PC-04 Copilot, PC-03 Fix Agent) |
 | 🟡 Foundation only | **1** (DDE guardrail/formatter core) |
-| ⬜ Pending | **2** (PC-03, PC-05) |
-| Tests | `test_sprint9_product_foundation_green.py` (18) + `test_sprint9_copilot_green.py` (6) |
+| ⬜ Pending | **1** (PC-05) |
+| Tests | foundation (18) + copilot (6) + fix_agent (8) |
 | Import law | `test_product_layer_respects_import_law` — PASS |
 
 ---
@@ -27,7 +27,7 @@
 |------------|------------|--------|---------|--------------|-------|
 | PC-01 | Engineering Identity | 🟡 MVP | `product/identity/` | `product.identity` | 9.1 ✅ |
 | PC-02 | Engineering Voice Engine | 🟡 core | `product/voice/` | `product.voice` | 9.2 ✅ |
-| PC-03 | AI Fix Agent | ⬜ | `product/fix_agent/` | `product.fix_agent` | 9.4 |
+| PC-03 | AI Fix Agent | 🟡 MVP | `product/fix_agent/` | `product.fix_agent` | 9.4 ✅ |
 | PC-04 | Engineering Copilot | 🟡 MVP | `product/copilot/` | `product.copilot` | 9.3 ✅ |
 | PC-05 | Enterprise Features | ⬜ | `product/enterprise/` | `product.enterprise` | 9.5 |
 | DDE | Developer Delight Engine | 🟡 core | `product/delight/` | `product.delight` | 9.2/9.6 |
@@ -57,7 +57,21 @@
 | `GET /v1/api/product/voice/executive-summary` | PC-02 |
 | `POST /v1/api/product/copilot/chat` | PC-04 |
 | `GET /v1/api/product/copilot/explain` | PC-04 |
+| `GET /v1/api/product/fix/explain` | PC-03 |
+| `GET /v1/api/product/fix/recommend` | PC-03 |
+| `POST /v1/api/product/fix/apply` | PC-03 |
 
 ---
 
-**Next planned work:** Phase 9.4 PC-03 Fix Agent → 9.5 PC-05 Enterprise → 9.6 DDE delight modules + CLI.
+## PC-03 safety gates (delivered)
+
+| Gate | Enforcement |
+|------|-------------|
+| Governance (ENG-0211) | `apply` returns `forbidden` if `ReasoningGovernance.evaluate` fails |
+| Human approval | `apply` returns `awaiting_approval` unless remediation state is `approved` — never auto-merges |
+| Audited apply | apply routed through Command Bus (ENG-0712) with audit id |
+| Append-only audit | `RemediationStore.get` returns latest state transition (bug fixed in 9.4) |
+
+---
+
+**Next planned work:** Phase 9.5 PC-05 Enterprise → 9.6 DDE delight modules + CLI.
