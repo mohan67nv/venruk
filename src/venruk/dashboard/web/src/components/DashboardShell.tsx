@@ -3,6 +3,7 @@
 import React from "react";
 
 import VirtualizedWidgetGrid from "@/components/VirtualizedWidgetGrid";
+import PlatformOpsPanel from "@/components/platform/PlatformOpsPanel";
 import EngineeringHeroLayout, {
   splitEngineeringWidgets,
 } from "@/components/widgets/batch-a/EngineeringHeroLayout";
@@ -72,6 +73,7 @@ export default function DashboardShell({ viewKind, profile, density }: Dashboard
   }
 
   const isEngineering = viewKind === "engineering";
+  const isPlatform = viewKind === "platform";
   const isSecurity = viewKind === "security";
   const isExecutive = viewKind === "executive";
   const isTrends = viewKind === "trends";
@@ -99,6 +101,7 @@ export default function DashboardShell({ viewKind, profile, density }: Dashboard
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem", width: "100%", minWidth: 0 }}>
+      {isPlatform ? <PlatformOpsPanel /> : null}
       {isEngineering ? (
         <EngineeringHeroLayout widgets={heroWidgets} profile={profile} density={density} />
       ) : null}

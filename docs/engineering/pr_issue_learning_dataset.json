@@ -656,6 +656,35 @@
       "tags": [
         "p-06,make-check,gate-paths,face-bundle,import-law"
       ]
+    },
+    {
+      "id": "PR-LRN-2026-07-021",
+      "date": "2026-07-21",
+      "category": "ci_dogfood_gate",
+      "subsystem": "make check / venruk-check / import-linter",
+      "symptom": "PR #43 CI: check-pr-reminder failed on scripts/ci gate-path edits; lint-imports broken copilot→pipeline contract after Wave 3 tier gate; review-pr --strict-reachability blocked on max_paths_per_finding_hit",
+      "root_cause": "Gate-path updates require pr_issue_learning_dataset append; account_state imported Tier from tier_gate which pulls composition→scanner chain into copilot.kernel; dogfood self-scan exceeds .venruk.yml reachability caps on large graph",
+      "fix_pattern": "Extract Tier to platform/tiers.py; append PR-LRN entry when editing scripts/ci/*; raise .venruk.yml reachability caps; run make pre-pr before gh pr create",
+      "fix_type": "code",
+      "files_touched": [
+        "src/venruk/platform/tiers.py",
+        "src/venruk/platform/account_state.py",
+        "scripts/ci/lint-gate-paths.txt",
+        "scripts/ci/test-gate-paths.txt",
+        ".venruk.yml",
+        "Makefile",
+        "docs/engineering/pr_issue_learning_dataset.json"
+      ],
+      "commit_refs": [
+        "f3dce38"
+      ],
+      "severity_if_unfixed": "medium",
+      "false_positive": false,
+      "auto_fix_candidate": false,
+      "auto_fix_confidence": 0.5,
+      "tags": [
+        "p-06,make-check,gate-paths,import-linter,pre-pr"
+      ]
     }
   ],
   "auto_fix_playbook_summary": [

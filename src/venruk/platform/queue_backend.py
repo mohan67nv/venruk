@@ -6,7 +6,34 @@ import os
 import threading
 from collections import deque
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from typing import Any, Protocol
+
+MAX_JOB_ATTEMPTS = 3
+
+
+@dataclass(frozen=True)
+class DeadLetterRecord:
+    """Failed job retained after retry exhaustion."""
+
+    job_id: str
+    tenant_id: str
+    job_type: str
+    error: str
+    attempts: int
+    failed_at: str
+    payload: dict[str, Any] = field(default_factory=dict)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "job_id": self.job_id,
+            "tenant_id": self.tenant_id,
+            "job_type": self.job_type,
+            "error": self.error,
+            "attempts": self.attempts,
+            "failed_at": self.failed_at,
+            "payload": self.payload,
+        }
 
 
 @dataclass(frozen=True)
@@ -47,6 +74,10 @@ class QueueBackend(Protocol):
 
     def nack(self, job_id: str, error: str) -> None: ...
 
+    def list_dead_letters(self) -> list[DeadLetterRecord]: ...
+
+    def retry_stats(self) -> dict[str, Any]: ...
+
 
 class InMemoryQueueBackend:
     """Default backend for solo/dev — thread-safe in-process deque."""
@@ -54,6 +85,9 @@ class InMemoryQueueBackend:
     def __init__(self) -> None:
         self._queue: deque[QueueEnvelope] = deque()
         self._lock = threading.Lock()
+        self._attempts: dict[str, int] = {}
+        self._pending: dict[str, QueueEnvelope] = {}
+        self._dlq: list[DeadLetterRecord] = []
 
     def enqueue(self, envelope: QueueEnvelope) -> None:
         with self._lock:
@@ -64,13 +98,50 @@ class InMemoryQueueBackend:
         with self._lock:
             if not self._queue:
                 return None
-            return self._queue.popleft()
+            envelope = self._queue.popleft()
+            self._pending[envelope.job_id] = envelope
+            return envelope
 
     def ack(self, job_id: str) -> None:
-        del job_id
+        with self._lock:
+            self._pending.pop(job_id, None)
+            self._attempts.pop(job_id, None)
 
     def nack(self, job_id: str, error: str) -> None:
-        del job_id, error
+        with self._lock:
+            envelope = self._pending.pop(job_id, None)
+            if envelope is None:
+                return
+            attempts = self._attempts.get(job_id, 0) + 1
+            self._attempts[job_id] = attempts
+            if attempts >= MAX_JOB_ATTEMPTS:
+                self._dlq.append(
+                    DeadLetterRecord(
+                        job_id=envelope.job_id,
+                        tenant_id=envelope.tenant_id,
+                        job_type=envelope.job_type,
+                        error=error[:500],
+                        attempts=attempts,
+                        failed_at=datetime.now(UTC).isoformat(),
+                        payload=dict(envelope.payload),
+                    )
+                )
+                self._attempts.pop(job_id, None)
+                return
+            self._queue.append(envelope)
+
+    def list_dead_letters(self) -> list[DeadLetterRecord]:
+        with self._lock:
+            return list(self._dlq)
+
+    def retry_stats(self) -> dict[str, Any]:
+        with self._lock:
+            return {
+                "queue_depth": len(self._queue),
+                "pending": len(self._pending),
+                "dlq_count": len(self._dlq),
+                "in_flight_attempts": dict(self._attempts),
+            }
 
 
 class RedisQueueBackend:
@@ -104,6 +175,12 @@ class RedisQueueBackend:
 
     def nack(self, job_id: str, error: str) -> None:
         del job_id, error
+
+    def list_dead_letters(self) -> list[DeadLetterRecord]:
+        return []
+
+    def retry_stats(self) -> dict[str, Any]:
+        return {"queue_depth": None, "pending": None, "dlq_count": 0, "in_flight_attempts": {}}
 
 
 def resolve_queue_backend() -> QueueBackend:

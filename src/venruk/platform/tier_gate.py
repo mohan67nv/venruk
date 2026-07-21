@@ -1,8 +1,8 @@
 """TierFeatureGate — static vs adaptive composition and domain availability (2031 Y31)."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
-from enum import Enum
 
 from venruk.platform.composition import (
     AdaptiveCompositionEngine,
@@ -10,29 +10,17 @@ from venruk.platform.composition import (
     WorkspaceCompositionStrategy,
 )
 from venruk.platform.entitlements import (
+    EntitlementError,
     adaptive_composition_tiers_from_manifest,
+    assert_feature_allowed,
     managed_ai_ops_from_manifest,
 )
-
-# ── Workspace composition (how intelligence is presented) ─────────────────────
-# Free / community → static. Pro+ → adaptive (entitlements_manifest.json).
-# BYOK does NOT change composition — adaptive is tier-only.
-
-class Tier(str, Enum):
-    COMMUNITY = "community"
-    FREE = "free"
-    PRO = "pro"
-    TEAM = "team"
-    BUSINESS = "business"
-    ENTERPRISE = "enterprise"
+from venruk.platform.tiers import Tier
 
 
 def _build_composition_strategy() -> dict[Tier, str]:
     adaptive = adaptive_composition_tiers_from_manifest()
-    return {
-        tier: ("adaptive" if tier.value in adaptive else "static")
-        for tier in Tier
-    }
+    return {tier: ("adaptive" if tier.value in adaptive else "static") for tier in Tier}
 
 
 COMPOSITION_STRATEGY: dict[Tier, str] = _build_composition_strategy()
@@ -73,9 +61,7 @@ BYOK_UNLOCKED_DOMAINS: tuple[str, ...] = (
 
 # Managed AI ops/month — sourced from entitlements_manifest.json (Free = 150 Ask/mo).
 _ops_by_name = managed_ai_ops_from_manifest()
-MANAGED_AI_OPS_MONTHLY: dict[Tier, int] = {
-    tier: _ops_by_name.get(tier.value, 0) for tier in Tier
-}
+MANAGED_AI_OPS_MONTHLY: dict[Tier, int] = {tier: _ops_by_name.get(tier.value, 0) for tier in Tier}
 
 BYOK_AVAILABLE_TIERS: frozenset[Tier] = frozenset(Tier)
 
@@ -115,3 +101,30 @@ class TierFeatureGate:
 
     def is_adaptive_composition(self, tenant: TenantConfig) -> bool:
         return COMPOSITION_STRATEGY.get(tenant.tier, "static") == "adaptive"
+
+
+METERED_JOB_ENTITLEMENTS: dict[str, str] = {
+    "fleet.scan": "execution",
+    "workspace.build": "execution",
+    "learning.snapshot": "knowledge_publishing",
+}
+
+
+class MeteredEntitlementGuard:
+    """Enforce manifest entitlements before recording metered jobs (P-06 H-10)."""
+
+    def __init__(self, gate: TierFeatureGate | None = None) -> None:
+        self._gate = gate or TierFeatureGate()
+
+    def assert_metered_job(self, tenant: TenantConfig, job_type: str) -> None:
+        feature = METERED_JOB_ENTITLEMENTS.get(job_type)
+        if feature is None:
+            return
+        assert_feature_allowed(tenant.tier.value, feature)
+
+    def can_record_metered_job(self, tenant: TenantConfig, job_type: str) -> bool:
+        try:
+            self.assert_metered_job(tenant, job_type)
+        except EntitlementError:
+            return False
+        return True
