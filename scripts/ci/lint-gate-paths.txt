@@ -8,6 +8,9 @@ src/venruk/platform/capability_taxonomy.py
 src/venruk/workspace/api.py
 src/venruk/store/_postgres.py
 src/venruk/store/_postgres_indexes.py
+src/venruk/governance/domain_policy.py
+src/venruk/governance/suppressions.py
+src/venruk/dashboard/routes/governance_routes.py
 tests/benchmark/scanner/
 tests/unit/scanners/test_oss_runners.py
 tests/unit/app/test_workspace_service.py
