@@ -13,6 +13,8 @@ _AUTH_HEADERS = {
     "X-Venruk-Tier": "business",
 }
 
+WEB_ROOT = Path(__file__).resolve().parents[3] / "src/venruk/dashboard/web"
+
 _WAVE1_FACE_ROUTES = (
     "/organization",
     "/organization/projects",
@@ -308,3 +310,82 @@ def test_k13_finding_detail_bff_and_face_route() -> None:
     assert face.status_code == 200
     body = face.text.lower()
     assert "venruk" in body or "workspace" in body
+
+
+def test_k14_blueprint_passport_bff_and_face_routes() -> None:
+    """K-14 / M027, M028: blueprint + passport drill-down BFF + face routes."""
+    from venruk.app.workspace_service import build_workspace
+    from venruk.product.knowledge import get_knowledge_service, reset_knowledge_service
+
+    reset_knowledge_service()
+    client = _dashboard_client()
+    root = Path(__file__).resolve().parents[3]
+    ws = build_workspace(root, persist=False, notify_runtime=False)
+    service = get_knowledge_service(project_root=root)
+    blueprint = service.generate_blueprint(ws, "architecture")
+
+    passport_resp = client.get("/v1/api/product/knowledge/passport", headers=_AUTH_HEADERS)
+    assert passport_resp.status_code == 200
+    passport_payload = passport_resp.json()
+    assert passport_payload.get("status") == "ok"
+    passport = passport_payload.get("passport") or {}
+    assert passport.get("repo_id")
+
+    blueprint_resp = client.get(
+        f"/v1/api/product/knowledge/blueprints/{blueprint.blueprint_id}",
+        headers=_AUTH_HEADERS,
+    )
+    assert blueprint_resp.status_code == 200
+    blueprint_payload = blueprint_resp.json()
+    assert blueprint_payload.get("status") == "ok"
+    assert blueprint_payload.get("blueprint", {}).get("blueprint_id") == blueprint.blueprint_id
+
+    passport_face = client.get("/knowledge/passport")
+    assert passport_face.status_code == 200
+    passport_body = passport_face.text.lower()
+    assert "venruk" in passport_body or "workspace" in passport_body
+
+    blueprint_face = client.get(f"/knowledge/blueprint/detail?id={blueprint.blueprint_id}")
+    assert blueprint_face.status_code == 200
+    blueprint_body = blueprint_face.text.lower()
+    assert "venruk" in blueprint_body or "workspace" in blueprint_body
+
+
+def test_k15_executive_trends_benchmarks_bff_and_face_routes() -> None:
+    """K-15 / M005–M006, M018, M029: executive, trends, benchmarks BFF + face shells."""
+    client = _dashboard_client()
+
+    for kind in ("executive", "trends", "benchmarks"):
+        resp = client.get(f"/v1/api/workspace/view/{kind}", headers=_AUTH_HEADERS)
+        assert resp.status_code == 200, kind
+        payload = resp.json()
+        assert payload.get("status") == "ok", kind
+        view = payload.get("view") or {}
+        assert isinstance(view.get("widgets"), list), kind
+
+    for path in (
+        "/engineering?mode=executive&profile=executive",
+        "/engineering?mode=trends",
+        "/engineering?mode=benchmarks",
+    ):
+        face = client.get(path)
+        assert face.status_code == 200, path
+        body = face.text.lower()
+        assert "venruk" in body or "workspace" in body, path
+
+
+def test_k16_command_palette_polish_wired() -> None:
+    """K-16 / M024: grouped palette builder + polished overlay markup."""
+    builder = (WEB_ROOT / "src/lib/build-command-palette-actions.ts").read_text(encoding="utf-8")
+    palette = (WEB_ROOT / "src/components/CommandPalette.tsx").read_text(encoding="utf-8")
+    shortcuts = (WEB_ROOT / "src/lib/keyboard-shortcuts.ts").read_text(encoding="utf-8")
+
+    assert "buildCommandPaletteActions" in builder
+    assert 'group: "navigation"' in builder
+    assert "/onboarding" in builder
+    assert "/notifications" in builder
+    assert "/knowledge" in builder
+    assert "workspace-palette-group-label" in palette
+    assert "workspace-palette-footer" in palette
+    assert "COMMAND_PALETTE_GROUP_LABELS" in palette
+    assert "CommandPaletteGroup" in shortcuts
