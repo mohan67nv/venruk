@@ -482,6 +482,31 @@ def register_v1_routes(
         narrative = get_narrative_engine(project_root=root).executive_summary(ws)
         return {"status": "ok", "narrative": narrative.to_dict()}
 
+    # ── PC-04 Engineering Copilot ────────────────────────────────────────────
+
+    from venruk.product.copilot import get_copilot_service
+
+    @app.post("/v1/api/product/copilot/chat")
+    async def post_product_copilot_chat(request: Request) -> dict[str, Any]:
+        _require_product("product.copilot")
+        body = await request.json()
+        query = str(body.get("query", "")).strip()
+        if not query:
+            raise HTTPException(status_code=400, detail="query is required")
+        answer = get_copilot_service(project_root=root).chat(
+            query,
+            session_id=body.get("session_id"),
+            tenant_id=str(body.get("tenant_id", "default")),
+        )
+        return {"status": "ok", "answer": answer.to_dict()}
+
+    @app.get("/v1/api/product/copilot/explain")
+    def get_product_copilot_explain(topic: str = "health") -> dict[str, Any]:
+        _require_product("product.copilot")
+        ws = _workspace_service.build(root, persist=False, notify_runtime=False)
+        answer = get_copilot_service(project_root=root).explain(ws, topic=topic)
+        return {"status": "ok", "answer": answer.to_dict()}
+
     # ── Organization (Team+ tier) ────────────────────────────────────────────
 
     @app.get("/v1/api/organization/health")
