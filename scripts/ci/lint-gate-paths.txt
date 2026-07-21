@@ -13,6 +13,7 @@ src/venruk/governance/suppressions.py
 src/venruk/dashboard/routes/governance_routes.py
 src/venruk/platform/entitlements.py
 src/venruk/platform/billing.py
+src/venruk/platform/tiers.py
 src/venruk/platform/tier_gate.py
 src/venruk/platform/account_state.py
 src/venruk/app/job_orchestrator.py

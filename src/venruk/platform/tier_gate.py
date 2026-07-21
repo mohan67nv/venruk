@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from enum import Enum
 
 from venruk.platform.composition import (
     AdaptiveCompositionEngine,
@@ -16,19 +15,7 @@ from venruk.platform.entitlements import (
     assert_feature_allowed,
     managed_ai_ops_from_manifest,
 )
-
-# ── Workspace composition (how intelligence is presented) ─────────────────────
-# Free / community → static. Pro+ → adaptive (entitlements_manifest.json).
-# BYOK does NOT change composition — adaptive is tier-only.
-
-
-class Tier(str, Enum):
-    COMMUNITY = "community"
-    FREE = "free"
-    PRO = "pro"
-    TEAM = "team"
-    BUSINESS = "business"
-    ENTERPRISE = "enterprise"
+from venruk.platform.tiers import Tier
 
 
 def _build_composition_strategy() -> dict[Tier, str]:
