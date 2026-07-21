@@ -19,8 +19,8 @@ Deployable, observable, recoverable Kubernetes operations — Helm, metrics, bac
 |------|-------|--------|
 | 0 | Kickoff + INTEL-B2-7 telemetry ingest stub | ✅ Complete — [WAVE0_EXIT.md](./WAVE0_EXIT.md) |
 | 1 | Helm profiles + staging deploy path | ✅ Complete — [WAVE1_EXIT.md](./WAVE1_EXIT.md) |
-| 2 | Observability pack (Grafana/alerts) | ✅ In progress — [WAVE2_START.md](./WAVE2_START.md) |
-| 3 | Backup/restore drill + air-gap bundle | ◻ Planned |
+| 2 | Observability pack (Grafana/alerts) | ✅ Complete — [WAVE2_EXIT.md](./WAVE2_EXIT.md) |
+| 3 | Backup/restore drill + air-gap bundle | ✅ In progress — [WAVE3_START.md](./WAVE3_START.md) |
 
 ---
 

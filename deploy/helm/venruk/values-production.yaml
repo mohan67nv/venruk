@@ -37,3 +37,6 @@ autoscaling:
     minReplicas: 4
     maxReplicas: 12
     targetQueueDepth: 40
+
+backup:
+  enabled: true

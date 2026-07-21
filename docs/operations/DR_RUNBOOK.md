@@ -5,7 +5,7 @@
 
 ## Backup
 
-Automated via K8s CronJob `deploy/k8s/backup-cronjob.yaml` or manual:
+Automated via Helm (`deploy/helm/venruk/templates/backup-cronjob.yaml`, enabled in `values-production.yaml`), raw manifest `deploy/k8s/backup-cronjob.yaml`, or manual:
 
 ```bash
 VENRUK_PROJECT_ROOT=/data DATABASE_URL=postgresql://... \
@@ -25,8 +25,17 @@ Restore fails fast when a DB dump exists but `DATABASE_URL` is unset (no silent 
 
 ## Verification
 
+Filesystem store round-trip (no Postgres required):
+
 ```bash
-pytest tests/unit/platform/test_backup_restore_mrp09.py -v
+./scripts/backup/run_restore_drill.sh
+```
+
+Unit gates:
+
+```bash
+pytest tests/unit/platform/test_backup_restore_mrp09.py \
+  tests/unit/platform/test_backup_airgap_p07_wave3_green.py -v
 ```
 
 ## Chaos / atomic writes

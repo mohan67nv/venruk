@@ -16,7 +16,7 @@
 | Field | Value |
 |-------|-------|
 | **Sprint** | **P-07 — Cloud Platform** |
-| **Status** | **IN PROGRESS** (Wave 2 observability pack) |
+| **Status** | **IN PROGRESS** (Wave 3 backup/restore + air-gap bundle) |
 | **Started** | 2026-07-21 |
 | **Sprint goal** | Helm deploy path, observability pack, backup/restore, CI/CD release |
 | **Scope** | [P-07/README.md](./P-07/README.md) · [P-07/P-07_START.md](./P-07/P-07_START.md) · [Master plan § P-07](./99_MASTER_PRODUCTION_SPRINT_PLAN.md#sprint-p-07--cloud-platform) |
