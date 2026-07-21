@@ -199,3 +199,66 @@ export async function recordFeatureUsage(feature: string): Promise<void> {
   }
 }
 
+export interface KnowledgeBlueprintDetailResponse {
+  status: string;
+  blueprint: Record<string, unknown>;
+  manifest?: Record<string, unknown>;
+}
+
+export interface KnowledgePassportDetailResponse {
+  status: string;
+  passport: Record<string, unknown>;
+}
+
+export interface KnowledgePublishResponse {
+  status: string;
+  manifest: Record<string, unknown>;
+}
+
+export async function fetchKnowledgeBlueprint(blueprintId: string): Promise<KnowledgeBlueprintDetailResponse> {
+  const res = await fetch(
+    `/v1/api/product/knowledge/blueprints/${encodeURIComponent(blueprintId)}`,
+    { headers: v1Headers() },
+  );
+  if (!res.ok) {
+    throw new Error(`knowledge blueprint ${res.status}`);
+  }
+  return (await res.json()) as KnowledgeBlueprintDetailResponse;
+}
+
+export async function fetchKnowledgePassport(refresh = false): Promise<KnowledgePassportDetailResponse> {
+  const params = new URLSearchParams({ refresh: refresh ? "true" : "false" });
+  const res = await fetch(`/v1/api/product/knowledge/passport?${params.toString()}`, {
+    headers: v1Headers(),
+  });
+  if (!res.ok) {
+    throw new Error(`knowledge passport ${res.status}`);
+  }
+  return (await res.json()) as KnowledgePassportDetailResponse;
+}
+
+export async function publishKnowledgeArtifact(options: {
+  artifactKind: "blueprint" | "passport" | "report";
+  artifactId: string;
+  targets?: string[];
+  publisher?: string;
+}): Promise<KnowledgePublishResponse> {
+  const res = await fetch("/v1/api/product/knowledge/publish", {
+    method: "POST",
+    headers: {
+      ...v1Headers(),
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      artifact_kind: options.artifactKind,
+      artifact_id: options.artifactId,
+      targets: options.targets,
+      publisher: options.publisher ?? "dashboard",
+    }),
+  });
+  if (!res.ok) {
+    throw new Error(`knowledge publish ${res.status}`);
+  }
+  return (await res.json()) as KnowledgePublishResponse;
+}
+

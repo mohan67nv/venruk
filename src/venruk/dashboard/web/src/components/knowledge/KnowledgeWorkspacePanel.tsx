@@ -7,6 +7,7 @@ import {
   useKnowledgeWorkspace,
   type KnowledgeBlueprintSummary,
 } from "@/lib/hooks/useKnowledgeWorkspace";
+import { buildBlueprintDetailUrl, buildPassportUrl } from "@/lib/knowledge-detail-url";
 import Badge from "@/vds/primitives/Badge";
 import Button from "@/vds/primitives/Button";
 import EmptyState from "@/vds/primitives/EmptyState";
@@ -121,6 +122,9 @@ export default function KnowledgeWorkspacePanel() {
             )}
           </div>
           <div style={{ marginLeft: "auto", display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+            <Link href={buildPassportUrl()} className="vds-btn vds-btn--secondary vds-btn--sm">
+              View passport
+            </Link>
             <Button variant="secondary" size="sm" onClick={() => void onboard.mutateAsync()}>
               Run onboard
             </Button>
@@ -156,13 +160,23 @@ export default function KnowledgeWorkspacePanel() {
               }}
             >
               {blueprints.map((blueprint) => (
-                <article key={blueprint.blueprint_id} className="glass-panel" style={{ padding: "var(--space-2)" }}>
+                <Link
+                  key={blueprint.blueprint_id}
+                  href={buildBlueprintDetailUrl(blueprint.blueprint_id)}
+                  className="glass-panel"
+                  style={{
+                    padding: "var(--space-2)",
+                    textDecoration: "none",
+                    color: "inherit",
+                    display: "block",
+                  }}
+                >
                   <Badge tone="neutral">{blueprint.kind}</Badge>
                   <h3 style={{ margin: "0.5rem 0 0.25rem", fontSize: "1rem" }}>{blueprintTitle(blueprint)}</h3>
                   <p className="text-xs text-muted" style={{ margin: 0 }}>
                     {blueprint.generated_at ? blueprint.generated_at : blueprint.blueprint_id}
                   </p>
-                </article>
+                </Link>
               ))}
             </div>
           )}
@@ -184,6 +198,9 @@ export default function KnowledgeWorkspacePanel() {
         <WidgetFrame title="Passport snapshot" subtitle="Identity + health from latest scan">
           {passport ? (
             <div style={{ display: "grid", gap: "0.65rem" }}>
+              <Link href={buildPassportUrl()} className="vds-btn vds-btn--ghost vds-btn--sm" style={{ width: "fit-content" }}>
+                Open full passport
+              </Link>
               {passport.stack && passport.stack.length > 0 ? (
                 <div>
                   <span className="text-xs text-muted">Stack</span>

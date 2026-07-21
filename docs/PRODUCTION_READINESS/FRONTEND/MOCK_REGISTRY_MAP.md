@@ -41,7 +41,7 @@ Quick **human index** of all 39 dashboard surfaces: mock id, official PNG filena
 | **M015** | Project overview | `venruk-dashboard-mock-project-overview.png` | `/organization/projects/:slug` | ✅ P-05 K-03 | `/v1/api/workspace/view/engineering` |
 | **M016** | Scan history | `venruk-dashboard-mock-scan-history.png` | `/organization/projects/:slug/scans` | ✅ P-05 K-06 | `/v1/api/workspace/scans` |
 | **M017** | Compliance mode | `venruk-dashboard-mock-compliance-mode.png` | `/engineering?mode=compliance` | P-08 | `/v1/api/workspace/view/compliance` |
-| **M018** | Trends mode | `venruk-dashboard-mock-trends-mode.png` | `/engineering?mode=trends` | P-05 | `/v1/api/workspace/trends` |
+| **M018** | Trends mode | `venruk-dashboard-mock-trends-mode.png` | `/engineering?mode=trends` | P-05 | `/v1/api/workspace/view/trends` |
 | **M019** | Copilot finding detail | `venruk-dashboard-mock-copilot-finding-detail.png` | `/findings/detail?id=` (static export; registry `/findings/:id`) | partial → P-05 K-13 | `/v1/api/workspace/findings/{id}` |
 | **M020** | Workflow mode | `venruk-dashboard-mock-workflow-mode.png` | `/engineering?mode=workflow` | partial → P-05 | `/v1/api/workspace/view/workflow` |
 | **M021** | Integration hub | `venruk-dashboard-mock-integration-hub-editor-gray.png` | `/settings/integrations` | P-08 | `/v1/api/integrations/catalog` |
@@ -50,9 +50,9 @@ Quick **human index** of all 39 dashboard surfaces: mock id, official PNG filena
 | **M024** | Command palette | `venruk-dashboard-mock-command-palette.png` | overlay — Cmd+K / header search | P-05 | `client_route_index` |
 | **M025** | Notifications center | `venruk-dashboard-mock-notifications-center.png` | `/notifications` | P-05 | `/api/workspace/notifications` |
 | **M026** | PR Review surface | `venruk-dashboard-mock-pr-review-surface.png` | `/engineering/reviews` | P-05 | `/v1/api/product/copilot/chat` |
-| **M027** | Blueprint viewer | `venruk-dashboard-mock-blueprint-viewer.png` | `/knowledge/blueprints/:id` | P-05 | `/v1/api/knowledge/blueprints/{id}` |
-| **M028** | Passport viewer | `venruk-dashboard-mock-passport-viewer.png` | `/knowledge/passport` | P-05 | `/v1/api/knowledge/passport` |
-| **M029** | Benchmarks mode | `venruk-dashboard-mock-benchmarks-mode.png` | `/engineering?mode=benchmarks` | P-05 | `/v1/api/workspace/benchmarks` |
+| **M027** | Blueprint viewer | `venruk-dashboard-mock-blueprint-viewer.png` | `/knowledge/blueprint/detail?id=` | P-05 | `/v1/api/product/knowledge/blueprints/{id}` |
+| **M028** | Passport viewer | `venruk-dashboard-mock-passport-viewer.png` | `/knowledge/passport` | P-05 | `/v1/api/product/knowledge/passport` |
+| **M029** | Benchmarks mode | `venruk-dashboard-mock-benchmarks-mode.png` | `/engineering?mode=benchmarks` | P-05 | `/v1/api/workspace/view/benchmarks` |
 | **M030** | Billing & licensing admin | `venruk-dashboard-mock-billing-admin.png` | `/settings/billing` | P-08 | `/v1/api/enterprise/licensing` |
 | **M031** | RBAC roles editor | `venruk-dashboard-mock-rbac-roles-editor.png` | `/settings/roles` | P-08 | `/v1/api/trust/scopes` |
 | **M032** | Audit center | `venruk-dashboard-mock-audit-center.png` | `/settings/audit` | P-08 | `/v1/api/trust/audit` |

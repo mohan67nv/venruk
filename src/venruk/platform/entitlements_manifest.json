@@ -107,6 +107,7 @@
     "home:venruk-ai": "venruk_ai",
     "engineering:venruk-ai": "venruk_ai",
     "execution:queue": "execution",
-    "knowledge:library": "knowledge_publishing"
+    "knowledge:library": "knowledge_publishing",
+    "knowledge:passport": "knowledge_publishing"
   }
 }
