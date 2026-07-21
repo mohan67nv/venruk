@@ -140,6 +140,9 @@ uv run python scripts/engineering/pr_issue_learning.py append --from-json /tmp/e
 | PR-LRN-2026-07-015 | CC-INJ-006 contract plane `__import__` | `9c6a5f0` |
 | PR-LRN-2026-07-016 | CC-JS-005 v1-api same-origin fetch | `9d562d3` |
 | PR-LRN-2026-07-017 | ruff I001 workspace_service imports | `9d562d3` |
+| PR-LRN-2026-07-018 | (see dataset) | — |
+| PR-LRN-2026-07-019 | make check devex / phase-6 gate failures | `b73a6dd` |
+| PR-LRN-2026-07-020 | P-06 Wave 1 make check / face bundle / import law | `ee16741`, `ebc88e4`, `bfb49f1` |
 
 ---
 

@@ -13,6 +13,7 @@ def test_migration_contains_rls_policy() -> None:
     assert "tenant_isolation" in migration
     assert "ENABLE ROW LEVEL SECURITY" in migration
     assert "venruk_scans" in migration
+    assert "idx_venruk_scans_created_at" in migration
 
 
 def test_tenant_guard_denies_cross_tenant() -> None:

@@ -6,6 +6,8 @@ src/venruk/stages/scanning.py
 src/venruk/scanners/external/
 src/venruk/platform/capability_taxonomy.py
 src/venruk/workspace/api.py
+src/venruk/store/_postgres.py
+src/venruk/store/_postgres_indexes.py
 tests/benchmark/scanner/
 tests/unit/scanners/test_oss_runners.py
 tests/unit/app/test_workspace_service.py

@@ -1,6 +1,7 @@
 """Face S7 Batch B — Platform · Fleet · Repository · Executive expansion."""
 from __future__ import annotations
 
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from venruk.projections.batch_a import (
@@ -135,19 +136,14 @@ def _portfolio_trend_dto(projection: EngineeringProjection, intel_risk: dict[str
     }
 
 
-def _dependency_graph_dto(projection: EngineeringProjection) -> dict[str, Any]:
-    nodes = [
-        {"id": projection.repo_id, "label": projection.repo_id, "findings": projection.workspace.finding_count}
-    ]
-    for item in projection.workspace.hotspot_files[:5]:
-        nodes.append(
-            {"id": item["path"], "label": item["path"], "findings": item["finding_count"]}
-        )
-    return {
-        "dto_type": "DependencyGraphDTO",
-        "nodes": nodes,
-        "edge_count": max(0, len(nodes) - 1),
-    }
+def _dependency_graph_dto(
+    projection: EngineeringProjection,
+    *,
+    project_root: Path | None = None,
+) -> dict[str, Any]:
+    from venruk.product.knowledge.diagram_generator import dependency_graph_dto
+
+    return dependency_graph_dto(projection, project_root=project_root)
 
 
 def _ownership_dto(projection: EngineeringProjection) -> dict[str, Any]:
@@ -356,6 +352,8 @@ def build_fleet_widgets_from_projection(
 def build_repository_widgets_from_projection(
     projection: EngineeringProjection,
     ws: EngineeringWorkspace,
+    *,
+    project_root: Path | None = None,
 ) -> tuple[WidgetDTO, ...]:
     eng = {w.id: w for w in build_engineering_widgets_from_projection(projection)}
     slug_map = {
@@ -372,7 +370,13 @@ def build_repository_widgets_from_projection(
                 out.append(w)
             continue
         if name == "DependencyGraphWidget":
-            out.append(_widget(name, WidgetType.CHART, _dependency_graph_dto(projection)))
+            out.append(
+                _widget(
+                    name,
+                    WidgetType.CHART,
+                    _dependency_graph_dto(projection, project_root=project_root),
+                )
+            )
         elif name == "OwnershipWidget":
             out.append(_widget(name, WidgetType.TABLE, _ownership_dto(projection)))
     return tuple(out)

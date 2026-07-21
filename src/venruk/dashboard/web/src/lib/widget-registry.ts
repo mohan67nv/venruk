@@ -143,6 +143,18 @@ export const SECURITY_HERO_WIDGET_IDS: FaceWidgetId[] = [
   "risk-distribution",
 ];
 
+export const TRENDS_HERO_WIDGET_IDS: FaceWidgetId[] = [
+  "trend-chart",
+  "trend-sparkline",
+  "vulnerability-trend",
+];
+
+export const BENCHMARKS_HERO_WIDGET_IDS: FaceWidgetId[] = [
+  "benchmark",
+  "benchmark-against-fleet",
+  "kpi-widget",
+];
+
 export const FACE_WIDGET_REGISTRY: Record<FaceWidgetId, RegistryEntry> = {
   "engineering-brief": EngineeringBriefWidget as unknown as RegistryEntry,
   "decision-queue": DecisionQueueWidget as unknown as RegistryEntry,

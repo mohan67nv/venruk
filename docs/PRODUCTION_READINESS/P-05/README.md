@@ -1,8 +1,8 @@
 # Sprint P-05 — Knowledge Workspace
 
-**Status:** **IN PROGRESS** (started 2026-07-17)  
+**Status:** **COMPLETE** ✅ (exit 2026-07-21)  
 **Scope graph:** [SCOPE_GRAPH.md](./SCOPE_GRAPH.md) — read this first  
-**Exit record:** *(create at sprint close)* `SPRINT_EXIT.md`  
+**Exit record:** [SPRINT_EXIT.md](./SPRINT_EXIT.md)  
 **Master plan:** [§ P-05](../99_MASTER_PRODUCTION_SPRINT_PLAN.md#sprint-p-05--knowledge-workspace)  
 **Mock index:** [FRONTEND/MOCK_REGISTRY_MAP.md](../FRONTEND/MOCK_REGISTRY_MAP.md)  
 **P-04 exit:** [P-04/SPRINT_EXIT.md](../P-04/SPRINT_EXIT.md)  
@@ -42,31 +42,35 @@ See [THEME_ADDENDA_REGISTRY_VDS_MAP.md](../FRONTEND/THEME_ADDENDA_REGISTRY_VDS_M
 | K-06 | `/organization/projects/:slug/scans` | M016 | ✅ Done |
 | K-07 | Knowledge workspace home | M009 | ✅ Done |
 | K-08 | `useCustomerSegment()` nav + tier gates | registry | ✅ Done |
-| K-09 | Integration smoke | — | ◻ Planned |
+| K-09 | Integration smoke | — | ✅ Done |
 
 ## Wave 2 — Diagram Generator (G-25)
 
 | ID | Deliverable | Mock | Status |
 |----|-------------|------|--------|
-| DG-01 | `DiagramGenerator` + `DiagramSpec` | — | ◻ Planned |
-| DG-02 | Kinds: architecture, dependency, security | M004 | ◻ Planned |
-| DG-05 | BFF repository view payloads | M004 | ◻ Planned |
-| DG-04 | M004 interactive graph lenses | M004 | ◻ Planned |
-| DG-06 | `ImportGraph` → Knowledge Objects | — | ◻ Planned |
-| DG-07 | `venruk graph --kind` CLI | — | ◻ Planned |
+| DG-01 | `DiagramGenerator` + `DiagramSpec` | — | ✅ Done |
+| DG-02 | Kinds: architecture, dependency, security | M004 | ✅ Done |
+| DG-05 | BFF repository view payloads | M004 | ✅ Done |
+| DG-04 | M004 interactive graph lenses | M004 | ✅ Done |
+| DG-06 | `ImportGraph` → Knowledge Objects | — | ✅ Done |
+| DG-07 | `venruk graph --kind` CLI | — | ✅ Done |
+
+**Exit record:** [WAVE2_EXIT.md](./WAVE2_EXIT.md)
 
 ## Wave 3 — Day-One surfaces + polish
 
 | ID | Deliverable | Mock | Status |
 |----|-------------|------|--------|
-| K-10 | Onboarding wizard | M023 | ◻ Planned |
-| K-11 | Notifications center page | M025 | ◻ Planned |
-| K-12 | Copilot chat panel | M035 | ◻ Planned |
-| K-13 | `/findings/:id` full page | M019 | ◻ Planned |
-| K-14 | Blueprint + passport drill-downs | M027, M028 | ◻ Planned |
-| K-15 | Face modes: Executive, Trends, Benchmarks | M005–M006, M018, M029 | ◻ Planned |
-| K-16 | Command palette overlay polish | M024 | ◻ Planned |
-| K-17 | Playwright E2E (org + knowledge + M004 lenses) | — | ◻ Planned |
+| K-10 | Onboarding wizard | M023 | ✅ Done |
+| K-11 | Notifications center page | M025 | ✅ Done |
+| K-12 | Copilot chat panel | M035 | ✅ Done — `/venruk-ai` (Venruk AI; `/copilot` alias) |
+| K-13 | `/findings/:id` full page | M019 | ✅ Done — `/findings/detail?id=` |
+| K-14 | Blueprint + passport drill-downs | M027, M028 | ✅ Done |
+| K-15 | Face modes: Executive, Trends, Benchmarks | M005–M006, M018, M029 | ✅ Done |
+| K-16 | Command palette overlay polish | M024 | ✅ Done |
+| K-17 | Playwright E2E (org + knowledge + M004 lenses) | — | ✅ Done |
+
+**Exit record:** [WAVE3_EXIT.md](./WAVE3_EXIT.md)
 
 ---
 

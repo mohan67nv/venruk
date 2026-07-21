@@ -1,13 +1,19 @@
 /** Sprint 5 — v1 API client headers (ENG-0407). */
 
+import { AUTH_SUBJECT_KEY, AUTH_TENANT_KEY, AUTH_TOKEN_KEY } from "@/lib/workspace-auth";
+
 export const V1_TIER_HEADER = "X-Venruk-Tier";
 export const V1_DENSITY_HEADER = "X-Venruk-Density";
 export const V1_BYOK_HEADER = "X-Venruk-Byok";
+export const V1_SUBJECT_HEADER = "X-Venruk-Subject";
+export const V1_TENANT_HEADER = "X-Venruk-Tenant";
 
 const TIER_STORAGE_KEY = "venruk.tier";
 
-/** Default business tier enables adaptive composition in local dev. */
-const DEFAULT_TIER = "business";
+/** Default free tier for local dev; effective tier synced from /v1/api/account/entitlements. */
+const DEFAULT_TIER = "free";
+const DEFAULT_SUBJECT = "developer@local";
+const DEFAULT_TENANT = "default";
 
 export function getVenrukTier(): string {
   if (typeof window === "undefined") {
@@ -23,9 +29,25 @@ export function setVenrukTier(tier: string): void {
   localStorage.setItem(TIER_STORAGE_KEY, tier);
 }
 
+export function readAuthHeadersFromStorage(): Record<string, string> {
+  if (typeof window === "undefined") {
+    return {};
+  }
+  const headers: Record<string, string> = {
+    [V1_SUBJECT_HEADER]: localStorage.getItem(AUTH_SUBJECT_KEY) ?? DEFAULT_SUBJECT,
+    [V1_TENANT_HEADER]: localStorage.getItem(AUTH_TENANT_KEY) ?? DEFAULT_TENANT,
+  };
+  const token = localStorage.getItem(AUTH_TOKEN_KEY);
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+  return headers;
+}
+
 export function v1Headers(density?: string): HeadersInit {
   const headers: Record<string, string> = {
     [V1_TIER_HEADER]: getVenrukTier(),
+    ...readAuthHeadersFromStorage(),
   };
   if (density) {
     headers[V1_DENSITY_HEADER] = density;
@@ -86,3 +108,157 @@ export async function postDecisionAction(
     body: JSON.stringify(payload),
   });
 }
+
+export interface CopilotCitation {
+  label?: string;
+  source?: string;
+}
+
+export interface CopilotAnswer {
+  answer?: string;
+  citations?: Array<string | CopilotCitation>;
+}
+
+export interface CopilotPanelWidget {
+  type: string;
+  title?: string;
+  data?: Record<string, unknown>;
+}
+
+export interface WorkspaceFindingDetailResponse {
+  status: string;
+  finding: Record<string, unknown>;
+}
+
+export async function fetchWorkspaceFinding(findingId: string): Promise<WorkspaceFindingDetailResponse> {
+  const res = await fetch(`/v1/api/workspace/findings/${encodeURIComponent(findingId)}`, {
+    headers: v1Headers(),
+  });
+  if (!res.ok) {
+    throw new Error(`finding detail ${res.status}`);
+  }
+  return (await res.json()) as WorkspaceFindingDetailResponse;
+}
+
+export async function fetchCopilotPanel(): Promise<{
+  status: string;
+  copilot?: { widgets?: CopilotPanelWidget[] };
+}> {
+  const res = await fetch("/api/workspace/copilot", { headers: v1Headers() });
+  if (!res.ok) {
+    throw new Error(`copilot panel ${res.status}`);
+  }
+  return (await res.json()) as { status: string; copilot?: { widgets?: CopilotPanelWidget[] } };
+}
+
+export async function fetchCopilotExplain(topic = "health"): Promise<{ answer?: CopilotAnswer }> {
+  const params = new URLSearchParams({ topic });
+  const res = await fetch(`/v1/api/product/copilot/explain?${params.toString()}`, {
+    headers: v1Headers(),
+  });
+  if (!res.ok) {
+    throw new Error(`copilot explain ${res.status}`);
+  }
+  return (await res.json()) as { answer?: CopilotAnswer };
+}
+
+export async function fetchCopilotChat(query: string, sessionId?: string): Promise<{ answer?: CopilotAnswer }> {
+  const res = await fetch("/v1/api/product/copilot/chat", {
+    method: "POST",
+    headers: {
+      ...v1Headers(),
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ query, session_id: sessionId }),
+  });
+  if (!res.ok) {
+    throw new Error(`Venruk AI chat ${res.status}`);
+  }
+  return (await res.json()) as { answer?: CopilotAnswer };
+}
+
+export async function fetchAccountEntitlements(): Promise<import("@/lib/entitlements").AccountEntitlementsPayload> {
+  const res = await fetch("/v1/api/account/entitlements", { headers: v1Headers() });
+  if (!res.ok) {
+    throw new Error(`account entitlements ${res.status}`);
+  }
+  return (await res.json()) as import("@/lib/entitlements").AccountEntitlementsPayload;
+}
+
+export async function recordFeatureUsage(feature: string): Promise<void> {
+  const res = await fetch("/v1/api/account/feature-usage", {
+    method: "POST",
+    headers: {
+      ...v1Headers(),
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ feature }),
+  });
+  if (!res.ok) {
+    throw new Error(`feature usage ${res.status}`);
+  }
+}
+
+export interface KnowledgeBlueprintDetailResponse {
+  status: string;
+  blueprint: Record<string, unknown>;
+  manifest?: Record<string, unknown>;
+}
+
+export interface KnowledgePassportDetailResponse {
+  status: string;
+  passport: Record<string, unknown>;
+}
+
+export interface KnowledgePublishResponse {
+  status: string;
+  manifest: Record<string, unknown>;
+}
+
+export async function fetchKnowledgeBlueprint(blueprintId: string): Promise<KnowledgeBlueprintDetailResponse> {
+  const res = await fetch(
+    `/v1/api/product/knowledge/blueprints/${encodeURIComponent(blueprintId)}`,
+    { headers: v1Headers() },
+  );
+  if (!res.ok) {
+    throw new Error(`knowledge blueprint ${res.status}`);
+  }
+  return (await res.json()) as KnowledgeBlueprintDetailResponse;
+}
+
+export async function fetchKnowledgePassport(refresh = false): Promise<KnowledgePassportDetailResponse> {
+  const params = new URLSearchParams({ refresh: refresh ? "true" : "false" });
+  const res = await fetch(`/v1/api/product/knowledge/passport?${params.toString()}`, {
+    headers: v1Headers(),
+  });
+  if (!res.ok) {
+    throw new Error(`knowledge passport ${res.status}`);
+  }
+  return (await res.json()) as KnowledgePassportDetailResponse;
+}
+
+export async function publishKnowledgeArtifact(options: {
+  artifactKind: "blueprint" | "passport" | "report";
+  artifactId: string;
+  targets?: string[];
+  publisher?: string;
+}): Promise<KnowledgePublishResponse> {
+  const res = await fetch("/v1/api/product/knowledge/publish", {
+    method: "POST",
+    headers: {
+      ...v1Headers(),
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      artifact_kind: options.artifactKind,
+      artifact_id: options.artifactId,
+      targets: options.targets,
+      publisher: options.publisher ?? "dashboard",
+    }),
+  });
+  if (!res.ok) {
+    throw new Error(`knowledge publish ${res.status}`);
+  }
+  return (await res.json()) as KnowledgePublishResponse;
+}
+

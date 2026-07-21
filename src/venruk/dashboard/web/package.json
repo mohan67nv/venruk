@@ -3,22 +3,29 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "clean": "rm -rf .next",
     "dev": "next dev",
+    "dev:clean": "npm run clean && next dev",
     "build": "next build",
+    "build:clean": "npm run clean && next build",
     "start": "next start",
     "lint": "eslint",
     "test:a11y": "node ../../../../scripts/ci/check-face-a11y.mjs",
     "test:bundle": "node ../../../../scripts/ci/check-face-bundle.mjs",
-    "test:s10": "node ../../../../scripts/ci/check-face-s10-gates.mjs"
+    "test:s10": "node ../../../../scripts/ci/check-face-s10-gates.mjs",
+    "test:e2e": "playwright test",
+    "test:e2e:install": "playwright install chromium"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.59.0",
+    "lucide-react": "^0.469.0",
     "next": "14.2.5",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "recharts": "^2.12.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.49.0",
     "@types/node": "^20",
     "@types/react": "18.3.3",
     "@types/react-dom": "18.3.0",

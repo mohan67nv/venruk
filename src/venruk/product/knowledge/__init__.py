@@ -9,6 +9,14 @@ from venruk.product.knowledge.facade import (
     get_knowledge_service,
     reset_knowledge_service,
 )
+from venruk.product.knowledge.diagram_generator import (
+    DIAGRAM_SPEC_SCHEMA,
+    PHASE1_DIAGRAM_KINDS,
+    DiagramGenerator,
+    DiagramKind,
+    DiagramSpec,
+    dependency_graph_dto,
+)
 from venruk.product.knowledge.blueprint_engine import BlueprintEngine
 from venruk.product.knowledge.knowledge_objects import KnowledgeObjectGenerator
 from venruk.product.knowledge.export import ENG0406_MODULE, ExportPipeline
@@ -62,6 +70,12 @@ __all__ = [
     "REPORT_AUDIENCES",
     "REPORT_KINDS",
     "Blueprint",
+    "DiagramGenerator",
+    "DiagramKind",
+    "DiagramSpec",
+    "DIAGRAM_SPEC_SCHEMA",
+    "PHASE1_DIAGRAM_KINDS",
+    "dependency_graph_dto",
     "BlueprintEngine",
     "DEFAULT_TARGETS",
     "DEFAULT_STALE_THRESHOLD_DAYS",

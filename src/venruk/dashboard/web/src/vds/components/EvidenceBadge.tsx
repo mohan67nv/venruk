@@ -3,10 +3,10 @@
 import React, { memo } from "react";
 
 const EVIDENCE_CONFIG: Record<string, { label: string; color: string }> = {
-  high:   { label: "High evidence",   color: "#1D9E75" },
-  medium: { label: "Medium evidence", color: "#534AB7" },
-  low:    { label: "Low evidence",    color: "#BA7517" },
-  none:   { label: "No evidence",     color: "#888888" },
+  high:   { label: "High evidence",   color: "var(--color-status-good)" },
+  medium: { label: "Medium evidence", color: "var(--color-status-medium)" },
+  low:    { label: "Low evidence",    color: "var(--color-status-warn)" },
+  none:   { label: "No evidence",     color: "var(--color-status-unknown)" },
 };
 
 interface EvidenceBadgeProps {
@@ -28,7 +28,7 @@ function EvidenceBadge({ level, refs }: EvidenceBadgeProps) {
         padding: "0.12rem 0.4rem",
         borderRadius: "999px",
         border: "1px solid",
-        borderColor: `${cfg.color}44`,
+        borderColor: `color-mix(in srgb, ${cfg.color} 28%, transparent)`,
         color: cfg.color,
         fontWeight: 500,
       }}

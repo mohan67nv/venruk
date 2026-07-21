@@ -258,6 +258,7 @@ class FaceService:
         use_cache: bool = True,
         tenant_id: str = "default",
         tenant_config: TenantConfig | None = None,
+        project_root: Path | None = None,
     ) -> tuple[dict[str, Any], bool]:
         """Return derived View DTO and whether the read-model cache was hit.
 
@@ -274,7 +275,13 @@ class FaceService:
 
         intel = intelligence or get_platform_core_coordinator().derive_intelligence(workspace)
         if target in PERSONA_ONLY_VIEW_KINDS or target.value not in FACE_MODE_IDS:
-            view = self._projection_builder.build(workspace, intel, target, density=density)
+            view = self._projection_builder.build(
+                workspace,
+                intel,
+                target,
+                density=density,
+                project_root=project_root,
+            )
         else:
             config = tenant_config or TenantConfig(tenant_id=tenant_id)
             composition = TierFeatureGate().get_composition_strategy(config)
@@ -283,6 +290,7 @@ class FaceService:
                 workspace=workspace,
                 intelligence=intel,
                 density=density,
+                project_root=project_root,
             )
             import time
 

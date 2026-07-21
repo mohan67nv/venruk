@@ -1,5 +1,6 @@
 import type { Density, ReportProfile } from "@/lib/workspace-modes";
 import type { ViewKind } from "@/lib/types";
+import { withWorkspaceScope } from "@/lib/workspace-repo-context";
 import { V1_DENSITY_HEADER, v1Headers } from "@/lib/v1-api";
 
 /** BFF request headers — legacy aliases kept for compatibility. */
@@ -12,31 +13,32 @@ function viewInit(density: Density): RequestInit {
 
 /** Sprint 5 — workspace views route through /v1/api/* (ENG-0407). */
 export function fetchWorkspaceView(viewKind: ViewKind, density: Density): Promise<Response> {
+  const scoped = (path: string) => fetch(withWorkspaceScope(path), viewInit(density));
   switch (viewKind) {
     case "executive":
-      return fetch("/v1/api/workspace/view/executive", viewInit(density));
+      return scoped("/v1/api/workspace/view/executive");
     case "engineering":
-      return fetch("/v1/api/workspace/view/engineering", viewInit(density));
+      return scoped("/v1/api/workspace/view/engineering");
     case "security":
-      return fetch("/v1/api/workspace/view/security", viewInit(density));
+      return scoped("/v1/api/workspace/view/security");
     case "platform":
-      return fetch("/v1/api/workspace/view/platform", viewInit(density));
+      return scoped("/v1/api/workspace/view/platform");
     case "fleet":
-      return fetch("/v1/api/workspace/view/fleet", viewInit(density));
+      return scoped("/v1/api/workspace/view/fleet");
     case "repository":
-      return fetch("/v1/api/workspace/view/repository", viewInit(density));
+      return scoped("/v1/api/workspace/view/repository");
     case "trends":
-      return fetch("/v1/api/workspace/view/trends", viewInit(density));
+      return scoped("/v1/api/workspace/view/trends");
     case "compliance":
-      return fetch("/v1/api/workspace/view/compliance", viewInit(density));
+      return scoped("/v1/api/workspace/view/compliance");
     case "workflow":
-      return fetch("/v1/api/workspace/view/workflow", viewInit(density));
+      return scoped("/v1/api/workspace/view/workflow");
     case "benchmarks":
-      return fetch("/v1/api/workspace/view/benchmarks", viewInit(density));
+      return scoped("/v1/api/workspace/view/benchmarks");
     case "policy":
-      return fetch("/v1/api/workspace/view/policy", viewInit(density));
+      return scoped("/v1/api/workspace/view/policy");
     case "pull_request":
-      return fetch("/v1/api/workspace/view/pull_request", viewInit(density));
+      return scoped("/v1/api/workspace/view/pull_request");
     default: {
       const _exhaustive: never = viewKind;
       return Promise.reject(new Error(`Unknown view kind: ${String(_exhaustive)}`));
@@ -45,15 +47,15 @@ export function fetchWorkspaceView(viewKind: ViewKind, density: Density): Promis
 }
 
 export function fetchWorkspaceReport(profile: ReportProfile): Promise<Response> {
-  return fetch("/api/workspace/report", {
-    headers: { [BFF_PROFILE_HEADER]: profile },
+  return fetch(withWorkspaceScope("/api/workspace/report"), {
+    headers: { [BFF_PROFILE_HEADER]: profile, ...v1Headers() },
   });
 }
 
 export function fetchWorkspaceDashboards(): Promise<Response> {
-  return fetch("/api/workspace/dashboards");
+  return fetch(withWorkspaceScope("/api/workspace/dashboards"), { headers: v1Headers() });
 }
 
 export function fetchWorkspaceMeta(): Promise<Response> {
-  return fetch("/api/workspace/meta");
+  return fetch(withWorkspaceScope("/api/workspace/meta"), { headers: v1Headers() });
 }

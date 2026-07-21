@@ -101,6 +101,16 @@ select:focus-visible,
   min-width: 0;
 }
 
+.dashboard-trends-hero .dashboard-widget-cell:first-child > .vds-widget-frame,
+.dashboard-benchmarks-hero .dashboard-widget-cell:first-child > .vds-widget-frame {
+  min-height: 12rem;
+}
+
+.dashboard-trends-hero .dashboard-hero-row > .dashboard-widget-cell,
+.dashboard-benchmarks-hero .dashboard-hero-row > .dashboard-widget-cell {
+  min-height: 10rem;
+}
+
 /* Engineering hero — decision queue left, stacked widgets right */
 .dashboard-engineering-hero-grid {
   display: grid;
@@ -1165,6 +1175,68 @@ html[data-theme="executive-paper"] .workspace-sidebar select {
   padding: 1rem;
 }
 
+.workspace-palette-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.workspace-palette-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.workspace-palette-subtitle {
+  margin: 0.25rem 0 0;
+}
+
+.workspace-palette-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-default);
+}
+
+.workspace-palette-group-label {
+  padding: 0.35rem 0.85rem 0.15rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  list-style: none;
+}
+
+.workspace-palette-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.35rem;
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  font-size: 0.6875rem;
+  font-family: inherit;
+  line-height: 1.2;
+}
+
+.workspace-palette-item-hint {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.workspace-palette-empty {
+  padding: 0.75rem 0.85rem;
+  list-style: none;
+}
+
 .workspace-palette-input {
   width: 100%;
   padding: 0.85rem 1rem;
@@ -1287,6 +1359,19 @@ kbd {
 
 .sidebar-mode-link--active .sidebar-mode-icon {
   color: var(--primary-default);
+}
+
+.sidebar-mode-link--locked {
+  opacity: 0.72;
+  border-left-color: transparent;
+}
+
+.sidebar-mode-link--locked:hover {
+  background: var(--bg-surface-hover);
+}
+
+.sidebar-mode-link--locked .sidebar-mode-label {
+  color: var(--text-muted);
 }
 
 /* S10 widget polish — repository health dimensions */
@@ -1629,4 +1714,71 @@ kbd {
   .workspace-sidebar--compact {
     width: var(--sidebar-width-compact, 72px);
   }
+}
+
+/* G-25 — M004 dependency graph lenses */
+.dependency-graph-widget {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.dependency-graph-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.dependency-graph-tabs button {
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.12));
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.dependency-graph-tabs button.is-active {
+  color: var(--text-primary);
+  border-color: var(--accent, #38bdf8);
+  background: color-mix(in srgb, var(--accent, #38bdf8) 12%, transparent);
+}
+
+.dependency-graph-canvas {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-1, #111) 88%, transparent);
+}
+
+.dependency-graph-canvas .graph-edge {
+  stroke: color-mix(in srgb, var(--accent, #38bdf8) 55%, transparent);
+  stroke-width: 1.5;
+}
+
+.dependency-graph-canvas .graph-edge.is-dimmed {
+  opacity: 0.15;
+}
+
+.dependency-graph-canvas .graph-node circle {
+  fill: color-mix(in srgb, var(--accent, #38bdf8) 25%, transparent);
+  stroke: var(--accent, #38bdf8);
+  stroke-width: 1.5;
+  cursor: pointer;
+}
+
+.dependency-graph-canvas .graph-node.is-dimmed circle,
+.dependency-graph-canvas .graph-node.is-dimmed text {
+  opacity: 0.2;
+}
+
+.dependency-graph-canvas .graph-node text {
+  fill: var(--text-muted);
+  font-size: 10px;
+}
+
+.dependency-graph-meta {
+  padding-left: 0.25rem;
 }

@@ -2,7 +2,7 @@
 
 import React, { useEffect } from "react";
 
-import SeverityBadge from "@/vds/components/SeverityBadge";
+import FindingDetailContent from "@/components/findings/FindingDetailContent";
 
 export interface FindingDetail {
   id: string;
@@ -63,55 +63,12 @@ export default function FindingDetailDrawer({
         overflow: "auto",
       }}
     >
-      <div style={{ display: "flex", justifyContent: "space-between", gap: "0.5rem", marginBottom: "0.75rem" }}>
-        <div>
-          <h2 style={{ margin: 0, fontSize: "1rem" }}>{finding.title}</h2>
-          {finding.severity ? <SeverityBadge severity={finding.severity} /> : null}
-        </div>
-        <button type="button" className="workspace-topbar-meta-action" onClick={onClose} aria-label="Close finding details">
-          ✕
-        </button>
-      </div>
-
-      {finding.filePath ? (
-        <p className="text-muted" style={{ fontSize: "0.75rem", margin: "0 0 0.75rem" }}>
-          {finding.filePath}
-          {finding.lineNumber ? `:${finding.lineNumber}` : ""}
-        </p>
-      ) : null}
-
-      {finding.body ? (
-        <p style={{ fontSize: "0.875rem", lineHeight: 1.5 }}>{finding.body}</p>
-      ) : null}
-
-      {finding.evidence && finding.evidence.length > 0 ? (
-        <section style={{ marginTop: "1rem" }}>
-          <h3 style={{ fontSize: "0.8125rem", margin: "0 0 0.35rem" }}>Evidence</h3>
-          <ul style={{ margin: 0, paddingLeft: "1.1rem", fontSize: "0.75rem" }}>
-            {finding.evidence.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      {finding.remediation ? (
-        <section style={{ marginTop: "1rem" }}>
-          <h3 style={{ fontSize: "0.8125rem", margin: "0 0 0.35rem" }}>Remediation</h3>
-          <p style={{ fontSize: "0.8125rem", lineHeight: 1.45 }}>{finding.remediation}</p>
-        </section>
-      ) : null}
-
-      {onExecuteFix ? (
-        <button
-          type="button"
-          className="decision-action-btn"
-          style={{ marginTop: "1rem", width: "100%" }}
-          onClick={onExecuteFix}
-        >
-          Execute fix in Execution workspace →
-        </button>
-      ) : null}
+      <FindingDetailContent
+        finding={finding}
+        variant="drawer"
+        onClose={onClose}
+        onExecuteFix={onExecuteFix}
+      />
     </aside>
   );
 }

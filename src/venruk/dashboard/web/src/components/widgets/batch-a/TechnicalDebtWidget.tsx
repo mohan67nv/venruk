@@ -31,7 +31,7 @@ function CategoryRow({ category }: { category: TechnicalDebtCategory }) {
         </button>
         <div style={{ display: "flex", gap: "0.45rem", alignItems: "center", flexWrap: "wrap" }}>
           {fixable > 0 ? (
-            <span className="engineering-brief-chip" style={{ color: "#1D9E75" }}>
+            <span className="engineering-brief-chip" style={{ color: "var(--color-status-good)" }}>
               ● {fixable} auto-fixable
             </span>
           ) : null}
@@ -39,7 +39,7 @@ function CategoryRow({ category }: { category: TechnicalDebtCategory }) {
             <span className="engineering-brief-chip">● {category.manual} manual</span>
           ) : null}
           {category.blocked > 0 ? (
-            <span className="engineering-brief-chip" style={{ color: "#BA7517" }} title="Dependency or human decision required">
+            <span className="engineering-brief-chip" style={{ color: "var(--color-status-warn)" }} title="Dependency or human decision required">
               ● {category.blocked} blocked
             </span>
           ) : null}

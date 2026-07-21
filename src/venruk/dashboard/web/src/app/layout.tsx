@@ -2,8 +2,14 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import QueryProvider from "./providers";
+import { ThemeProvider } from "@/vds/themes/ThemeProvider";
+import { ToastProvider } from "@/vds/primitives/Toast";
+import { WorkspaceAuthProvider } from "@/lib/workspace-auth";
+import { DEFAULT_VENRUK_THEME, THEME_STORAGE_KEY, themeDataAttribute } from "@/vds/themes";
 
 const inter = Inter({ subsets: ["latin"] });
+
+const THEME_BOOTSTRAP = `(function(){try{var k=${JSON.stringify(THEME_STORAGE_KEY)};var t=localStorage.getItem(k);var ok=t==="obsidian-glass"||t==="dark"||t==="executive-paper"||t==="high-contrast"||t==="venruk";if(ok){var r=document.documentElement;r.dataset.theme=t;r.style.colorScheme=t==="executive-paper"?"light":t==="venruk"?"light dark":"dark"}}catch(e){}})();`;
 
 export const metadata: Metadata = {
   title: "Venruk — Engineering Intelligence Workspace",
@@ -16,10 +22,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" data-theme={themeDataAttribute(DEFAULT_VENRUK_THEME)} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
+      </head>
       <body className={inter.className}>
         <QueryProvider>
-          <div className="workspace-root">{children}</div>
+          <WorkspaceAuthProvider>
+            <ThemeProvider>
+              <ToastProvider>
+                <div className="workspace-root">{children}</div>
+              </ToastProvider>
+            </ThemeProvider>
+          </WorkspaceAuthProvider>
         </QueryProvider>
       </body>
     </html>

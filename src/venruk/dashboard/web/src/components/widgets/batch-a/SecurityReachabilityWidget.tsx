@@ -37,7 +37,7 @@ function SecurityReachabilityWidget({ dto }: BatchAWidgetProps<ReachabilityDTO>)
             display: "inline-block",
             padding: "0.2rem 0.5rem",
             borderRadius: "0.25rem",
-            background: "var(--vds-surface-muted, rgba(255,255,255,0.06))",
+            background: "var(--surface-1)",
           }}
         >
           Reachability grade: {gradeLabel(dto.grade)}

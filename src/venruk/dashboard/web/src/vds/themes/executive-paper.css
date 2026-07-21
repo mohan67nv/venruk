@@ -1,0 +1,271 @@
+/* Executive Paper (Light) — cohesive paper surfaces; no dark glass bleed-through.
+   Palette: slate ink + teal primary + soft paper layers
+   Background #F1F5F9 · Surface #FFFFFF · Text #0F172A */
+
+[data-theme="executive-paper"] {
+  --bg-default: #F1F5F9;
+  --bg-surface: #FFFFFF;
+  --bg-surface-hover: #F8FAFC;
+  --bg-surface-active: #E2E8F0;
+  --surface-1: #F8FAFC;
+
+  --border-default: #E2E8F0;
+  --border-strong: #CBD5E1;
+
+  --text-default: #0F172A;
+  --text-muted: #64748B;
+
+  --primary-default: #0F766E;
+  --primary-hover: #0D9488;
+  --primary-active: #115E59;
+
+  --secondary-default: #0891B2;
+  --accent-default: #059669;
+
+  --danger-default: #DC2626;
+  --warning-default: #D97706;
+  --info-default: #0284C7;
+
+  --glass-blur: 0;
+  --glass-blur-elevated: 0;
+  --glass-fill: #FFFFFF;
+  --glass-fill-elevated: #FFFFFF;
+  --glass-fill-floating: #FFFFFF;
+  --glass-border: #E2E8F0;
+  --glass-highlight: rgba(15, 118, 110, 0.06);
+
+  --bg-ambient: linear-gradient(180deg, #F8FAFC 0%, #F1F5F9 48%, #EEF2F6 100%);
+
+  --shadow-ambient: 0 1px 3px rgba(15, 23, 42, 0.06);
+  --shadow-elevated: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --shadow-glow: none;
+
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
+  --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.09);
+
+  --workspace-canvas: #FFFFFF;
+  --workspace-canvas-solid: #FFFFFF;
+  --chrome-header-bg: transparent;
+  --chrome-header-backdrop: none;
+  --chrome-sidebar-bg: #FAFBFC;
+
+  --sidebar-bg: #FAFBFC;
+  --sidebar-fg: #0F172A;
+  --sidebar-fg-muted: #64748B;
+  --sidebar-border: #E2E8F0;
+  --sidebar-control-bg: #FFFFFF;
+  --sidebar-control-fg: #0F172A;
+  --sidebar-control-border: #E2E8F0;
+  --sidebar-color-scheme: light;
+  --sidebar-option-bg: #FFFFFF;
+  --sidebar-option-fg: #0F172A;
+
+  color-scheme: light;
+}
+
+[data-theme="executive-paper"] .workspace-root {
+  background: var(--bg-ambient);
+  color: var(--text-default);
+}
+
+[data-theme="executive-paper"] .workspace-app,
+[data-theme="executive-paper"] .workspace-main,
+[data-theme="executive-paper"] .workspace-scroll {
+  color: var(--text-default);
+}
+
+[data-theme="executive-paper"] .workspace-scroll {
+  background: transparent;
+}
+
+[data-theme="executive-paper"] .glass-panel,
+[data-theme="executive-paper"] .vds-widget-frame {
+  background: var(--bg-surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+  color: var(--text-default);
+}
+
+[data-theme="executive-paper"] .glass-header,
+[data-theme="executive-paper"] .vds-chrome-header,
+[data-theme="executive-paper"] .workspace-topbar {
+  background: transparent !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: var(--text-default) !important;
+}
+
+[data-theme="executive-paper"] .workspace-topbar h1 {
+  color: var(--text-default) !important;
+}
+
+[data-theme="executive-paper"] .workspace-topbar p,
+[data-theme="executive-paper"] .workspace-topbar .text-muted {
+  color: var(--text-muted) !important;
+}
+
+[data-theme="executive-paper"] .workspace-topbar a,
+[data-theme="executive-paper"] .workspace-topbar button:not(.btn-primary) {
+  color: var(--text-default) !important;
+}
+
+[data-theme="executive-paper"] .workspace-topbar input::placeholder {
+  color: var(--text-muted);
+}
+
+[data-theme="executive-paper"] .workspace-topbar input {
+  color: var(--text-default) !important;
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid var(--border-default) !important;
+  border-radius: 0 !important;
+}
+
+[data-theme="executive-paper"] .workspace-sidebar {
+  background: var(--sidebar-bg, var(--chrome-sidebar-bg));
+  border-right: 1px solid var(--sidebar-border, var(--border-default));
+  box-shadow: none;
+}
+
+[data-theme="executive-paper"] .sidebar-mode-link {
+  color: var(--text-muted);
+}
+
+[data-theme="executive-paper"] .sidebar-mode-link:hover {
+  background: var(--bg-surface-hover);
+  color: var(--text-default);
+}
+
+[data-theme="executive-paper"] .sidebar-mode-link--active {
+  background: color-mix(in srgb, var(--primary-default) 10%, white);
+  color: var(--primary-default);
+  border-left-color: var(--primary-default);
+}
+
+[data-theme="executive-paper"] .sidebar-mode-link--active .sidebar-mode-icon {
+  color: var(--primary-default);
+}
+
+[data-theme="executive-paper"] .btn-primary {
+  color: var(--color-on-primary, #fff);
+}
+
+[data-theme="executive-paper"] .btn-primary:hover {
+  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.22);
+}
+
+[data-theme="executive-paper"] .vds-empty-state,
+[data-theme="executive-paper"] .vds-error-state {
+  color: var(--text-default);
+}
+
+[data-theme="executive-paper"] .vds-error-state .text-muted,
+[data-theme="executive-paper"] .vds-empty-state .text-muted {
+  color: var(--text-muted);
+}
+
+[data-theme="executive-paper"] .btn-secondary {
+  background: var(--bg-surface);
+  border-color: var(--border-default);
+  color: var(--text-default);
+}
+
+[data-theme="executive-paper"] .vds-list-item,
+[data-theme="executive-paper"] .engineering-brief-chip,
+[data-theme="executive-paper"] .health-dimension-row,
+[data-theme="executive-paper"] .debt-category-row,
+[data-theme="executive-paper"] .vds-interactive-card {
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
+  color: var(--text-default);
+}
+
+[data-theme="executive-paper"] .engineering-brief-next {
+  background: color-mix(in srgb, var(--accent-default) 8%, white);
+  border-left-color: var(--primary-default);
+}
+
+[data-theme="executive-paper"] .engineering-brief-command-row {
+  background: var(--bg-default);
+}
+
+[data-theme="executive-paper"] .engineering-progress-track,
+[data-theme="executive-paper"] .risk-delta-bar-track {
+  background: #E2E8F0;
+}
+
+[data-theme="executive-paper"] .engineering-progress-value {
+  text-shadow: none;
+  color: var(--text-default);
+}
+
+[data-theme="executive-paper"] .workspace-sidebar-toggle {
+  background: var(--bg-surface);
+  border-color: var(--border-default);
+  box-shadow: var(--shadow-md);
+  color: var(--text-default);
+}
+
+[data-theme="executive-paper"] .vds-chart-tooltip,
+[data-theme="executive-paper"] .recharts-default-tooltip {
+  background: var(--bg-surface) !important;
+  border-color: var(--border-default) !important;
+  color: var(--text-default) !important;
+  box-shadow: var(--shadow-md) !important;
+}
+
+[data-theme="executive-paper"] .vds-card,
+[data-theme="executive-paper"] .vds-card__title,
+[data-theme="executive-paper"] .vds-card__subtitle {
+  background: var(--bg-surface);
+  color: var(--text-default);
+}
+
+[data-theme="executive-paper"] .vds-card__subtitle {
+  color: var(--text-muted);
+}
+
+[data-theme="executive-paper"] .widget-label,
+[data-theme="executive-paper"] .engineering-brief-kicker {
+  color: var(--text-muted);
+}
+
+[data-theme="executive-paper"] .workspace-overlay {
+  background: rgba(15, 23, 42, 0.25);
+}
+
+[data-theme="executive-paper"] .workspace-palette,
+[data-theme="executive-paper"] .workspace-sheet {
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-lg);
+  color: var(--text-default);
+}
+
+[data-theme="executive-paper"] ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+[data-theme="executive-paper"] ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+[data-theme="executive-paper"] ::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+
+[data-theme="executive-paper"] .workspace-sidebar--compact ::-webkit-scrollbar {
+  display: none;
+}
+
+[data-theme="executive-paper"] .workspace-sidebar--compact nav {
+  scrollbar-width: none;
+}

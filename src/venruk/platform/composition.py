@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
 from venruk.contracts.scan_report.v1 import ReportProfile
@@ -112,6 +113,7 @@ class WorkspaceContext:
     intelligence: IntelligenceBundle
     profile: ReportProfile = ReportProfile.DEVELOPER
     density: Density = Density.STANDARD
+    project_root: Path | None = None
 
 
 class WorkspaceCompositionStrategy(Protocol):
@@ -155,6 +157,7 @@ class StaticModeComposition:
             context.intelligence,
             view_kind,
             density=context.density,
+            project_root=context.project_root,
         )
 
         widget_ids = self.MODE_CONFIGS[mode_id]
@@ -185,6 +188,7 @@ class StaticModeComposition:
             context.intelligence,
             view_kind,
             density=context.density,
+            project_root=context.project_root,
         )
         widgets = tuple(self.compose(context))
         return ViewDTO(

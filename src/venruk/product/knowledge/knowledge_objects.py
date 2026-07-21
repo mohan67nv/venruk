@@ -69,12 +69,44 @@ class KnowledgeObjectGenerator:
             )
         )
 
-        # Component — topology summary
-        topology = (
-            dict(engineering.engineering_topology)
-            if isinstance(engineering.engineering_topology, dict)
-            else {}
+        # Component — topology from ImportGraph when project root is available
+        from venruk.product.knowledge.diagram_generator import (
+            DiagramGenerator,
+            infer_project_root_from_workspace,
         )
+
+        root = infer_project_root_from_workspace(workspace)
+        if root is not None:
+            try:
+                spec = DiagramGenerator().generate(
+                    "dependency",
+                    project_root=root,
+                    workspace=workspace,
+                    snapshot_id=snapshot_id,
+                )
+                topology = {
+                    "nodes": list(spec.nodes),
+                    "edges": list(spec.edges),
+                    "node_count": len(spec.nodes),
+                    "edge_count": len(spec.edges),
+                    "cycle_count": spec.metadata.get("cycle_count", 0),
+                    "schema": "import_topology/1.0",
+                }
+                topo_refs = evidence_base + ("source=import_graph",)
+            except Exception:
+                topology = (
+                    dict(engineering.engineering_topology)
+                    if isinstance(engineering.engineering_topology, dict)
+                    else {}
+                )
+                topo_refs = evidence_base + ("source=engineering_topology",)
+        else:
+            topology = (
+                dict(engineering.engineering_topology)
+                if isinstance(engineering.engineering_topology, dict)
+                else {}
+            )
+            topo_refs = evidence_base + ("source=engineering_topology",)
         objects.append(
             KnowledgeObject.build(
                 type="component",
@@ -83,12 +115,13 @@ class KnowledgeObjectGenerator:
                     {
                         "nodes": topology.get("nodes", []),
                         "edges": topology.get("edges", []),
-                        "node_count": len(topology.get("nodes", [])),
+                        "node_count": topology.get("node_count", len(topology.get("nodes", []))),
+                        "cycle_count": topology.get("cycle_count", 0),
                     }
                 ),
                 source_snapshot_id=snapshot_id,
-                evidence_refs=evidence_base + ("source=engineering_topology",),
-                confidence=0.95,
+                evidence_refs=topo_refs,
+                confidence=0.95 if topology.get("edges") else 0.85,
             )
         )
 
