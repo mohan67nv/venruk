@@ -5,8 +5,9 @@
 **Reference PNGs:** [`mocks/`](./mocks/) (39 official `venruk-dashboard-mock-*.png`)  
 **Generator:** `uv run python scripts/engineering/build_mock_registry.py`  
 **Build guide:** [`MOCK_REGISTRY.md`](./MOCK_REGISTRY.md)  
-**Updated:** 2026-07-17  
-**Next sprint owner:** **P-05** (knowledge, org, face modes, G-25)
+**Updated:** 2026-07-21  
+**Next sprint owner:** **P-06** (backend hardening)  
+**P-05 exit:** [P-05/SPRINT_EXIT.md](../P-05/SPRINT_EXIT.md)
 
 ---
 

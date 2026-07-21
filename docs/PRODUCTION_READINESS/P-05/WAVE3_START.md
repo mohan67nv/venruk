@@ -1,6 +1,7 @@
-# P-05 Wave 3 — started
+# P-05 Wave 3 — started → **COMPLETE** ✅
 
 **Date:** 2026-07-21  
+**Exit:** [WAVE3_EXIT.md](./WAVE3_EXIT.md) · Sprint [SPRINT_EXIT.md](./SPRINT_EXIT.md)  
 **Sprint:** P-05 Knowledge Workspace  
 **Scope:** [SCOPE_GRAPH.md](./SCOPE_GRAPH.md) § Wave 3
 
@@ -17,7 +18,7 @@
 | K-14 | Blueprint + passport drill-downs | M027, M028 | ✅ Started — `/knowledge/blueprint/detail?id=`, `/knowledge/passport` |
 | K-15 | Executive / Trends / Benchmarks shells | M005–M006, M018, M029 | ✅ Started — hero layouts + Executive Paper theme |
 | K-16 | Command palette polish | M024 | ✅ Started — grouped sections + Wave 3 routes |
-| K-17 | Playwright E2E | — | ✅ Started — org, knowledge, M004 lenses, Wave 3 |
+| K-17 | Playwright E2E | — | ✅ Done — org, knowledge, M004 lenses, Wave 3 |
 
 ---
 
