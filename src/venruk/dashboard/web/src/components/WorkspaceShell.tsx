@@ -15,6 +15,8 @@ import PlatformWorkspacePanel from "@/components/platform/PlatformWorkspacePanel
 import { organizationSubviewFromPathname, organizationSubviewPath } from "@/lib/organization-workspace";
 import type { SidebarContextItem } from "@/lib/sidebar-context-nav";
 import { filterPlatformWorkspaces } from "@/lib/customer-segment";
+import { UPGRADE_CTA } from "@/lib/entitlements";
+import { useAccountEntitlements } from "@/lib/hooks/useAccountEntitlements";
 import { useCustomerSegment } from "@/lib/hooks/useCustomerSegment";
 import ExecutionWorkspacePanel from "@/components/execution/ExecutionWorkspacePanel";
 import type { Density, ReportProfile } from "@/lib/types";
@@ -74,6 +76,7 @@ function WorkspaceShellInner() {
   const { pushToast } = useToast();
   const scanProgress = useScanEvents();
   const { policy: segmentPolicy } = useCustomerSegment();
+  const account = useAccountEntitlements();
   const platformId = platformFromPathname(pathname);
   const platform = getPlatformWorkspace(platformId);
   const orgSubview = organizationSubviewFromPathname(pathname);
@@ -245,6 +248,14 @@ function WorkspaceShellInner() {
 
   const handleContextItemSelect = useCallback(
     (targetPlatform: PlatformWorkspaceId, item: SidebarContextItem) => {
+      if (item.locked) {
+        pushToast({
+          title: UPGRADE_CTA,
+          description: item.ghostMessage ?? "This workspace feature requires Pro.",
+          tone: "info",
+        });
+        return;
+      }
       if (item.kind === "mode" && item.modeId) {
         const modePlatform: PlatformWorkspaceId =
           targetPlatform === "home" || targetPlatform === "engineering" ? targetPlatform : "engineering";
@@ -261,6 +272,9 @@ function WorkspaceShellInner() {
         if (platformId !== "engineering") {
           syncUrl("engineering", activeModeId, profile, density);
         }
+        if (account.entitlements.venruk_ai) {
+          void account.touchFeature("venruk_ai");
+        }
         setPrReviewOpen(true);
         return;
       }
@@ -270,7 +284,7 @@ function WorkspaceShellInner() {
       }
       handlePlatformChange(targetPlatform);
     },
-    [activeModeId, density, handlePlatformChange, platformId, profile, router, syncUrl],
+    [activeModeId, account, density, handlePlatformChange, platformId, profile, pushToast, router, syncUrl],
   );
 
   const closeOverlays = useCallback(() => {
@@ -549,6 +563,8 @@ function WorkspaceShellInner() {
           orgSubviews={segmentPolicy.organizationSubviews}
           activeOrgSubview={orgSubview}
           pathname={pathname}
+          entitlements={account.entitlements}
+          ghostFeatures={account.payload?.ghost_features ?? []}
           onPlatformChange={handlePlatformChange}
           onContextItemSelect={handleContextItemSelect}
           onOpenCommandPalette={() => setPaletteOpen(true)}

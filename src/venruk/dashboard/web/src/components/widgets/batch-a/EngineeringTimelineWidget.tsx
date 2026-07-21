@@ -6,11 +6,11 @@ import type { BatchAWidgetProps, EngineeringTimelineDTO } from "@/lib/dtos/batch
 import WidgetFrame from "@/vds/primitives/WidgetFrame";
 
 const EVENT_COLORS: Record<string, string> = {
-  scan: "#24b47e",
-  policy: "#BA7517",
-  security: "#E24B4A",
-  debt: "#1D9E75",
-  architecture: "#534AB7",
+  scan: "var(--color-chart-positive)",
+  policy: "var(--color-status-warn)",
+  security: "var(--color-chart-critical)",
+  debt: "var(--color-status-good)",
+  architecture: "var(--color-status-medium)",
 };
 
 function formatWhen(at: string): string {
@@ -36,7 +36,7 @@ function EngineeringTimelineWidget({ dto }: BatchAWidgetProps<EngineeringTimelin
             <span className="engineering-timeline-time">{formatWhen(event.at)}</span>
             <span
               className="engineering-timeline-dot"
-              style={{ background: EVENT_COLORS[event.type] ?? "#888780" }}
+              style={{ background: EVENT_COLORS[event.type] ?? "var(--color-status-neutral)" }}
               aria-hidden="true"
             />
             <span className="engineering-timeline-label">{event.label}</span>

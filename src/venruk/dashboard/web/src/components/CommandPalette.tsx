@@ -9,13 +9,14 @@ interface CommandPaletteProps {
   open: boolean;
   actions: CommandAction[];
   onClose: () => void;
+  onSearchHit?: (hit: ExperienceSearchHit) => void;
 }
 
 type PaletteEntry =
   | { kind: "action"; action: CommandAction }
   | { kind: "search"; hit: ExperienceSearchHit };
 
-function CommandPalette({ open, actions, onClose }: CommandPaletteProps) {
+function CommandPalette({ open, actions, onClose, onSearchHit }: CommandPaletteProps) {
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const [searchHits, setSearchHits] = useState<ExperienceSearchHit[]>([]);
@@ -104,7 +105,9 @@ function CommandPalette({ open, actions, onClose }: CommandPaletteProps) {
     onClose();
     if (entry.kind === "action") {
       entry.action.run();
+      return;
     }
+    onSearchHit?.(entry.hit);
   };
 
   return (

@@ -1,6 +1,8 @@
-"""P-05 Wave 1 — organization workspace integration smoke (K-01, K-09)."""
+"""P-05 Wave 1 — organization + knowledge integration smoke (K-01…K-09)."""
 
 from __future__ import annotations
+
+from pathlib import Path
 
 from fastapi.testclient import TestClient
 
@@ -9,6 +11,97 @@ _AUTH_HEADERS = {
     "X-Venruk-Tenant": "default",
     "X-Venruk-Tier": "business",
 }
+
+_WAVE1_FACE_ROUTES = (
+    "/organization",
+    "/organization/projects",
+    "/organization/people",
+    "/organization/reports",
+    "/organization/projects/scans",
+    "/knowledge",
+)
+
+_WAVE1_V1_ROUTES = (
+    "/v1/api/workspace/view/fleet",
+    "/v1/api/workspace/knowledge",
+    "/v1/api/workspace/segment",
+    "/v1/api/workspace/scans",
+    "/v1/api/reports/export",
+    "/v1/api/organization/teams",
+    "/v1/api/organization/health",
+    "/v1/api/organization/ownership",
+)
+
+
+def _dashboard_client() -> TestClient:
+    from venruk.dashboard.server import app
+
+    return TestClient(app)
+
+
+def test_wave1_organization_face_routes_serve_shell() -> None:
+    """K-09: static-export Face routes for org + knowledge return the workspace shell."""
+    client = _dashboard_client()
+    for path in _WAVE1_FACE_ROUTES:
+        resp = client.get(path)
+        assert resp.status_code == 200, path
+        body = resp.text.lower()
+        assert "venruk" in body or "workspace" in body, path
+
+
+def test_wave1_v1_routes_respond_on_dashboard_app() -> None:
+    """K-09: Wave 1 BFF endpoints respond (not 404) on the dashboard app."""
+    client = _dashboard_client()
+    for path in _WAVE1_V1_ROUTES:
+        resp = client.get(path, headers=_AUTH_HEADERS)
+        assert resp.status_code != 404, path
+
+
+def test_wave1_organization_knowledge_bff_chain() -> None:
+    """K-09: segment → portfolio → projects → knowledge → people chain returns ok payloads."""
+    client = _dashboard_client()
+
+    segment = client.get("/v1/api/workspace/segment", headers=_AUTH_HEADERS)
+    assert segment.status_code == 200
+    segment_payload = segment.json()
+    assert segment_payload.get("status") == "ok"
+    assert segment_payload.get("segment") in {"solo", "small_team", "medium", "organization"}
+
+    fleet = client.get("/v1/api/workspace/view/fleet", headers=_AUTH_HEADERS)
+    assert fleet.status_code == 200
+    fleet_view = fleet.json().get("view") or {}
+    assert fleet_view.get("kind") == "fleet"
+
+    repos = client.get("/api/workspace/repos", headers=_AUTH_HEADERS)
+    assert repos.status_code == 200
+    repo_list = repos.json().get("repos") or []
+    assert isinstance(repo_list, list)
+
+    knowledge = client.get("/v1/api/workspace/knowledge", headers=_AUTH_HEADERS)
+    assert knowledge.status_code == 200
+    knowledge_payload = knowledge.json()
+    assert knowledge_payload.get("status") == "ok"
+    assert isinstance(knowledge_payload.get("blueprints"), list)
+
+    teams = client.get("/v1/api/organization/teams", headers=_AUTH_HEADERS)
+    assert teams.status_code == 200
+    assert teams.json().get("status") == "ok"
+
+
+def test_wave1_frontend_export_artifacts_present() -> None:
+    """K-09: face-build output includes Wave 1 org/knowledge HTML entry points."""
+    repo_root = Path(__file__).resolve().parents[3]
+    frontend = repo_root / "src" / "venruk" / "dashboard" / "frontend"
+    required = [
+        frontend / "organization.html",
+        frontend / "organization" / "projects.html",
+        frontend / "organization" / "people.html",
+        frontend / "organization" / "reports.html",
+        frontend / "organization" / "projects" / "scans.html",
+        frontend / "knowledge.html",
+    ]
+    for path in required:
+        assert path.is_file(), path
 
 
 def test_fleet_view_matches_organization_portfolio_bff() -> None:
