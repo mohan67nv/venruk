@@ -5,8 +5,27 @@ export interface CommandAction {
   label: string;
   hint?: string;
   keywords?: string;
+  group?: CommandPaletteGroup;
   run: () => void;
 }
+
+export type CommandPaletteGroup = "navigation" | "modes" | "workspace" | "export" | "help";
+
+export const COMMAND_PALETTE_GROUP_LABELS: Record<CommandPaletteGroup, string> = {
+  navigation: "Navigate",
+  modes: "Face modes",
+  workspace: "Workspace",
+  export: "Export & share",
+  help: "Help",
+};
+
+export const COMMAND_PALETTE_GROUP_ORDER: readonly CommandPaletteGroup[] = [
+  "navigation",
+  "modes",
+  "workspace",
+  "export",
+  "help",
+];
 
 export interface GotoModeAction {
   modeId: FaceModeId;
@@ -42,6 +61,7 @@ export const SHORTCUT_HELP_ROWS: { keys: string; action: string }[] = [
   { keys: "d", action: "Cycle density (summary → standard → forensic)" },
   { keys: "p", action: "Cycle profile (developer → lead → executive → compliance)" },
   { keys: "s", action: "Scan now (confirmation required)" },
+  { keys: "n", action: "Open notifications" },
   { keys: "?", action: "Show this shortcut help" },
   { keys: "Escape", action: "Close palette, help, or dialog" },
 ];

@@ -165,6 +165,16 @@ export default function NotificationsPanel({ open, onClose }: NotificationsPanel
           </li>
         ))}
       </ul>
+      <div
+        style={{
+          padding: "0.75rem 1rem",
+          borderTop: "1px solid var(--border-subtle, rgba(255,255,255,0.08))",
+        }}
+      >
+        <a href="/notifications" className="workspace-topbar-meta-action" style={{ fontSize: "0.8125rem" }}>
+          View all notifications
+        </a>
+      </div>
     </div>
   );
 }
