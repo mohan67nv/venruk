@@ -7,6 +7,10 @@ import EngineeringHeroLayout, {
   splitEngineeringWidgets,
 } from "@/components/widgets/batch-a/EngineeringHeroLayout";
 import ExecutiveHeroLayout from "@/components/widgets/batch-a/ExecutiveHeroLayout";
+import TrendsHeroLayout, { splitTrendsWidgets } from "@/components/widgets/batch-a/TrendsHeroLayout";
+import BenchmarksHeroLayout, {
+  splitBenchmarksWidgets,
+} from "@/components/widgets/batch-a/BenchmarksHeroLayout";
 import SecurityHeroLayout, {
   splitSecurityWidgets,
 } from "@/components/widgets/batch-a/SecurityHeroLayout";
@@ -70,6 +74,8 @@ export default function DashboardShell({ viewKind, profile, density }: Dashboard
   const isEngineering = viewKind === "engineering";
   const isSecurity = viewKind === "security";
   const isExecutive = viewKind === "executive";
+  const isTrends = viewKind === "trends";
+  const isBenchmarks = viewKind === "benchmarks";
 
   const permittedWidgets = filterWidgetsByTier(view.widgets);
   const permittedView = { ...view, widgets: permittedWidgets };
@@ -78,9 +84,18 @@ export default function DashboardShell({ viewKind, profile, density }: Dashboard
     ? splitEngineeringWidgets(permittedView)
     : isSecurity
       ? splitSecurityWidgets(permittedView)
-      : { heroWidgets: [], bodyWidgets: permittedWidgets };
+      : isTrends
+        ? splitTrendsWidgets(permittedView)
+        : isBenchmarks
+          ? splitBenchmarksWidgets(permittedView)
+          : { heroWidgets: [], bodyWidgets: permittedWidgets };
 
-  const gridWidgets = isEngineering || isSecurity ? bodyWidgets : isExecutive ? [] : permittedWidgets;
+  const gridWidgets =
+    isEngineering || isSecurity || isTrends || isBenchmarks
+      ? bodyWidgets
+      : isExecutive
+        ? []
+        : permittedWidgets;
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem", width: "100%", minWidth: 0 }}>
@@ -92,6 +107,12 @@ export default function DashboardShell({ viewKind, profile, density }: Dashboard
       ) : null}
       {isExecutive ? (
         <ExecutiveHeroLayout widgets={permittedWidgets} profile={profile} density={density} />
+      ) : null}
+      {isTrends ? (
+        <TrendsHeroLayout widgets={heroWidgets} profile={profile} density={density} />
+      ) : null}
+      {isBenchmarks ? (
+        <BenchmarksHeroLayout widgets={heroWidgets} profile={profile} density={density} />
       ) : null}
       {gridWidgets.length > 0 ? (
         <VirtualizedWidgetGrid widgets={gridWidgets} profile={profile} density={density} />
