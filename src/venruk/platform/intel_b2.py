@@ -3,6 +3,7 @@
 Optional fields only — old records load unchanged.
 Authority: docs/PRODUCTION_READINESS/INTEL_B2_SCHEMA_SPEC.md
 """
+
 from __future__ import annotations
 
 import uuid
