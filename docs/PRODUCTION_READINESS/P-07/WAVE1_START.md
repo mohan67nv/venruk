@@ -1,6 +1,6 @@
 # P-07 Wave 1 — Helm profiles + staging deploy — START
 
-**Status:** **IN PROGRESS**  
+**Status:** **COMPLETE**  
 **Started:** 2026-07-21  
 **Wave 0 exit:** [WAVE0_EXIT.md](./WAVE0_EXIT.md)
 

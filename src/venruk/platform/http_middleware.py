@@ -1,15 +1,18 @@
 """HTTP middleware — request IDs and Prometheus metrics (MRP-06 / IF IS6)."""
+
 from __future__ import annotations
 
 import time
 import uuid
 from collections import defaultdict
 from threading import Lock
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from starlette.middleware.base import BaseHTTPMiddleware
-from starlette.requests import Request
 from starlette.responses import PlainTextResponse, Response
+
+if TYPE_CHECKING:
+    from starlette.requests import Request
 
 
 class _PrometheusRegistry:
@@ -22,6 +25,13 @@ class _PrometheusRegistry:
         self._duration_sum: dict[tuple[str, str], float] = defaultdict(float)
         self._duration_count: dict[tuple[str, str], int] = defaultdict(int)
         self._pool_checked_out: int = 0
+        self._worker_queue_depth: int = -1
+        self._worker_dlq_count: int = 0
+
+    def set_worker_queue_metrics(self, *, queue_depth: int, dlq_count: int) -> None:
+        with self._lock:
+            self._worker_queue_depth = queue_depth
+            self._worker_dlq_count = dlq_count
 
     def record_request(
         self,
@@ -81,6 +91,14 @@ class _PrometheusRegistry:
             lines.append("# TYPE venruk_db_pool_checked_out gauge")
             lines.append(f"venruk_db_pool_checked_out {self._pool_checked_out}")
 
+            lines.append("# HELP venruk_worker_queue_depth Background job queue depth")
+            lines.append("# TYPE venruk_worker_queue_depth gauge")
+            lines.append(f"venruk_worker_queue_depth {self._worker_queue_depth}")
+
+            lines.append("# HELP venruk_worker_dlq_total Dead-letter queue job count")
+            lines.append("# TYPE venruk_worker_dlq_total gauge")
+            lines.append(f"venruk_worker_dlq_total {self._worker_dlq_count}")
+
         return "\n".join(lines) + "\n"
 
 
@@ -97,6 +115,22 @@ def update_pool_metrics_from_engine() -> None:
         pool = getattr(engine, "pool", None)
         if pool is not None and hasattr(pool, "checkedout"):
             METRICS.set_pool_checked_out(int(pool.checkedout()))
+    except Exception:
+        pass
+
+
+def update_worker_queue_metrics() -> None:
+    """Expose queue depth + DLQ count for Grafana/Prometheus (P-07 Wave 2)."""
+    try:
+        from venruk.platform.queue_backend import resolve_queue_backend
+
+        stats = resolve_queue_backend().retry_stats()
+        depth = stats.get("queue_depth")
+        dlq = int(stats.get("dlq_count", 0) or 0)
+        METRICS.set_worker_queue_metrics(
+            queue_depth=-1 if depth is None else int(depth),
+            dlq_count=dlq,
+        )
     except Exception:
         pass
 
@@ -140,6 +174,7 @@ class PrometheusMiddleware(BaseHTTPMiddleware):
 
 def metrics_response() -> PlainTextResponse:
     update_pool_metrics_from_engine()
+    update_worker_queue_metrics()
     return PlainTextResponse(METRICS.render(), media_type="text/plain; version=0.0.4")
 
 

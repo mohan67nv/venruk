@@ -754,6 +754,29 @@
       "tags": [
         "p-07,wave1,helm"
       ]
+    },
+    {
+      "id": "PR-LRN-2026-07-025",
+      "date": "2026-07-21",
+      "category": "ci_dogfood_gate",
+      "subsystem": "observability-pack / wave2",
+      "symptom": "P-07 Wave 2 adds observability pack tests and workflow path updates",
+      "root_cause": "Grafana/alerts deliverable requires gate path and CI validation registration",
+      "fix_pattern": "Add deploy/observability/ artifacts test + extend staging-deploy-validate workflow when shipping observability pack",
+      "fix_type": "workflow",
+      "files_touched": [
+        "deploy/observability/,scripts/ci/test-gate-paths.txt,.github/workflows/staging-deploy-validate.yml,src/venruk/platform/http_middleware.py"
+      ],
+      "commit_refs": [
+        "86aabc3"
+      ],
+      "severity_if_unfixed": "medium",
+      "false_positive": false,
+      "auto_fix_candidate": false,
+      "auto_fix_confidence": 0.5,
+      "tags": [
+        "p-07,wave2,grafana"
+      ]
     }
   ],
   "auto_fix_playbook_summary": [

@@ -17,6 +17,9 @@ spec:
         app: venruk-dashboard
         venruk.dev/cell: dashboard
         venruk.dev/profile: {{ .Values.global.profile }}
+      annotations:
+        prometheus.io/port: "{{ .Values.cells.dashboard.port }}"
+        {{- include "venruk.prometheusAnnotations" . | nindent 8 }}
     spec:
       containers:
         - name: dashboard
