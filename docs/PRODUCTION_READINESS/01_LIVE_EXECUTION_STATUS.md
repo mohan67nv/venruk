@@ -2,7 +2,8 @@
 
 **Program:** Production Readiness → GA  
 **Master plan:** [99_MASTER_PRODUCTION_SPRINT_PLAN.md](./99_MASTER_PRODUCTION_SPRINT_PLAN.md)  
-**Sprint index:** [README.md](./README.md) · [P-00/](./P-00/) · [P-01/](./P-01/) · [P-02/](./P-02/) · [P-03/](./P-03/) · [P-04/](./P-04/)  
+**Sprint index:** [README.md](./README.md) · [P-00/](./P-00/) · … · [P-05/](./P-05/) · [P-06/](./P-06/) · [P-07/](./P-07/) · [P-08/](./P-08/)  
+**Intelligence plan:** [FINAL_VENRUK_INTELLIGENCE.md](./FINAL_VENRUK_INTELLIGENCE.md) (**APPROVED** 2026-07-21) · [INTEL_B2_SCHEMA_SPEC.md](./INTEL_B2_SCHEMA_SPEC.md)  
 **Last updated:** 2026-07-17  
 **Owner:** Lead Staff Engineer / Platform Engineering
 
