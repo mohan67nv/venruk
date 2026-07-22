@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import tarfile
@@ -58,12 +59,17 @@ def test_helm_production_profile_renders_backup_cronjob() -> None:
 
 
 def test_restore_drill_round_trip() -> None:
+    env = os.environ.copy()
+    env.pop("VENRUK_PROJECT_ROOT", None)
+    env.pop("DATABASE_URL", None)
+    env.pop("SUPABASE_DB_URL", None)
     result = subprocess.run(
         ["bash", "scripts/backup/run_restore_drill.sh"],
-        check=True,
         capture_output=True,
         text=True,
+        env=env,
     )
+    assert result.returncode == 0, f"stdout={result.stdout!r} stderr={result.stderr!r}"
     assert "Restore drill OK" in result.stdout
 
 

@@ -1,7 +1,7 @@
 {
   "schema": "venruk-pr-issue-learning/1.0",
   "description": "Structured PR/CI issue records for auto-fix, FP prediction, and engineering memory. Append one entry per resolved incident.",
-  "last_updated": "2026-07-21",
+  "last_updated": "2026-07-22",
   "taxonomy": {
     "categories": [
       "ci_lint",
@@ -799,6 +799,29 @@
       "auto_fix_confidence": 0.5,
       "tags": [
         "dogfood,security-gate,p-07"
+      ]
+    },
+    {
+      "id": "PR-LRN-2026-07-027",
+      "date": "2026-07-22",
+      "category": "ci_dogfood_gate",
+      "subsystem": "test-gate / pytest",
+      "symptom": "make test-gate failed: pytest ERROR not found for non-test paths in test-gate-paths.txt",
+      "root_cause": "P-07+ gate entries listed yaml/sh/css/source artifacts; pytest cannot collect tests from those paths",
+      "fix_pattern": "Keep test-gate-paths.txt pytest-collectible only; artifact coverage stays in wave green tests",
+      "fix_type": "config",
+      "files_touched": [
+        "scripts/ci/test-gate-paths.txt"
+      ],
+      "commit_refs": [
+        "pending"
+      ],
+      "severity_if_unfixed": "medium",
+      "false_positive": false,
+      "auto_fix_candidate": false,
+      "auto_fix_confidence": 0.5,
+      "tags": [
+        "test-gate,pre-pr"
       ]
     }
   ],
