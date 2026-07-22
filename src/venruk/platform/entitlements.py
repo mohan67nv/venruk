@@ -174,6 +174,18 @@ def assert_ai_ask_allowed(tier: str, *, monthly_usage: int) -> None:
         )
 
 
+def assert_github_app_allowed(tier: str) -> None:
+    """PR-01 GitHub App requires fix_pr_create entitlement (P-08 B2-9)."""
+    assert_feature_allowed(tier, "fix_pr_create")
+
+
+def assert_mcp_tool_allowed(tier: str, tool_name: str) -> None:
+    """MCP invoke_tool tier gate — health probe always allowed (INTEL-B2-9)."""
+    if tool_name == "venruk_health":
+        return
+    assert_feature_allowed(tier, "graph_intel")
+
+
 def enforcement_matrix() -> dict[str, dict[str, Any]]:
     """Document tier enforcement for metered features (H-12 / GA gate)."""
     table = tier_entitlements_table()

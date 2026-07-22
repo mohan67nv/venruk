@@ -23,6 +23,7 @@ from venruk.dashboard.routes.common import (
 )
 from venruk.dashboard.routes.enterprise_routes import register_enterprise_routes
 from venruk.dashboard.routes.execution_routes import register_execution_routes
+from venruk.dashboard.routes.github_app_routes import register_github_app_routes
 from venruk.dashboard.routes.governance_routes import register_governance_routes
 from venruk.dashboard.routes.knowledge_routes import register_knowledge_routes
 from venruk.dashboard.routes.learning_routes import register_learning_routes
@@ -79,3 +80,4 @@ def register_v1_routes(
     register_account_entitlements_routes(app)
     register_platform_routes(app)
     register_settings_admin_routes(app, root)
+    register_github_app_routes(app, root)

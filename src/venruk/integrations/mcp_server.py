@@ -2,8 +2,11 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any
+
+from venruk.platform.entitlements import EntitlementError, assert_mcp_tool_allowed
 
 
 def mcp_tool_catalog() -> list[dict[str, Any]]:
@@ -160,9 +163,19 @@ def mcp_tool_catalog() -> list[dict[str, Any]]:
     ]
 
 
-def invoke_tool(name: str, arguments: dict[str, Any] | None = None) -> dict[str, Any]:
+def invoke_tool(
+    name: str,
+    arguments: dict[str, Any] | None = None,
+    *,
+    tier: str | None = None,
+) -> dict[str, Any]:
     """Execute an MCP tool by name."""
     args = arguments or {}
+    billing_tier = tier or os.environ.get("VENRUK_BILLING_TIER", "free")
+    try:
+        assert_mcp_tool_allowed(billing_tier, name)
+    except EntitlementError as exc:
+        return {"error": exc.detail, "feature": exc.feature, "tier": exc.tier}
     root = Path(args.get("project_root", ".")).resolve()
 
     if name == "venruk_health":
