@@ -307,3 +307,6 @@ src/venruk/dashboard/web/src/vds/themes/editor-gray.css
 src/venruk/dashboard/web/src/vds/themes/executive-hybrid.css
 src/venruk/product/launch/vds_themes.py
 tests/unit/dashboard/test_vds_themes_p09_wave3_green.py
+# P-09 Wave 4 — responsive spec + launch readiness
+src/venruk/product/launch/responsive_spec.py
+tests/unit/product/test_launch_readiness_p09_wave4_green.py
