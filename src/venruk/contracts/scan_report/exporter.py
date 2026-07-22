@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import copy
 import json
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from venruk.contracts.scan_report.v1 import (
     DEVELOPER_ONLY_INTELLIGENCE_KEYS,
@@ -13,8 +13,10 @@ from venruk.contracts.scan_report.v1 import (
     ScanReport,
 )
 from venruk.contracts.snapshot import IntelligenceSnapshot
-from venruk.intelligence.services.bundle import IntelligenceBundle
 from venruk.workspace.models import EngineeringWorkspace
+
+if TYPE_CHECKING:
+    from venruk.intelligence.services.bundle import IntelligenceBundle
 
 
 def apply_profile_redaction(intelligence: dict[str, Any], profile: ReportProfile) -> dict[str, Any]:

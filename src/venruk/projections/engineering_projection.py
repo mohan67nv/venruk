@@ -4,7 +4,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from venruk.reasoning.coordinator import get_reasoning_coordinator
 from venruk.intelligence.services.serialization import recommendation_action_item
 
 
@@ -158,6 +157,9 @@ def build_engineering_projection(workspace: Any, intelligence: Any) -> Engineeri
             item["rule_id"] = finding.rule_id
         decision_items_list.append(item)
     decision_items = tuple(decision_items_list)
+    # Lazy import breaks the projections ↔ reasoning coordinator import cycle.
+    from venruk.reasoning.coordinator import get_reasoning_coordinator
+
     comparative_decisions = tuple(
         d.to_dict()
         for d in get_reasoning_coordinator()

@@ -30,6 +30,7 @@ class FeatureFlagsRuntime:
         "intelligence_evolution": False,
         "autonomous_execution": False,
         "gen6_experimental": False,
+        "gen6_analytics": False,
         "os_command_bus": True,
     }
 

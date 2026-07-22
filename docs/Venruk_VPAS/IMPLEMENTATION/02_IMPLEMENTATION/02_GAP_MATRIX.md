@@ -75,7 +75,7 @@
 | G-P2-14 | API gateway runtime | OS | ENG-0716 |
 | G-P2-15 | Background services | OS | ENG-0718 |
 | G-P2-16 | Operations manager | OS | ENG-0719 |
-| G-P2-17 | Enterprise analytics | Enterprise | ENG-0813 |
+| G-P2-17 | Enterprise analytics | Enterprise | ENG-0813 | ✅ **Sprint 10 Gen6 — partial** (`enterprise/analytics.py`, flag `gen6_analytics`) |
 | G-P2-18 | FleetPatternAggregator (2031 amend A) | Intelligence | close-out §4.3 |
 
 ---
@@ -86,7 +86,7 @@
 |-----|--------------|
 | Widget SDK | ENG-0404 Gen6 |
 | IDE full integration | ENG-0409 Gen6 |
-| Experience Analytics | ENG-0311 Gen6 |
+| Experience Analytics | ENG-0311 Gen6 — ✅ **Sprint 10 partial** (`experience/analytics.py`, flag `gen6_analytics`) |
 | Capability Packs | ENG-0809 Gen6 |
 | Cluster runtime | ENG-0717 Gen6 |
 | Upgrade manager | ENG-0721 Gen6 |
