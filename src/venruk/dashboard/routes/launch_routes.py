@@ -11,6 +11,7 @@ from venruk.product.launch.day_one_journey import day_one_manifest, verify_day_o
 from venruk.product.launch.docs_index import launch_docs_manifest, verify_launch_docs
 from venruk.product.launch.exit_gates import assess_exit_gates
 from venruk.product.launch.ga_checklist import assess_ga_readiness, ga_checklist_manifest, verify_ga_checklist
+from venruk.product.launch.gap_closure import assess_gap_debt_gate, gap_closure_manifest
 from venruk.product.launch.pypi_packaging import assess_pypi_packaging_gate, stranger_install_manifest
 from venruk.product.launch.release_playbook import assess_release_playbook_gate, release_playbook_manifest
 from venruk.product.launch.responsive_spec import assess_launch_readiness, responsive_spec_manifest
@@ -102,3 +103,12 @@ def register_launch_routes(app: FastAPI, project_root: Path | str) -> None:
     @app.get("/v1/api/launch/release-playbook/manifest")
     def get_release_playbook_manifest() -> dict[str, Any]:
         return {"status": "ok", "manifest": release_playbook_manifest()}
+
+    @app.get("/v1/api/launch/gap-closure")
+    def get_gap_closure_gate() -> dict[str, Any]:
+        gate = assess_gap_debt_gate(root)
+        return {"status": "ok", **gate}
+
+    @app.get("/v1/api/launch/gap-closure/manifest")
+    def get_gap_closure_manifest() -> dict[str, Any]:
+        return {"status": "ok", "manifest": gap_closure_manifest()}

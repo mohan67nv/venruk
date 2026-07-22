@@ -1,4 +1,4 @@
-.PHONY: help install dev test lint format typecheck clean build docs benchmark-scanner lint-gate check check-full tech-debt-dashboard dashboard-forensic pr-check pre-pr lint-imports post-phase6-maintenance validate-pr-learning check-pr-learning-reminder face-dev face-dev-clean face-build face-build-clean face-a11y face-e2e face-visual-regression pypi-packaging-gate release-playbook-gate
+.PHONY: help install dev test lint format typecheck clean build docs benchmark-scanner lint-gate check check-full tech-debt-dashboard dashboard-forensic pr-check pre-pr lint-imports post-phase6-maintenance validate-pr-learning check-pr-learning-reminder face-dev face-dev-clean face-build face-build-clean face-a11y face-e2e face-visual-regression pypi-packaging-gate release-playbook-gate gap-debt-gate
 
 PYTHON := python3
 UV := uv
@@ -127,6 +127,9 @@ pypi-packaging-gate: ## P-10 PyPI GA packaging proof gate (G-10; classifier bump
 
 release-playbook-gate: ## P-10 release playbook + PV-05 local/cloud sign-off gate
 	$(UV) run python scripts/ci/check_release_playbook_gate.py
+
+gap-debt-gate: ## P-10 gap matrix closure + zero P0 debt register gate
+	$(UV) run python scripts/ci/check_gap_debt_gate.py
 
 pr-check: ## PR-comment markdown (skip gates for speed)
 	$(UV) run python scripts/venruk_dashboard.py --format pr-comment --skip-gates
