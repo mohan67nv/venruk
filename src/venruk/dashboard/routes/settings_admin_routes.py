@@ -174,3 +174,23 @@ def register_settings_admin_routes(app: FastAPI, project_root: Path | str) -> No
             "saml_status": "post-ga",
             "production_profile": production_oidc_profile(),
         }
+
+    @app.get("/v1/api/enterprise/compliance/posture")
+    def get_compliance_posture(
+        x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
+        x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
+    ) -> dict[str, Any]:
+        tenant = _parse_tenant_config(x_venruk_tier, x_venruk_byok)
+        _require_domain("enterprise", tenant)
+        _require_min_tier(tenant.tier, Tier.BUSINESS)
+        from venruk.governance.policy_packs.loader import default_soc2_readiness_pack
+        from venruk.trust.sso_security_checklist import sso_security_report
+
+        sso = sso_security_report(repo_root=root)
+        return {
+            "status": "ok",
+            "mode": "compliance",
+            "sso_security": sso,
+            "policy_pack": default_soc2_readiness_pack(),
+            "audit_export": "/v1/api/trust/audit/export",
+        }
