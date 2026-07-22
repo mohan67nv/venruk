@@ -869,6 +869,29 @@
       "tags": [
         "trivy,sharp,npm,security-gate"
       ]
+    },
+    {
+      "id": "PR-LRN-2026-07-030",
+      "date": "2026-07-22",
+      "category": "ci_dogfood_gate",
+      "subsystem": "P-10 sprint / launch gates",
+      "symptom": "make pre-pr blocked: test-gate-paths and CI gate scripts changed without pr_issue_learning_dataset update",
+      "root_cause": "P-10 Waves 1-6 added launch gate modules, test paths, and Makefile targets; learning entry required per workspace rule",
+      "fix_pattern": "Append PR-LRN entry when adding P-XX wave test paths or scripts/ci gate stubs",
+      "fix_type": "config",
+      "files_touched": [
+        "scripts/ci/test-gate-paths.txt,src/venruk/product/launch/,tests/unit/product/test_*_p10_*.py"
+      ],
+      "commit_refs": [
+        "pending"
+      ],
+      "severity_if_unfixed": "medium",
+      "false_positive": false,
+      "auto_fix_candidate": false,
+      "auto_fix_confidence": 0.5,
+      "tags": [
+        "p10,launch-gates,pre-pr"
+      ]
     }
   ],
   "auto_fix_playbook_summary": [
