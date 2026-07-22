@@ -1,0 +1,24 @@
+# P-10 — General Availability — START
+
+**Status:** **IN PROGRESS**  
+**Started:** 2026-07-22  
+**Master plan:** [§ P-10](../99_MASTER_PRODUCTION_SPRINT_PLAN.md#sprint-p-10--general-availability)  
+**P-09 exit:** [P-09/SPRINT_EXIT.md](../P-09/SPRINT_EXIT.md)
+
+---
+
+## Wave tracker
+
+| Wave | Focus | Status |
+|------|-------|--------|
+| 0 | Kickoff + live status | ✅ [WAVE0_EXIT.md](./WAVE0_EXIT.md) |
+| 1 | GA checklist manifest + BFF | ✅ [WAVE1_EXIT.md](./WAVE1_EXIT.md) |
+| 2 | Visual regression gate (39 mocks) | ◻ [WAVE2_START.md](./WAVE2_START.md) |
+| 3 | PyPI GA packaging proof (G-10) | ◻ Planned |
+| 4 | Release playbook + PV-05 sign-off | ◻ Planned |
+| 5 | Gap matrix closure + debt register | ◻ Planned |
+| 6 | Sprint exit + GA declaration | ◻ Planned |
+
+---
+
+END
