@@ -846,6 +846,29 @@
       "tags": [
         "trivy,security,nextjs"
       ]
+    },
+    {
+      "id": "PR-LRN-2026-07-029",
+      "date": "2026-07-22",
+      "category": "ci_dogfood_gate",
+      "subsystem": "production-release / trivy",
+      "symptom": "Trivy fs scan failed on package-lock.json: sharp@0.34.5 HIGH GHSA-f88m-g3jw-g9cj (libvips CVEs)",
+      "root_cause": "Next.js 15.5.21 optionalDependency pins sharp ^0.34.3; lockfile resolved 0.34.5 with unfixed libvips CVEs",
+      "fix_pattern": "Add npm overrides sharp 0.35.0 plus optionalDependency sharp@0.35.0; npm install to dedupe lockfile",
+      "fix_type": "config",
+      "files_touched": [
+        "src/venruk/dashboard/web/package.json,src/venruk/dashboard/web/package-lock.json"
+      ],
+      "commit_refs": [
+        "16ec970"
+      ],
+      "severity_if_unfixed": "medium",
+      "false_positive": false,
+      "auto_fix_candidate": false,
+      "auto_fix_confidence": 0.5,
+      "tags": [
+        "trivy,sharp,npm,security-gate"
+      ]
     }
   ],
   "auto_fix_playbook_summary": [
