@@ -40,3 +40,8 @@ autoscaling:
 
 backup:
   enabled: true
+
+secrets:
+  enabled: true
+  create: false
+  existingSecret: venruk-secrets

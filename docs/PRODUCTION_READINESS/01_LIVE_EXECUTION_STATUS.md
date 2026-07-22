@@ -15,8 +15,8 @@
 
 | Field | Value |
 |-------|-------|
-| **Sprint** | **P-07 — Cloud Platform** |
-| **Status** | **IN PROGRESS** (Wave 3 backup/restore + air-gap bundle) |
+| **Sprint** | **P-08 — Enterprise Operations** (next) |
+| **Status** | **P-07 COMPLETE** ✅ — [P-07/SPRINT_EXIT.md](./P-07/SPRINT_EXIT.md) |
 | **Started** | 2026-07-21 |
 | **Sprint goal** | Helm deploy path, observability pack, backup/restore, CI/CD release |
 | **Scope** | [P-07/README.md](./P-07/README.md) · [P-07/P-07_START.md](./P-07/P-07_START.md) · [Master plan § P-07](./99_MASTER_PRODUCTION_SPRINT_PLAN.md#sprint-p-07--cloud-platform) |
@@ -57,7 +57,7 @@ Cumulative **target** percentages per track at each phase exit. **Bold** = measu
 | 4 | P-04 Execution workspace | ✅ Complete | **88%** | **88%** | **72%** | **38%** | **84%** |
 | 5 | P-05 Knowledge workspace | ✅ Complete | **92%** | **88%** | **78%** | **40%** | **86%** |
 | 6 | P-06 Backend hardening | ✅ Complete (W5 ✅) | 88% | 94% | 82% | 42% | 88% |
-| 7 | P-07 Cloud platform | ◻ **In progress** (W0) | 88% | 96% | 86% | 50% | 90% |
+| 7 | P-07 Cloud platform | ✅ **Complete** | 88% | 96% | 86% | 50% | 90% |
 | 8 | P-08 Enterprise operations | ◻ Planned | 95% | 98% | 92% | 65% | 94% |
 | 9 | P-09 Launch readiness | ◻ Planned | 98% | 99% | 96% | 85% | 97% |
 | 10 | P-10 **General Availability** | ◻ Planned | **100%** | **100%** | **100%** | **100%** | **100%** |
@@ -231,27 +231,38 @@ See **[Live phase dashboard](#live-phase-dashboard)** for Frontend / Backend / I
 | **P-01 Design system** | 0% | **100%** ✅ | 100% |
 | **Product experience (FE)** | 45% | **92%** | 100% |
 | **Platform runtime (BE)** | 88% | 88% | 100% |
-| **Cloud platform** | 60% | 60% | 100% |
+| **Cloud platform** | 60% | **90%** | 100% |
 | **Enterprise operations** | 50% | 50% | 100% |
 | **Launch readiness** | 35% | 40% | 100% |
-| **Honest production readiness** | 65–70% | **86%** | **100%** |
+| **Honest production readiness** | 65–70% | **88%** | **100%** |
 
 ---
 
-## Next sprint's goals (P-06 — active)
+## Next sprint's goals (P-08 — active)
 
-**Sprint P-06 — Backend Production Hardening** (~3 weeks) — **IN PROGRESS** (Wave 0 ✅)
+**Sprint P-08 — Enterprise Operations** — **NEXT**
 
-1. **Wave 3 (active):** Billing + entitlements (H-09…H-12) — [WAVE3_START](./P-06/WAVE3_START.md)
-2. **Wave 4–5:** API standards, M012 platform ops, INTEL B2-1/2/8
+1. SSO/OIDC production hardening
+2. SOC2 observation remediation
+3. Support runbooks + on-call tooling
 
-**Wave 0 exit:** [P-06/WAVE0_EXIT.md](./P-06/WAVE0_EXIT.md) — E2E committed, `BlueprintEngine` export, `check-full` baseline (4559 Ruff, 9 test failures tracked)
+**P-07 exit:** [P-07/SPRINT_EXIT.md](./P-07/SPRINT_EXIT.md)
 
-**Tracker:** [P-06/SCOPE_GRAPH.md](./P-06/SCOPE_GRAPH.md) · [P-06/P-06_START.md](./P-06/P-06_START.md)
-
-**Customer value:** Production-grade platform runtime before cloud scale (P-07).
+**Customer value:** Enterprise-grade operations on top of cloud platform baseline.
 
 ---
+
+## Prior sprint (P-07 — complete)
+
+**Sprint P-07 — Cloud Platform** — **COMPLETE** ✅ (2026-07-21)
+
+Waves 0–6: Helm, observability, backup/air-gap, release SBOM, secrets, security gate.
+
+**Exit:** [P-07/SPRINT_EXIT.md](./P-07/SPRINT_EXIT.md)
+
+---
+
+## Prior sprint (P-06 — reference)
 
 ## Sprint history
 
@@ -263,6 +274,7 @@ See **[Live phase dashboard](#live-phase-dashboard)** for Frontend / Backend / I
 | **P-03** | **COMPLETE** ✅ | 2026-07-15 | Engineering workspace, scan SSE, E2E, tier guards |
 | **P-04** | **COMPLETE** ✅ | 2026-07-17 | Execution W1+W2; bridge; E2E; mock registry merge |
 | **P-05** | **COMPLETE** ✅ | 2026-07-21 | Knowledge + org + G-25 + Wave 3 day-one surfaces |
+| **P-07** | **COMPLETE** ✅ | 2026-07-21 | Cloud platform: Helm, observability, backup, release, secrets, security CI |
 | P-06 … P-10 | Planned | — | See master plan |
 
 ---

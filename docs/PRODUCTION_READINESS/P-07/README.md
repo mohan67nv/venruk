@@ -1,6 +1,6 @@
 # Sprint P-07 — Cloud Platform
 
-**Status:** **IN PROGRESS** (Wave 0 kickoff)  
+**Status:** **COMPLETE** ✅ — [SPRINT_EXIT.md](./SPRINT_EXIT.md)  
 **Master plan:** [§ P-07](../99_MASTER_PRODUCTION_SPRINT_PLAN.md#sprint-p-07--cloud-platform)  
 **Intel schema spec:** [INTEL_B2_SCHEMA_SPEC.md](../INTEL_B2_SCHEMA_SPEC.md)
 
@@ -12,40 +12,17 @@ Deployable, observable, recoverable Kubernetes operations — Helm, metrics, bac
 
 ---
 
-## Master-plan deliverables (summary)
+## Wave index
 
-1. Helm values dev/staging/production
-2. CI/CD staging auto-deploy; production manual + `check-full`
-3. Observability dashboards + alerting
-4. Backup/restore runbook with proof
-5. Air-gap bundle (G-12)
-6. Secrets management path
-
-Full list: master plan § P-07.
-
----
-
-## INTEL Bucket 2 — approved scope
-
-| ID | Deliverable | Output |
-|----|-------------|--------|
-| **INTEL-B2-7** | OTel-compatible `TelemetryIngestPort` protocol stub + design note | `platform/observability.py`, [OBSERVABILITY_INTEL_B2.md](./OBSERVABILITY_INTEL_B2.md) |
-
-**No runtime self-healing loop at GA** — stub only; unlocks post-GA C2.
-
----
-
-## Acceptance (INTEL)
-
-- [ ] `TelemetryIngestPort` documents OTLP 1.x ingest contract
-- [ ] Stub importable; zero production traffic required at GA
-- [ ] P-07 observability doc references B2-7 for C2 roadmap
-
----
-
-## Dependencies
-
-**P-06** application hardening
+| Wave | Doc |
+|------|-----|
+| 0 | [WAVE0_EXIT.md](./WAVE0_EXIT.md) |
+| 1 | [WAVE1_EXIT.md](./WAVE1_EXIT.md) |
+| 2 | [WAVE2_EXIT.md](./WAVE2_EXIT.md) |
+| 3 | [WAVE3_EXIT.md](./WAVE3_EXIT.md) |
+| 4 | [WAVE4_EXIT.md](./WAVE4_EXIT.md) |
+| 5 | [WAVE5_EXIT.md](./WAVE5_EXIT.md) |
+| 6 | [WAVE6_EXIT.md](./WAVE6_EXIT.md) |
 
 ---
 

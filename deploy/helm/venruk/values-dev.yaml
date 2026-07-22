@@ -31,3 +31,11 @@ autoscaling:
     enabled: false
   worker:
     enabled: false
+
+secrets:
+  enabled: true
+  create: true
+  existingSecret: venruk-secrets
+  data:
+    DATABASE_URL: postgresql://venruk:venruk@postgres:5432/venruk
+    REDIS_URL: redis://redis:6379/0

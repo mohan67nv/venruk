@@ -1,6 +1,6 @@
 # P-07 Wave 3 — Backup/restore drill + air-gap bundle — START
 
-**Status:** **IN PROGRESS**  
+**Status:** **COMPLETE** — [WAVE3_EXIT.md](./WAVE3_EXIT.md)  
 **Started:** 2026-07-21  
 **Wave 2 exit:** [WAVE2_EXIT.md](./WAVE2_EXIT.md)
 

@@ -777,6 +777,29 @@
       "tags": [
         "p-07,wave2,grafana"
       ]
+    },
+    {
+      "id": "PR-LRN-2026-07-026",
+      "date": "2026-07-21",
+      "category": "ci_dogfood_gate",
+      "subsystem": "security-gate / P-07 Wave 6",
+      "symptom": "Bandit HIGH B324 blocked security-gate.sh on sha1 rule-id hashing",
+      "root_cause": "hashlib.sha1 used for non-crypto rule IDs without usedforsecurity=False",
+      "fix_pattern": "Pass usedforsecurity=False to sha1 for fingerprint IDs; add blocking security-gate workflow",
+      "fix_type": "code",
+      "files_touched": [
+        "src/venruk/governance/natural_language.py,scripts/ci/security-gate.sh,.github/workflows/security-gate.yml"
+      ],
+      "commit_refs": [
+        "pending"
+      ],
+      "severity_if_unfixed": "medium",
+      "false_positive": false,
+      "auto_fix_candidate": false,
+      "auto_fix_confidence": 0.5,
+      "tags": [
+        "dogfood,security-gate,p-07"
+      ]
     }
   ],
   "auto_fix_playbook_summary": [

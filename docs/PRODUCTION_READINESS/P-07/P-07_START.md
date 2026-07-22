@@ -1,7 +1,8 @@
 # P-07 — Cloud Platform — START
 
-**Status:** **IN PROGRESS**  
+**Status:** **COMPLETE** ✅ — [SPRINT_EXIT.md](./SPRINT_EXIT.md)  
 **Started:** 2026-07-21  
+**Closed:** 2026-07-21  
 **Master plan:** [§ P-07](../99_MASTER_PRODUCTION_SPRINT_PLAN.md#sprint-p-07--cloud-platform)  
 **P-06 Wave 5 exit:** [P-06/WAVE5_EXIT.md](../P-06/WAVE5_EXIT.md)
 
@@ -17,20 +18,13 @@ Deployable, observable, recoverable Kubernetes operations — Helm, metrics, bac
 
 | Wave | Focus | Status |
 |------|-------|--------|
-| 0 | Kickoff + INTEL-B2-7 telemetry ingest stub | ✅ Complete — [WAVE0_EXIT.md](./WAVE0_EXIT.md) |
-| 1 | Helm profiles + staging deploy path | ✅ Complete — [WAVE1_EXIT.md](./WAVE1_EXIT.md) |
-| 2 | Observability pack (Grafana/alerts) | ✅ Complete — [WAVE2_EXIT.md](./WAVE2_EXIT.md) |
-| 3 | Backup/restore drill + air-gap bundle | ✅ In progress — [WAVE3_START.md](./WAVE3_START.md) |
-
----
-
-## Wave 0 deliverables
-
-| ID | Deliverable | Status |
-|----|-------------|--------|
-| INTEL-B2-7 | `TelemetryIngestPort` OTel-compatible stub | ✅ |
-| P7-W0-01 | Live status → P-07 in progress | ✅ |
-| P7-W0-02 | Observability design note linked | ✅ [OBSERVABILITY_INTEL_B2.md](./OBSERVABILITY_INTEL_B2.md) |
+| 0 | Kickoff + INTEL-B2-7 telemetry ingest stub | ✅ [WAVE0_EXIT.md](./WAVE0_EXIT.md) |
+| 1 | Helm profiles + staging deploy path | ✅ [WAVE1_EXIT.md](./WAVE1_EXIT.md) |
+| 2 | Observability pack (Grafana/alerts) | ✅ [WAVE2_EXIT.md](./WAVE2_EXIT.md) |
+| 3 | Backup/restore drill + air-gap bundle | ✅ [WAVE3_EXIT.md](./WAVE3_EXIT.md) |
+| 4 | Release SBOM + evidence pipeline | ✅ [WAVE4_EXIT.md](./WAVE4_EXIT.md) |
+| 5 | Secrets + Vault stub | ✅ [WAVE5_EXIT.md](./WAVE5_EXIT.md) |
+| 6 | Security gate + Multi-AZ attestation | ✅ [WAVE6_EXIT.md](./WAVE6_EXIT.md) |
 
 ---
 
@@ -38,18 +32,20 @@ Deployable, observable, recoverable Kubernetes operations — Helm, metrics, bac
 
 | Area | Path |
 |------|------|
-| Telemetry ingest port | `src/venruk/platform/telemetry_ingest.py` (re-exported from `observability.py`) |
-| Health / metrics | `src/venruk/platform/health.py`, `http_middleware.py` |
+| Telemetry ingest port | `src/venruk/platform/telemetry_ingest.py` |
 | Helm | `deploy/helm/venruk/` |
-| Release workflow | `.github/workflows/production-release.yml` |
+| Observability pack | `deploy/observability/` |
+| Backup / air-gap | `scripts/backup/`, `scripts/release/` |
+| Security gate | `scripts/ci/security-gate.sh`, `.github/workflows/security-gate.yml` |
+| Production release | `.github/workflows/production-release.yml` |
 
 ---
 
 ## Verification
 
 ```bash
-uv run pytest tests/unit/platform/test_telemetry_ingest_b2_green.py \
-  tests/unit/platform/test_health_observability_mrp06.py -q
+uv run pytest tests/unit/platform/test_*_p07_*_green.py -q
+bash scripts/ci/security-gate.sh
 make lint-gate format-check-gate
 ```
 

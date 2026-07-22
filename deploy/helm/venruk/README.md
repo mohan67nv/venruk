@@ -36,6 +36,10 @@ helm upgrade --install venruk-staging deploy/helm/venruk \
 
 CI validates profiles via `.github/workflows/staging-deploy-validate.yml`.
 
+### Secrets (P-07 Wave 5)
+
+Production expects operator-managed Secret `venruk-secrets` (`secrets.create: false`). Dev profile can render a placeholder Secret via `values-dev.yaml`. See [SECRETS_ROTATION_RUNBOOK.md](../../../docs/operations/SECRETS_ROTATION_RUNBOOK.md).
+
 ## Independent replica counts
 
 ```yaml

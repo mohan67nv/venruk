@@ -11,3 +11,11 @@ prometheus.io/scrape: "true"
 prometheus.io/path: {{ .Values.observability.prometheus.path | quote }}
 {{- end }}
 {{- end }}
+
+{{- define "venruk.secretEnvFrom" -}}
+{{- if .Values.secrets.enabled }}
+envFrom:
+  - secretRef:
+      name: {{ .Values.secrets.existingSecret | quote }}
+{{- end }}
+{{- end }}
