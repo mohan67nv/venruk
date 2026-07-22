@@ -1,6 +1,6 @@
 # Sprint 9 — Product Capabilities
 
-**Status:** 🟡 IN PROGRESS (Phases 9.0–9.2 core complete)
+**Status:** ✅ COMPLETE (Phases 9.0–9.6, MVP scope)
 **Date:** 2026-07-05
 **Master Plan:** `11_MASTER_VPAS_SPRINT_PLAN.md` §Sprint 9
 **Detail Plan:** `PRODUCT_CAPABILITIES/06_PRODUCT_IMPLEMENTATION_PLAN.md`
@@ -25,8 +25,8 @@ and ENG-* services without modifying architecture.
 | 9.2 | PC-02 Voice + DDE Guardrail/LLM Formatter core | ✅ (core) |
 | 9.3 | PC-04 Engineering Copilot | ✅ (MVP) |
 | 9.4 | PC-03 AI Fix Agent | ✅ (MVP) |
-| 9.5 | PC-05 Enterprise Features packaging | ⬜ pending |
-| 9.6 | DDE delight modules (roast/wrapped/achievement/share) | ⬜ pending |
+| 9.5 | PC-05 Enterprise Features packaging | ✅ (MVP) |
+| 9.6 | DDE delight modules (roast/wrapped/celebrate/achievement) + CLI | ✅ (MVP) |
 
 ---
 
@@ -72,13 +72,19 @@ and ENG-* services without modifying architecture.
 
 ---
 
-## Remaining (Phases 9.3–9.6)
+## Delivered (Phases 9.3–9.6)
 
-- PC-04 Copilot facade over `copilot/kernel.py` with reasoning-grounded citations
-- PC-03 AI Fix Agent with mandatory ENG-0211 governance gate + Command Bus
-- PC-05 Enterprise packaging over `EnterpriseCoordinator`
-- DDE delight engines: roast, compliment, wrapped, achievement, share, celebration
-- CLI command suites (`venruk identity`, `venruk story`, `venruk roast`, …)
-- Dashboard product widgets
+- **PC-04 Copilot** — facade over `copilot/kernel.py`; reasoning-grounded, evidence-cited, facts/recommendations distinct.
+- **PC-03 AI Fix Agent** — explain/plan/generate/approve/apply; mandatory ENG-0211 governance gate + human approval + Command Bus apply. Fixed append-only `RemediationStore.get` bug.
+- **PC-05 Enterprise** — `product/enterprise/` packaging over `EnterpriseCoordinator`; executive scorecard on fleet portfolio + license.
+- **DDE** — Guardrail pipeline (§67) + LLM Formatter (§69) + delight engines (roast/compliment/wrapped/celebrate) + achievement (identity) + story (voice); Delight Runtime honoring enterprise policy (§72).
+- **CLI** — `venruk product identity/story/roast/compliment/wrapped/celebrate`, feature-flag gated.
+
+## Deferred to Sprint 10+ (Gen6+, per ADR-025)
+
+- Dashboard delight widgets (Wrapped view, share cards, leaderboards)
+- LLM-backed formatter (replaces deterministic MVP behind same contract)
+- Slack/Teams/mobile renderers (ENG-0415/0417)
+- Voice narration, podcasts, memes video (DDE §80)
 
 **Next Sprint:** Sprint 10+ — Future Evolution (Gen6+).

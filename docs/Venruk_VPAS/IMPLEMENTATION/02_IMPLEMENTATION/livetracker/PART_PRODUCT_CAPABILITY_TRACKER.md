@@ -13,10 +13,10 @@
 | Metric | Value |
 |--------|-------|
 | Product capabilities | 6 (PC-01…PC-05 + DDE) |
-| ✅ MVP delivered | **4** (PC-01 Identity, PC-02 Voice core, PC-04 Copilot, PC-03 Fix Agent) |
-| 🟡 Foundation only | **1** (DDE guardrail/formatter core) |
-| ⬜ Pending | **1** (PC-05) |
-| Tests | foundation (18) + copilot (6) + fix_agent (8) |
+| ✅ MVP delivered | **6** (PC-01…PC-05 + DDE) |
+| 🟡 Foundation only | **0** |
+| ⬜ Pending | **0** |
+| Tests | foundation (18) + copilot (6) + fix_agent (8) + enterprise/delight (15) |
 | Import law | `test_product_layer_respects_import_law` — PASS |
 
 ---
@@ -29,8 +29,8 @@
 | PC-02 | Engineering Voice Engine | 🟡 core | `product/voice/` | `product.voice` | 9.2 ✅ |
 | PC-03 | AI Fix Agent | 🟡 MVP | `product/fix_agent/` | `product.fix_agent` | 9.4 ✅ |
 | PC-04 | Engineering Copilot | 🟡 MVP | `product/copilot/` | `product.copilot` | 9.3 ✅ |
-| PC-05 | Enterprise Features | ⬜ | `product/enterprise/` | `product.enterprise` | 9.5 |
-| DDE | Developer Delight Engine | 🟡 core | `product/delight/` | `product.delight` | 9.2/9.6 |
+| PC-05 | Enterprise Features | 🟡 MVP | `product/enterprise/` | `product.enterprise` | 9.5 ✅ |
+| DDE | Developer Delight Engine | 🟡 MVP | `product/delight/` | `product.delight` | 9.2/9.6 ✅ |
 
 ---
 
@@ -60,6 +60,14 @@
 | `GET /v1/api/product/fix/explain` | PC-03 |
 | `GET /v1/api/product/fix/recommend` | PC-03 |
 | `POST /v1/api/product/fix/apply` | PC-03 |
+| `GET /v1/api/product/enterprise/health` | PC-05 |
+| `GET /v1/api/product/enterprise/scorecard/{org_id}` | PC-05 |
+| `POST /v1/api/product/delight/experience` | DDE |
+
+## Product CLI (`venruk product …`)
+
+`identity` · `story` · `roast` · `compliment` · `wrapped` · `celebrate`
+— all feature-flag gated; delight commands enforce the guardrail pipeline.
 
 ---
 
@@ -74,4 +82,5 @@
 
 ---
 
-**Next planned work:** Phase 9.5 PC-05 Enterprise → 9.6 DDE delight modules + CLI.
+**Status:** Sprint 9 complete — all 6 product capabilities (PC-01…PC-05 + DDE)
+delivered at MVP level on the non-VPAS product layer. **Next:** Sprint 10+ (Gen6+).
