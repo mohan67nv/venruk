@@ -15,8 +15,8 @@
 
 | Field | Value |
 |-------|-------|
-| **Sprint** | **P-08 — Enterprise Operations** |
-| **Status** | **IN PROGRESS** (Wave 1 OIDC production hardening) |
+| **Sprint** | **P-09 — Launch Readiness** (next) |
+| **Status** | **P-08 COMPLETE** ✅ — [P-08/SPRINT_EXIT.md](./P-08/SPRINT_EXIT.md) |
 | **Started** | 2026-07-21 |
 | **Sprint goal** | Helm deploy path, observability pack, backup/restore, CI/CD release |
 | **Scope** | [P-07/README.md](./P-07/README.md) · [P-07/P-07_START.md](./P-07/P-07_START.md) · [Master plan § P-07](./99_MASTER_PRODUCTION_SPRINT_PLAN.md#sprint-p-07--cloud-platform) |
@@ -58,7 +58,7 @@ Cumulative **target** percentages per track at each phase exit. **Bold** = measu
 | 5 | P-05 Knowledge workspace | ✅ Complete | **92%** | **88%** | **78%** | **40%** | **86%** |
 | 6 | P-06 Backend hardening | ✅ Complete (W5 ✅) | 88% | 94% | 82% | 42% | 88% |
 | 7 | P-07 Cloud platform | ✅ **Complete** | 88% | 96% | 86% | 50% | 90% |
-| 8 | P-08 Enterprise operations | ◻ Planned | 95% | 98% | 92% | 65% | 94% |
+| 8 | P-08 Enterprise operations | ✅ **Complete** | 95% | 98% | 92% | 65% | 94% |
 | 9 | P-09 Launch readiness | ◻ Planned | 98% | 99% | 96% | 85% | 97% |
 | 10 | P-10 **General Availability** | ◻ Planned | **100%** | **100%** | **100%** | **100%** | **100%** |
 
@@ -232,23 +232,31 @@ See **[Live phase dashboard](#live-phase-dashboard)** for Frontend / Backend / I
 | **Product experience (FE)** | 45% | **92%** | 100% |
 | **Platform runtime (BE)** | 88% | 88% | 100% |
 | **Cloud platform** | 60% | **90%** | 100% |
-| **Enterprise operations** | 50% | 50% | 100% |
+| **Enterprise operations** | 50% | **65%** | 100% |
 | **Launch readiness** | 35% | 40% | 100% |
-| **Honest production readiness** | 65–70% | **88%** | **100%** |
+| **Honest production readiness** | 65–70% | **90%** | **100%** |
 
 ---
 
-## Next sprint's goals (P-08 — active)
+## Next sprint's goals (P-09 — active)
 
-**Sprint P-08 — Enterprise Operations** — **IN PROGRESS** (Wave 1)
+**Sprint P-09 — Launch Readiness** — **NEXT**
 
-1. OIDC production profile + SSO checklist
-2. Settings admin BFF (M021, M030–M034, M037)
-3. INTEL B2-3/6/9 + GitHub App GA path
+1. Documentation, onboarding, legal, support runbooks
+2. Day-One customer journey verification
+3. PR Velocity / Platform Velocity exit gates before GA
 
-**Tracker:** [P-08/P-08_START.md](./P-08/P-08_START.md) · [P-08/README.md](./P-08/README.md)
+**P-08 exit:** [P-08/SPRINT_EXIT.md](./P-08/SPRINT_EXIT.md)
 
-**P-07 exit:** [P-07/SPRINT_EXIT.md](./P-07/SPRINT_EXIT.md)
+---
+
+## Prior sprint (P-08 — complete)
+
+**Sprint P-08 — Enterprise Operations** — **COMPLETE** ✅ (2026-07-22)
+
+Waves 0–6: OIDC production, settings admin BFF, INTEL B2 stubs, MCP/App tier gates, compliance posture.
+
+**Exit:** [P-08/SPRINT_EXIT.md](./P-08/SPRINT_EXIT.md)
 
 ---
 
@@ -275,6 +283,7 @@ Waves 0–6: Helm, observability, backup/air-gap, release SBOM, secrets, securit
 | **P-04** | **COMPLETE** ✅ | 2026-07-17 | Execution W1+W2; bridge; E2E; mock registry merge |
 | **P-05** | **COMPLETE** ✅ | 2026-07-21 | Knowledge + org + G-25 + Wave 3 day-one surfaces |
 | **P-07** | **COMPLETE** ✅ | 2026-07-21 | Cloud platform: Helm, observability, backup, release, secrets, security CI |
+| **P-08** | **COMPLETE** ✅ | 2026-07-22 | Enterprise ops: OIDC prod, settings BFF, INTEL B2, tier gates |
 | P-06 … P-10 | Planned | — | See master plan |
 
 ---
