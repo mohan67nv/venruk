@@ -15,12 +15,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Sprint** | **P-09 — Launch Readiness** (next) |
-| **Status** | **P-08 COMPLETE** ✅ — [P-08/SPRINT_EXIT.md](./P-08/SPRINT_EXIT.md) |
-| **Started** | — (not started) |
-| **Sprint goal** | Documentation, onboarding, legal, support runbooks; day-one journey; PR/PV exit gates |
-| **Scope** | [Master plan § P-09](./99_MASTER_PRODUCTION_SPRINT_PLAN.md#sprint-p-09--launch-readiness) |
-| **Start tracker** | *(create `P-09/P-09_START.md` at kickoff)* |
+| **Sprint** | **P-09 — Launch Readiness** |
+| **Status** | **IN PROGRESS** (Wave 1 Day-One journey) |
+| **Started** | 2026-07-22 |
+| **Sprint goal** | Day-One journey, docs, VDS themes, responsive spec, PR/PV exit gates |
+| **Scope** | [P-09/README.md](./P-09/README.md) · [P-09/P-09_START.md](./P-09/P-09_START.md) · [Master plan § P-09](./99_MASTER_PRODUCTION_SPRINT_PLAN.md#sprint-p-09--launch-readiness) |
+| **Start tracker** | [P-09/P-09_START.md](./P-09/P-09_START.md) |
 | **P-08 exit** | [P-08/SPRINT_EXIT.md](./P-08/SPRINT_EXIT.md) |
 | **Mock index** | [FRONTEND/MOCK_REGISTRY_MAP.md](./FRONTEND/MOCK_REGISTRY_MAP.md) |
 
@@ -59,7 +59,7 @@ Cumulative **target** percentages per track at each phase exit. **Bold** = measu
 | 6 | P-06 Backend hardening | ✅ Complete (W5 ✅) | 88% | 94% | 82% | 42% | 88% |
 | 7 | P-07 Cloud platform | ✅ **Complete** | 88% | 96% | 86% | 50% | 90% |
 | 8 | P-08 Enterprise operations | ✅ **Complete** | 95% | 98% | 92% | 65% | 94% |
-| 9 | P-09 Launch readiness | ◻ Planned | 98% | 99% | 96% | 85% | 97% |
+| 9 | P-09 Launch readiness | **IN PROGRESS** | 98% | 99% | 96% | 85% | 97% |
 | 10 | P-10 **General Availability** | ◻ Planned | **100%** | **100%** | **100%** | **100%** | **100%** |
 
 **P-04 integration evidence (72%):** `test_platform_shell_smoke.py`, `test_engineering_*`, `test_execution_workspace_smoke.py`, Playwright E2E (engineering + execution), OIDC stub, Engineering → Execution bridge, notifications `/api/workspace/notifications`.
@@ -289,11 +289,14 @@ See **[Live phase dashboard](#live-phase-dashboard)** for Frontend / Backend / I
 
 ## Next sprint's goals (P-09 — active)
 
-**Sprint P-09 — Launch Readiness** — **NEXT**
+**Sprint P-09 — Launch Readiness** — **IN PROGRESS** (Wave 1)
 
-1. Documentation, onboarding, legal, support runbooks
-2. Day-One customer journey verification
-3. PR Velocity / Platform Velocity exit gates before GA
+1. Day-One journey manifest + automated verification BFF
+2. Launch documentation index + link manifest
+3. Editor Gray + Executive Hybrid themes (G-21) + responsive M039
+4. GA checklist + PR/PV exit gates before sprint sign-off
+
+**Tracker:** [P-09/P-09_START.md](./P-09/P-09_START.md) · [P-09/README.md](./P-09/README.md)
 
 **P-08 exit:** [P-08/SPRINT_EXIT.md](./P-08/SPRINT_EXIT.md)
 
