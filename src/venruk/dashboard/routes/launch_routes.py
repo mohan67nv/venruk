@@ -12,6 +12,10 @@ from venruk.product.launch.docs_index import launch_docs_manifest, verify_launch
 from venruk.product.launch.exit_gates import assess_exit_gates
 from venruk.product.launch.ga_checklist import assess_ga_readiness, ga_checklist_manifest, verify_ga_checklist
 from venruk.product.launch.responsive_spec import assess_launch_readiness, responsive_spec_manifest
+from venruk.product.launch.visual_regression import (
+    assess_visual_regression_gate,
+    visual_regression_manifest,
+)
 from venruk.product.launch.vds_themes import verify_launch_themes
 
 
@@ -69,3 +73,12 @@ def register_launch_routes(app: FastAPI, project_root: Path | str) -> None:
     @app.get("/v1/api/launch/ga-checklist/manifest")
     def get_ga_checklist_manifest() -> dict[str, Any]:
         return {"status": "ok", "manifest": ga_checklist_manifest()}
+
+    @app.get("/v1/api/launch/visual-regression")
+    def get_visual_regression_gate() -> dict[str, Any]:
+        gate = assess_visual_regression_gate(root)
+        return {"status": "ok", **gate}
+
+    @app.get("/v1/api/launch/visual-regression/manifest")
+    def get_visual_regression_manifest() -> dict[str, Any]:
+        return {"status": "ok", "manifest": visual_regression_manifest(root)}
