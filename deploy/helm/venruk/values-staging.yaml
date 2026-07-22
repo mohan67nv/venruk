@@ -1,0 +1,39 @@
+# Staging profile — production-like stack, moderate scale (P-07 Wave 1)
+global:
+  profile: staging
+  namespace: venruk-staging
+  image:
+    repository: venruk
+    tag: staging
+    pullPolicy: IfNotPresent
+
+cells:
+  api:
+    enabled: true
+    replicas: 2
+  dashboard:
+    enabled: true
+    replicas: 2
+  worker:
+    enabled: true
+    replicas: 2
+
+config:
+  VENRUK_AUTH_MODE: production
+  VENRUK_DEPLOYMENT_PROFILE: staging
+  VENRUK_STORE_BACKEND: postgresql
+  VENRUK_QUEUE_BACKEND: redis
+  VENRUK_WORKER_MODE: consumer
+  LOG_LEVEL: info
+
+autoscaling:
+  api:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 4
+    targetCPUUtilization: 70
+  worker:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 6
+    targetQueueDepth: 50

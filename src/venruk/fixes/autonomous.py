@@ -59,10 +59,11 @@ class RemediationRecord:
     pr_url: str
     created_at: str
     updated_at: str
+    attribution: dict[str, Any] | None = None
     transitions: list[dict[str, Any]] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        payload = {
             "remediation_id": self.remediation_id,
             "finding_id": self.finding_id,
             "state": self.state,
@@ -80,10 +81,31 @@ class RemediationRecord:
             "updated_at": self.updated_at,
             "transitions": self.transitions,
         }
+        if self.attribution is not None:
+            payload["attribution"] = self.attribution
+        return payload
 
 
 def _now() -> str:
     return datetime.now(UTC).isoformat()
+
+
+def _remediation_attribution(
+    *,
+    remediation_id: str,
+    finding_id: str,
+    repo_id: str = "",
+) -> dict[str, Any]:
+    from venruk.platform.intel_b2 import build_attribution_envelope
+
+    return build_attribution_envelope(
+        actor_type="agent",
+        actor_id="agent:pc-06-execution",
+        actor_display="Autonomous Remediation Engine",
+        task_ref=remediation_id,
+        trigger="auto_apply",
+        repo_id=repo_id or finding_id,
+    )
 
 
 def _is_eligible(finding: Any) -> bool:
@@ -131,6 +153,7 @@ class RemediationStore:
                         pr_url=d.get("pr_url", ""),
                         created_at=d.get("created_at", ""),
                         updated_at=d.get("updated_at", ""),
+                        attribution=d.get("attribution"),
                         transitions=d.get("transitions", []),
                     )
                     records.append(r)
@@ -168,6 +191,12 @@ class AutonomousRemediationEngine:
         finding_id = str(getattr(finding, "id", None) or getattr(finding, "finding_id", "") or "unknown")
         now = _now()
         remediation_id = f"rem-{uuid.uuid4().hex[:12]}"
+        file_path = str(getattr(finding, "file_path", "") or "")
+        attribution = _remediation_attribution(
+            remediation_id=remediation_id,
+            finding_id=finding_id,
+            repo_id=file_path,
+        )
 
         # ── Eligibility gate ──────────────────────────────────────────────────
         if not _is_eligible(finding):
@@ -188,6 +217,7 @@ class AutonomousRemediationEngine:
                 pr_url="",
                 created_at=now,
                 updated_at=now,
+                attribution=attribution,
                 transitions=[{"state": "failed", "reason": "ineligible", "at": now}],
             )
             self._store.save(record)
@@ -217,6 +247,7 @@ class AutonomousRemediationEngine:
                 pr_url="",
                 created_at=now,
                 updated_at=now,
+                attribution=attribution,
                 transitions=[{"state": "max_attempts_exceeded", "at": now}],
             )
             self._store.save(record)
@@ -225,7 +256,6 @@ class AutonomousRemediationEngine:
         # ── Generate fix (stub) ───────────────────────────────────────────────
         title = str(getattr(finding, "title", "") or "finding")
         severity = str(getattr(finding, "severity", "medium") or "medium")
-        file_path = str(getattr(finding, "file_path", "") or "")
 
         fix_code = f"# Auto-generated fix for {title}\n# Review required before merge\n# TODO: implement fix\n"
         explanation = (
@@ -256,6 +286,7 @@ class AutonomousRemediationEngine:
             pr_url=f"https://github.com/placeholder/pull/{abs(hash(remediation_id)) % 10_000}",
             created_at=now,
             updated_at=now,
+            attribution=attribution,
             transitions=[
                 {"state": "eligible", "at": now},
                 {"state": "generating", "at": now},

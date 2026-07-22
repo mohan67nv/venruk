@@ -1,0 +1,41 @@
+# Dev profile — single-node, minimal resources (P-07 Wave 1)
+global:
+  profile: dev
+  namespace: venruk-dev
+  image:
+    repository: venruk
+    tag: dev
+    pullPolicy: IfNotPresent
+
+cells:
+  api:
+    enabled: true
+    replicas: 1
+  dashboard:
+    enabled: true
+    replicas: 1
+  worker:
+    enabled: true
+    replicas: 1
+
+config:
+  VENRUK_AUTH_MODE: stub
+  VENRUK_DEPLOYMENT_PROFILE: dev
+  VENRUK_STORE_BACKEND: filesystem
+  VENRUK_QUEUE_BACKEND: filesystem
+  VENRUK_WORKER_MODE: consumer
+  LOG_LEVEL: debug
+
+autoscaling:
+  api:
+    enabled: false
+  worker:
+    enabled: false
+
+secrets:
+  enabled: true
+  create: true
+  existingSecret: venruk-secrets
+  data:
+    DATABASE_URL: postgresql://venruk:venruk@postgres:5432/venruk
+    REDIS_URL: redis://redis:6379/0

@@ -95,11 +95,12 @@ def test_e2e_ide_and_review_consistency(small_repo: Path) -> None:
 
 
 def test_e2e_mcp_workspace_tools(small_repo: Path) -> None:
-    ws_result = invoke_tool("venruk_workspace", {"project_root": str(small_repo)})
+    ws_result = invoke_tool("venruk_workspace", {"project_root": str(small_repo)}, tier="pro")
     assert "workspace_id" in ws_result
     dash = invoke_tool(
         "venruk_workspace_dashboard",
         {"project_root": str(small_repo), "kind": "fleet"},
+        tier="pro",
     )
     assert dash["kind"] == "fleet"
 

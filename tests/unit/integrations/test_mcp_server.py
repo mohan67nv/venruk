@@ -14,7 +14,7 @@ def test_venruk_policy_evaluate_in_catalog() -> None:
 def test_venruk_policy_evaluate_routable(tmp_path) -> None:
     (tmp_path / "app.py").write_text("password = 'secret'\n")
     ScanService(root_path=tmp_path).scan(persist=True)
-    result = invoke_tool("venruk_policy_evaluate", {"project_root": str(tmp_path)})
+    result = invoke_tool("venruk_policy_evaluate", {"project_root": str(tmp_path)}, tier="pro")
     assert "verdicts" in result
 
 
