@@ -12,6 +12,7 @@ from venruk.product.launch.docs_index import launch_docs_manifest, verify_launch
 from venruk.product.launch.exit_gates import assess_exit_gates
 from venruk.product.launch.ga_checklist import assess_ga_readiness, ga_checklist_manifest, verify_ga_checklist
 from venruk.product.launch.pypi_packaging import assess_pypi_packaging_gate, stranger_install_manifest
+from venruk.product.launch.release_playbook import assess_release_playbook_gate, release_playbook_manifest
 from venruk.product.launch.responsive_spec import assess_launch_readiness, responsive_spec_manifest
 from venruk.product.launch.visual_regression import (
     assess_visual_regression_gate,
@@ -92,3 +93,12 @@ def register_launch_routes(app: FastAPI, project_root: Path | str) -> None:
     @app.get("/v1/api/launch/pypi-packaging/manifest")
     def get_pypi_packaging_manifest() -> dict[str, Any]:
         return {"status": "ok", "manifest": stranger_install_manifest()}
+
+    @app.get("/v1/api/launch/release-playbook")
+    def get_release_playbook_gate() -> dict[str, Any]:
+        gate = assess_release_playbook_gate(root)
+        return {"status": "ok", **gate}
+
+    @app.get("/v1/api/launch/release-playbook/manifest")
+    def get_release_playbook_manifest() -> dict[str, Any]:
+        return {"status": "ok", "manifest": release_playbook_manifest()}

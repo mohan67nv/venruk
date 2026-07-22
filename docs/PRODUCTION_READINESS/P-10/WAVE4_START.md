@@ -1,6 +1,7 @@
 # P-10 Wave 4 — Release playbook + PV-05 sign-off — START
 
-**Status:** **PLANNED**  
+**Status:** **IN PROGRESS**  
+**Started:** 2026-07-22  
 **Sprint:** [P-10_START.md](./P-10_START.md)  
 **Prior wave:** [WAVE3_EXIT.md](./WAVE3_EXIT.md)
 

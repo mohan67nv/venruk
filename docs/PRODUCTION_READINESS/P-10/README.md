@@ -15,7 +15,8 @@
 | 1 | [WAVE1_EXIT.md](./WAVE1_EXIT.md) |
 | 2 | [WAVE2_EXIT.md](./WAVE2_EXIT.md) |
 | 3 | [WAVE3_EXIT.md](./WAVE3_EXIT.md) |
-| 4 | [WAVE4_START.md](./WAVE4_START.md) |
+| 4 | [WAVE4_EXIT.md](./WAVE4_EXIT.md) |
+| 5 | [WAVE5_START.md](./WAVE5_START.md) |
 
 ---
 
