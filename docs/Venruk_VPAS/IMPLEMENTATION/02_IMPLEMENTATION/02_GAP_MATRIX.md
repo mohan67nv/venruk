@@ -84,7 +84,7 @@
 
 | Gap | ENG ID / Gen |
 |-----|--------------|
-| Widget SDK | ENG-0404 Gen6 |
+| Widget SDK | ENG-0404 Gen6 — ✅ **Sprint 10 partial** (`projections/widget_sdk.py`, flag `gen6_widget_sdk`) |
 | IDE full integration | ENG-0409 Gen6 |
 | Experience Analytics | ENG-0311 Gen6 — ✅ **Sprint 10 partial** (`experience/analytics.py`, flag `gen6_analytics`) |
 | Capability Packs | ENG-0809 Gen6 |

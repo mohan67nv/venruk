@@ -26,8 +26,19 @@ Analytics** capabilities, all gated behind the `gen6_analytics` feature flag
 | — | Analytics Core (privacy-respecting event store) | `platform/analytics_core.py` | — |
 | ENG-0311 | Experience Analytics | `experience/analytics.py` | `gen6_analytics` |
 | ENG-0813 | Enterprise Analytics | `enterprise/analytics.py` | `gen6_analytics` |
+| ENG-0404 | Widget SDK | `projections/widget_sdk.py` | `gen6_widget_sdk` |
 
-**Gate:** `tests/unit/gen6/test_gen6_analytics_green.py` — 8/8 PASS.
+**Gate:** `tests/unit/gen6/` — analytics 8/8 + widget SDK 10/10 PASS.
+
+## Widget SDK (ENG-0404)
+
+Formal authoring contract for custom widgets that coexist with the canonical 65
+(ENG-0403). Registration validates slug uniqueness (rejects canonical
+collisions + duplicates), enforces a real `WidgetType`, and validates required
+data keys at build time; output is a standard `WidgetDTO` (no parallel render
+path). Flag-gated behind `gen6_widget_sdk` (default OFF) — register/build raise
+`PermissionError` when disabled. Lives in `projections/` and respects the
+projections import law.
 
 ---
 
@@ -66,7 +77,6 @@ Both modules now import cleanly as cold entry points regardless of order.
 
 | Item | ENG | Gen |
 |------|-----|-----|
-| Widget SDK | ENG-0404 | Gen6 |
 | Full IDE integration | ENG-0409 | Gen6 |
 | Cluster Runtime | ENG-0717 | Gen6 |
 | Capability Packs | ENG-0809 | Gen6 |
