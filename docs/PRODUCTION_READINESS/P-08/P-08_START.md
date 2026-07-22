@@ -18,7 +18,7 @@ Enterprise buyer readiness — admin settings BFF, OIDC production hardening, IN
 | Wave | Focus | Status |
 |------|-------|--------|
 | 0 | Kickoff + live status | ✅ [WAVE0_EXIT.md](./WAVE0_EXIT.md) |
-| 1 | OIDC production profile | ◻ [WAVE1_START.md](./WAVE1_START.md) |
+| 1 | OIDC production profile | ✅ [WAVE1_EXIT.md](./WAVE1_EXIT.md) |
 | 2 | Settings admin BFF (M021, M030–M034, M037) | ◻ Planned |
 | 3 | INTEL B2-3 passport + B2-6 noise budget | ◻ Planned |
 | 4 | B2-9 MCP/App tier gates + PR-01 webhook | ◻ Planned |
