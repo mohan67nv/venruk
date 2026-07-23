@@ -1,6 +1,6 @@
 # Sprint 10+ — Future Evolution: Gen6 Analytics Sub-Sprint
 
-**Status:** 🟡 IN PROGRESS (Gen6 analytics slice complete)
+**Status:** ✅ COMPLETE (Gen6 program complete)
 **Date:** 2026-07-05
 **Master Plan:** `11_MASTER_VPAS_SPRINT_PLAN.md` §Sprint 10+
 **Program:** Future Evolution (Gen6 → Gen10), delivered as generation sub-sprints
@@ -108,7 +108,7 @@ Both modules now import cleanly as cold entry points regardless of order.
 | Full IDE integration | ENG-0409 | Gen6 — ✅ partial (`integrations/ide_integration.py`) |
 | Cluster Runtime | ENG-0717 | Gen6 — ✅ partial |
 | Capability Packs | ENG-0809 | Gen6 — ✅ partial |
-| Slack/Teams / Wallboard / Mobile renderers | ENG-0415/0416/0417 | Gen7–8 |
+| Slack/Teams / Wallboard / Mobile renderers | ENG-0415/0416 ✅ Gen7 partial; ENG-0417 Gen8 |
 | Engineering Genome / Digital Twin / Federated | ENG-0900/0901/0904 | Gen10 |
 
 **Next planned work:** Gen7 renderers (Slack/Teams, Wallboard, Mobile) or

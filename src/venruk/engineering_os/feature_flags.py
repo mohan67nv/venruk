@@ -35,6 +35,8 @@ class FeatureFlagsRuntime:
         "gen6_ide_integration": False,
         "gen6_cluster_runtime": False,
         "gen6_capability_packs": False,
+        "gen7_slack_teams_renderer": False,
+        "gen7_wallboard_renderer": False,
         "os_command_bus": True,
     }
 

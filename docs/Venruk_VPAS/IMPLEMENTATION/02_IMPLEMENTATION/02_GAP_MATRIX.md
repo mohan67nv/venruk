@@ -90,8 +90,8 @@
 | Capability Packs | ENG-0809 Gen6 — ✅ **Sprint 10 partial** (`enterprise/capability_packs.py`, flag `gen6_capability_packs`) |
 | Cluster runtime | ENG-0717 Gen6 — ✅ **Sprint 10 partial** (`engineering_os/cluster_runtime.py`, flag `gen6_cluster_runtime`) |
 | Upgrade manager | ENG-0721 Gen6 |
-| Slack/Teams renderer | ENG-0415 Gen7 |
-| Wallboard | ENG-0416 Gen7 |
+| Slack/Teams renderer | ENG-0415 Gen7 — ✅ **Sprint 10 Gen7 partial** (`presentation/renderers/slack_teams.py`, flag `gen7_slack_teams_renderer`) |
+| Wallboard | ENG-0416 Gen7 — ✅ **Sprint 10 Gen7 partial** (`presentation/renderers/wallboard.py`, flag `gen7_wallboard_renderer`) |
 | Mobile renderer | ENG-0417 Gen8 |
 
 ---
