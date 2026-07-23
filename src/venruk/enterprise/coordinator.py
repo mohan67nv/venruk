@@ -66,6 +66,7 @@ class EnterpriseCoordinator:
             "ENG-0806": ("venruk.compliance", "partial"),
             "ENG-0807": ("venruk.trust.audit", "partial"),
             "ENG-0808": ("venruk.enterprise.licensing", "partial"),
+            "ENG-0809": ("venruk.enterprise.capability_packs", "partial"),
             "ENG-0810": ("venruk.ecosystem.marketplace_service", "partial"),
             "ENG-0811": ("venruk.fleet", "partial"),
             "ENG-0812": ("venruk.enterprise.portfolio", "partial"),

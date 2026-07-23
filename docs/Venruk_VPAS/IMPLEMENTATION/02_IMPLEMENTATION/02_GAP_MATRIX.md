@@ -85,10 +85,10 @@
 | Gap | ENG ID / Gen |
 |-----|--------------|
 | Widget SDK | ENG-0404 Gen6 — ✅ **Sprint 10 partial** (`projections/widget_sdk.py`, flag `gen6_widget_sdk`) |
-| IDE full integration | ENG-0409 Gen6 |
+| IDE full integration | ENG-0409 Gen6 — ✅ **Sprint 10 partial** (`integrations/ide_integration.py`, flag `gen6_ide_integration`) |
 | Experience Analytics | ENG-0311 Gen6 — ✅ **Sprint 10 partial** (`experience/analytics.py`, flag `gen6_analytics`) |
-| Capability Packs | ENG-0809 Gen6 |
-| Cluster runtime | ENG-0717 Gen6 |
+| Capability Packs | ENG-0809 Gen6 — ✅ **Sprint 10 partial** (`enterprise/capability_packs.py`, flag `gen6_capability_packs`) |
+| Cluster runtime | ENG-0717 Gen6 — ✅ **Sprint 10 partial** (`engineering_os/cluster_runtime.py`, flag `gen6_cluster_runtime`) |
 | Upgrade manager | ENG-0721 Gen6 |
 | Slack/Teams renderer | ENG-0415 Gen7 |
 | Wallboard | ENG-0416 Gen7 |
