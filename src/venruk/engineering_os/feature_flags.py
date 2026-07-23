@@ -37,6 +37,7 @@ class FeatureFlagsRuntime:
         "gen6_capability_packs": False,
         "gen7_slack_teams_renderer": False,
         "gen7_wallboard_renderer": False,
+        "gen8_mobile_renderer": False,
         "os_command_bus": True,
     }
 

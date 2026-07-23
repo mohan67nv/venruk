@@ -103,6 +103,7 @@ class PresentationCoordinator:
             "ENG-0414": ("venruk.reports.scan_report_renderer", "partial"),
             "ENG-0415": ("venruk.presentation.renderers.slack_teams", "partial"),
             "ENG-0416": ("venruk.presentation.renderers.wallboard", "partial"),
+            "ENG-0417": ("venruk.presentation.renderers.mobile", "partial"),
         }
         for eng_id, (module, status) in updates.items():
             rec = self._registry.get(eng_id)

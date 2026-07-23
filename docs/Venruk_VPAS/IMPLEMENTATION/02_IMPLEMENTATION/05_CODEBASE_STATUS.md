@@ -30,13 +30,13 @@ Evidence standard: module exists + routes/CLI/tests + integration seam. No infer
 | Part 03 | Platform Intelligence | **Partially Implemented** | ~65% | `intelligence/coordinator.py`, `intelligence/` (149 files) |
 | Part 04 | Engineering Reasoning | **Partially Implemented** | ~70% | `reasoning/coordinator.py` (14 modules) |
 | Part 05 | Engineering Experience | **Partially Implemented** | ~70% | `experience/coordinator.py`, `platform/composition.py` |
-| Part 06 | Presentation Platform | **Partially Implemented** | ~85% | `presentation/coordinator.py`, `dashboard/`, v1 wire |
+| Part 06 | Presentation Platform | **Partially Implemented** | ~88% | `presentation/renderers/`, Gen6–Gen8 flag-gated |
 | Part 07 | Engineering Operating System | **Partially Implemented** | ~70% | `engineering_os/coordinator.py`, `fleet/`, `app/job_orchestrator.py` |
 | Part 08 | Enterprise Platform | **Partially Implemented** | ~75% | `enterprise/coordinator.py`, `saas/`, `trust/`, `fleet/` |
 | Part 09 | Future Evolution | **Missing** | ~8% | `intelligence/evolution/` (stub only) |
 
-**Weighted implementation coverage (103 registry capabilities):** **~82%**  
-(Implemented=100%, Partial=50%, Missing=0%, Deprecated excluded) — **MVP freeze certified**
+**Weighted implementation coverage (103 registry capabilities):** **~85%**  
+(Implemented=100%, Partial=50%, Missing=0%, Deprecated excluded) — **MVP freeze certified; Gen6–Gen8 slices add partial depth**
 
 ---
 

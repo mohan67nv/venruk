@@ -92,7 +92,7 @@
 | Upgrade manager | ENG-0721 Gen6 |
 | Slack/Teams renderer | ENG-0415 Gen7 — ✅ **Sprint 10 Gen7 partial** (`presentation/renderers/slack_teams.py`, flag `gen7_slack_teams_renderer`) |
 | Wallboard | ENG-0416 Gen7 — ✅ **Sprint 10 Gen7 partial** (`presentation/renderers/wallboard.py`, flag `gen7_wallboard_renderer`) |
-| Mobile renderer | ENG-0417 Gen8 |
+| Mobile renderer | ENG-0417 Gen8 — ✅ **Sprint 10 Gen8 partial** (`presentation/renderers/mobile.py`, flag `gen8_mobile_renderer`) |
 
 ---
 
