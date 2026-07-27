@@ -137,7 +137,8 @@ uv run python scripts/engineering/pr_issue_learning.py append --from-json /tmp/e
 | PR-LRN-2026-07-012 | ecosystem `__experimental__` | `3aa3302` |
 | PR-LRN-2026-07-013 | Face/Foundation/2031 close-out docs | `906cbbf` |
 | PR-LRN-2026-07-014 | CodeQL ingest CLI path | `22e870b` |
-| PR-LRN-2026-07-015 | CC-INJ-006 contract plane `__import__` | diagram PR |
+| PR-LRN-2026-07-015 | CC-INJ-006 contract plane `__import__` | `9c6a5f0` |
+| PR-LRN-2026-07-016 | CC-JS-005 v1-api same-origin fetch | diagram PR |
 
 ---
 
