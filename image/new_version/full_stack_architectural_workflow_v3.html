@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Venruk v3 — Full-Stack Architecture</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a; --panel: #1e293b; --border: #334155; --text: #f1f5f9;
+      --muted: #94a3b8; --accent: #7c3aed; --tip-bg: #1e1b4b; --tip-border: #6366f1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Inter, sans-serif; background: var(--bg); color: var(--text);
+      height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    header { background: var(--panel); border-bottom: 1px solid var(--border);
+      padding: 0.9rem 1.25rem; flex-shrink: 0; }
+    header h1 { font-size: 1.1rem; font-weight: 600; }
+    header p { font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem; }
+    .bar { display: flex; gap: 0.5rem; margin-top: 0.6rem; flex-wrap: wrap; align-items: center; }
+    .pill { font-size: 0.72rem; padding: 0.25rem 0.6rem; border-radius: 999px; border: 1px solid var(--border); }
+    .pill.data { border-color: #0284c7; color: #7dd3fc; }
+    .pill.event { border-color: #f97316; color: #fdba74; }
+    .pill.control { border-color: #9333ea; color: #d8b4fe; }
+    button { background: var(--border); border: none; color: var(--text);
+      padding: 0.35rem 0.75rem; border-radius: 6px; cursor: pointer; font-size: 0.78rem; margin-left: auto; }
+    button:hover { background: #475569; }
+    main { flex: 1; display: flex; overflow: hidden; }
+    #viewport { flex: 1; position: relative; overflow: hidden; background: #0b0f19; }
+    #container { position: absolute; cursor: grab; transform-origin: 0 0; }
+    #container:active { cursor: grabbing; }
+    #sidebar { width: 300px; background: var(--panel); border-left: 1px solid var(--border);
+      padding: 1rem; overflow-y: auto; flex-shrink: 0; font-size: 0.8rem; line-height: 1.55; }
+    #sidebar h2 { font-size: 0.85rem; margin-bottom: 0.5rem; color: #c4b5fd; }
+    #sidebar .flow { display: none; }
+    #sidebar .flow.active { display: block; }
+    #sidebar .hint { color: var(--muted); font-size: 0.75rem; margin-top: 1rem; }
+    #tooltip { position: fixed; display: none; max-width: 320px; background: var(--tip-bg);
+      border: 1px solid var(--tip-border); border-radius: 8px; padding: 0.6rem 0.8rem;
+      font-size: 0.78rem; line-height: 1.45; pointer-events: none; z-index: 1000;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45); }
+    .zoom { position: absolute; bottom: 1rem; right: 1rem; background: var(--panel);
+      border: 1px solid var(--border); border-radius: 8px; display: flex; flex-direction: column; z-index: 5; }
+    .zoom button { margin: 0; border-radius: 0; width: 38px; height: 38px; background: transparent; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Venruk Full-Stack Architecture v3</h1>
+    <p>Professional architecture view · Data · Event · Control flows · Hover any labeled connection for details</p>
+    <div class="bar">
+      <span class="pill data">━━ Data</span>
+      <span class="pill event">┄┄ Event</span>
+      <span class="pill control">══ Control</span>
+      <button onclick="downloadSVG()">Download SVG</button>
+      <button onclick="resetView()">Reset view</button>
+    </div>
+  </header>
+  <main>
+    <div id="viewport">
+      <div id="container"><pre class="mermaid" id="mmd">flowchart TB
+
+    classDef surface fill:#f5f3ff,stroke:#7c3aed,stroke-width:2px,color:#4c1d95
+    classDef api fill:#ede9fe,stroke:#6d28d9,stroke-width:2px,color:#4c1d95
+    classDef control fill:#f3e8ff,stroke:#9333ea,stroke-width:3px,color:#581c87
+    classDef foundation fill:#f8fafc,stroke:#64748b,stroke-width:2px,color:#334155
+    classDef core fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0369a1
+    classDef intel fill:#ccfbf1,stroke:#0d9488,stroke-width:2px,color:#134e4a
+    classDef reason fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d
+    classDef experience fill:#fef9c3,stroke:#ca8a04,stroke-width:2px,color:#713f12
+    classDef present fill:#ffedd5,stroke:#ea580c,stroke-width:2px,color:#9a3412
+    classDef product fill:#fdf2f8,stroke:#ec4899,stroke-width:2px,color:#831843
+    classDef os fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e3a8a
+    classDef enterprise fill:#fce7f3,stroke:#db2777,stroke-width:2px,color:#9d174d
+    classDef store fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f
+    classDef event fill:#fff7ed,stroke:#f97316,stroke-width:2px,color:#9a3412
+    classDef ai fill:#fce7f3,stroke:#be185d,stroke-width:2px,color:#9d174d
+    classDef legend fill:#f1f5f9,stroke:#cbd5e1,stroke-width:1px,color:#475569
+
+    subgraph L1["1 · Experience & Entry Surfaces"]
+        direction LR
+        cli["Command Line Interface<br/>scan · watch · review · copilot"]:::surface
+        web["Web Application<br/>engineering dashboard"]:::surface
+        ide["IDE Extensions<br/>editor integrations · protocol bridge"]:::surface
+        ci["CI/CD & Source Control<br/>pull-request gates · webhooks"]:::surface
+        exports["Export Channels<br/>security reports · team notifications · displays"]:::surface
+    end
+
+    subgraph L1API["API Gateway · Backend for Frontend"]
+        direction TB
+        apiview["Workspace Views"]:::api
+        apicompose["Composition & Personalization"]:::api
+        apidecide["Decision Actions"]:::api
+        apiops["Platform Operations"]:::api
+        apient["Enterprise Administration"]:::api
+        apiprod["Product Capabilities"]:::api
+    end
+    cli & web & ide & ci --> L1API
+
+    subgraph L2["2 · Control Plane · Platform Orchestration"]
+        direction TB
+        orch["Platform Orchestrator<br/>single coordination entry for all layers"]:::control
+        subgraph orchestrators["Layer Orchestrators"]
+            fnd["Foundation<br/>trust · audit · compliance · residency · observability"]:::foundation
+            iorch["Intelligence Orchestrator"]:::intel
+            rorch["Reasoning Orchestrator"]:::reason
+            eorch["Experience Orchestrator"]:::experience
+            porch["Presentation Orchestrator"]:::present
+            oorch["Engineering OS Orchestrator"]:::os
+            entorch["Enterprise Orchestrator"]:::enterprise
+        end
+        orch --> fnd
+        orch ==> iorch & rorch & eorch & porch & oorch & entorch
+    end
+    L1API ==> orch
+    exports ==> porch
+
+    subgraph L3["3 · Platform Core · Ingestion & Foundation"]
+        direction TB
+        subgraph registries["Platform Registries"]
+            capreg["Capability Catalog"]:::core
+            plugreg["Plugin Registry"]:::core
+            scanreg["Scanner Registry"]:::core
+            polreg["Policy Registry"]:::core
+        end
+        subgraph pipeline["Six-Stage Ingestion Pipeline"]
+            s1["Discovery"]:::core
+            s2["Multi-Scanner Analysis"]:::core
+            s3["Finding Correlation"]:::core
+            s4["Dependency Graph"]:::core
+            s5["Threat Enrichment"]:::core
+            s6["Risk Attribution"]:::core
+            s1 --> s2 --> s3 --> s4 --> s5 --> s6
+        end
+        contracts["Contract & Schema Registry"]:::core
+        wsbuild["Workspace Builder"]:::core
+        engmem["Engineering Memory Service"]:::core
+        scanreg --> s2
+        s6 --> contracts --> wsbuild --> engmem
+    end
+    orch ==>|build engineering workspace| wsbuild
+    oorch ==>|run scan operations| s1
+
+    subgraph L4["4 · Persistence & Immutable Stores"]
+        direction LR
+        scanstore[("Scan Results")]:::store
+        snapstore[("Snapshot Archive<br/>immutable · versioned")]:::store
+        intelrepo[("Intelligence Repository")]:::store
+        trendhist[("Trend & Metrics History")]:::store
+        sessionmem[("Session & Fingerprint Memory")]:::store
+        auditledger[("Audit & Remediation Ledger")]:::store
+    end
+    s6 -->|persist findings| scanstore --> snapstore
+    wsbuild -->|materialize| intelrepo
+    engmem --> sessionmem
+
+    subgraph L5["5 · Platform Intelligence · Fifteen Analysis Domains"]
+        direction TB
+        iorchnode["Intelligence Orchestrator<br/>derives unified engineering understanding"]:::intel
+        subgraph domains["Analysis Domains"]
+            d1["Repository Intelligence"]:::intel
+            d2["Engineering Intelligence"]:::intel
+            d3["Security Intelligence"]:::intel
+            d4["Architecture Intelligence"]:::intel
+            d5["Quality Intelligence"]:::intel
+            d6["Delivery Intelligence"]:::intel
+            d7["Business Intelligence"]:::intel
+            d8["Organization Intelligence"]:::intel
+            d9["Memory Intelligence"]:::intel
+            d10["Conversation Intelligence"]:::intel
+            d11["AI & Model Intelligence"]:::intel
+            d12["Observability Intelligence"]:::intel
+            d13["Policy Intelligence"]:::intel
+            d14["Capability Health Intelligence"]:::intel
+        end
+        subgraph crossintel["Synthesis Layer"]
+            kg["Knowledge Graph"]:::intel
+            fleetpat["Fleet Pattern Analysis"]:::intel
+            intelbundle["Unified Intelligence Model"]:::intel
+        end
+        iorchnode --> domains
+        domains --> intelbundle
+        kg & fleetpat --> iorchnode
+    end
+    iorch ==> iorchnode
+    snapstore -->|engineering workspace| iorchnode
+    trendhist -.->|historical trends| intelbundle
+
+    subgraph L6["6 · Engineering Reasoning"]
+        direction TB
+        rorchnode["Reasoning Orchestrator"]:::reason
+        strategy["Strategy Selection"]:::reason
+        runtime["Reasoning Runtime"]:::reason
+        subgraph rengines["Reasoning Engines"]
+            rdec["Decision Intelligence"]:::reason
+            rpred["Prediction Engine"]:::reason
+            rscen["Scenario Analysis"]:::reason
+            rrec["Recommendation Engine"]:::reason
+            rexpl["Explainability"]:::reason
+            rgov["Governance & Approval Gate"]:::reason
+        end
+        rresult["Engineering Decisions & Evidence"]:::reason
+        rorchnode --> strategy --> runtime --> rengines --> rresult
+    end
+    rorch ==> rorchnode
+    intelbundle -->|facts & signals| runtime
+
+    subgraph L7["7 · Engineering Experience"]
+        direction TB
+        eorchnode["Experience Orchestrator"]:::experience
+        intent["Intent Recognition"]:::experience
+        context["Context Assembly"]:::experience
+        personalize["Personalization"]:::experience
+        adaptive["Adaptive Composition"]:::experience
+        layout["Layout Engine"]:::experience
+        navigate["Workspace Navigation"]:::experience
+        search["Workspace Search"]:::experience
+        notify["Notification Routing"]:::experience
+        expview["Personalized Experience View"]:::experience
+        eorchnode --> intent --> context --> personalize --> adaptive --> layout --> expview
+        navigate & search & notify --> eorchnode
+    end
+    eorch ==> eorchnode
+    rresult -->|prioritized decisions| eorchnode
+
+    subgraph L8["8 · Presentation & Projection"]
+        direction TB
+        porchnode["Presentation Orchestrator"]:::present
+        projection["Projection Engine"]:::present
+        widgets["Widget Catalog · 65 canonical views"]:::present
+        customwid["Custom Widget Authoring"]:::present
+        viewmodel["Workspace View Model"]:::present
+        porchnode --> projection --> widgets --> viewmodel
+        customwid --> projection
+    end
+    porch ==> porchnode
+    expview -->|layout & widget selection| projection
+
+    subgraph L9["9 · Product Capabilities · User-Facing Features"]
+        direction TB
+        prodreg["Product Capability Registry"]:::product
+        subgraph products["Product Features"]
+            ident["Engineering Identity<br/>profile · achievements · sharing"]:::product
+            voice["Engineering Voice<br/>narratives · executive summaries"]:::product
+            subgraph dde["Developer Delight Engine"]
+                guard["Safety & Evidence Guardrails"]:::product
+                roast["Playful Roast"]:::product
+                compliment["Evidence-Based Compliment"]:::product
+                wrapped["Engineering Wrapped"]:::product
+                celebrate["Progress Celebration"]:::product
+            end
+            fixagent["AI Fix Agent<br/>plan · explain · approve · apply"]:::product
+            copilot["Engineering Copilot<br/>grounded assistance · citations"]:::product
+            entprod["Enterprise Product Features"]:::product
+        end
+        subgraph aimodel["AI Model Routing"]
+            modelrt["Multi-Model Router<br/>cost-aware model selection"]:::ai
+        end
+        prodreg --> products
+        guard --> roast & compliment & wrapped & celebrate
+        voice & dde --> modelrt
+        copilot --> modelrt
+    end
+    apiprod ==> prodreg
+    prodreg ==> orch
+    dde -.->|repository facts only| wsbuild
+    copilot -.->|grounded reasoning| rorchnode
+    fixagent ==>|approved changes| oorch
+
+    subgraph L10["10 · Engineering Operating System"]
+        direction TB
+        oorchnode["Engineering OS Orchestrator"]:::os
+        cmdbus["Command Bus<br/>scan · build · fleet · agent · capability"]:::os
+        caprun["Capability Runtime"]:::os
+        featflag["Feature Flag Governance"]:::os
+        jobs["Job Orchestration"]:::os
+        agents["Agent Runtime"]:::os
+        workflows["Workflow Engine"]:::os
+        scheduler["Fleet Scheduler"]:::os
+        cluster["Cluster Coordination"]:::os
+        opsmgr["Operations Management"]:::os
+        oorchnode --> featflag --> cmdbus --> caprun
+        cmdbus --> jobs & agents & workflows & scheduler
+    end
+    oorch ==> oorchnode
+
+    subgraph L11["11 · Enterprise Platform"]
+        direction TB
+        entorchnode["Enterprise Orchestrator"]:::enterprise
+        org["Organization Management"]:::enterprise
+        tenant["Multi-Tenancy"]:::enterprise
+        identity["Identity Management"]:::enterprise
+        rbac["Role-Based Authorization"]:::enterprise
+        entpol["Enterprise Policy"]:::enterprise
+        compliance["Compliance Management"]:::enterprise
+        entaudit["Enterprise Audit"]:::enterprise
+        licensing["Licensing & Entitlements"]:::enterprise
+        packs["Capability Packs"]:::enterprise
+        marketplace["Plugin Marketplace"]:::enterprise
+        fleetmgmt["Fleet Management"]:::enterprise
+        portfolio["Portfolio Management"]:::enterprise
+        entanalytics["Enterprise Analytics"]:::enterprise
+        residency["Data Residency Controls"]:::enterprise
+        admin["Enterprise Administration"]:::enterprise
+        entorchnode --> org & tenant & identity & rbac & entpol & compliance
+        entorchnode --> entaudit & licensing & packs & marketplace & fleetmgmt
+        entorchnode --> portfolio & entanalytics & residency & admin
+    end
+    entorch ==> entorchnode
+    licensing -.->|entitlement enforcement| caprun
+
+    subgraph L12["12 · Event Infrastructure"]
+        direction TB
+        evtrouter["Unified Event Router"]:::event
+        evtspine["Event Spine"]:::event
+        domainbus["Domain Event Bus<br/>snapshot · intelligence · projection events"]:::event
+        livebus["Live Streaming Bus<br/>scan progress · workspace updates"]:::event
+        outcomebus["Outcome Event Bus<br/>jobs · fleet · billing"]:::event
+        cacheinv["Read Model Invalidation"]:::event
+        evtrouter --> evtspine --> domainbus & outcomebus
+    end
+
+    orch ==>|derive understanding| iorch
+    orch ==>|evaluate decisions| rorch
+    orch ==>|compose experience| eorch
+    orch ==>|render surfaces| porch
+    orch ==>|execute operations| oorch
+    orch ==>|enterprise services| entorch
+    entorch ==>|verify license| licensing
+
+    ci & cli -->|initiate analysis| s1
+    snapstore -->|load snapshot| wsbuild
+    wsbuild -->|workspace model| intelbundle
+    intelbundle -->|enriched understanding| rresult
+    rresult -->|decisions & evidence| expview
+    expview -->|composed layout| viewmodel
+    viewmodel -->|rendered view| web & cli & ide
+    viewmodel --> exports
+    contracts -->|standard exports| exports
+
+    s6 -.->|scan completed| evtrouter
+    snapstore -.->|snapshot saved| domainbus
+    intelbundle -.->|intelligence derived| domainbus
+    projection -.->|view built| domainbus
+    s2 -.->|progress updates| livebus
+    viewmodel -.->|live patches| livebus
+    web & cli -.->|subscribe to updates| livebus
+    cmdbus -.->|operation audit| auditledger
+    entorchnode -.->|enterprise audit| auditledger
+    caprun -.->|job outcomes| outcomebus
+    domainbus -.->|invalidate stale views| cacheinv
+    cacheinv -.-> projection
+    modelrt -.->|usage telemetry| auditledger
+
+    subgraph LEG["How to Read This Diagram"]
+        direction LR
+        lg1["━━ DATA · solid lines<br/>engineering facts flowing downstream"]:::legend
+        lg2["┄┄ EVENT · dashed lines<br/>notifications · streaming · invalidation"]:::legend
+        lg3["══ CONTROL · thick lines<br/>orchestration · commands · governance"]:::legend
+    end</pre></div>
+      <div class="zoom">
+        <button onclick="zoom(1.12)">+</button>
+        <button onclick="zoom(0.89)">−</button>
+      </div>
+    </div>
+    <aside id="sidebar">
+      <h2>Connection detail</h2>
+      <div id="tip-default" class="flow active">
+        <p>Hover a <strong>labeled arrow</strong> in the diagram to see what that connection means — data payload, event signal, or control dispatch.</p>
+        <p class="hint">Twelve layers: Surfaces → Control → Core → Persistence → Intelligence (15 domains) → Reasoning → Experience → Presentation → Product & Delight → OS → Enterprise → Events.</p>
+      </div>
+      <div id="tip-active" class="flow"></div>
+    </aside>
+  </main>
+  <div id="tooltip"></div>
+  <script>
+    const TOOLTIPS = {"flow_types": {"data": "Data flow \u2014 immutable engineering facts, models, and views moving downstream through the platform.", "event": "Event flow \u2014 asynchronous signals for cache invalidation, live streaming, audit, and operational telemetry.", "control": "Control flow \u2014 orchestration, authorization, commands, and governance gates directing platform behavior."}, "edges": {"initiate analysis": "CONTROL\u2192DATA: User or CI triggers a repository analysis through the ingestion pipeline.", "persist findings": "DATA: Scan pipeline serializes normalized findings into durable scan results.", "load snapshot": "DATA: Workspace builder reads the latest immutable snapshot to construct the engineering workspace model.", "engineering workspace": "DATA: Canonical workspace object passed to intelligence for unified understanding.", "historical trends": "DATA: Trend history enriches risk and delivery intelligence with time-series context.", "facts & signals": "DATA: Unified intelligence model feeds the reasoning runtime for decision-making.", "prioritized decisions": "DATA: Reasoning output ranks fixes, risks, and recommendations for experience composition.", "layout & widget selection": "DATA: Personalized experience selects which widgets and layout zones to render.", "composed layout": "DATA: Projection engine assembles the workspace view model from widgets and layout.", "rendered view": "DATA: Final view delivered to web, CLI, or IDE surfaces.", "standard exports": "DATA: Contract-governed exports (security reports, PDF, team notifications).", "repository facts only": "DATA: Delight engine uses repository-grade facts \u2014 never personal identifiers.", "grounded reasoning": "CONTROL: Copilot routes through reasoning orchestrator for evidence-backed answers.", "approved changes": "CONTROL: Fix agent applies patches only after governance approval and command dispatch.", "build engineering workspace": "CONTROL: Platform orchestrator delegates workspace construction to core services.", "run scan operations": "CONTROL: OS orchestrator dispatches scan commands through the command bus.", "derive understanding": "CONTROL: Platform orchestrator invokes intelligence orchestrator for domain analysis.", "evaluate decisions": "CONTROL: Reasoning orchestrator selects strategy and runs decision engines.", "compose experience": "CONTROL: Experience orchestrator runs intent, personalization, and adaptive composition.", "render surfaces": "CONTROL: Presentation orchestrator builds and routes views to export channels.", "execute operations": "CONTROL: Engineering OS orchestrator dispatches typed platform commands.", "enterprise services": "CONTROL: Enterprise orchestrator handles org, license, portfolio, and admin operations.", "verify license": "CONTROL: License check gates entitled capabilities before runtime execution.", "entitlement enforcement": "EVENT: Licensing plane blocks unentitled capability invocations at runtime.", "scan completed": "EVENT: Pipeline completion signal routed through unified event router.", "snapshot saved": "EVENT: Immutable snapshot persisted \u2014 triggers domain event bus invalidation.", "intelligence derived": "EVENT: Intelligence synthesis complete \u2014 projection caches may be stale.", "view built": "EVENT: Projection assembled \u2014 audit trail and optional cache invalidation.", "progress updates": "EVENT: Live streaming bus pushes scan stage progress to connected clients.", "live patches": "EVENT: Workspace view patches streamed without full page recompute.", "subscribe to updates": "EVENT: Clients maintain SSE subscription for continuous intelligence.", "operation audit": "EVENT: Every OS command appended to immutable audit ledger.", "enterprise audit": "EVENT: Enterprise operations recorded for compliance and forensics.", "job outcomes": "EVENT: Job and fleet results published to outcome bus for analytics and billing.", "invalidate stale views": "EVENT: Domain events trigger read-model cache invalidation.", "usage telemetry": "EVENT: AI model usage logged for cost governance and observability."}, "layers": {"1": "Experience & Entry Surfaces \u2014 how users and systems interact with Venruk.", "2": "Control Plane \u2014 orchestrators coordinate all platform layers through a single entry.", "3": "Platform Core \u2014 ingestion pipeline, registries, contracts, workspace, and memory.", "4": "Persistence \u2014 immutable stores that anchor deterministic rebuilds.", "5": "Platform Intelligence \u2014 fifteen analysis domains synthesize engineering understanding.", "6": "Engineering Reasoning \u2014 decisions, predictions, scenarios, and governance.", "7": "Engineering Experience \u2014 intent, personalization, adaptive composition, and layout.", "8": "Presentation & Projection \u2014 widget catalog and multi-surface rendering.", "9": "Product Capabilities \u2014 identity, voice, delight, fix agent, copilot, enterprise features.", "10": "Engineering Operating System \u2014 commands, jobs, agents, workflows, and operations.", "11": "Enterprise Platform \u2014 multi-tenant org, licensing, fleet, portfolio, compliance.", "12": "Event Infrastructure \u2014 parallel event buses for domain, streaming, and outcomes."}};
+
+    mermaid.initialize({ startOnLoad: false, theme: 'dark', securityLevel: 'loose',
+      flowchart: { useMaxWidth: false, htmlLabels: true } });
+
+    let scale = 0.62, tx = 40, ty = 20;
+    const container = document.getElementById('container');
+    const viewport = document.getElementById('viewport');
+    const tipEl = document.getElementById('tooltip');
+    const tipActive = document.getElementById('tip-active');
+    const tipDefault = document.getElementById('tip-default');
+
+    function setTransform() {
+      container.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+    }
+
+    function resetView() { scale = 0.62; tx = 40; ty = 20; setTransform(); }
+    function zoom(f) { scale = Math.min(2.5, Math.max(0.15, scale * f)); setTransform(); }
+
+    let drag = false, lx = 0, ly = 0;
+    container.addEventListener('mousedown', e => { drag = true; lx = e.clientX; ly = e.clientY; });
+    window.addEventListener('mouseup', () => drag = false);
+    window.addEventListener('mousemove', e => {
+      if (!drag) return;
+      tx += e.clientX - lx; ty += e.clientY - ly; lx = e.clientX; ly = e.clientY; setTransform();
+    });
+    viewport.addEventListener('wheel', e => { e.preventDefault(); zoom(e.deltaY < 0 ? 1.06 : 0.94); }, { passive: false });
+
+    function lookupTip(label) {
+      if (!label) return null;
+      const key = label.trim().toLowerCase();
+      for (const [k, v] of Object.entries(TOOLTIPS.edges)) {
+        if (key.includes(k.toLowerCase())) return v;
+      }
+      if (label.includes('==>') || label.includes('═')) return TOOLTIPS.flow_types.control;
+      if (label.includes('-.') || label.includes('┄')) return TOOLTIPS.flow_types.event;
+      return TOOLTIPS.flow_types.data;
+    }
+
+    function showTip(text, x, y) {
+      tipDefault.classList.remove('active');
+      tipActive.classList.add('active');
+      tipActive.innerHTML = '<p>' + text + '</p>';
+      tipEl.style.display = 'block';
+      tipEl.textContent = text;
+      tipEl.style.left = Math.min(x + 12, window.innerWidth - 340) + 'px';
+      tipEl.style.top = Math.min(y + 12, window.innerHeight - 80) + 'px';
+    }
+
+    function hideTip() {
+      tipEl.style.display = 'none';
+      tipActive.classList.remove('active');
+      tipDefault.classList.add('active');
+    }
+
+    function attachEdgeTooltips() {
+      const svg = container.querySelector('svg');
+      if (!svg) return;
+      // Mermaid edge labels live in .edgeLabel nodes
+      svg.querySelectorAll('.edgeLabel').forEach(label => {
+        const tspan = label.querySelector('text, span');
+        const raw = (tspan?.textContent || label.textContent || '').trim();
+        const tip = lookupTip(raw);
+        if (!tip) return;
+        const g = label.closest('g') || label;
+        g.style.cursor = 'help';
+        const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+        title.textContent = tip;
+        g.appendChild(title);
+        g.addEventListener('mouseenter', ev => showTip(tip, ev.clientX, ev.clientY));
+        g.addEventListener('mousemove', ev => {
+          tipEl.style.left = Math.min(ev.clientX + 12, window.innerWidth - 340) + 'px';
+          tipEl.style.top = Math.min(ev.clientY + 12, window.innerHeight - 80) + 'px';
+        });
+        g.addEventListener('mouseleave', hideTip);
+      });
+      // Also annotate edge paths without visible labels
+      svg.querySelectorAll('.edgePaths path').forEach((path, i) => {
+        const style = path.getAttribute('style') || '';
+        let flow = TOOLTIPS.flow_types.data;
+        if (style.includes('stroke-dasharray') || path.classList.contains('flowchart-link')) {
+          const dash = path.getAttribute('stroke-dasharray');
+          if (dash) flow = TOOLTIPS.flow_types.event;
+        }
+        if (!path.querySelector('title')) {
+          const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+          title.textContent = flow;
+          path.appendChild(title);
+        }
+      });
+    }
+
+    async function init() {
+      const el = document.getElementById('mmd');
+      await mermaid.run({ nodes: [el] });
+      setTransform();
+      setTimeout(attachEdgeTooltips, 300);
+    }
+
+    function downloadSVG() {
+      const svg = container.querySelector('svg');
+      if (!svg) return;
+      const blob = new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'venruk_architecture_v3.svg';
+      a.click();
+    }
+
+    init();
+  </script>
+</body>
+</html>
