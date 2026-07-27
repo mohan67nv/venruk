@@ -1,6 +1,7 @@
 """ENG-0007 — Contract Plane platform core contracts."""
 from __future__ import annotations
 
+import importlib
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -68,7 +69,7 @@ def validate_contract_plane() -> list[str]:
     errors: list[str] = []
     for desc in list_contract_descriptors():
         try:
-            module = __import__(desc.module, fromlist=["_"])
+            module = importlib.import_module(desc.module)
         except ImportError as exc:
             errors.append(f"{desc.name}: import failed ({exc})")
             continue
