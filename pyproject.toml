@@ -103,6 +103,11 @@ dashboard = [
     "psycopg2-binary>=2.9.0",
 ]
 
+# Production engineering memory (ENG-0004 pgvector path)
+memory = [
+    "pgvector>=0.3.6",
+]
+
 # Multi-language parsing (v3+)
 treesitter = [
     "tree-sitter>=0.24.0",

@@ -85,18 +85,15 @@ def test_platform_core_reason_delegates_to_coordinator(tmp_path: Path) -> None:
     assert result.version == "reasoning-result/1.0"
 
 
-def test_intelligence_decision_duplicate_deprecated_reexport() -> None:
+def test_intelligence_decision_shim_removed() -> None:
     import importlib
     import sys
 
     for key in list(sys.modules):
         if key.startswith("venruk.intelligence.decision_intelligence"):
             del sys.modules[key]
-    with pytest.warns(DeprecationWarning):
-        mod = importlib.import_module("venruk.intelligence.decision_intelligence")
-    from venruk.reasoning.comparative_decision import DecisionIntelligenceEngine as Authority
-
-    assert mod.DecisionIntelligenceEngine is Authority
+    with pytest.raises(ModuleNotFoundError):
+        importlib.import_module("venruk.intelligence.decision_intelligence")
 
 
 def test_intelligence_prediction_deprecated_reexport() -> None:

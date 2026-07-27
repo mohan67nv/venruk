@@ -14,6 +14,7 @@ def _workspace(root: Path) -> MagicMock:
     ws = MagicMock()
     ws.workspace_id = "ws-test"
     ws.repo_id = root.name
+    ws.snapshot_id = "snapshot-test"
     return ws
 
 

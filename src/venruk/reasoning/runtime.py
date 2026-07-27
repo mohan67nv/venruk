@@ -98,9 +98,12 @@ class ReasoningRuntime:
             trace.engines_run.append("recommendations")
             recommendations = tuple(self._recommendations.list_action_items(workspace))
 
-        # Graph context warms knowledge graph for downstream engines (ENG-0205)
-        if workspace is not None:
-            build_reasoning_graph(workspace)
+        # Graph context from intelligence bundle — no direct intelligence imports (ENG-0205)
+        if intelligence is not None:
+            build_reasoning_graph(
+                workspace,
+                graph_data=intelligence.knowledge_graph,
+            )
 
         trace.governance_passed = governance.passed
         self._observability.complete_trace(trace)

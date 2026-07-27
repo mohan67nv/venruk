@@ -10,6 +10,7 @@ evidence.
 """
 from __future__ import annotations
 
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -19,7 +20,30 @@ from venruk.product.voice.llm_formatter import FormattedNarrative, LLMFormatter
 if TYPE_CHECKING:
     from venruk.app.core_coordinator import PlatformCoreCoordinator
     from venruk.intelligence.services.bundle import IntelligenceBundle
+    from venruk.projections.engineering_projection import EngineeringProjection
     from venruk.workspace.models import EngineeringWorkspace
+
+
+@dataclass(frozen=True)
+class BriefNarrative:
+    """PC-02 guardrailed brief output for dashboard Engineering Brief widget."""
+
+    headline: str
+    body: str
+    narrative: str
+    evidence_refs: tuple[str, ...] = ()
+    is_grounded: bool = True
+    source: str = "pc-02-voice"
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "headline": self.headline,
+            "body": self.body,
+            "narrative": self.narrative,
+            "evidence_refs": list(self.evidence_refs),
+            "is_grounded": self.is_grounded,
+            "source": self.source,
+        }
 
 
 class NarrativeEngine:
@@ -111,6 +135,50 @@ class NarrativeEngine:
             headline="Executive Engineering Summary",
             facts=facts,
             tone="professional",
+        )
+
+    def generate_brief(
+        self,
+        workspace: EngineeringWorkspace,
+        *,
+        projection: EngineeringProjection | None = None,
+        intelligence: IntelligenceBundle | None = None,
+    ) -> BriefNarrative | None:
+        """Generate guardrailed Engineering Brief narrative for dashboard widget."""
+        if intelligence is None and projection is None:
+            intelligence = self._core.derive_intelligence(workspace, project_root=self._root)
+        facts, confidence = self._facts_from_workspace(workspace)
+        if projection is not None:
+            ctx = projection.workspace
+            facts = facts + (
+                f"Risk classification: {ctx.risk_classification}",
+                f"Open findings: {ctx.finding_count}",
+            )
+        request = ExperienceRequest(
+            kind="engineering_brief",
+            evidence=facts,
+            confidence=confidence,
+            audience="developer",
+            tone="professional",
+        )
+        self._guardrails.validate(request)
+        formatted = self._formatter.format(
+            headline=f"{workspace.repo_id} engineering brief",
+            facts=facts,
+            tone="professional",
+            confidence=confidence,
+        )
+        evidence_refs = tuple(f"evidence:{i}" for i in range(len(facts)))
+        headline = formatted.text.split(".")[0].strip() if formatted.text else workspace.repo_id
+        if not headline:
+            headline = f"{workspace.repo_id} engineering status update"
+        body = formatted.text
+        return BriefNarrative(
+            headline=headline,
+            body=body,
+            narrative=formatted.text,
+            evidence_refs=evidence_refs,
+            is_grounded=bool(facts) and confidence >= 0.5,
         )
 
     @staticmethod

@@ -9,8 +9,10 @@ from venruk.engineering_os.capability_runtime import CapabilityRuntime, get_capa
 from venruk.engineering_os.command_bus import CommandBus
 from venruk.engineering_os.event_router import OSEventRouter
 from venruk.engineering_os.feature_flags import FeatureFlagsRuntime
+from venruk.engineering_os.licensing_runtime import LicensingRuntime, LicenseViolationError
 from venruk.engineering_os.operations import OperationsManager
 from venruk.engineering_os.platform_runtime import PlatformRuntime
+from venruk.engineering_os.upgrade_manager import UpgradeManager
 from venruk.engineering_os.result import CapabilityInvokeResult, CommandDispatchResult
 from venruk.platform.eng_capability_registry import EngCapabilityRegistry
 
@@ -47,6 +49,8 @@ class EngineeringOSCoordinator:
         self._root = Path(project_root or ".").resolve()
 
         self._flags = FeatureFlagsRuntime()
+        self._licensing = LicensingRuntime()
+        self._upgrade = UpgradeManager()
         self._commands = CommandBus(project_root=self._root, agent_runtime=AgentRuntime(feature_flags=self._flags))
         self._capabilities = get_capability_runtime(project_root=self._root)
         self._events = OSEventRouter(spine=core_coordinator.event_spine)
@@ -66,13 +70,18 @@ class EngineeringOSCoordinator:
             "ENG-0705": ("venruk.engineering_os.agent_runtime", "partial"),
             "ENG-0706": ("venruk.fixes.autonomous", "partial"),
             "ENG-0708": ("venruk.saas.control_plane", "partial"),
+            "ENG-0709": ("venruk.engineering_os.licensing_runtime", "partial"),
             "ENG-0710": ("venruk.engineering_os.capability_runtime", "partial"),
             "ENG-0711": ("venruk.plugins.loader", "partial"),
             "ENG-0712": ("venruk.engineering_os.command_bus", "partial"),
             "ENG-0713": ("venruk.engineering_os.event_router", "partial"),
             "ENG-0714": ("venruk.engineering_os.feature_flags", "partial"),
+            "ENG-0715": ("venruk.engineering_os.config", "partial"),
+            "ENG-0716": ("venruk.engineering_os.api_gateway", "partial"),
             "ENG-0717": ("venruk.engineering_os.cluster_runtime", "partial"),
+            "ENG-0718": ("venruk.engineering_os.background", "partial"),
             "ENG-0719": ("venruk.engineering_os.operations", "partial"),
+            "ENG-0721": ("venruk.engineering_os.upgrade_manager", "partial"),
         }
         for eng_id, (module, status) in updates.items():
             rec = self._registry.get(eng_id)
@@ -102,9 +111,20 @@ class EngineeringOSCoordinator:
         *,
         tenant_id: str = "default",
         actor: str = "system",
+        tier: str | None = None,
         **kwargs: Any,
     ) -> CapabilityInvokeResult:
-        """Canonical capability seam (ENG-0710)."""
+        """Canonical capability seam (ENG-0710) with ENG-0709 licensing."""
+        try:
+            self._licensing.enforce(tenant_id, eng_id, tier=tier)
+        except LicenseViolationError as exc:
+            return CapabilityInvokeResult(
+                eng_id=eng_id,
+                status="forbidden",
+                module="venruk.engineering_os.licensing_runtime",
+                capability_status="partial",
+                result={"error": str(exc)},
+            )
         return self._capabilities.invoke(eng_id, tenant_id=tenant_id, actor=actor, **kwargs)
 
     def route_face_event(self, event: FaceEvent) -> dict[str, Any]:
@@ -142,6 +162,14 @@ class EngineeringOSCoordinator:
     @property
     def event_router(self) -> OSEventRouter:
         return self._events
+
+    @property
+    def licensing_runtime(self) -> LicensingRuntime:
+        return self._licensing
+
+    @property
+    def upgrade_manager(self) -> UpgradeManager:
+        return self._upgrade
 
     @property
     def core_coordinator(self) -> PlatformCoreCoordinator:

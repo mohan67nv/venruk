@@ -40,7 +40,7 @@ from venruk.intelligence.augmentation import IntelligenceAugmentation
 from venruk.intelligence.conversation import EngineeringAssistant
 from venruk.reasoning import ExplainabilityEngine, AIConclusion
 from venruk.fixes.autonomous import AutonomousRemediationEngine
-from venruk.policy.natural_language import PolicyCompiler, PolicyDraft
+from venruk.governance.natural_language import PolicyCompiler, PolicyDraft
 from venruk.ai.router import ModelRouter, TaskType, AIUsageTracker
 from venruk.workspace import create_workspace
 

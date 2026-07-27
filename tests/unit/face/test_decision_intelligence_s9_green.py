@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from venruk.app.face_service import FaceService
-from venruk.intelligence.decision_intelligence import DecisionIntelligenceEngine
+from venruk.reasoning.comparative_decision import DecisionIntelligenceEngine
 from venruk.projections.builder import ProjectionBuilder
 from venruk.projections.cache import reset_read_model_cache
 from venruk.projections.engineering_projection import build_engineering_projection
@@ -38,7 +38,7 @@ def actionable_repo(tmp_path):
 
 
 def test_decision_option_model_fields() -> None:
-    from venruk.intelligence.decision_intelligence.models import DecisionOption
+    from venruk.reasoning.decision_models import DecisionOption
 
     option = DecisionOption(
         option_id="opt.a",
