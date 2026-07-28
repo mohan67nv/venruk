@@ -27,6 +27,16 @@ from venruk.intelligence.augmentation import (
 from venruk.workspace import create_workspace
 
 
+# ── ReasoningCoordinator + Runtime (Sprint 3) ─────────────────────────────────
+
+def test_reasoning_coordinator_exports_from_package() -> None:
+    from venruk.reasoning import ReasoningCoordinator, ReasoningRuntime, ReasoningResult
+
+    assert ReasoningCoordinator.ENG_ID == "ENG-0201"
+    assert ReasoningRuntime.ENG_ID == "ENG-0213"
+    assert ReasoningResult.__dataclass_fields__["trace_id"].name == "trace_id"
+
+
 # ── PredictionEngine ──────────────────────────────────────────────────────────
 
 def test_prediction_engine_returns_list_from_workspace(tmp_path: Path) -> None:

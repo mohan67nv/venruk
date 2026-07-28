@@ -1,0 +1,242 @@
+%% Venruk Full-Stack Architectural Workflow v9.0 — VPAS Parts 01–08 + Product Layer
+%% Flow types: DATA (solid blue) · EVENT (dashed amber) · CONTROL (thick purple)
+%% Date: 2026-07-05 · Post Sprint 10 Gen6–Gen8 · Pre Sprint 11
+%%{init: {'flowchart': {'curve': 'basis', 'padding': 14, 'nodeSpacing': 28, 'rankSpacing': 42, 'htmlLabels': true, 'useMaxWidth': false}}}%%
+flowchart TB
+
+    %% ── Style definitions ─────────────────────────────────────────────────────
+    classDef surface fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#4c1d95
+    classDef control fill:#f3e8ff,stroke:#9333ea,stroke-width:3px,color:#581c87
+    classDef foundation fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#334155
+    classDef core fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0369a1
+    classDef intel fill:#ccfbf1,stroke:#0d9488,stroke-width:2px,color:#134e4a
+    classDef reason fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d
+    classDef experience fill:#fef9c3,stroke:#ca8a04,stroke-width:2px,color:#713f12
+    classDef present fill:#ffedd5,stroke:#ea580c,stroke-width:2px,color:#9a3412
+    classDef os fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e3a8a
+    classDef enterprise fill:#fce7f3,stroke:#db2777,stroke-width:2px,color:#9d174d
+    classDef product fill:#fdf2f8,stroke:#ec4899,stroke-width:2px,color:#831843
+    classDef store fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f
+    classDef event fill:#fff7ed,stroke:#f97316,stroke-width:2px,color:#9a3412
+    classDef legend fill:#f8fafc,stroke:#cbd5e1,stroke-width:1px,color:#475569
+
+    %% ═══════════════════════════════════════════════════════════════════════════
+    %% PART 06 + PRODUCT — SURFACES (entry points)
+    %% ═══════════════════════════════════════════════════════════════════════════
+    subgraph SURFACES["PART 06 · Presentation Surfaces + Sprint 9 Product"]
+        direction LR
+        cli["CLI<br/>venruk.cli.app"]:::surface
+        web["Web Dashboard<br/>dashboard/web + v1 API"]:::surface
+        ide["IDE / MCP<br/>integrations/"]:::surface
+        gh["GitHub / CI<br/>copilot + ci_gateway"]:::surface
+        renderers["Renderers<br/>SARIF · Slack · Wallboard · Mobile"]:::surface
+        subgraph PRODUCT["Product Layer (non-VPAS)"]
+            pc["PC-01 Identity"]:::product
+            pv["PC-02 Voice + DDE"]:::product
+            pfix["PC-03 Fix Agent"]:::product
+            pcop["PC-04 Copilot"]:::product
+            pent["PC-05 Enterprise"]:::product
+        end
+    end
+
+    %% ═══════════════════════════════════════════════════════════════════════════
+    %% CONTROL PLANE — coordinator chain (thick arrows = control flow)
+    %% ═══════════════════════════════════════════════════════════════════════════
+    subgraph CONTROL["CONTROL PLANE — Coordinator Chain (ENG-0000 hub)"]
+        direction TB
+        pcc["PlatformCoreCoordinator<br/>ENG-0000 · core_coordinator.py"]:::control
+        fnd["FoundationCoordinator<br/>Part 01 · trust · audit · residency"]:::foundation
+        ic["IntelligenceCoordinator<br/>ENG-0100"]:::intel
+        rc["ReasoningCoordinator<br/>ENG-0201"]:::reason
+        ec["ExperienceCoordinator<br/>ENG-0300"]:::experience
+        prc["PresentationCoordinator<br/>ENG-0400"]:::present
+        osc["EngineeringOSCoordinator<br/>ENG-0700"]:::os
+        entc["EnterpriseCoordinator<br/>ENG-0800"]:::enterprise
+
+        pcc --> fnd
+        pcc ==> ic
+        pcc ==> rc
+        pcc ==> ec
+        pcc ==> prc
+        pcc ==> osc
+        pcc ==> entc
+    end
+
+    %% ═══════════════════════════════════════════════════════════════════════════
+    %% PART 02 — PLATFORM CORE (data ingestion + registries)
+    %% ═══════════════════════════════════════════════════════════════════════════
+    subgraph CORE["PART 02 · Platform Core"]
+        direction TB
+        reg["Registries<br/>ENG-0008 Capability · ENG-0009 Plugin · ENG-0010 Scanner"]:::core
+        pipe["Compute Plane · 6-Stage Pipeline<br/>Discovery→Scan→Correlate→Graph→Enrich→Risk"]:::core
+        contract["Contract Plane ENG-0007<br/>schemas · DTOs · ScanReport"]:::core
+        wssvc["WorkspaceService ENG-0003<br/>build_workspace()"]:::core
+        memsvc["EngineeringMemoryService ENG-0004<br/>record_memory_session()"]:::core
+        reg --> pipe
+        pipe --> contract
+        contract --> wssvc
+        wssvc --> memsvc
+    end
+
+    %% ═══════════════════════════════════════════════════════════════════════════
+    %% PERSISTENCE
+    %% ═══════════════════════════════════════════════════════════════════════════
+    subgraph PERSIST["Persistence Plane ENG-0002"]
+        direction LR
+        snap[("SnapshotStore<br/>ENG-0005")]:::store
+        intelstore[("IntelligenceStore<br/>.venruk/store/")]:::store
+        memstore[("Engineering Memory<br/>sessions · fingerprints")]:::store
+        auditstore[("Audit + Remediation<br/>JSONL stores")]:::store
+    end
+
+    %% ═══════════════════════════════════════════════════════════════════════════
+    %% PART 03 — INTELLIGENCE
+    %% ═══════════════════════════════════════════════════════════════════════════
+    subgraph INTEL["PART 03 · Platform Intelligence (15 domains)"]
+        direction LR
+        repo_i["Repository"]:::intel
+        sec_i["Security"]:::intel
+        arch_i["Architecture"]:::intel
+        qual_i["Quality"]:::intel
+        del_i["Delivery"]:::intel
+        bundle["IntelligenceBundle<br/>derive_intelligence()"]:::intel
+        repo_i & sec_i & arch_i & qual_i & del_i --> bundle
+    end
+
+    %% ═══════════════════════════════════════════════════════════════════════════
+    %% PART 04 — REASONING
+    %% ═══════════════════════════════════════════════════════════════════════════
+    subgraph REASON["PART 04 · Engineering Reasoning"]
+        direction TB
+        rruntime["ReasoningRuntime ENG-0213"]:::reason
+        engines["Engines<br/>Decision · Prediction · Scenario · Recommend"]:::reason
+        rgovern["Governance ENG-0211 · Explainability ENG-0210"]:::reason
+        rresult["ReasoningResult<br/>reason()"]:::reason
+        rruntime --> engines --> rgovern --> rresult
+    end
+
+    %% ═══════════════════════════════════════════════════════════════════════════
+    %% PART 05 — EXPERIENCE
+    %% ═══════════════════════════════════════════════════════════════════════════
+    subgraph EXP["PART 05 · Engineering Experience"]
+        direction LR
+        intent["Intent ENG-0302"]:::experience
+        context["Context ENG-0301"]:::experience
+        adapt["Adaptive Composition ENG-0305"]:::experience
+        layout["Layout Engine ENG-0306"]:::experience
+        expout["ExperienceComposeResult<br/>compose_experience()"]:::experience
+        intent --> context --> adapt --> layout --> expout
+    end
+
+    %% ═══════════════════════════════════════════════════════════════════════════
+    %% PROJECTION + PRESENTATION DATA
+    %% ═══════════════════════════════════════════════════════════════════════════
+    subgraph PROJ["Projection · ENG-0401–0403"]
+        direction TB
+        pbuild["ProjectionBuilder<br/>65 WidgetDTOs"]:::present
+        pview["ViewDTO / WorkspaceProjection"]:::present
+        pbuild --> pview
+    end
+
+    %% ═══════════════════════════════════════════════════════════════════════════
+    %% PART 07 — ENGINEERING OS
+    %% ═══════════════════════════════════════════════════════════════════════════
+    subgraph EOS["PART 07 · Engineering Operating System"]
+        direction TB
+        cmdbus["CommandBus ENG-0712<br/>scan.run · workspace.build · agent.propose"]:::os
+        caprt["CapabilityRuntime ENG-0710<br/>invoke_capability(ENG-*)"]:::os
+        flags["FeatureFlags ENG-0714<br/>gates Gen6+ paths"]:::os
+        cmdbus --> caprt
+        flags --> cmdbus
+        flags --> caprt
+    end
+
+    %% ═══════════════════════════════════════════════════════════════════════════
+    %% PART 08 — ENTERPRISE
+    %% ═══════════════════════════════════════════════════════════════════════════
+    subgraph ENT["PART 08 · Enterprise Platform"]
+        direction LR
+        license["Licensing ENG-0808"]:::enterprise
+        portfolio["Portfolio ENG-0812"]:::enterprise
+        org["Organization · RBAC · Audit"]:::enterprise
+        license --> portfolio
+    end
+
+    %% ═══════════════════════════════════════════════════════════════════════════
+    %% EVENT SPINE — cross-cutting event plane
+    %% ═══════════════════════════════════════════════════════════════════════════
+    subgraph EVENTS["Event Spine ENG-0006 + OS Event Router ENG-0713"]
+        direction TB
+        spine["EventSpineRouter<br/>platform/event_spine.py"]:::event
+        facebus["FaceEventBus<br/>cache invalidation · audit"]:::event
+        ssebus["ScanSSE<br/>live scan + workspace patches"]:::event
+        outbus["OutcomeEventBus<br/>fleet · billing · analytics"]:::event
+        osrouter["OSEventRouter<br/>unified dispatch + audit trail"]:::event
+        spine --> facebus & ssebus & outbus
+        osrouter --> spine
+    end
+
+    %% ═══════════════════════════════════════════════════════════════════════════
+    %% CONTROL FLOWS (thick purple) — surfaces → coordinators → executors
+    %% ═══════════════════════════════════════════════════════════════════════════
+    cli & web & ide & gh ==> pcc
+    renderers ==> prc
+    pc & pv & pfix & pcop & pent ==> pcc
+
+    pcc ==>|build_workspace| wssvc
+    pcc ==>|derive_intelligence| ic
+    pcc ==>|reason| rc
+    pcc ==>|compose_experience| ec
+    pcc ==>|present / render_view| prc
+    pcc ==>|operate / dispatch| osc
+    pcc ==>|manage_enterprise| entc
+
+    osc ==>|dispatch| cmdbus
+    entc ==>|check_license| license
+    license -.->|entitlement gate| caprt
+
+    ic ==>|domain facades| INTEL
+    rc ==>|strategy + runtime| rruntime
+    ec ==>|compose pipeline| EXP
+    prc ==>|render_view| PROJ
+
+    %% ═══════════════════════════════════════════════════════════════════════════
+    %% DATA FLOWS (solid) — immutable engineering facts downstream
+    %% ═══════════════════════════════════════════════════════════════════════════
+    cli & gh -->|scan request| pipe
+    pipe -->|ScanResult| snap
+    snap -->|read snapshot| wssvc
+    wssvc -->|EngineeringWorkspace| bundle
+    bundle -->|enriched facts| rresult
+    rresult -->|decisions + evidence| expout
+    expout -->|layout + widgets| pbuild
+    pbuild -->|ViewDTO| web & cli & ide
+    pview --> renderers
+    memsvc -->|session continuity| memstore
+    wssvc -->|persist| intelstore
+    contract -->|ScanReport export| renderers
+
+    %% ═══════════════════════════════════════════════════════════════════════════
+    %% EVENT FLOWS (dashed) — invalidation, streaming, outcomes
+    %% ═══════════════════════════════════════════════════════════════════════════
+    pipe -.->|ScanCompleted| osrouter
+    snap -.->|SnapshotPersisted| facebus
+    bundle -.->|IntelligenceDerived| facebus
+    pbuild -.->|ProjectionBuilt| facebus
+    pipe -.->|stage progress| ssebus
+    pview -.->|workspace patch stream| ssebus
+    web & cli -.->|SSE subscribe| ssebus
+    cmdbus -.->|command audit| auditstore
+    caprt -.->|job outcome| outbus
+    entc -.->|enterprise audit| auditstore
+    facebus -.->|invalidate cache| pbuild
+
+    %% ═══════════════════════════════════════════════════════════════════════════
+    %% LEGEND
+    %% ═══════════════════════════════════════════════════════════════════════════
+    subgraph LEGEND["Legend — Three Flow Types"]
+        direction LR
+        l_data["━━ DATA: solid arrows<br/>engineering facts · DTOs · snapshots"]:::legend
+        l_event["┄┄ EVENT: dashed arrows<br/>invalidation · SSE · outcomes"]:::legend
+        l_ctrl["══ CONTROL: thick arrows<br/>coordinator dispatch · commands"]:::legend
+    end

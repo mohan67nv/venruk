@@ -15,7 +15,7 @@ from venruk.intelligence.provenance import (
 from venruk.pipeline.continuous import ContinuousIntelligenceEngine, WorkspacePatch
 from venruk.fixes.autonomous import AutonomousRemediationEngine, RemediationRecord
 from venruk.intelligence.conversation import EngineeringAssistant, ConversationTurn
-from venruk.policy.natural_language import PolicyCompiler, PolicyDraft, CompiledPolicy
+from venruk.governance.natural_language import PolicyCompiler, PolicyDraft, CompiledPolicy
 from venruk.ai.router import ModelRouter, TaskType, AIResponse, AIUsageTracker
 
 

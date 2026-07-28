@@ -40,7 +40,7 @@ from venruk.intelligence.augmentation import IntelligenceAugmentation
 from venruk.intelligence.conversation import EngineeringAssistant
 from venruk.reasoning import ExplainabilityEngine, AIConclusion
 from venruk.fixes.autonomous import AutonomousRemediationEngine
-from venruk.policy.natural_language import PolicyCompiler, PolicyDraft
+from venruk.governance.natural_language import PolicyCompiler, PolicyDraft
 from venruk.ai.router import ModelRouter, TaskType, AIUsageTracker
 from venruk.workspace import create_workspace
 
@@ -458,6 +458,29 @@ def test_absolute_rule_tier_gate_not_exposed_in_compose_response() -> None:
     r = client.get("/v1/api/workspace/compose", headers={"X-Venruk-Tier": "business"})
     body = r.json()
     # composition_strategy is "adaptive" or "static" — NOT a raw tier gate enumeration
+    assert body["composition_strategy"] in {"adaptive", "static"}
+
+
+def test_sprint5_v1_view_route_parity(tmp_path: Path) -> None:
+    """Sprint 5 — v1 view endpoint closes V-03 frontend/backend contract gap."""
+    from fastapi import FastAPI
+    from venruk.dashboard.v1_routes import register_v1_routes
+
+    root = tmp_path / "repo"
+    root.mkdir()
+    (root / "app.py").write_text("x = 1\n")
+
+    app = FastAPI()
+    register_v1_routes(app, project_root=root)
+    client = TestClient(app, raise_server_exceptions=False)
+    r = client.get(
+        "/v1/api/workspace/view/engineering",
+        headers={"X-Venruk-Tier": "business", "X-Venruk-Density": "standard"},
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert body["status"] == "ok"
+    assert body["view"]["kind"] == "engineering"
     assert body["composition_strategy"] in {"adaptive", "static"}
 
 

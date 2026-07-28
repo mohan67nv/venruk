@@ -13,9 +13,10 @@ from venruk.intelligence.services.recommendations import (
 )
 from venruk.intelligence.services.repository import RepositoryIntelligence, derive_repository_intelligence
 from venruk.intelligence.services.risk import RiskIntelligence, derive_risk_intelligence
+from venruk.workspace.models import EngineeringWorkspace
 
 if TYPE_CHECKING:
-    from venruk.workspace.models import EngineeringWorkspace
+    pass
 
 # Re-export types for backward compatibility
 __all__ = [
@@ -36,15 +37,45 @@ class IntelligenceBundle:
     delivery: DeliveryIntelligence
     risk: RiskIntelligence
     recommendations: RecommendationIntelligence
+    knowledge_graph: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        payload = {
             "repository": self.repository.to_dict(),
             "engineering": self.engineering.to_dict(),
             "delivery": self.delivery.to_dict(),
             "risk": self.risk.to_dict(),
             "recommendations": self.recommendations.to_dict(),
         }
+        if self.knowledge_graph is not None:
+            payload["knowledge_graph"] = self.knowledge_graph
+        return payload
+
+
+def _build_intelligence_bundle(
+    workspace: EngineeringWorkspace,
+    *,
+    project_root: Path | str | None = None,
+    trend_series: dict[str, list[dict[str, Any]]] | None = None,
+) -> IntelligenceBundle:
+    """Internal bundle builder — called by IntelligenceCoordinator."""
+    series = trend_series
+    if series is None and project_root is not None:
+        from venruk.contracts.trend_store import TrendStore
+
+        series = TrendStore(project_root).all_series()
+
+    from venruk.intelligence.knowledge_graph_query import query_knowledge_graph
+
+    graph = query_knowledge_graph(workspace, kind="summary")
+    return IntelligenceBundle(
+        repository=derive_repository_intelligence(workspace),
+        engineering=derive_engineering_intelligence(workspace, project_root=project_root),
+        delivery=derive_delivery_intelligence(workspace, project_root=project_root),
+        risk=derive_risk_intelligence(workspace, trend_series=series),
+        recommendations=derive_recommendation_intelligence(workspace),
+        knowledge_graph=graph.to_dict(),
+    )
 
 
 def derive_intelligence(
@@ -53,17 +84,11 @@ def derive_intelligence(
     project_root: Path | str | None = None,
     trend_series: dict[str, list[dict[str, Any]]] | None = None,
 ) -> IntelligenceBundle:
-    """Derive grouped intelligence from workspace — never runs scanners."""
-    series = trend_series
-    if series is None and project_root is not None:
-        from venruk.contracts.trend_store import TrendStore
+    """Derive grouped intelligence — delegates to IntelligenceCoordinator."""
+    from venruk.intelligence.coordinator import get_intelligence_coordinator
 
-        series = TrendStore(project_root).all_series()
-
-    return IntelligenceBundle(
-        repository=derive_repository_intelligence(workspace),
-        engineering=derive_engineering_intelligence(workspace),
-        delivery=derive_delivery_intelligence(workspace),
-        risk=derive_risk_intelligence(workspace, trend_series=series),
-        recommendations=derive_recommendation_intelligence(workspace),
+    return get_intelligence_coordinator().derive(
+        workspace,
+        project_root=project_root,
+        trend_series=trend_series,
     )

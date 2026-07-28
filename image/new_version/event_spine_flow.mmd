@@ -1,0 +1,51 @@
+%% Venruk Event Spine — Event Flow Topology (v9.0)
+flowchart TB
+    classDef producer fill:#e0f2fe,stroke:#0284c7,stroke-width:2px
+    classDef router fill:#f3e8ff,stroke:#9333ea,stroke-width:3px
+    classDef bus fill:#fff7ed,stroke:#f97316,stroke-width:2px
+    classDef consumer fill:#dcfce7,stroke:#16a34a,stroke-width:2px
+
+    subgraph PRODUCERS["Event Producers"]
+        PIPE["Scan Pipeline"]:::producer
+        SNAP["SnapshotStore"]:::producer
+        INTEL["IntelligenceCoordinator"]:::producer
+        PROJ["ProjectionBuilder"]:::producer
+        CMD["CommandBus"]:::producer
+        JOB["Job Engine / Fleet"]:::producer
+    end
+
+    subgraph ROUTING["Routing Layer"]
+        OSR["OSEventRouter ENG-0713"]:::router
+        SPINE["EventSpineRouter ENG-0006"]:::router
+        OSR --> SPINE
+    end
+
+    subgraph BUSES["Canonical Buses (never merged)"]
+        FACE["FaceEventBus<br/>face domain"]:::bus
+        SSE["ScanSSE<br/>streaming transport"]:::bus
+        OUT["OutcomeEventBus<br/>operational outcomes"]:::bus
+        SPINE --> FACE
+        SPINE --> OUT
+    end
+
+    subgraph CONSUMERS["Event Consumers"]
+        CACHE["ReadModelCache invalidation"]:::consumer
+        AUDIT["Audit log append"]:::consumer
+        DASH["Dashboard SSE clients"]:::consumer
+        FLEET["Fleet materializer"]:::consumer
+        BILL["Billing meter"]:::consumer
+    end
+
+    PIPE -.->|ScanCompleted| OSR
+    PIPE -.->|stage ticks| SSE
+    SNAP -.->|SnapshotPersisted| OSR
+    INTEL -.->|IntelligenceDerived| OSR
+    PROJ -.->|ProjectionBuilt| OSR
+    CMD -.->|command audit| AUDIT
+    JOB -.->|outcome ingest| OUT
+
+    FACE -.-> CACHE
+    FACE -.-> AUDIT
+    SSE -.-> DASH
+    OUT -.-> FLEET
+    OUT -.-> BILL

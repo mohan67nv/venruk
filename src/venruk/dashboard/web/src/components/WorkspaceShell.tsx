@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 
 import DashboardShell from "@/components/DashboardShell";
 import Header from "@/components/Header";
@@ -27,6 +28,7 @@ import {
   type FaceModeId,
 } from "@/lib/workspace-modes";
 import { WorkspaceModeRegistry } from "@/lib/workspace-mode-registry";
+import { useWorkspaceSse } from "@/lib/hooks/useWorkspaceSse";
 
 const CommandPalette = dynamic(() => import("@/components/CommandPalette"), { ssr: false });
 const ShortcutHelpSheet = dynamic(() => import("@/components/ShortcutHelpSheet"), { ssr: false });
@@ -45,6 +47,7 @@ function cycleValue<T extends string>(values: readonly T[], current: T): T {
 export default function WorkspaceShell() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const queryClient = useQueryClient();
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastScrollTop = useRef(0);
   const gotoBuffer = useRef("");
@@ -54,6 +57,12 @@ export default function WorkspaceShell() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [scanConfirmOpen, setScanConfirmOpen] = useState(false);
+
+  const invalidateWorkspaceViews = useCallback(() => {
+    void queryClient.invalidateQueries({ queryKey: ["workspace", "view"] });
+  }, [queryClient]);
+
+  useWorkspaceSse(invalidateWorkspaceViews);
 
   const initialMode = useMemo(() => {
     const fromUrl = searchParams.get("mode");

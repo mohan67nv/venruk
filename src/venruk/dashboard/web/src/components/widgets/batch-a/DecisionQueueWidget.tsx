@@ -18,6 +18,7 @@ import {
   type PreferredIde,
 } from "@/lib/ide-routing";
 import { fetchWorkspaceMeta } from "@/lib/bff-fetch";
+import { postDecisionAction } from "@/lib/v1-api";
 import type { Density } from "@/lib/types";
 import { useWorkspaceDensityOptional } from "@/lib/workspace-density-context";
 import SeverityBadge from "@/vds/components/SeverityBadge";
@@ -373,6 +374,31 @@ function DecisionCard({
   githubRepoUrl?: string | null;
 }) {
   const [mode, setMode] = useState<"default" | "fix" | "defer" | "open">("default");
+  const [actionPending, setActionPending] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  const recordDecisionAction = async (action: string, decisionReason = "") => {
+    setActionPending(true);
+    setActionError(null);
+    try {
+      const fingerprint = decision.finding_id ?? decision.decision_id;
+      const response = await postDecisionAction(decision.decision_id, {
+        action,
+        finding_id: decision.finding_id,
+        finding_fingerprint: fingerprint,
+        finding_category: decision.rule_id ?? "",
+        decision_reason: decisionReason,
+      });
+      if (!response.ok) {
+        throw new Error("Decision action failed");
+      }
+      setMode("default");
+    } catch {
+      setActionError("Could not record decision — try again.");
+    } finally {
+      setActionPending(false);
+    }
+  };
 
   const fixOption = decision.options.find((o) => o.recommended) ?? decision.options[0];
   const deferOption = decision.options.find((o) => !o.recommended) ?? decision.options[1];
@@ -437,7 +463,11 @@ function DecisionCard({
         <div className="decision-action-row">
           <button
             type="button"
-            onClick={() => setMode("fix")}
+            disabled={actionPending}
+            onClick={() => {
+              void recordDecisionAction("fix_now");
+              setMode("fix");
+            }}
             style={{
               padding: "0.3rem 0.7rem",
               fontSize: "0.75rem",
@@ -549,12 +579,16 @@ function DecisionCard({
       {mode === "defer" ? (
         <DeferPanel
           deferOption={deferOption}
-          onConfirm={(_until, _reason) => {
-            // Foundation scope: write to audit store
-            setMode("default");
+          onConfirm={(_until, reason) => {
+            void recordDecisionAction("defer", reason);
           }}
           onCancel={() => setMode("default")}
         />
+      ) : null}
+      {actionError ? (
+        <p style={{ fontSize: "0.72rem", color: "var(--severity-critical)", marginTop: "0.4rem" }}>
+          {actionError}
+        </p>
       ) : null}
     </article>
   );
