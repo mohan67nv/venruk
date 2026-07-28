@@ -552,6 +552,30 @@
       "rule_ids": [
         "CC-JS-005"
       ]
+    },
+    {
+      "id": "PR-LRN-2026-07-017",
+      "date": "2026-07-06",
+      "category": "ci_lint",
+      "subsystem": "lint-gate / ruff I001",
+      "symptom": "make check failed: ruff I001 import block unsorted in workspace_service.py",
+      "root_cause": "venruk.core.models import placed after venruk.platform.* breaking isort order",
+      "fix_pattern": "Reorder imports: venruk.core before venruk.platform (ruff --fix I001)",
+      "fix_type": "code",
+      "files_touched": [
+        "src/venruk/app/workspace_service.py",
+        "docs/engineering/pr_issue_learning_dataset.json"
+      ],
+      "commit_refs": [
+        "9d562d3"
+      ],
+      "severity_if_unfixed": "medium",
+      "false_positive": false,
+      "auto_fix_candidate": true,
+      "auto_fix_confidence": 0.99,
+      "tags": [
+        "lint-gate,ruff"
+      ]
     }
   ],
   "auto_fix_playbook_summary": [
