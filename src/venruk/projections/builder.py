@@ -78,6 +78,18 @@ class ProjectionBuilder:
         fn = builders.get(kind, self._repository)
         return fn(workspace, intelligence, density=density)
 
+    def apply_layout_spec(
+        self,
+        view: ViewDTO,
+        layout_spec: Any,
+    ) -> ViewDTO:
+        """Apply ENG-0306 layout zones to an existing view (Sprint 4)."""
+        from venruk.experience.layout_engine import LayoutEngine
+
+        engine = LayoutEngine()
+        widgets = engine.apply(list(view.widgets), layout_spec)
+        return ViewDTO(view.kind, view.title, tuple(widgets), view.density)
+
     def build_all(
         self,
         workspace: EngineeringWorkspace,

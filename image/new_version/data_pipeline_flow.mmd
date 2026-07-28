@@ -1,0 +1,48 @@
+%% Venruk Data Pipeline — Scan-to-Projection Data Flow (v9.0)
+flowchart LR
+    classDef pipeline fill:#e0f2fe,stroke:#0284c7,stroke-width:2px
+    classDef store fill:#fef3c7,stroke:#d97706,stroke-width:2px
+    classDef transform fill:#ccfbf1,stroke:#0d9488,stroke-width:2px
+    classDef output fill:#ffedd5,stroke:#ea580c,stroke-width:2px
+
+    subgraph INGEST["Ingest"]
+        CLI["CLI / CI / Watch"]:::pipeline
+        S1["Stage 1 Discovery"]:::pipeline
+        S2["Stage 2 Scanners"]:::pipeline
+        S3["Stage 3 Correlation"]:::pipeline
+        S4["Stage 4 Graph"]:::pipeline
+        S5["Stage 5 Enrichment"]:::pipeline
+        S6["Stage 6 Risk"]:::pipeline
+        CLI --> S1 --> S2 --> S3 --> S4 --> S5 --> S6
+    end
+
+    subgraph PERSIST["Persist (immutable)"]
+        SR[("ScanResult JSONL")]:::store
+        SS[("SnapshotStore")]:::store
+        IS[("IntelligenceStore")]:::store
+        S6 --> SR --> SS
+    end
+
+    subgraph DERIVE["Derive (deterministic rebuild)"]
+        WS["EngineeringWorkspace"]:::transform
+        IB["IntelligenceBundle<br/>15 domains"]:::transform
+        RR["ReasoningResult"]:::transform
+        SS --> WS --> IB --> RR
+    end
+
+    subgraph COMPOSE["Compose + Project"]
+        EXP["ExperienceComposeResult"]:::transform
+        PB["ProjectionBuilder<br/>65 widgets"]:::transform
+        VD["ViewDTO"]:::output
+        RR --> EXP --> PB --> VD
+    end
+
+    subgraph EXPORT["Export surfaces"]
+        WEB["Web Dashboard"]:::output
+        CLI_OUT["CLI render"]:::output
+        SARIF["SARIF / PDF / Slack"]:::output
+        VD --> WEB & CLI_OUT & SARIF
+    end
+
+    IS -.->|trend series| IB
+    SS -.->|content_hash provenance| IB

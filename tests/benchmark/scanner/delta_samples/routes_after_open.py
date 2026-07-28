@@ -1,4 +1,5 @@
 """Delta sample — new open POST route added."""
+
 from flask import Flask
 
 app = Flask(__name__)

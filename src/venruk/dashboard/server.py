@@ -390,7 +390,6 @@ def get_workspace_view(
 
     normalized_kind = kind.strip().lower()
     root = _project_root(project_root)
-    bundle = FaceService().build(root, persist=False)
     effective_density = x_venruk_density or density
     try:
         target_density = Density(effective_density)
@@ -409,15 +408,25 @@ def get_workspace_view(
     byok = (x_venruk_byok or "").lower() in {"1", "true", "yes"}
     tenant_config = TenantConfig(tier=tier, byok_key_configured=byok)
 
+    from venruk.presentation.coordinator import get_presentation_coordinator
+
+    ws = WorkspaceService().build(root, persist=False, notify_runtime=False)
+    from venruk.intelligence.services import derive_intelligence
+
+    intelligence = derive_intelligence(ws, project_root=root)
+    presentation = get_presentation_coordinator(project_root=root)
+
     started = time.monotonic()
     try:
-        view, cache_hit = FaceService().render_view_with_cache_status(
-            bundle.workspace,
+        result = presentation.render_view(
+            ws,
             target_kind,
-            intelligence=bundle.intelligence,
+            intelligence=intelligence,
             density=target_density,
-            tenant_config=tenant_config,
+            tenant=tenant_config,
         )
+        view = result.view
+        cache_hit = result.cache_hit
     except ValueError as exc:
         return {"status": "error", "message": str(exc)}
     record_workspace_view_duration((time.monotonic() - started) * 1000, cache_hit=cache_hit)
@@ -428,7 +437,7 @@ def get_workspace_view(
         "view": view,
         "meta": meta,
         "data_freshness": freshness,
-        "composition_strategy": TierFeatureGate().is_adaptive_composition(tenant_config) and "adaptive" or "static",
+        "composition_strategy": result.composition_strategy,
     }
 
 

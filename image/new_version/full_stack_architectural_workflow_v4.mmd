@@ -1,0 +1,282 @@
+%% Venruk Full-Stack Architectural Workflow v4.0
+%% DEPENDENCY + DATA + CONTROL + EVENT — documentation reflects existing code
+%%{init: {'flowchart': {'curve': 'basis', 'padding': 12, 'nodeSpacing': 22, 'rankSpacing': 32, 'htmlLabels': true, 'useMaxWidth': false}}}%%
+flowchart TB
+
+    classDef surface fill:#f1f5f9,stroke:#475569,stroke-width:2px,color:#334155
+    classDef api fill:#ede9fe,stroke:#9333ea,stroke-width:2px,color:#581c87
+    classDef foundation fill:#f8fafc,stroke:#64748b,stroke-width:2px,color:#334155
+    classDef core fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0369a1
+    classDef intel fill:#ecfeff,stroke:#06b6d4,stroke-width:2px,color:#155e75
+    classDef knowledge fill:#ccfbf1,stroke:#0d9488,stroke-width:2px,color:#134e4a
+    classDef understanding fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d
+    classDef contract fill:#f3e8ff,stroke:#9333ea,stroke-width:2px,color:#581c87
+    classDef reason fill:#bbf7d0,stroke:#166534,stroke-width:2px,color:#14532d
+    classDef experience fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f
+    classDef present fill:#ffedd5,stroke:#ea580c,stroke-width:2px,color:#9a3412
+    classDef product fill:#fdf2f8,stroke:#c026d3,stroke-width:2px,color:#86198f
+    classDef os fill:#dbeafe,stroke:#1e40af,stroke-width:2px,color:#1e3a8a
+    classDef enterprise fill:#fce7f3,stroke:#db2777,stroke-width:2px,color:#9d174d
+    classDef store fill:#fef3c7,stroke:#b45309,stroke-width:2px,color:#78350f
+    classDef event fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#991b1b
+    classDef future fill:#f8fafc,stroke:#94a3b8,stroke-width:2px,stroke-dasharray:5 5,color:#64748b
+    classDef legend fill:#f1f5f9,stroke:#cbd5e1,stroke-width:1px,color:#475569
+    classDef control fill:#f3e8ff,stroke:#9333ea,stroke-width:3px,color:#581c87
+
+    dataHdr["DATA FLOW — runtime data movement (not dependency order)"]:::legend
+
+    subgraph L0["Experience & Entry Surfaces"]
+        direction LR
+        cli["Command Line Interface"]:::surface
+        web["Web Application"]:::surface
+        ide["IDE Extensions"]:::surface
+        ci["CI / Source Control"]:::surface
+        exports["Export Channels"]:::surface
+    end
+
+    subgraph L1API["API Gateway · Backend for Frontend"]
+        direction TB
+        apiview["Workspace Views"]:::api
+        apicompose["Composition & Personalization"]:::api
+        apidecide["Decision Actions"]:::api
+        apiops["Platform Operations"]:::api
+        apient["Enterprise Administration"]:::api
+        apiprod["Product Capabilities"]:::api
+    end
+    cli & web & ide & ci --> L1API
+
+    subgraph L1FND["Foundation · Part 01 · Engineering Session"]
+        direction TB
+        engreq["Engineering Request"]:::foundation
+        session["Engineering Session<br/>foundation/coordinator.py"]:::foundation
+        ident["Identity Resolution"]:::foundation
+        projctx["Project Context"]:::foundation
+        wsctx["Workspace Context"]:::foundation
+        platcfg["Platform Configuration"]:::foundation
+        featctx["Feature Flags Context"]:::foundation
+        obsctx["Observability Context"]:::foundation
+        engreq --> session --> ident --> projctx --> wsctx --> platcfg --> featctx --> obsctx
+    end
+    L1API ==> session
+
+    subgraph L2["Control Plane · Platform Orchestration"]
+        direction TB
+        orch["PlatformCoreCoordinator<br/>single coordination entry"]:::control
+        subgraph orchestrators["Layer Orchestrators"]
+            fndorch["Foundation Orchestrator"]:::foundation
+            iorch["Intelligence Orchestrator"]:::intel
+            rorch["Reasoning Orchestrator"]:::reason
+            eorch["Experience Orchestrator"]:::experience
+            porch["Presentation Orchestrator"]:::present
+            oorch["Engineering OS Orchestrator"]:::os
+            entorch["Enterprise Orchestrator"]:::enterprise
+        end
+        orch --> fndorch
+        orch ==> iorch & rorch & eorch & porch & oorch & entorch
+    end
+    obsctx ==> orch
+    exports ==> porch
+
+    subgraph L3["Platform Core · Ingestion & Foundation"]
+        direction TB
+        capreg{{"Capability Catalog"}}:::core
+        plugreg{{"Plugin Registry"}}:::core
+        scanreg{{"Scanner Registry"}}:::core
+        polreg{{"Policy Registry"}}:::core
+        subgraph pipeline["Six-Stage Ingestion Pipeline"]
+            s1["Discovery"]:::core
+            s2["Multi-Scanner Analysis"]:::core
+            s3["Finding Correlation"]:::core
+            s4["Dependency Graph"]:::core
+            s5["Threat Enrichment"]:::core
+            s6["Risk Attribution"]:::core
+            s1 --> s2 --> s3 --> s4 --> s5 --> s6
+        end
+        wsbuild["Workspace Builder"]:::core
+        scanreg --> s2
+        s6 --> wsbuild
+    end
+    orch ==>|build workspace| wsbuild
+    oorch ==>|run scan operations| s1
+
+    subgraph L4["Persistence & Immutable Stores"]
+        direction LR
+        scanstore[("Scan Results")]:::store
+        snapstore[("Snapshot Archive")]:::store
+        sessionmem[("Session Memory Store")]:::store
+        intelrepo[("Intelligence Repository")]:::store
+        trendhist[("Trend History")]:::store
+        auditledger[("Audit Ledger")]:::store
+    end
+    s6 -->|persist findings| scanstore --> snapstore
+    snapstore -->|DATA FLOW| sessionmem
+    sessionmem --> engmem["Engineering Memory Service<br/>ENG-0004"]:::store
+    engmem --> wsbuild
+    wsbuild -->|materialize| intelrepo
+
+    memNote["DEPENDENCY NOTE: Engineering Memory ENG-0004 depends on<br/>Engineering Workspace ENG-0003 per Capability Registry.<br/>This diagram shows runtime data movement, not dependency order.<br/>See dependency_order.mmd for canonical dependency diagram."]:::legend
+
+    subgraph L5["Platform Intelligence · Fifteen Analysis Domains"]
+        direction TB
+        iorchnode["Intelligence Coordinator<br/>ENG-0100"]:::intel
+        subgraph domains["15 Intelligence Domains"]
+            direction TB
+            row1["Repository · Engineering · Security · Architecture · Quality"]:::intel
+            row2["Delivery · Business · Organization · Memory · Conversation"]:::intel
+            row3["AI · Observability · Policy · Capability Intelligence"]:::intel
+        end
+        subgraph crossintel["Engineering Knowledge · synthesis outputs"]
+            kg["Knowledge Graph<br/>knowledge_graph_query.py"]:::knowledge
+            dna["Engineering DNA<br/>repository/dna.py"]:::knowledge
+            topo["Engineering Topology<br/>dna_topology.py"]:::knowledge
+            rels["Engineering Relationships"]:::knowledge
+            ctxenr["Context Enrichment"]:::knowledge
+        end
+        iorchnode --> domains --> crossintel
+    end
+    iorch ==> iorchnode
+    snapstore -->|snapshot facts| iorchnode
+    trendhist -.->|historical trends| crossintel
+
+    subgraph L5U["Engineering Understanding · first-class layer"]
+        direction TB
+        eunode["Engineering Understanding"]:::understanding
+        ev["Evidence"]:::understanding
+        conf["Confidence"]:::understanding
+        ctxu["Context · Relationships"]:::understanding
+        risku["Risk · Health"]:::understanding
+        bizu["Business · Historical Context"]:::understanding
+        eunode --> ev & conf & ctxu & risku & bizu
+    end
+    crossintel -->|primary inputs| eunode
+
+    subgraph LCP["Contract Plane · cross-layer service"]
+        direction TB
+        cpnode["Contract Plane ENG-0007<br/>contracts/ module"]:::contract
+        schemas["Schemas · DTOs · Versioning"]:::contract
+        compat["Compatibility · Validation"]:::contract
+        cpnode --> schemas & compat
+    end
+    eunode -->|understood facts| cpnode
+
+    subgraph L6["Engineering Reasoning"]
+        direction TB
+        rorchnode["Reasoning Orchestrator"]:::reason
+        strategy["Strategy Selection"]:::reason
+        runtime["Reasoning Runtime"]:::reason
+        subgraph rengines["Reasoning Engines"]
+            rdec["Decision Intelligence"]:::reason
+            rpred["Prediction Engine"]:::reason
+            rscen["Scenario Analysis"]:::reason
+            rrec["Recommendation Engine"]:::reason
+            rexpl["Explainability"]:::reason
+            rgov["Governance Gate"]:::reason
+        end
+        rresult["Engineering Decisions & Evidence"]:::reason
+        rorchnode --> strategy --> runtime --> rengines --> rresult
+    end
+    rorch ==> rorchnode
+    cpnode -->|contracts consumed| runtime
+
+    subgraph L7["Engineering Experience"]
+        direction TB
+        eorchnode["Experience Orchestrator"]:::experience
+        intent["Intent Recognition"]:::experience
+        context["Context Assembly"]:::experience
+        personalize["Personalization"]:::experience
+        adaptive["Adaptive Composition"]:::experience
+        layout["Layout Engine"]:::experience
+        expview["Personalized Experience View"]:::experience
+        eorchnode --> intent --> context --> personalize --> adaptive --> layout --> expview
+    end
+    eorch ==> eorchnode
+    cpnode -->|experience DTOs| eorchnode
+    rresult -->|prioritized decisions| eorchnode
+
+    subgraph L8["Presentation Platform · rendering only"]
+        direction TB
+        porchnode["Presentation Orchestrator<br/>dashboard/server.py → coordinator"]:::present
+        projection["Projection Engine"]:::present
+        widgets["Widget Catalog"]:::present
+        viewmodel["Workspace View Model"]:::present
+        porchnode --> projection --> widgets --> viewmodel
+    end
+    porch ==> porchnode
+    cpnode -->|presentation contracts| projection
+    expview -->|layout selection| projection
+
+    subgraph L9["Product Capabilities · Sprint 9"]
+        direction TB
+        prodreg["Product Capability Registry"]:::product
+        voice["Engineering Voice PC-02"]:::product
+        copilot["Engineering Copilot"]:::product
+        fixagent["AI Fix Agent"]:::product
+        dde["Developer Delight Engine"]:::product
+        prodreg --> voice & copilot & fixagent & dde
+    end
+    apiprod ==> prodreg
+    voice -.->|brief narrative| projection
+    copilot -.->|grounded reasoning| rorchnode
+    fixagent ==>|approved changes| oorch
+
+    subgraph L10["Engineering Operating System · execution"]
+        direction TB
+        oorchnode["Engineering OS Orchestrator"]:::os
+        cmdbus["Command Bus"]:::os
+        caprun["Capability Runtime"]:::os
+        featflag["Feature Flag Governance"]:::os
+        jobs["Job Orchestration"]:::os
+        agents["Agent Runtime"]:::os
+        workflows["Workflow Engine"]:::os
+        oorchnode --> featflag --> cmdbus --> caprun
+        cmdbus --> jobs & agents & workflows
+    end
+    oorch ==> oorchnode
+
+    subgraph L11["Enterprise Platform"]
+        direction TB
+        entorchnode["Enterprise Orchestrator"]:::enterprise
+        licensing["Licensing & Entitlements"]:::enterprise
+        portfolio["Portfolio Management"]:::enterprise
+        fleetmgmt["Fleet Management"]:::enterprise
+        entorchnode --> licensing & portfolio & fleetmgmt
+    end
+    entorch ==> entorchnode
+    licensing -.->|entitlement enforcement| caprun
+
+    futurePub["Engineering Knowledge Publishing Future<br/>Blueprint · Architecture Review · CTO Reports<br/>Due Diligence · Wrapped · Consumes VPAS · NOT part of VPAS"]:::future
+    L10 -.-> futurePub
+
+    subgraph L12["Event Infrastructure"]
+        direction TB
+        evtrouter["Unified Event Router"]:::event
+        domainbus["Domain Event Bus"]:::event
+        livebus["Live Streaming Bus"]:::event
+        outcomebus["Outcome Event Bus"]:::event
+        evtrouter --> domainbus & livebus & outcomebus
+    end
+
+    viewmodel -->|rendered view| web & cli & ide
+    viewmodel --> exports
+
+    orch ==>|derive understanding| iorch
+    orch ==>|evaluate decisions| rorch
+    orch ==>|compose experience| eorch
+    orch ==>|render surfaces| porch
+    orch ==>|execute operations| oorch
+    orch ==>|enterprise services| entorch
+
+    s6 -.->|scan completed| evtrouter
+    snapstore -.->|snapshot saved| domainbus
+    projection -.->|view built| domainbus
+    cmdbus -.->|operation audit| auditledger
+
+    subgraph LEG["How to Read This Diagram"]
+        direction LR
+        lg1["━━ DATA · solid"]:::legend
+        lg2["┄┄ EVENT · dashed"]:::legend
+        lg3["══ CONTROL · thick"]:::legend
+        lg4["┈┈ FUTURE · dotted"]:::legend
+    end
+
+    dataHdr --- memNote

@@ -14,6 +14,7 @@
 | [ADR-003](ADR-003-deployment-profile.md) | DeploymentProfile | Accepted | — |
 | [ADR-004](ADR-004-generation4-copilot-architecture-freeze.md) | Generation 4 Copilot Architecture Freeze | Accepted | 2026-06-26 |
 | [ADR-005](ADR-005-phase5-parity-architecture-freeze.md) | Phase 5 Parity Layers Architecture Freeze | **Accepted — Frozen** | 2026-06-27 |
+| [ADR-025](ADR-025-mvp-freeze-capability-deferrals.md) | MVP Freeze Capability Deferrals (Parts 01–08) | Accepted | 2026-07-05 |
 
 ---
 

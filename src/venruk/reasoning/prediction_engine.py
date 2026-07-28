@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from typing import Any, Literal
 
 from venruk.intelligence.forecasting import forecast_metric
-from venruk.intelligence.prediction import PredictionIntelligence, RiskPrediction
+from venruk.reasoning.prediction_models import PredictionIntelligence
 
 
 @dataclass(frozen=True)

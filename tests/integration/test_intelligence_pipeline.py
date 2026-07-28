@@ -28,7 +28,7 @@ def test_deployment_profile_gates():
 
 def test_policy_engine_blocks_critical(mini_project):
     from venruk.core.models import Finding, Location, ScanResult, Severity, FindingCategory, ConfidenceLevel
-    from venruk.policy.engine import PolicyEngine, PolicyVerdict
+    from venruk.governance.ci_policy import PolicyEngine, PolicyVerdict
 
     finding = Finding(
         id="f1",
