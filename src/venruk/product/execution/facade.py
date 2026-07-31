@@ -1,0 +1,207 @@
+"""EngineeringExecutionService — EEP product facade (E1/E2).
+
+Pattern: ``product/fix_agent/facade.py`` (PC-03). Consumes VPAS through
+``PlatformCoreCoordinator`` delegation seams only (§3 build-order law):
+
+  * ENG-0003 WorkspaceService  → workspace binding (ADR-012 seam)
+  * ENG-0100 derive_intelligence → IntelligenceBundle
+  * ENG-0005 snapshot pinning  → session immutability guarantee
+
+Feature flag: ``product.execution`` (whole program, §22).
+"""
+from __future__ import annotations
+
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
+from venruk.product.execution.impact import ImpactAnalysisService
+from venruk.product.execution.models import (
+    EngineeringOutcome,
+    EngineeringSession,
+    ImpactAnalysis,
+)
+from venruk.product.execution.root_cause import RootCauseService
+from venruk.product.execution.session import SessionRuntime, SessionStore
+
+if TYPE_CHECKING:
+    from venruk.app.core_coordinator import PlatformCoreCoordinator
+    from venruk.workspace.models import EngineeringWorkspace
+
+
+class EngineeringExecutionService:
+    """EEP product facade (feature flag: product.execution)."""
+
+    PRODUCT_ID = "PC-06"
+
+    def __init__(
+        self,
+        core_coordinator: PlatformCoreCoordinator | None = None,
+        *,
+        project_root: Path | str | None = None,
+    ) -> None:
+        if core_coordinator is None:
+            from venruk.app.core_coordinator import get_platform_core_coordinator
+
+            core_coordinator = get_platform_core_coordinator()
+        self._core = core_coordinator
+        self._root = Path(project_root or ".").resolve()
+        self._store = SessionStore(self._root)
+        self._sessions = SessionRuntime(self._store)
+        self._root_causes = RootCauseService()
+        self._impact = ImpactAnalysisService()
+
+    # ── Session lifecycle (E1) ────────────────────────────────────────────────
+
+    def open_session(
+        self,
+        *,
+        repository: str,
+        commit_sha: str = "",
+        branch: str = "",
+        organization: str = "default",
+        user: str = "anonymous",
+        trigger: str = "cli",
+        workspace: EngineeringWorkspace | None = None,
+    ) -> EngineeringSession:
+        session = self._sessions.open(
+            repository=repository,
+            commit_sha=commit_sha,
+            branch=branch,
+            organization=organization,
+            user=user,
+            trigger=trigger,
+        )
+        if workspace is not None:
+            session = self._sessions.bind_snapshot(session, workspace.snapshot_id)
+        return session
+
+    def get_session(self, session_id: str) -> EngineeringSession | None:
+        return self._store.get(session_id)
+
+    def list_session_ids(self) -> list[str]:
+        return self._store.list_ids()
+
+    def close_session(
+        self,
+        session_id: str,
+        *,
+        final_outcome: str = "deferred",
+        patch_id: str = "",
+        pr_url: str = "",
+        confidence_predicted: float = 0.0,
+        confidence_actual: float = 0.0,
+    ) -> tuple[EngineeringSession, EngineeringOutcome]:
+        """Close a session recording its Engineering Outcome (program section 7.12-13).
+
+        No failure path may skip the outcome record (§18).
+        """
+        session = self._require_session(session_id)
+        outcome = EngineeringOutcome.build(
+            session_id=session_id,
+            final_outcome=final_outcome,
+            patch_id=patch_id,
+            pr_url=pr_url,
+            confidence_predicted=confidence_predicted,
+            confidence_actual=confidence_actual,
+        )
+        session = self._sessions.close(session, outcome_id=outcome.outcome_id)
+        self._store.append_event(
+            "execution.outcome.recorded",
+            {
+                "outcome_id": outcome.outcome_id,
+                "session_id": session_id,
+                "final_outcome": final_outcome,
+                "confidence_accuracy": round(
+                    1.0 - abs(confidence_predicted - confidence_actual), 4
+                ),
+                "organization": session.organization,
+            },
+        )
+        return session, outcome
+
+    def fail_session(self, session_id: str, *, reason: str = "") -> EngineeringSession:
+        session = self._require_session(session_id)
+        return self._sessions.close(session, failed=True)
+
+    # ── Diagnosis (E2) ────────────────────────────────────────────────────────
+
+    def plan_session(
+        self,
+        session_id: str,
+        workspace: EngineeringWorkspace,
+    ) -> dict[str, Any]:
+        """Run diagnosis: workspace → intelligence → Root Causes → impact (7.3-7.5)."""
+        session = self._require_session(session_id)
+        if session.status == "open":
+            session = self._sessions.transition(session, "analyzing")
+        if not session.workspace_snapshot_id:
+            session = self._sessions.bind_snapshot(session, workspace.snapshot_id)
+
+        intelligence = self._core.derive_intelligence(workspace, project_root=self._root)
+        knowledge_graph = getattr(intelligence, "knowledge_graph", None)
+
+        root_causes = self._root_causes.identify(session_id, tuple(workspace.findings))
+        impacts: list[ImpactAnalysis] = [
+            self._impact.analyze(
+                rc,
+                findings=tuple(workspace.findings),
+                knowledge_graph=knowledge_graph,
+            )
+            for rc in root_causes
+        ]
+
+        for rc in root_causes:
+            self._store.append_event(
+                "execution.root_cause.identified",
+                {
+                    "session_id": session_id,
+                    "root_cause_id": rc.root_cause_id,
+                    "finding_count": len(rc.folded_finding_ids),
+                    "confidence": rc.confidence,
+                    "organization": session.organization,
+                },
+            )
+
+        if session.status == "analyzing":
+            session = self._sessions.transition(
+                session, "planning", detail={"root_causes": len(root_causes)}
+            )
+
+        return {
+            "session": session.to_dict(),
+            "root_causes": [rc.to_dict() for rc in root_causes],
+            "impacts": [im.to_dict() for im in impacts],
+        }
+
+    # ── Internals ─────────────────────────────────────────────────────────────
+
+    def _require_session(self, session_id: str) -> EngineeringSession:
+        session = self._store.get(session_id)
+        if session is None:
+            raise KeyError(f"Unknown execution session: {session_id}")
+        return session
+
+    @property
+    def session_store(self) -> SessionStore:
+        return self._store
+
+    @property
+    def core_coordinator(self) -> PlatformCoreCoordinator:
+        return self._core
+
+
+_service: EngineeringExecutionService | None = None
+
+
+def get_execution_service(
+    *, project_root: Path | str | None = None
+) -> EngineeringExecutionService:
+    global _service
+    if _service is None or project_root is not None:
+        _service = EngineeringExecutionService(project_root=project_root)
+    return _service
+
+
+def reset_execution_service() -> None:
+    global _service
+    _service = None
