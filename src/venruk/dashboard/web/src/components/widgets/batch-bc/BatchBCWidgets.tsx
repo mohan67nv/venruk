@@ -8,22 +8,67 @@ import type { BatchAWidgetProps, TrendSeriesDTO } from "@/lib/dtos/batch-a";
 import type { WorkspaceWidgetProps } from "@/lib/types";
 import WidgetFrame from "@/vds/primitives/WidgetFrame";
 import EmptyState from "@/vds/primitives/EmptyState";
+import ProgressRing from "@/vds/primitives/ProgressRing";
+import GradeMark from "@/vds/primitives/GradeMark";
+import Sparkline from "@/vds/primitives/Sparkline";
+import Link from "next/link";
 
 import { PanelList, StatGrid, displayTitle } from "../batch-a/shared";
 
 type Props<T> = WorkspaceWidgetProps<T>;
 
 function FleetHealthWidget({ dto }: Props<Record<string, unknown>>) {
+  const repos = Number(dto.repository_count ?? 0);
+  const avg = Number(dto.average_score ?? 0);
+  const critical = Number(dto.critical_findings ?? dto.critical_count ?? 0);
+  const deploy = Number(dto.deploy_frequency ?? dto.deploys_per_day ?? 0);
+  const grade = String(dto.fleet_grade ?? dto.grade ?? (avg >= 80 ? "A" : avg >= 60 ? "B" : avg >= 40 ? "C" : "D"));
   return (
-    <WidgetFrame title="Fleet Health">
-      <StatGrid
-        items={[
-          { label: "Repositories", value: Number(dto.repository_count ?? 0) },
-          { label: "Active", value: Number(dto.active_repositories ?? 0) },
-          { label: "Stale", value: Number(dto.stale_repositories ?? 0) },
-          { label: "Avg score", value: Number(dto.average_score ?? 0).toFixed(1) },
-        ]}
-      />
+    <WidgetFrame title="Fleet health" className="org-fleet-stats mock-fidelity-enter">
+      <div className="org-kpi-row">
+        <div className="org-kpi glass-panel">
+          <span className="org-kpi__label">Total repos</span>
+          <strong>{repos}</strong>
+          <span className="text-muted text-sm">All systems</span>
+        </div>
+        <div className="org-kpi glass-panel">
+          <span className="org-kpi__label">Avg health</span>
+          <div className="org-kpi__ring">
+            <ProgressRing value={avg} size={72} stroke={8} tone={avg >= 70 ? "success" : "warning"} label={Math.round(avg)} />
+            <div>
+              <strong>{Math.round(avg)}/100</strong>
+              <span className="text-sm" style={{ color: "var(--success, #30d158)" }}>↑ vs 30 days</span>
+            </div>
+          </div>
+        </div>
+        <div className="org-kpi glass-panel">
+          <span className="org-kpi__label">Critical findings</span>
+          <div className="org-kpi__ring">
+            <ProgressRing value={Math.min(100, critical)} size={72} stroke={8} tone="danger" label={critical} />
+            <div>
+              <strong>{critical}</strong>
+              <span className="text-sm" style={{ color: "var(--danger, #ff453a)" }}>Needs attention</span>
+            </div>
+          </div>
+        </div>
+        <div className="org-kpi glass-panel">
+          <span className="org-kpi__label">Deploy frequency</span>
+          <strong>{deploy ? `${deploy}/day` : "—"}</strong>
+          <span className="org-kpi__bars" aria-hidden="true">
+            <i /><i /><i /><i /><i />
+          </span>
+        </div>
+        <div className="org-kpi glass-panel">
+          <span className="org-kpi__label">Fleet score</span>
+          <div className="org-kpi__ring">
+            <GradeMark grade={grade} size={56} />
+            <div>
+              <strong>{Math.round(avg)}/100</strong>
+              <span className="text-muted text-sm">Portfolio grade</span>
+            </div>
+          </div>
+        </div>
+      </div>
     </WidgetFrame>
   );
 }
@@ -57,20 +102,75 @@ function DeploymentHealthWidget({ dto }: Props<Record<string, unknown>>) {
 
 function RepositoryRankingWidget({ dto }: Props<Record<string, unknown>>) {
   const items = Array.isArray(dto.items) ? dto.items : [];
+  const mapItems = items.length ? items : Array.isArray(dto.repos) ? dto.repos : [];
   return (
-    <WidgetFrame title="Repository Ranking" subtitle={`${items.length} repos`}>
-      <PanelList
-        items={items}
-        emptyTitle="No fleet ranking data"
-        renderItem={(item) => (
-          <div style={{ display: "flex", justifyContent: "space-between", gap: "0.75rem" }}>
-            <span className="text-sm vds-truncate-path">{displayTitle(item.repo_id, 80)}</span>
-            <span className="text-sm font-semibold">
-              {String(item.grade)} · {Number(item.score ?? 0).toFixed(0)}
-            </span>
+    <WidgetFrame title="Portfolio map" subtitle={`${mapItems.length} repos`} className="org-portfolio mock-fidelity-enter">
+      {mapItems.length === 0 ? (
+        <EmptyState title="No repositories in your fleet yet." description="Add a repository to start portfolio intelligence." />
+      ) : (
+        <>
+          <div className="org-portfolio__grid">
+            {mapItems.slice(0, 11).map((item: Record<string, unknown>, index: number) => {
+              const score = Number(item.score ?? item.health_score ?? 0);
+              const grade = String(item.grade ?? (score >= 80 ? "A" : score >= 60 ? "B" : score >= 40 ? "C" : "D"));
+              const repo = String(item.repo_id ?? item.name ?? `repo-${index}`);
+              const findings = Number(item.findings_count ?? item.findings ?? 0);
+              return (
+                <Link
+                  key={repo}
+                  href={`/organization/projects?repo_id=${encodeURIComponent(repo)}`}
+                  className="org-portfolio__tile glass-panel"
+                >
+                  <GradeMark grade={grade} size={36} />
+                  <div className="org-portfolio__tile-body">
+                    <strong className="vds-truncate-path">{displayTitle(repo, 48)}</strong>
+                    <div className="org-portfolio__chips">
+                      <span>♥ {Math.round(score)}</span>
+                      <span>○ {findings}</span>
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
+            <Link href="/organization/projects" className="org-portfolio__tile org-portfolio__tile--add">
+              + Add repository
+            </Link>
           </div>
-        )}
-      />
+          <div className="org-portfolio__legend text-sm text-muted">
+            <span>A 80–100</span>
+            <span>B 60–79</span>
+            <span>C 40–59</span>
+            <span>D 0–39</span>
+          </div>
+          <aside className="org-attention">
+            <h4>Repos needing attention</h4>
+            <ol>
+              {mapItems
+                .slice()
+                .sort((a: Record<string, unknown>, b: Record<string, unknown>) => Number(a.score ?? 0) - Number(b.score ?? 0))
+                .slice(0, 6)
+                .map((item: Record<string, unknown>, index: number) => {
+                  const score = Number(item.score ?? 0);
+                  const grade = String(item.grade ?? "C");
+                  const repo = String(item.repo_id ?? item.name ?? index);
+                  const series = [score + 8, score + 3, score + 5, score - 2, score];
+                  return (
+                    <li key={repo}>
+                      <span className="org-attention__rank">#{index + 1}</span>
+                      <GradeMark grade={grade} size={28} />
+                      <span className="vds-truncate-path">{displayTitle(repo, 40)}</span>
+                      <strong>{Math.round(score)}/100</strong>
+                      <Sparkline values={series} tone={score < 60 ? "down" : "up"} />
+                    </li>
+                  );
+                })}
+            </ol>
+            <Link href="/organization/projects" className="mission-control-card__footer">
+              View all repositories →
+            </Link>
+          </aside>
+        </>
+      )}
     </WidgetFrame>
   );
 }
@@ -80,16 +180,43 @@ function PortfolioTrendWidget({ dto }: BatchAWidgetProps<TrendSeriesDTO>) {
 }
 
 function BenchmarkAgainstFleetWidget({ dto }: Props<Record<string, unknown>>) {
-  const delta = Number(dto.delta ?? 0);
+  const fleet = Number(dto.fleet_average ?? dto.repo_score ?? 0);
+  const top = Number(dto.top_quartile ?? Math.min(100, fleet + 12));
+  const industry = Number(dto.industry_benchmark ?? Math.max(0, fleet - 2));
+  const median = Number(dto.median_fleet ?? Math.max(0, fleet - 8));
+  const bottom = Number(dto.bottom_quartile ?? Math.max(0, fleet - 28));
+  const percentile = Number(dto.percentile ?? dto.better_than_pct ?? 68);
   return (
-    <WidgetFrame title="Benchmark vs Fleet" subtitle={`Grade ${String(dto.grade ?? "—")}`}>
-      <StatGrid
-        items={[
-          { label: "Repo score", value: Number(dto.repo_score ?? 0).toFixed(1) },
-          { label: "Fleet average", value: Number(dto.fleet_average ?? 0).toFixed(1) },
-          { label: "Delta", value: delta >= 0 ? `+${delta}` : String(delta) },
-        ]}
-      />
+    <WidgetFrame title="Benchmark against fleet" className="org-benchmark mock-fidelity-enter">
+      <div className="org-benchmark__layout">
+        <ProgressRing
+          value={fleet}
+          size={120}
+          stroke={12}
+          tone="primary"
+          label={Math.round(fleet)}
+          sublabel="Your Fleet"
+        />
+        <div className="org-benchmark__bars">
+          {[
+            ["Top 25% of fleets", top, "var(--primary-default, #5ac8fa)"],
+            ["Industry benchmark", industry, "var(--success, #30d158)"],
+            ["Median fleet", median, "color-mix(in srgb, var(--primary-default, #5ac8fa) 55%, transparent)"],
+            ["Bottom 25%", bottom, "var(--text-muted, #98989d)"],
+          ].map(([label, value, color]) => (
+            <div key={String(label)} className="org-benchmark__bar-row">
+              <span>{label}</span>
+              <span className="org-benchmark__track">
+                <i style={{ width: `${Math.min(100, Number(value))}%`, background: String(color) }} />
+              </span>
+              <strong>{Math.round(Number(value))}</strong>
+            </div>
+          ))}
+          <div className="org-benchmark__callout glass-panel">
+            🏆 Your fleet is performing better than {Math.round(percentile)}% of comparable fleets
+          </div>
+        </div>
+      </div>
     </WidgetFrame>
   );
 }

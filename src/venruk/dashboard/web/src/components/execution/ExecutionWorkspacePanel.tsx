@@ -13,7 +13,9 @@ import {
   useRemediationQueue,
   useRemediationValidation,
 } from "@/lib/hooks/useExecutionQueries";
+import { setVenrukTier } from "@/lib/v1-api";
 
+/** Execution workspace — M008 approve-gated remediation. */
 export default function ExecutionWorkspacePanel() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -22,6 +24,12 @@ export default function ExecutionWorkspacePanel() {
   const { data: queue, isLoading: queueLoading } = useRemediationQueue({ pollWhileActive: true });
   const { generate } = useRemediationActions();
   const jobEvents = useExecutionJobEvents(Boolean(selectedId));
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && !window.localStorage.getItem("venruk.dogfood.tier")) {
+      setVenrukTier("business", { dogfood: true });
+    }
+  }, []);
 
   useEffect(() => {
     if (bridge.remediationId) {
@@ -58,6 +66,13 @@ export default function ExecutionWorkspacePanel() {
       });
   }, [bridge.findingId, generate, queue, queueLoading, router, searchParams]);
 
+  useEffect(() => {
+    if (selectedId || !queue?.length) {
+      return;
+    }
+    setSelectedId(queue[0].remediation_id);
+  }, [queue, selectedId]);
+
   const selected = useMemo(
     () => queue?.find((record) => record.remediation_id === selectedId) ?? null,
     [queue, selectedId],
@@ -66,13 +81,11 @@ export default function ExecutionWorkspacePanel() {
   const validation = useRemediationValidation(selectedId);
 
   return (
-    <div className="execution-workspace" style={{ display: "grid", gap: "1.25rem" }}>
-      <header>
-        <h2 className="text-xl font-bold" style={{ margin: 0 }}>
-          Execution
-        </h2>
-        <p className="text-muted" style={{ marginTop: "var(--space-1)" }}>
-          Assisted fix, validation, and approve-gated remediation — human review required before merge.
+    <div className="execution-workspace">
+      <header className="execution-workspace__header">
+        <h2 className="execution-workspace__title">Execution</h2>
+        <p className="execution-workspace__subtitle text-muted">
+          Assisted fix · Approve-gated remediation · Human review required
         </p>
         {bridge.findingId ? (
           <p className="text-xs text-muted" style={{ marginTop: "0.35rem", marginBottom: 0 }}>
@@ -80,17 +93,18 @@ export default function ExecutionWorkspacePanel() {
           </p>
         ) : null}
       </header>
-      <div
-        className="execution-workspace-grid"
-        style={{
-          display: "grid",
-          gridTemplateColumns: "minmax(0, 1.2fr) minmax(0, 0.8fr)",
-          gap: "1rem",
-          alignItems: "start",
-        }}
-      >
-        <ExecutionQueuePanel selectedId={selectedId} onSelect={setSelectedId} />
-        <div style={{ display: "grid", gap: "1rem" }}>
+      <div className="execution-workspace-grid">
+        <section className="execution-workspace__queue" aria-label="Remediation queue">
+          <div className="execution-workspace__section-head">
+            <h3>Remediation queue</h3>
+            <span className="text-muted">{queue?.length ?? 0} items</span>
+          </div>
+          <ExecutionQueuePanel selectedId={selectedId} onSelect={setSelectedId} />
+          <p className="execution-workspace__footnote text-muted">
+            Rejected fixes do not mutate the repository without explicit approval.
+          </p>
+        </section>
+        <div className="execution-workspace__side">
           <ExecutionTimelinePanel record={selected} live={jobEvents.connected} />
           <ExecutionValidationPanel
             loading={validation.isLoading || validation.isFetching}

@@ -16,3 +16,6 @@ export { ToastProvider, useToast } from "./Toast";
 export type { ToastMessage, ToastTone } from "./Toast";
 export { default as Tooltip } from "./Tooltip";
 export { default as WidgetFrame } from "./WidgetFrame";
+export { default as ProgressRing } from "./ProgressRing";
+export { default as Sparkline } from "./Sparkline";
+export { default as GradeMark } from "./GradeMark";

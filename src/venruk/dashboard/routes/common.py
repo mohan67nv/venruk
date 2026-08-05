@@ -15,6 +15,8 @@ _DOMAIN_MIN_TIER: dict[str, set[Tier]] = {
     "organization": {Tier.TEAM, Tier.BUSINESS, Tier.ENTERPRISE},
     "memory": {Tier.TEAM, Tier.BUSINESS, Tier.ENTERPRISE},
     "threat": {Tier.TEAM, Tier.BUSINESS, Tier.ENTERPRISE},
+    # Align with product.execution entitlement (Pro / trial → Pro header).
+    "remediation": {Tier.PRO, Tier.TEAM, Tier.BUSINESS, Tier.ENTERPRISE},
     "conversation": {Tier.BUSINESS, Tier.ENTERPRISE},
     "prediction": {Tier.BUSINESS, Tier.ENTERPRISE},
     "business": {Tier.BUSINESS, Tier.ENTERPRISE},
@@ -23,6 +25,19 @@ _DOMAIN_MIN_TIER: dict[str, set[Tier]] = {
     "ownership": {Tier.ENTERPRISE},
     "enterprise": {Tier.TEAM, Tier.BUSINESS, Tier.ENTERPRISE},
 }
+
+_TIER_RANK: dict[Tier, int] = {
+    Tier.COMMUNITY: 0,
+    Tier.FREE: 1,
+    Tier.PRO: 2,
+    Tier.TEAM: 3,
+    Tier.BUSINESS: 4,
+    Tier.ENTERPRISE: 5,
+}
+
+
+def _minimum_tier_label(allowed: set[Tier]) -> str:
+    return min(allowed, key=lambda tier: _TIER_RANK.get(tier, 99)).value
 
 
 def _parse_tenant_config(
@@ -48,14 +63,14 @@ def _require_domain(domain: str, tenant: TenantConfig) -> None:
         return
 
     if tenant.tier not in allowed_tiers:
+        minimum = _minimum_tier_label(allowed_tiers)
         pd = ProblemDetail(
             type="https://venruk.dev/errors/domain-not-available",
             title="Domain not available for your tier",
             status=403,
             detail=(
                 f"The '{domain}' intelligence domain requires tier "
-                f"{sorted(t.value for t in allowed_tiers)[0]}+. "
-                f"Current tier: {tenant.tier.value}."
+                f"{minimum}+. Current tier: {tenant.tier.value}."
             ),
         )
         raise HTTPException(status_code=403, detail=pd.to_dict())

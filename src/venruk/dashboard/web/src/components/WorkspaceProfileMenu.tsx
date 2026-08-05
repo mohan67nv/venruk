@@ -6,11 +6,23 @@ import { useWorkspaceAuth } from "@/lib/workspace-auth";
 import { useAccountEntitlements } from "@/lib/hooks/useAccountEntitlements";
 import { useCustomerSegment } from "@/lib/hooks/useCustomerSegment";
 import type { Density, ReportProfile } from "@/lib/types";
+import { getVenrukTier, setVenrukTier } from "@/lib/v1-api";
+import { useVenrukThemeOptional } from "@/vds/themes/ThemeProvider";
+import type { VenrukThemeId } from "@/vds/themes";
+import { isVenrukThemeId } from "@/vds/themes";
 
 const TENANT_OPTIONS = [
   { id: "default", label: "Default" },
   { id: "acme-corp", label: "Acme Corp" },
   { id: "venruk-labs", label: "Venruk Labs" },
+] as const;
+
+const ACCOUNT_TIERS = [
+  { id: "free", label: "Free" },
+  { id: "pro", label: "Pro" },
+  { id: "team", label: "Team" },
+  { id: "business", label: "Business" },
+  { id: "enterprise", label: "Enterprise" },
 ] as const;
 
 const PROFILES: Array<{ id: ReportProfile; label: string }> = [
@@ -84,9 +96,15 @@ export default function WorkspaceProfileMenu({
   const auth = useWorkspaceAuth();
   const account = useAccountEntitlements();
   const { policy: segmentPolicy } = useCustomerSegment();
+  const themeCtx = useVenrukThemeOptional();
   const [open, setOpen] = useState(false);
+  const [accountTier, setAccountTier] = useState(() => getVenrukTier());
   const wrapRef = useRef<HTMLDivElement>(null);
   const initials = useMemo(() => initialsFromSubject(auth.subject), [auth.subject]);
+
+  useEffect(() => {
+    setAccountTier(getVenrukTier());
+  }, [account.effectiveTier, open]);
 
   useEffect(() => {
     if (!open) {
@@ -100,6 +118,12 @@ export default function WorkspaceProfileMenu({
     document.addEventListener("mousedown", onDoc);
     return () => document.removeEventListener("mousedown", onDoc);
   }, [open]);
+
+  const onAccountTierChange = (next: string) => {
+    setVenrukTier(next, { dogfood: true });
+    setAccountTier(next);
+    window.location.reload();
+  };
 
   return (
     <div className="workspace-profile-menu-wrap" ref={wrapRef}>
@@ -122,11 +146,31 @@ export default function WorkspaceProfileMenu({
                 ? `Trial · ${segmentPolicy.segment}${account.trialDaysLeft != null ? ` · ${account.trialDaysLeft}d left` : ""}`
                 : `${account.billingTier.charAt(0).toUpperCase()}${account.billingTier.slice(1)} · ${segmentPolicy.segment}`}
             </span>
-            <span>Tenant · {auth.tenantId}</span>
+            <span>
+              API tier · {accountTier} · Tenant · {auth.tenantId}
+            </span>
           </div>
 
+          <ChoiceRow
+            label="Account tier (dogfood)"
+            value={accountTier}
+            options={[...ACCOUNT_TIERS]}
+            onChange={onAccountTierChange}
+          />
           <ChoiceRow label="Profile" value={profile} options={PROFILES} onChange={onProfileChange} />
           <ChoiceRow label="Density" value={density} options={DENSITIES} onChange={onDensityChange} />
+          {themeCtx ? (
+            <ChoiceRow
+              label="Theme"
+              value={themeCtx.themeId}
+              options={themeCtx.themes.map((theme) => ({ id: theme.id, label: theme.label }))}
+              onChange={(next) => {
+                if (isVenrukThemeId(next)) {
+                  themeCtx.setThemeId(next as VenrukThemeId);
+                }
+              }}
+            />
+          ) : null}
 
           <div className="workspace-profile-row">
             <span className="workspace-profile-row-label">Organization</span>

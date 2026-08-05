@@ -123,12 +123,12 @@ export default function Header({
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
-        gap: "1rem",
+        gap: "0.75rem",
         padding: "0 0 0.75rem",
-        flexWrap: "wrap",
+        flexWrap: "nowrap",
       }}
     >
-      <div style={{ flex: "0 0 auto", minWidth: "140px" }}>
+      <div className="workspace-topbar-title" style={{ flex: "0 1 auto", minWidth: "7rem" }}>
         <WorkspaceBreadcrumbs platformId={platformId} modeLabel={modeLabel} />
         <h1 className="text-base font-bold" style={{ lineHeight: 1.2, margin: "0.25rem 0 0" }}>
           {modeLabel}
@@ -138,7 +138,7 @@ export default function Header({
       <div
         className="workspace-topbar-center workspace-topbar-meta"
         style={{
-          flex: "1 1 420px",
+          flex: "1 1 0",
           justifyContent: "center",
           minWidth: 0,
         }}
@@ -186,11 +186,11 @@ export default function Header({
       </div>
 
       <div
-        className="workspace-topbar-meta"
+        className="workspace-topbar-actions workspace-topbar-meta"
         style={{
-          flex: "0 0 auto",
+          flex: "0 1 auto",
           justifyContent: "flex-end",
-          minWidth: "200px",
+          minWidth: 0,
           position: "relative",
         }}
       >

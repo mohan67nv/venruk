@@ -15,7 +15,7 @@ def _client(tmp_path) -> TestClient:
     return TestClient(app)
 
 
-def test_remediation_queue_requires_business_tier(tmp_path) -> None:
+def test_remediation_queue_requires_pro_tier(tmp_path) -> None:
     client = _client(tmp_path)
     resp = client.get(
         "/v1/api/remediation/queue",
@@ -24,11 +24,11 @@ def test_remediation_queue_requires_business_tier(tmp_path) -> None:
     assert resp.status_code in {403, 404}
 
 
-def test_remediation_queue_returns_ok_for_business_tier(tmp_path) -> None:
+def test_remediation_queue_returns_ok_for_pro_tier(tmp_path) -> None:
     client = _client(tmp_path)
     resp = client.get(
         "/v1/api/remediation/queue",
-        headers={"X-Venruk-Subject": "developer@local", "X-Venruk-Tier": "business"},
+        headers={"X-Venruk-Subject": "developer@local", "X-Venruk-Tier": "pro"},
     )
     assert resp.status_code == 200
     data = resp.json()
