@@ -14,12 +14,15 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from venruk.product.execution.fix_planner import FixPlanner
 from venruk.product.execution.impact import ImpactAnalysisService
 from venruk.product.execution.models import (
     EngineeringOutcome,
     EngineeringSession,
     ImpactAnalysis,
 )
+from venruk.product.execution.patch_generator import PatchCandidateGenerator
+from venruk.product.execution.patch_ranking import CandidateRanker
 from venruk.product.execution.root_cause import RootCauseService
 from venruk.product.execution.session import SessionRuntime, SessionStore
 
@@ -49,6 +52,8 @@ class EngineeringExecutionService:
         self._sessions = SessionRuntime(self._store)
         self._root_causes = RootCauseService()
         self._impact = ImpactAnalysisService()
+        self._planner = FixPlanner()
+        self._ranker = CandidateRanker()
 
     # ── Session lifecycle (E1) ────────────────────────────────────────────────
 
@@ -167,10 +172,99 @@ class EngineeringExecutionService:
                 session, "planning", detail={"root_causes": len(root_causes)}
             )
 
+        # ── Fix planning (E3, §7.6) ───────────────────────────────────────────
+        impact_map = {im.root_cause_id: im for im in impacts}
+        fix_plans = self._planner.plan_all(root_causes, impact_map)
+        for plan in fix_plans:
+            self._store.append_event(
+                "execution.plan.created",
+                {
+                    "session_id": session_id,
+                    "fix_plan_id": plan.fix_plan_id,
+                    "strategy": plan.repair_strategy,
+                    "risk": plan.risk,
+                    "organization": session.organization,
+                },
+            )
+
         return {
             "session": session.to_dict(),
             "root_causes": [rc.to_dict() for rc in root_causes],
             "impacts": [im.to_dict() for im in impacts],
+            "fix_plans": [plan.to_dict() for plan in fix_plans],
+        }
+
+    # ── Generation (E3) ───────────────────────────────────────────────────────
+
+    def generate_patches(
+        self,
+        session_id: str,
+        workspace: EngineeringWorkspace,
+        *,
+        max_candidates: int = 5,
+        use_model_router: bool = True,
+    ) -> dict[str, Any]:
+        """Generate ranked Patch Candidates for every Fix Plan (§7.7).
+
+        LLM candidates route exclusively through ModelRouter (ENG-0111);
+        deterministic FixEngine-derived diffs are used when present.
+        Provider outage degrades to deterministic-only (§18).
+        """
+        session = self._require_session(session_id)
+        if session.status in ("open",):
+            # Diagnosis not run yet — run it now so plans exist.
+            self.plan_session(session_id, workspace)
+            session = self._require_session(session_id)
+        if session.status == "planning":
+            session = self._sessions.transition(session, "patching")
+
+        root_causes = self._root_causes.identify(session_id, tuple(workspace.findings))
+        impacts = {
+            rc.root_cause_id: self._impact.analyze(rc, findings=tuple(workspace.findings))
+            for rc in root_causes
+        }
+        fix_plans = self._planner.plan_all(root_causes, impacts)
+
+        router = None
+        if use_model_router:
+            from venruk.ai.router import ModelRouter
+
+            router = ModelRouter(self._root, tenant_id=session.organization)
+        generator = PatchCandidateGenerator(
+            self._root, model_router=router, max_candidates=max_candidates
+        )
+
+        findings_by_rc: dict[str, list[Any]] = {}
+        finding_index = {
+            str(getattr(f, "id", None) or getattr(f, "finding_id", "")): f
+            for f in workspace.findings
+        }
+        for rc in root_causes:
+            findings_by_rc[rc.root_cause_id] = [
+                finding_index[fid] for fid in rc.folded_finding_ids if fid in finding_index
+            ]
+
+        all_candidates: dict[str, list[dict[str, Any]]] = {}
+        for plan in fix_plans:
+            raw = generator.generate(plan, findings_by_rc.get(plan.root_cause_id, []))
+            ranked = self._ranker.rank(raw)
+            for candidate in ranked:
+                self._store.append_event(
+                    "execution.patch.generated",
+                    {
+                        "session_id": session_id,
+                        "patch_id": candidate.patch_id,
+                        "candidate_rank": candidate.rank,
+                        "confidence": candidate.generation_confidence,
+                        "organization": session.organization,
+                    },
+                )
+            all_candidates[plan.fix_plan_id] = [c.to_dict() for c in ranked]
+
+        return {
+            "session": session.to_dict(),
+            "fix_plans": [plan.to_dict() for plan in fix_plans],
+            "patch_candidates": all_candidates,
         }
 
     # ── Internals ─────────────────────────────────────────────────────────────
