@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING, Any
 
 from venruk.product.execution.confidence import ExecutionConfidenceEngine
 from venruk.product.execution.fix_planner import FixPlanner
+from venruk.product.execution.git_runtime import GitApplyResult, GitRuntime
 from venruk.product.execution.impact import ImpactAnalysisService
 from venruk.product.execution.models import (
     EngineeringOutcome,
@@ -59,6 +60,7 @@ class EngineeringExecutionService:
         self._ranker = CandidateRanker()
         self._validator = ExecutionValidationRuntime(self._root)
         self._confidence = ExecutionConfidenceEngine()
+        self._git = GitRuntime(self._root)
 
     # ── Session lifecycle (E1) ────────────────────────────────────────────────
 
@@ -374,6 +376,78 @@ class EngineeringExecutionService:
         return {
             "session": session.to_dict(),
             "validations": results,
+        }
+
+    # ── Git Runtime (E5) ───────────────────────────────────────────────────────
+
+    def apply_patch(
+        self,
+        session_id: str,
+        workspace: EngineeringWorkspace,
+        candidate: PatchCandidate,
+        finding: Any,
+        *,
+        actor: str = "anonymous",
+        remediation_id: str | None = None,
+    ) -> dict[str, Any]:
+        """Policy-gated apply: validate → confidence → Git Runtime (program 7.10)."""
+        from venruk.product.feature_flags import is_product_enabled
+        from venruk.reasoning.governance import ReasoningGovernance
+
+        session = self._require_session(session_id)
+        verdict = ReasoningGovernance().evaluate(workspace)
+        if not verdict.passed:
+            return {
+                "session": session.to_dict(),
+                "apply_result": GitApplyResult(
+                    status="forbidden",
+                    error="Reasoning governance blocked apply",
+                ).to_dict(),
+                "governance_passed": False,
+            }
+
+        validation = self._validator.validate(candidate, finding)
+        root_causes = self._root_causes.identify(session_id, tuple(workspace.findings))
+        rc_conf = root_causes[0].confidence if root_causes else 0.0
+        confidence = self._confidence.score(
+            candidate, validation, root_cause_confidence=rc_conf
+        )
+
+        auto_apply = is_product_enabled("product.execution.auto_apply")
+        result = self._git.apply(
+            candidate,
+            finding,
+            validation,
+            confidence,
+            actor=actor,
+            auto_apply_enabled=auto_apply,
+            remediation_id=remediation_id,
+        )
+
+        if result.status == "awaiting_approval":
+            if session.status == "validating":
+                session = self._sessions.transition(session, "awaiting_approval")
+        elif result.status in ("applied", "pr_created"):
+            if session.status == "validating" or session.status == "awaiting_approval":
+                session = self._sessions.transition(session, "applying")
+            self._store.append_event(
+                "execution.patch.applied",
+                {
+                    "session_id": session_id,
+                    "patch_id": candidate.patch_id,
+                    "branch": result.branch,
+                    "pr_url": result.pr_url,
+                    "organization": session.organization,
+                },
+            )
+            session = self._sessions.transition(session, "ci_watch")
+
+        return {
+            "session": session.to_dict(),
+            "validation": validation.to_dict(),
+            "confidence": confidence.to_dict(),
+            "apply_result": result.to_dict(),
+            "governance_passed": True,
         }
 
     # ── Internals ─────────────────────────────────────────────────────────────
