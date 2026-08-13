@@ -30,7 +30,7 @@ from venruk.product.execution.validation import _apply_unified_diff
 class GitApplyResult:
     """Outcome of a Git Runtime apply attempt."""
 
-    status: str  # awaiting_approval | pr_created | applied | forbidden | failed
+    status: str  # awaiting_approval | auto_applied | pr_created | applied | forbidden | failed
     branch: str = ""
     pr_url: str = ""
     remediation_id: str = ""
@@ -95,7 +95,20 @@ class GitRuntime:
 
         # E6 auto-apply path — only when flag ON and confidence says so.
         if auto_apply_enabled and confidence.recommended_action == "auto_apply":
-            return self._execute_apply(candidate, finding, patched, validation, actor)
+            rid = self._record_auto_apply_audit(
+                candidate, finding, patched, confidence, actor
+            )
+            result = self._execute_apply(
+                candidate, finding, patched, validation, actor, remediation_id=rid
+            )
+            if result.status in ("applied", "pr_created"):
+                return GitApplyResult(
+                    status="auto_applied",
+                    branch=result.branch,
+                    pr_url=result.pr_url,
+                    remediation_id=rid,
+                )
+            return result
 
         # Approved remediation replay (human approved via RemediationStore).
         if remediation_id:
@@ -107,6 +120,47 @@ class GitRuntime:
         return self._stage_awaiting_approval(
             candidate, finding, patched, confidence, actor
         )
+
+    def _record_auto_apply_audit(
+        self,
+        candidate: PatchCandidate,
+        finding: Any,
+        patched: str,
+        confidence: ConfidenceScore,
+        actor: str,
+    ) -> str:
+        """E6 audit trail — auto-approved remediation in RemediationStore."""
+        from venruk.fixes.autonomous import RemediationRecord, RemediationStore
+
+        finding_id = str(getattr(finding, "id", None) or getattr(finding, "finding_id", ""))
+        rid = f"rem.auto.{uuid.uuid4().hex[:10]}"
+        now = _now()
+        record = RemediationRecord(
+            remediation_id=rid,
+            finding_id=finding_id,
+            state="approved",
+            attempts=1,
+            fix_code=patched,
+            explanation=(
+                f"E6 trusted auto-apply for patch {candidate.patch_id} "
+                f"(confidence={confidence.overall}, actor={actor})"
+            ),
+            evidence_refs=[candidate.patch_id, "policy:auto_apply"],
+            confidence="high",
+            requires_human_review=False,
+            approved_by="system:auto_apply",
+            rejected_by="",
+            reject_reason="",
+            pr_url="",
+            created_at=now,
+            updated_at=now,
+            transitions=[
+                {"to": "auto_approved", "at": now, "actor": "system:auto_apply"},
+                {"to": "approved", "at": now, "actor": "system:auto_apply"},
+            ],
+        )
+        RemediationStore(self._root).save(record)
+        return rid
 
     def _stage_awaiting_approval(
         self,
