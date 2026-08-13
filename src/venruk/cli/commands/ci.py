@@ -209,6 +209,17 @@ def review_pr(
     console.print("\n[bold green]✅ PR REVIEW PASSED:[/bold green] No blocking findings detected.")
 
 
+@app.command("recover")
+def recover(
+    session_id: str = typer.Argument(..., help="Execution session ID"),
+    path: Path = typer.Argument(Path("."), help="Project directory"),
+):
+    """EEP CI recovery loop for a failed PR gate (requires product.execution.ci_recovery)."""
+    from venruk.cli.commands.execute import ci_recover
+
+    ci_recover(session_id, path)
+
+
 @app.command("release-check")
 def release_check(
     path: Path = typer.Argument(Path("."), help="Project directory to scan."),
