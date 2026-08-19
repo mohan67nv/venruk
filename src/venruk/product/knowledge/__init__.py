@@ -9,6 +9,7 @@ from venruk.product.knowledge.facade import (
     get_knowledge_service,
     reset_knowledge_service,
 )
+from venruk.product.knowledge.blueprint_engine import BlueprintEngine
 from venruk.product.knowledge.knowledge_objects import KnowledgeObjectGenerator
 from venruk.product.knowledge.models import (
     BLUEPRINT_KINDS,
@@ -29,9 +30,11 @@ from venruk.product.knowledge.models import (
     content_hash,
 )
 from venruk.product.knowledge.store import KnowledgeRepository
+from venruk.product.knowledge.templates import BLUEPRINT_TEMPLATES, template_kinds
 
 __all__ = [
     "BLUEPRINT_KINDS",
+    "BLUEPRINT_TEMPLATES",
     "BLUEPRINT_VERSION",
     "ENGINEERING_PASSPORT_VERSION",
     "ENGINEERING_REPORT_VERSION",
@@ -42,6 +45,7 @@ __all__ = [
     "REPORT_AUDIENCES",
     "REPORT_KINDS",
     "Blueprint",
+    "BlueprintEngine",
     "EngineeringPassport",
     "EngineeringReport",
     "KnowledgeObject",
@@ -52,4 +56,5 @@ __all__ = [
     "content_hash",
     "get_knowledge_service",
     "reset_knowledge_service",
+    "template_kinds",
 ]
