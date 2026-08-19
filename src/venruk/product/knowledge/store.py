@@ -13,9 +13,10 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from venruk.product.knowledge.models import KnowledgeObject
+from venruk.product.knowledge.models import Blueprint, KnowledgeObject
 
 OBJECTS_FILENAME = "knowledge_objects.jsonl"
+BLUEPRINTS_FILENAME = "blueprints.jsonl"
 EVENTS_FILENAME = "knowledge_events.jsonl"
 
 
@@ -30,6 +31,7 @@ class KnowledgeRepository:
         self._root = Path(project_root).resolve()
         self._knowledge_dir = self._root / ".venruk" / "knowledge"
         self._objects_path = self._knowledge_dir / OBJECTS_FILENAME
+        self._blueprints_path = self._knowledge_dir / BLUEPRINTS_FILENAME
         self._events_path = self._knowledge_dir / EVENTS_FILENAME
         self._lock = threading.Lock()
 
@@ -40,6 +42,10 @@ class KnowledgeRepository:
     @property
     def objects_path(self) -> Path:
         return self._objects_path
+
+    @property
+    def blueprints_path(self) -> Path:
+        return self._blueprints_path
 
     @property
     def events_path(self) -> Path:
@@ -162,3 +168,63 @@ class KnowledgeRepository:
             "types_covered": len(by_type),
             "types_expected": 9,
         }
+
+    # ── Blueprints (K2) ───────────────────────────────────────────────────────
+
+    def save_blueprint(self, blueprint: Blueprint) -> None:
+        with self._lock:
+            self._knowledge_dir.mkdir(parents=True, exist_ok=True)
+            with self._blueprints_path.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(blueprint.to_dict(), default=str) + "\n")
+
+    def get_blueprint(self, blueprint_id: str) -> Blueprint | None:
+        latest: dict[str, Any] | None = None
+        if not self._blueprints_path.exists():
+            return None
+        with self._blueprints_path.open(encoding="utf-8") as fh:
+            for line in fh:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    record = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if record.get("blueprint_id") == blueprint_id:
+                    latest = record
+        return Blueprint.from_dict(latest) if latest else None
+
+    def list_blueprints(self, *, kind: str | None = None) -> list[Blueprint]:
+        latest_by_id: dict[str, dict[str, Any]] = {}
+        if not self._blueprints_path.exists():
+            return []
+        with self._blueprints_path.open(encoding="utf-8") as fh:
+            for line in fh:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    record = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                bid = record.get("blueprint_id")
+                if bid:
+                    latest_by_id[str(bid)] = record
+        blueprints = [Blueprint.from_dict(r) for r in latest_by_id.values()]
+        if kind is not None:
+            blueprints = [b for b in blueprints if b.kind == kind]
+        return sorted(blueprints, key=lambda b: (b.kind, b.generated_at))
+
+    def publish_blueprint(self, blueprint: Blueprint) -> Blueprint:
+        """Persist blueprint and emit publication event."""
+        self.save_blueprint(blueprint)
+        self.emit_event(
+            "knowledge.blueprint.published",
+            {
+                "blueprint_id": blueprint.blueprint_id,
+                "kind": blueprint.kind,
+                "targets": ["markdown", "html"],
+                "content_hash": blueprint.content_hash,
+            },
+        )
+        return blueprint
