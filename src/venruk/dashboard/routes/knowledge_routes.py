@@ -17,7 +17,11 @@ def register_knowledge_routes(app: FastAPI, root: Path, workspace_service: Any) 
     _workspace_service = workspace_service
 
     from venruk.product.feature_flags import is_product_enabled
-    from venruk.product.knowledge import KNOWLEDGE_OBJECT_VERSION, get_knowledge_service
+    from venruk.product.knowledge import (
+        BLUEPRINT_VERSION,
+        KNOWLEDGE_OBJECT_VERSION,
+        get_knowledge_service,
+    )
 
     def _require_knowledge() -> None:
         if not is_product_enabled("product.knowledge"):
@@ -76,4 +80,34 @@ def register_knowledge_routes(app: FastAPI, root: Path, workspace_service: Any) 
             "status": "ok",
             "schema": "knowledge-coverage/1.0",
             "coverage": metrics,
+        }
+
+    @app.post("/v1/api/product/knowledge/blueprints")
+    async def post_knowledge_blueprint(request: Request) -> dict[str, Any]:
+        _require_knowledge()
+        body = await request.json()
+        kind = str(body.get("kind", "architecture")).strip()
+        ws = _workspace_service.build(root, persist=False, notify_runtime=False)
+        try:
+            blueprint = get_knowledge_service(project_root=root).generate_blueprint(ws, kind)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        return {
+            "status": "ok",
+            "schema": BLUEPRINT_VERSION,
+            "blueprint": blueprint.to_dict(),
+            "manifest": blueprint.manifest(),
+        }
+
+    @app.get("/v1/api/product/knowledge/blueprints/{blueprint_id}")
+    def get_knowledge_blueprint(blueprint_id: str) -> dict[str, Any]:
+        _require_knowledge()
+        blueprint = get_knowledge_service(project_root=root).get_blueprint(blueprint_id)
+        if blueprint is None:
+            raise HTTPException(status_code=404, detail=f"Unknown blueprint: {blueprint_id}")
+        return {
+            "status": "ok",
+            "schema": BLUEPRINT_VERSION,
+            "blueprint": blueprint.to_dict(),
+            "manifest": blueprint.manifest(),
         }
