@@ -176,6 +176,7 @@ class Blueprint:
     kind: str
     title: str
     object_ids: tuple[str, ...]
+    source_snapshot_id: str = ""
     sections: tuple[dict[str, Any], ...] = ()
     diagrams: tuple[dict[str, Any], ...] = ()
     version: int = 1
@@ -183,18 +184,84 @@ class Blueprint:
     generated_at: str = field(default_factory=_now_iso)
     schema_version: str = BLUEPRINT_VERSION
 
+    @classmethod
+    def build(
+        cls,
+        *,
+        kind: str,
+        title: str,
+        object_ids: tuple[str, ...],
+        source_snapshot_id: str,
+        sections: tuple[dict[str, Any], ...] = (),
+        diagrams: tuple[dict[str, Any], ...] = (),
+        version: int = 1,
+        blueprint_id: str = "",
+    ) -> Blueprint:
+        if kind not in BLUEPRINT_KINDS:
+            raise ValueError(f"Unknown blueprint kind: {kind}")
+        bid = blueprint_id or _det_id("bp", kind, source_snapshot_id)
+        body = {
+            "kind": kind,
+            "object_ids": list(object_ids),
+            "sections": [dict(s) for s in sections],
+            "diagrams": [dict(d) for d in diagrams],
+        }
+        chash = content_hash(body)
+        return cls(
+            blueprint_id=bid,
+            kind=kind,
+            title=title,
+            object_ids=object_ids,
+            source_snapshot_id=source_snapshot_id,
+            sections=sections,
+            diagrams=diagrams,
+            version=version,
+            content_hash=chash,
+        )
+
     def to_dict(self) -> dict[str, Any]:
         return {
             "blueprint_id": self.blueprint_id,
             "kind": self.kind,
             "title": self.title,
             "object_ids": list(self.object_ids),
+            "source_snapshot_id": self.source_snapshot_id,
             "sections": [dict(s) for s in self.sections],
             "diagrams": [dict(d) for d in self.diagrams],
             "version": self.version,
             "content_hash": self.content_hash,
             "generated_at": self.generated_at,
             "version_schema": self.schema_version,
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> Blueprint:
+        return cls(
+            blueprint_id=str(data["blueprint_id"]),
+            kind=str(data["kind"]),
+            title=str(data.get("title", "")),
+            object_ids=tuple(data.get("object_ids", ())),
+            source_snapshot_id=str(data.get("source_snapshot_id", "")),
+            sections=tuple(dict(s) for s in data.get("sections", ())),
+            diagrams=tuple(dict(d) for d in data.get("diagrams", ())),
+            version=int(data.get("version", 1)),
+            content_hash=str(data.get("content_hash", "")),
+            generated_at=str(data.get("generated_at", "")),
+            schema_version=str(data.get("version_schema", BLUEPRINT_VERSION)),
+        )
+
+    def manifest(self) -> dict[str, Any]:
+        """Publication manifest summary for API consumers."""
+        return {
+            "artifact_id": self.blueprint_id,
+            "artifact_kind": "blueprint",
+            "kind": self.kind,
+            "content_hash": self.content_hash,
+            "object_count": len(self.object_ids),
+            "section_count": len(self.sections),
+            "diagram_count": len(self.diagrams),
+            "version": self.version,
+            "generated_at": self.generated_at,
         }
 
 
