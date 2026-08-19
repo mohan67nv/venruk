@@ -1,0 +1,79 @@
+"""EKPP /v1/api/product/knowledge/* routes (K1, program §13).
+
+Pattern: ``execution_routes.py`` — feature-flag guarded, thin delegation to
+KnowledgePublishingService. K1 exposes object generation, query, and coverage.
+"""
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
+
+from fastapi import FastAPI, HTTPException, Request
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+
+def register_knowledge_routes(app: FastAPI, root: Path, workspace_service: Any) -> None:
+    _workspace_service = workspace_service
+
+    from venruk.product.feature_flags import is_product_enabled
+    from venruk.product.knowledge import KNOWLEDGE_OBJECT_VERSION, get_knowledge_service
+
+    def _require_knowledge() -> None:
+        if not is_product_enabled("product.knowledge"):
+            raise HTTPException(
+                status_code=404, detail="Product capability 'product.knowledge' is disabled"
+            )
+
+    @app.post("/v1/api/product/knowledge/objects/generate")
+    def post_knowledge_objects_generate() -> dict[str, Any]:
+        _require_knowledge()
+        ws = _workspace_service.build(root, persist=False, notify_runtime=False)
+        objects = get_knowledge_service(project_root=root).generate_objects(ws)
+        return {
+            "status": "ok",
+            "schema": KNOWLEDGE_OBJECT_VERSION,
+            "count": len(objects),
+            "objects": [o.to_dict() for o in objects],
+        }
+
+    @app.get("/v1/api/product/knowledge/objects")
+    def get_knowledge_objects(
+        type: str | None = None,
+        snapshot_id: str | None = None,
+        include_stale: bool = False,
+    ) -> dict[str, Any]:
+        _require_knowledge()
+        objects = get_knowledge_service(project_root=root).list_objects(
+            type=type,
+            snapshot_id=snapshot_id,
+            include_stale=include_stale,
+        )
+        return {
+            "status": "ok",
+            "schema": KNOWLEDGE_OBJECT_VERSION,
+            "count": len(objects),
+            "objects": [o.to_dict() for o in objects],
+        }
+
+    @app.get("/v1/api/product/knowledge/objects/{object_id}")
+    def get_knowledge_object(object_id: str) -> dict[str, Any]:
+        _require_knowledge()
+        obj = get_knowledge_service(project_root=root).get_object(object_id)
+        if obj is None:
+            raise HTTPException(status_code=404, detail=f"Unknown object: {object_id}")
+        return {
+            "status": "ok",
+            "schema": KNOWLEDGE_OBJECT_VERSION,
+            "object": obj.to_dict(),
+        }
+
+    @app.get("/v1/api/product/knowledge/coverage")
+    def get_knowledge_coverage() -> dict[str, Any]:
+        _require_knowledge()
+        metrics = get_knowledge_service(project_root=root).coverage()
+        return {
+            "status": "ok",
+            "schema": "knowledge-coverage/1.0",
+            "coverage": metrics,
+        }
