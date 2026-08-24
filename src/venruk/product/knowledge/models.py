@@ -449,21 +449,69 @@ class PublicationManifest:
     targets: tuple[str, ...]
     formats: tuple[str, ...]
     content_hash: str
+    manifest_id: str = ""
+    exports: dict[str, str] = field(default_factory=dict)
+    failed_targets: tuple[str, ...] = ()
     published_at: str = field(default_factory=_now_iso)
     publisher: str = "system"
     schema_version: str = PUBLICATION_MANIFEST_VERSION
 
+    @classmethod
+    def build(
+        cls,
+        *,
+        artifact_id: str,
+        artifact_kind: str,
+        targets: tuple[str, ...],
+        formats: tuple[str, ...],
+        content_hash: str,
+        exports: dict[str, str] | None = None,
+        failed_targets: tuple[str, ...] = (),
+        publisher: str = "system",
+        manifest_id: str = "",
+    ) -> PublicationManifest:
+        return cls(
+            manifest_id=manifest_id or new_manifest_id(),
+            artifact_id=artifact_id,
+            artifact_kind=artifact_kind,
+            targets=targets,
+            formats=formats,
+            content_hash=content_hash,
+            exports=dict(exports or {}),
+            failed_targets=failed_targets,
+            publisher=publisher,
+        )
+
     def to_dict(self) -> dict[str, Any]:
         return {
+            "manifest_id": self.manifest_id,
             "artifact_id": self.artifact_id,
             "artifact_kind": self.artifact_kind,
             "targets": list(self.targets),
             "formats": list(self.formats),
             "content_hash": self.content_hash,
+            "exports": dict(self.exports),
+            "failed_targets": list(self.failed_targets),
             "published_at": self.published_at,
             "publisher": self.publisher,
             "version_schema": self.schema_version,
         }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> PublicationManifest:
+        return cls(
+            manifest_id=str(data.get("manifest_id", "")),
+            artifact_id=str(data["artifact_id"]),
+            artifact_kind=str(data["artifact_kind"]),
+            targets=tuple(data.get("targets", ())),
+            formats=tuple(data.get("formats", ())),
+            content_hash=str(data.get("content_hash", "")),
+            exports=dict(data.get("exports", {})),
+            failed_targets=tuple(data.get("failed_targets", ())),
+            published_at=str(data.get("published_at", "")),
+            publisher=str(data.get("publisher", "system")),
+            schema_version=str(data.get("version_schema", PUBLICATION_MANIFEST_VERSION)),
+        )
 
 
 def new_manifest_id() -> str:
