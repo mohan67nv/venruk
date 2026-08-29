@@ -11,7 +11,9 @@ from venruk.product.knowledge.facade import (
 )
 from venruk.product.knowledge.blueprint_engine import BlueprintEngine
 from venruk.product.knowledge.knowledge_objects import KnowledgeObjectGenerator
+from venruk.product.knowledge.export import ENG0406_MODULE, ExportPipeline
 from venruk.product.knowledge.passport import PassportService
+from venruk.product.knowledge.publishing import DEFAULT_TARGETS, PublishingRuntime
 from venruk.product.knowledge.reports import ReportGenerators
 from venruk.product.knowledge.models import (
     BLUEPRINT_KINDS,
@@ -48,6 +50,9 @@ __all__ = [
     "REPORT_KINDS",
     "Blueprint",
     "BlueprintEngine",
+    "DEFAULT_TARGETS",
+    "ENG0406_MODULE",
+    "ExportPipeline",
     "EngineeringPassport",
     "EngineeringReport",
     "KnowledgeObject",
@@ -56,6 +61,7 @@ __all__ = [
     "KnowledgeRepository",
     "PassportService",
     "PublicationManifest",
+    "PublishingRuntime",
     "ReportGenerators",
     "content_hash",
     "get_knowledge_service",
