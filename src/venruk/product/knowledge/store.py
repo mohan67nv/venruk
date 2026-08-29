@@ -13,12 +13,13 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from venruk.product.knowledge.models import Blueprint, EngineeringPassport, EngineeringReport, KnowledgeObject
+from venruk.product.knowledge.models import Blueprint, EngineeringPassport, EngineeringReport, KnowledgeObject, PublicationManifest
 
 OBJECTS_FILENAME = "knowledge_objects.jsonl"
 BLUEPRINTS_FILENAME = "blueprints.jsonl"
 REPORTS_FILENAME = "reports.jsonl"
 PASSPORTS_FILENAME = "passports.jsonl"
+MANIFESTS_FILENAME = "publication_manifests.jsonl"
 EVENTS_FILENAME = "knowledge_events.jsonl"
 
 
@@ -36,6 +37,7 @@ class KnowledgeRepository:
         self._blueprints_path = self._knowledge_dir / BLUEPRINTS_FILENAME
         self._reports_path = self._knowledge_dir / REPORTS_FILENAME
         self._passports_path = self._knowledge_dir / PASSPORTS_FILENAME
+        self._manifests_path = self._knowledge_dir / MANIFESTS_FILENAME
         self._events_path = self._knowledge_dir / EVENTS_FILENAME
         self._lock = threading.Lock()
 
@@ -58,6 +60,10 @@ class KnowledgeRepository:
     @property
     def passports_path(self) -> Path:
         return self._passports_path
+
+    @property
+    def manifests_path(self) -> Path:
+        return self._manifests_path
 
     @property
     def events_path(self) -> Path:
@@ -348,3 +354,71 @@ class KnowledgeRepository:
             {"repo_id": to_save.repo_id, "version": to_save.version},
         )
         return to_save
+
+    # ── Publication manifests (K5) ────────────────────────────────────────────
+
+    def save_manifest(self, manifest: PublicationManifest) -> None:
+        with self._lock:
+            self._knowledge_dir.mkdir(parents=True, exist_ok=True)
+            with self._manifests_path.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(manifest.to_dict(), default=str) + "\n")
+
+    def get_manifest(self, manifest_id: str) -> PublicationManifest | None:
+        latest: dict[str, Any] | None = None
+        if not self._manifests_path.exists():
+            return None
+        with self._manifests_path.open(encoding="utf-8") as fh:
+            for line in fh:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    record = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if record.get("manifest_id") == manifest_id:
+                    latest = record
+        return PublicationManifest.from_dict(latest) if latest else None
+
+    def list_manifests(
+        self, *, artifact_id: str | None = None, artifact_kind: str | None = None
+    ) -> list[PublicationManifest]:
+        latest_by_id: dict[str, dict[str, Any]] = {}
+        if not self._manifests_path.exists():
+            return []
+        with self._manifests_path.open(encoding="utf-8") as fh:
+            for line in fh:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    record = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                mid = record.get("manifest_id")
+                if mid:
+                    latest_by_id[str(mid)] = record
+        manifests = [PublicationManifest.from_dict(r) for r in latest_by_id.values()]
+        if artifact_id is not None:
+            manifests = [m for m in manifests if m.artifact_id == artifact_id]
+        if artifact_kind is not None:
+            manifests = [m for m in manifests if m.artifact_kind == artifact_kind]
+        return sorted(manifests, key=lambda m: m.published_at)
+
+    def publish_manifest(self, manifest: PublicationManifest) -> PublicationManifest:
+        """Atomically persist manifest after export files are written."""
+        with self._lock:
+            self._knowledge_dir.mkdir(parents=True, exist_ok=True)
+            with self._manifests_path.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(manifest.to_dict(), default=str) + "\n")
+        self.emit_event(
+            "knowledge.publication.completed",
+            {
+                "manifest_id": manifest.manifest_id,
+                "artifact_id": manifest.artifact_id,
+                "artifact_kind": manifest.artifact_kind,
+                "targets": list(manifest.targets),
+                "failed_targets": list(manifest.failed_targets),
+            },
+        )
+        return manifest
