@@ -108,3 +108,40 @@ def passport(
     console.print(f"  Grade:     {pp.identity.get('grade', 'n/a')}")
     console.print(f"  Timeline:  {len(pp.timeline)} entries")
     console.print(f"  Version:   {pp.version}")
+
+
+@app.command(name="publish")
+def publish(
+    artifact_kind: str = typer.Argument(..., help="blueprint | report | passport"),
+    artifact_id: str = typer.Argument(..., help="Artifact identifier"),
+    path: Path = typer.Argument(Path("."), help="Project directory"),
+    targets: str = typer.Option("markdown,html", help="Comma-separated publish targets"),
+) -> None:
+    """Publish a knowledge artifact to export targets (markdown, html, …)."""
+    _require_knowledge()
+    print_banner()
+    console.print(f"[bold cyan]EKPP — publish {artifact_kind}[/bold cyan]\n")
+
+    from venruk.product.knowledge import get_knowledge_service
+    from venruk.workspace import create_workspace
+
+    root = path.resolve()
+    ws = create_workspace(root, persist=False, notify_runtime=False)
+    target_tuple = tuple(t.strip() for t in targets.split(",") if t.strip())
+    try:
+        manifest = get_knowledge_service(project_root=root).publish(
+            artifact_kind=artifact_kind,
+            artifact_id=artifact_id,
+            targets=target_tuple or None,
+            publisher="cli",
+            workspace=ws,
+        )
+    except (KeyError, ValueError, RuntimeError) as exc:
+        print_error(str(exc))
+        raise typer.Exit(code=1) from exc
+
+    console.print(f"[green]Manifest {manifest.manifest_id}[/green]")
+    console.print(f"  Targets:  {', '.join(manifest.targets)}")
+    console.print(f"  Exports:  {len(manifest.exports)} file(s)")
+    if manifest.failed_targets:
+        console.print(f"  Failed:   {', '.join(manifest.failed_targets)}")
