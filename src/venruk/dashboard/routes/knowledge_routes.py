@@ -22,6 +22,7 @@ def register_knowledge_routes(app: FastAPI, root: Path, workspace_service: Any) 
         ENGINEERING_PASSPORT_VERSION,
         ENGINEERING_REPORT_VERSION,
         KNOWLEDGE_OBJECT_VERSION,
+        PUBLICATION_MANIFEST_VERSION,
         get_knowledge_service,
     )
 
@@ -156,4 +157,43 @@ def register_knowledge_routes(app: FastAPI, root: Path, workspace_service: Any) 
             "status": "ok",
             "schema": ENGINEERING_PASSPORT_VERSION,
             "passport": passport.to_dict(),
+        }
+
+    @app.post("/v1/api/product/knowledge/publish")
+    async def post_knowledge_publish(request: Request) -> dict[str, Any]:
+        _require_knowledge()
+        body = await request.json()
+        artifact_kind = str(body.get("artifact_kind", "")).strip()
+        artifact_id = str(body.get("artifact_id", "")).strip()
+        targets_raw = body.get("targets")
+        targets = tuple(str(t) for t in targets_raw) if isinstance(targets_raw, list) else None
+        if not artifact_kind or not artifact_id:
+            raise HTTPException(status_code=400, detail="artifact_kind and artifact_id are required")
+        ws = _workspace_service.build(root, persist=False, notify_runtime=False)
+        try:
+            manifest = get_knowledge_service(project_root=root).publish(
+                artifact_kind=artifact_kind,
+                artifact_id=artifact_id,
+                targets=targets,
+                publisher=str(body.get("publisher", "api")),
+                workspace=ws,
+            )
+        except (KeyError, ValueError, RuntimeError) as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        return {
+            "status": "ok",
+            "schema": PUBLICATION_MANIFEST_VERSION,
+            "manifest": manifest.to_dict(),
+        }
+
+    @app.get("/v1/api/product/knowledge/manifests/{manifest_id}")
+    def get_knowledge_manifest(manifest_id: str) -> dict[str, Any]:
+        _require_knowledge()
+        manifest = get_knowledge_service(project_root=root).get_manifest(manifest_id)
+        if manifest is None:
+            raise HTTPException(status_code=404, detail=f"Unknown manifest: {manifest_id}")
+        return {
+            "status": "ok",
+            "schema": PUBLICATION_MANIFEST_VERSION,
+            "manifest": manifest.to_dict(),
         }
