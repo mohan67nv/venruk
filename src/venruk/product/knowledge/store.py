@@ -129,21 +129,50 @@ class KnowledgeRepository:
             result.append(obj)
         return sorted(result, key=lambda o: (o.type, o.title))
 
+    def stale_objects(self) -> list[KnowledgeObject]:
+        return [obj for obj in self.list_all() if obj.stale]
+
+    def mark_object_stale(self, object_id: str, *, reason: str) -> bool:
+        obj = self.get(object_id)
+        if obj is None or obj.stale:
+            return False
+        stale = replace(obj, stale=True)
+        self.save(stale)
+        self.emit_event(
+            "knowledge.object.stale",
+            {"object_id": object_id, "reason": reason},
+        )
+        return True
+
+    def mark_stale_for_snapshot_drift(self, current_snapshot_id: str) -> int:
+        """Mark active objects from an older snapshot as stale (hash-diff proxy)."""
+        marked = 0
+        for obj in self.list_all():
+            if obj.stale:
+                continue
+            if obj.source_snapshot_id and obj.source_snapshot_id != current_snapshot_id:
+                self.mark_object_stale(obj.object_id, reason="snapshot_drift")
+                marked += 1
+        return marked
+
     def upsert_fresh(self, obj: KnowledgeObject) -> tuple[KnowledgeObject, str]:
         """Save object; mark prior version stale when content_hash drifts."""
         existing = self.get(obj.object_id)
         event_type = "knowledge.object.created"
         to_save = obj
         if existing is not None:
-            if existing.content_hash == obj.content_hash:
+            if existing.content_hash == obj.content_hash and not existing.stale:
                 return existing, "unchanged"
-            stale = replace(existing, stale=True)
-            self.save(stale)
-            self.emit_event(
-                "knowledge.object.stale",
-                {"object_id": existing.object_id, "reason": "hash_drift"},
-            )
+            if not existing.stale:
+                stale = replace(existing, stale=True)
+                self.save(stale)
+                self.emit_event(
+                    "knowledge.object.stale",
+                    {"object_id": existing.object_id, "reason": "hash_drift"},
+                )
             to_save = obj if obj.version > existing.version else obj.with_version_bump()
+            if existing.stale and existing.content_hash == obj.content_hash:
+                to_save = replace(existing, stale=False)
             event_type = "knowledge.object.refreshed"
         self.save(to_save)
         self.emit_event(
