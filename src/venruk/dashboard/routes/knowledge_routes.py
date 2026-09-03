@@ -186,6 +186,19 @@ def register_knowledge_routes(app: FastAPI, root: Path, workspace_service: Any) 
             "manifest": manifest.to_dict(),
         }
 
+    @app.post("/v1/api/product/knowledge/sync")
+    async def post_knowledge_sync(request: Request) -> dict[str, Any]:
+        _require_knowledge()
+        body = await request.json()
+        force = bool(body.get("force", False))
+        ws = _workspace_service.build(root, persist=False, notify_runtime=False)
+        result = get_knowledge_service(project_root=root).sync_documentation(ws, force=force)
+        return {
+            "status": "ok",
+            "schema": "knowledge-sync/1.0",
+            "sync": result.to_dict(),
+        }
+
     @app.get("/v1/api/product/knowledge/manifests/{manifest_id}")
     def get_knowledge_manifest(manifest_id: str) -> dict[str, Any]:
         _require_knowledge()
