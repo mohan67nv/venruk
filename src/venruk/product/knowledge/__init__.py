@@ -15,6 +15,12 @@ from venruk.product.knowledge.export import ENG0406_MODULE, ExportPipeline
 from venruk.product.knowledge.passport import PassportService
 from venruk.product.knowledge.publishing import DEFAULT_TARGETS, PublishingRuntime
 from venruk.product.knowledge.reports import ReportGenerators
+from venruk.product.knowledge.coverage import KnowledgeCoverageDashboard
+from venruk.product.knowledge.packs import (
+    ONBOARDING_STEPS,
+    ExtendedPackRuntime,
+    PackResult,
+)
 from venruk.product.knowledge.sync import (
     DEFAULT_STALE_THRESHOLD_DAYS,
     DEFAULT_SYNC_SCHEDULE,
@@ -65,10 +71,14 @@ __all__ = [
     "ExportPipeline",
     "EngineeringPassport",
     "EngineeringReport",
+    "ExtendedPackRuntime",
+    "KnowledgeCoverageDashboard",
     "KnowledgeObject",
     "KnowledgeObjectGenerator",
     "KnowledgePublishingService",
     "KnowledgeRepository",
+    "ONBOARDING_STEPS",
+    "PackResult",
     "PassportService",
     "PublicationManifest",
     "PublishingRuntime",

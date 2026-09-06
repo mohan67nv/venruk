@@ -29,6 +29,8 @@ from venruk.product.knowledge.models import (
 from venruk.product.knowledge.passport import PassportService
 from venruk.product.knowledge.publishing import PublishingRuntime
 from venruk.product.knowledge.reports import ReportGenerators
+from venruk.product.knowledge.coverage import KnowledgeCoverageDashboard
+from venruk.product.knowledge.packs import ExtendedPackRuntime, PackResult
 from venruk.product.knowledge.sync import DocumentationSync, SyncResult
 from venruk.product.knowledge.store import KnowledgeRepository
 
@@ -66,6 +68,16 @@ class KnowledgePublishingService:
             project_root=self._root,
             derive_intelligence=self._core.derive_intelligence,
         )
+        self._packs = ExtendedPackRuntime(
+            self._store,
+            project_root=self._root,
+            generate_objects=self.generate_objects,
+            get_passport=self.get_passport,
+            generate_blueprint=self.generate_blueprint,
+            generate_report=self.generate_report,
+            publish=self.publish,
+        )
+        self._coverage = KnowledgeCoverageDashboard(self._store, project_root=self._root)
 
     def generate_objects(
         self,
@@ -107,7 +119,23 @@ class KnowledgePublishingService:
         return self._store.get(object_id)
 
     def coverage(self) -> dict[str, Any]:
-        return self._store.coverage()
+        return self._coverage.metrics()
+
+    def coverage_dashboard(self) -> dict[str, Any]:
+        """Full program coverage metrics (K7)."""
+        return self._coverage.metrics()
+
+    def onboard(self, workspace: EngineeringWorkspace) -> PackResult:
+        """Run onboarding pack — passport + blueprint + report + publish (K7)."""
+        return self._packs.run_onboarding(workspace)
+
+    def due_diligence(self, workspace: EngineeringWorkspace) -> PackResult:
+        """Run investor due-diligence pack (K7, flag-gated)."""
+        return self._packs.run_due_diligence(workspace)
+
+    def compliance_package(self, workspace: EngineeringWorkspace) -> PackResult:
+        """Generate ENG-0806 compliance evidence in knowledge repository (K7)."""
+        return self._packs.run_compliance_package(workspace)
 
     def generate_blueprint(
         self,
