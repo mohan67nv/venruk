@@ -169,3 +169,53 @@ def knowledge_sync(
     console.print(f"  Stale left: {result.stale_remaining}")
     if result.message:
         console.print(f"  Message:   {result.message}")
+
+
+@app.command(name="onboard")
+def onboard(
+    path: Path = typer.Argument(Path("."), help="Project directory"),
+) -> None:
+    """Run onboarding pack — passport, blueprint, report, and publish."""
+    _require_knowledge()
+    print_banner()
+    console.print("[bold cyan]EKPP — Onboarding Pack[/bold cyan]\n")
+
+    from venruk.product.knowledge import ONBOARDING_STEPS, get_knowledge_service
+    from venruk.workspace import create_workspace
+
+    root = path.resolve()
+    ws = create_workspace(root, persist=False, notify_runtime=False)
+    result = get_knowledge_service(project_root=root).onboard(ws)
+
+    console.print(f"[green]{result.message}[/green]")
+    console.print(f"  Steps:     {', '.join(result.steps_completed)}")
+    console.print(f"  Expected:  {', '.join(ONBOARDING_STEPS)}")
+    console.print(f"  Manifests: {len(result.manifest_ids)}")
+    for key, value in result.artifact_ids.items():
+        console.print(f"  {key}: {value}")
+
+
+@app.command(name="due-diligence")
+def due_diligence(
+    path: Path = typer.Argument(Path("."), help="Project directory"),
+) -> None:
+    """Run investor due-diligence pack (requires product.knowledge.due_diligence)."""
+    _require_knowledge()
+    print_banner()
+    console.print("[bold cyan]EKPP — Due Diligence Pack[/bold cyan]\n")
+
+    from venruk.product.knowledge import get_knowledge_service
+    from venruk.workspace import create_workspace
+
+    root = path.resolve()
+    ws = create_workspace(root, persist=False, notify_runtime=False)
+    try:
+        result = get_knowledge_service(project_root=root).due_diligence(ws)
+    except ValueError as exc:
+        print_error(str(exc))
+        raise typer.Exit(code=1) from exc
+
+    console.print(f"[green]{result.message}[/green]")
+    console.print(f"  Report:    {result.artifact_ids.get('report', 'n/a')}")
+    console.print(f"  Compliance: {result.compliance_path or 'n/a'}")
+    console.print(f"  Manifests: {len(result.manifest_ids)}")
