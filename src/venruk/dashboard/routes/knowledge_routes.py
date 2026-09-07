@@ -78,11 +78,47 @@ def register_knowledge_routes(app: FastAPI, root: Path, workspace_service: Any) 
     @app.get("/v1/api/product/knowledge/coverage")
     def get_knowledge_coverage() -> dict[str, Any]:
         _require_knowledge()
-        metrics = get_knowledge_service(project_root=root).coverage()
+        metrics = get_knowledge_service(project_root=root).coverage_dashboard()
         return {
             "status": "ok",
             "schema": "knowledge-coverage/1.0",
             "coverage": metrics,
+        }
+
+    @app.post("/v1/api/product/knowledge/onboard")
+    def post_knowledge_onboard() -> dict[str, Any]:
+        _require_knowledge()
+        ws = _workspace_service.build(root, persist=False, notify_runtime=False)
+        result = get_knowledge_service(project_root=root).onboard(ws)
+        return {
+            "status": "ok",
+            "schema": "knowledge-pack/1.0",
+            "pack": result.to_dict(),
+        }
+
+    @app.post("/v1/api/product/knowledge/due-diligence")
+    def post_knowledge_due_diligence() -> dict[str, Any]:
+        _require_knowledge()
+        ws = _workspace_service.build(root, persist=False, notify_runtime=False)
+        try:
+            result = get_knowledge_service(project_root=root).due_diligence(ws)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        return {
+            "status": "ok",
+            "schema": "knowledge-pack/1.0",
+            "pack": result.to_dict(),
+        }
+
+    @app.post("/v1/api/product/knowledge/compliance")
+    def post_knowledge_compliance() -> dict[str, Any]:
+        _require_knowledge()
+        ws = _workspace_service.build(root, persist=False, notify_runtime=False)
+        result = get_knowledge_service(project_root=root).compliance_package(ws)
+        return {
+            "status": "ok",
+            "schema": "knowledge-pack/1.0",
+            "pack": result.to_dict(),
         }
 
     @app.post("/v1/api/product/knowledge/blueprints")
