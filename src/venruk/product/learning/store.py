@@ -1,0 +1,129 @@
+"""Learning Repository — outcome record store (OLP §12, L1).
+
+Persists OutcomeRecords to ``.venruk/learning/outcome_records.jsonl``.
+Events append to ``.venruk/learning/learning_events.jsonl``.
+"""
+from __future__ import annotations
+
+import json
+import threading
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from venruk.product.learning.models import OutcomeRecord
+
+OUTCOMES_FILENAME = "outcome_records.jsonl"
+EVENTS_FILENAME = "learning_events.jsonl"
+DEAD_LETTERS_FILENAME = "dead_letters.jsonl"
+SEED_STATE_FILENAME = "seed_ingest_state.json"
+
+
+def _now_iso() -> str:
+    return datetime.now(UTC).isoformat()
+
+
+class LearningRepository:
+    """Append-friendly JSONL store for OutcomeRecords."""
+
+    def __init__(self, project_root: Path | str = ".") -> None:
+        self._root = Path(project_root).resolve()
+        self._learning_dir = self._root / ".venruk" / "learning"
+        self._outcomes_path = self._learning_dir / OUTCOMES_FILENAME
+        self._events_path = self._learning_dir / EVENTS_FILENAME
+        self._dead_letters_path = self._learning_dir / DEAD_LETTERS_FILENAME
+        self._seed_state_path = self._learning_dir / SEED_STATE_FILENAME
+        self._lock = threading.Lock()
+
+    @property
+    def learning_dir(self) -> Path:
+        return self._learning_dir
+
+    @property
+    def outcomes_path(self) -> Path:
+        return self._outcomes_path
+
+    @property
+    def events_path(self) -> Path:
+        return self._events_path
+
+    def append_outcome(self, record: OutcomeRecord) -> OutcomeRecord:
+        """Persist outcome; latest record per outcome_id wins on read."""
+        with self._lock:
+            self._learning_dir.mkdir(parents=True, exist_ok=True)
+            with self._outcomes_path.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(record.to_dict(), default=str) + "\n")
+        return record
+
+    def get(self, outcome_id: str) -> OutcomeRecord | None:
+        return self._index().get(outcome_id)
+
+    def list_outcomes(
+        self,
+        *,
+        organization: str | None = None,
+        source: str | None = None,
+    ) -> list[OutcomeRecord]:
+        records = list(self._index().values())
+        if organization is not None:
+            records = [r for r in records if r.organization == organization]
+        if source is not None:
+            records = [r for r in records if r.source == source]
+        return sorted(records, key=lambda r: r.recorded_at)
+
+    def outcome_count(self, *, organization: str | None = None) -> int:
+        if organization is None:
+            return len(self._index())
+        return len([r for r in self._index().values() if r.organization == organization])
+
+    def emit_event(self, event_type: str, payload: dict[str, Any]) -> None:
+        record = {
+            "event_type": event_type,
+            "payload": payload,
+            "produced_at": _now_iso(),
+        }
+        with self._lock:
+            self._learning_dir.mkdir(parents=True, exist_ok=True)
+            with self._events_path.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(record, default=str) + "\n")
+
+    def dead_letter(self, reason: str, payload: dict[str, Any]) -> None:
+        record = {"reason": reason, "payload": payload, "recorded_at": _now_iso()}
+        with self._lock:
+            self._learning_dir.mkdir(parents=True, exist_ok=True)
+            with self._dead_letters_path.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(record, default=str) + "\n")
+
+    def seed_ingested_ids(self) -> set[str]:
+        if not self._seed_state_path.exists():
+            return set()
+        try:
+            data = json.loads(self._seed_state_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            return set()
+        return set(str(x) for x in data.get("ingested_ids", []))
+
+    def mark_seed_ingested(self, entry_id: str) -> None:
+        ids = self.seed_ingested_ids()
+        ids.add(entry_id)
+        with self._lock:
+            self._learning_dir.mkdir(parents=True, exist_ok=True)
+            self._seed_state_path.write_text(
+                json.dumps({"ingested_ids": sorted(ids)}, indent=2),
+                encoding="utf-8",
+            )
+
+    def _index(self) -> dict[str, OutcomeRecord]:
+        if not self._outcomes_path.exists():
+            return {}
+        latest: dict[str, OutcomeRecord] = {}
+        for line in self._outcomes_path.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                record = OutcomeRecord.from_dict(json.loads(line))
+            except (json.JSONDecodeError, KeyError, ValueError):
+                continue
+            latest[record.outcome_id] = record
+        return latest
