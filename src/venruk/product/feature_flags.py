@@ -22,6 +22,9 @@ PRODUCT_FLAGS: tuple[str, ...] = (
     "product.knowledge.sync",
     "product.knowledge.external_targets",
     "product.knowledge.due_diligence",
+    "product.learning",
+    "product.learning.calibration",
+    "product.learning.wisdom",
 )
 
 # EEP / EKPP sub-flags default OFF (Strategy Phases 2/3 gated separately, §22).
@@ -32,6 +35,8 @@ _DEFAULT_OFF: frozenset[str] = frozenset(
         "product.knowledge.sync",
         "product.knowledge.external_targets",
         "product.knowledge.due_diligence",
+        "product.learning.calibration",
+        "product.learning.wisdom",
     }
 )
 
