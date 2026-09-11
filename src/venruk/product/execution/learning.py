@@ -44,6 +44,8 @@ _EEP_TO_MEMORY_DECISION: dict[str, str] = {
 
 _stub_registered: set[str] = set()
 _stub_lock = threading.Lock()
+_consumer_registered: set[str] = set()
+_consumer_lock = threading.Lock()
 
 
 def _now_iso() -> str:
@@ -175,35 +177,64 @@ class ExecutionLearningRuntime:
         return record.memory_id
 
     def _ensure_program14_stub(self) -> None:
-        """Register OLP inbox consumer once per project root (Program 14 seam)."""
-        key = str(self._root)
-        with _stub_lock:
-            if key in _stub_registered:
+        """Register OLP consumer once per project root (Program 14 seam)."""
+        register_olp_consumer(self._root)
+
+
+def register_olp_consumer(project_root: Path | str) -> Path:
+    """Idempotent OLP consumer — OutcomeRuntime when learning ON, legacy stub otherwise."""
+    from venruk.product.learning.outcome_consumer import inbox_path
+
+    root = Path(project_root).resolve()
+    key = str(root)
+    with _consumer_lock:
+        if key in _consumer_registered:
+            return inbox_path(root)
+        from venruk.product.feature_flags import is_product_enabled
+
+        if is_product_enabled("product.learning"):
+            from venruk.product.learning import ensure_outcome_runtime
+
+            ensure_outcome_runtime(root)
+        else:
+            _register_legacy_olp_stub(root)
+        _consumer_registered.add(key)
+    return inbox_path(root)
+
+
+def _register_legacy_olp_stub(project_root: Path | str) -> None:
+    """Legacy inbox stub when product.learning is disabled."""
+    key = str(Path(project_root).resolve())
+    with _stub_lock:
+        if key in _stub_registered:
+            return
+        from venruk.platform.event_bus import get_outcome_event_bus
+
+        root = Path(project_root).resolve()
+        inbox = root / ".venruk" / "store" / OLP_INBOX_FILENAME
+
+        def _handler(event: Any) -> None:
+            if event.outcome_type != "execution.outcome.recorded":
                 return
-            from venruk.platform.event_bus import get_outcome_event_bus
+            payload = {
+                "consumed_by": "product.learning.outcome_consumer_stub",
+                "outcome_type": event.outcome_type,
+                "organization_id": event.organization_id,
+                "recommendation_id": event.recommendation_id,
+                "metadata": event.metadata,
+                "consumed_at": _now_iso(),
+            }
+            inbox.parent.mkdir(parents=True, exist_ok=True)
+            with inbox.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(payload, default=str) + "\n")
 
-            inbox = self._olp_inbox_path
-
-            def _handler(event: Any) -> None:
-                if event.outcome_type != "execution.outcome.recorded":
-                    return
-                payload = {
-                    "consumed_by": "product.learning.outcome_consumer_stub",
-                    "outcome_type": event.outcome_type,
-                    "organization_id": event.organization_id,
-                    "recommendation_id": event.recommendation_id,
-                    "metadata": event.metadata,
-                    "consumed_at": _now_iso(),
-                }
-                inbox.parent.mkdir(parents=True, exist_ok=True)
-                with inbox.open("a", encoding="utf-8") as fh:
-                    fh.write(json.dumps(payload, default=str) + "\n")
-
-            get_outcome_event_bus().subscribe("execution.outcome.recorded", _handler)
-            _stub_registered.add(key)
+        get_outcome_event_bus().subscribe("execution.outcome.recorded", _handler)
+        _stub_registered.add(key)
 
 
 def reset_learning_stub_registry() -> None:
-    """Test helper — clear Program 14 stub registration cache."""
+    """Test helper — clear Program 14 consumer registration cache."""
     with _stub_lock:
         _stub_registered.clear()
+    with _consumer_lock:
+        _consumer_registered.clear()

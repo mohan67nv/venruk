@@ -1,17 +1,9 @@
-"""Program 14 stub — consumes ``execution.outcome.recorded`` events.
-
-Full ``OutcomeRuntime`` ships in Program 14 (OLP). This stub proves the
-event seam is consumable and writes to ``olp_outcome_inbox.jsonl`` for
-downstream organization-learning work.
-"""
+"""Program 14 outcome consumer — delegates to OutcomeRuntime when enabled."""
 from __future__ import annotations
 
 from pathlib import Path
 
-from venruk.product.execution.learning import (
-    OLP_INBOX_FILENAME,
-    ExecutionLearningRuntime,
-)
+from venruk.product.execution.learning import OLP_INBOX_FILENAME, register_olp_consumer
 
 
 def inbox_path(project_root: Path | str) -> Path:
@@ -19,6 +11,5 @@ def inbox_path(project_root: Path | str) -> Path:
 
 
 def ensure_consumer_registered(project_root: Path | str) -> Path:
-    """Idempotent registration via ExecutionLearningRuntime init."""
-    ExecutionLearningRuntime(project_root)
-    return inbox_path(project_root)
+    """Idempotent registration — OutcomeRuntime when learning ON, stub otherwise."""
+    return register_olp_consumer(project_root)
