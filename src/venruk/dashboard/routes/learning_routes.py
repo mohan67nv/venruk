@@ -1,0 +1,74 @@
+"""OLP /v1/api/product/learning/* routes (L1, program §13)."""
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
+
+from fastapi import FastAPI, HTTPException, Request
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+
+def register_learning_routes(app: FastAPI, root: Path) -> None:
+    from venruk.product.feature_flags import is_product_enabled
+    from venruk.product.learning import OUTCOME_RECORD_VERSION, get_learning_service
+
+    def _require_learning() -> None:
+        if not is_product_enabled("product.learning"):
+            raise HTTPException(
+                status_code=404,
+                detail="Product capability 'product.learning' is disabled",
+            )
+
+    @app.post("/v1/api/product/learning/outcomes")
+    async def post_learning_outcome(request: Request) -> dict[str, Any]:
+        _require_learning()
+        body = await request.json()
+        try:
+            record = get_learning_service(project_root=root).ingest_outcome_dict(body)
+        except (KeyError, TypeError, ValueError) as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        return {
+            "status": "ok",
+            "schema": OUTCOME_RECORD_VERSION,
+            "outcome": record.to_dict(),
+        }
+
+    @app.get("/v1/api/product/learning/outcomes")
+    def get_learning_outcomes(
+        organization: str | None = None,
+        source: str | None = None,
+    ) -> dict[str, Any]:
+        _require_learning()
+        outcomes = get_learning_service(project_root=root).list_outcomes(
+            organization=organization,
+            source=source,
+        )
+        return {
+            "status": "ok",
+            "schema": OUTCOME_RECORD_VERSION,
+            "count": len(outcomes),
+            "outcomes": [o.to_dict() for o in outcomes],
+        }
+
+    @app.post("/v1/api/product/learning/seed")
+    async def post_learning_seed(request: Request) -> dict[str, Any]:
+        _require_learning()
+        body = await request.json()
+        force = bool(body.get("force", False))
+        result = get_learning_service(project_root=root).ingest_seed_corpus(force=force)
+        return {
+            "status": "ok",
+            "schema": "learning-seed-ingest/1.0",
+            "result": result.to_dict(),
+        }
+
+    @app.get("/v1/api/product/learning/coverage")
+    def get_learning_coverage() -> dict[str, Any]:
+        _require_learning()
+        metrics = get_learning_service(project_root=root).coverage()
+        return {
+            "status": "ok",
+            "schema": "learning-coverage/1.0",
+            "coverage": metrics,
+        }
