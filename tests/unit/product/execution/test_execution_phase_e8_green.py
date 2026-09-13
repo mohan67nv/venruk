@@ -20,6 +20,7 @@ from venruk.product.execution.learning import (
     reset_learning_stub_registry,
 )
 from venruk.product.learning.outcome_consumer import ensure_consumer_registered, inbox_path
+from venruk.product.learning import reset_outcome_runtime_registry
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -29,9 +30,11 @@ if TYPE_CHECKING:
 def _reset() -> None:
     reset_execution_service()
     reset_learning_stub_registry()
+    reset_outcome_runtime_registry()
     yield
     reset_execution_service()
     reset_learning_stub_registry()
+    reset_outcome_runtime_registry()
 
 
 def _session() -> EngineeringSession:
@@ -82,7 +85,8 @@ def test_learning_gen3_outcome_engine_receives_record(tmp_path: Path) -> None:
     assert outcomes[0].outcome_type == "adopted"
 
 
-def test_program14_stub_consumes_outcome_event(tmp_path: Path) -> None:
+def test_program14_stub_consumes_outcome_event(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("VENRUK_PRODUCT_LEARNING", "false")
     ensure_consumer_registered(tmp_path)
     runtime = ExecutionLearningRuntime(tmp_path)
     session = _session()
@@ -105,6 +109,28 @@ def test_program14_stub_consumes_outcome_event(tmp_path: Path) -> None:
     assert inbox.exists()
     row = json.loads(inbox.read_text().strip())
     assert row["consumed_by"] == "product.learning.outcome_consumer_stub"
+
+
+def test_program14_runtime_ingests_when_learning_enabled(tmp_path: Path) -> None:
+    from venruk.product.learning import get_learning_service, reset_learning_service
+
+    reset_learning_service()
+    ensure_consumer_registered(tmp_path)
+    from venruk.platform.event_bus import get_outcome_event_bus
+    from venruk.platform.outcome_contracts import OutcomeEvent
+
+    get_outcome_event_bus().publish(
+        OutcomeEvent(
+            organization_id="org-1",
+            recommendation_id="exs.olp",
+            recommendation_title="execution.outcome.recorded",
+            outcome_type="execution.outcome.recorded",
+            source="test",
+            metadata={"session_id": "exs.olp", "final_outcome": "merged"},
+        )
+    )
+    service = get_learning_service(project_root=tmp_path)
+    assert len(service.list_outcomes(organization="org-1")) >= 1
 
 
 def test_list_outcomes_org_scoped(tmp_path: Path) -> None:
