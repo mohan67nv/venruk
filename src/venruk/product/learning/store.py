@@ -11,7 +11,12 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from venruk.product.learning.models import LearningRunSummary, OrganizationPattern, OutcomeRecord
+from venruk.product.learning.models import (
+    LearningRunSummary,
+    OrganizationPattern,
+    OutcomeRecord,
+    ValidationVerdict,
+)
 
 OUTCOMES_FILENAME = "outcome_records.jsonl"
 EVENTS_FILENAME = "learning_events.jsonl"
@@ -19,6 +24,7 @@ DEAD_LETTERS_FILENAME = "dead_letters.jsonl"
 SEED_STATE_FILENAME = "seed_ingest_state.json"
 PATTERNS_FILENAME = "organization_patterns.jsonl"
 RUNS_FILENAME = "learning_runs.jsonl"
+VERDICTS_FILENAME = "validation_verdicts.jsonl"
 
 
 def _now_iso() -> str:
@@ -37,6 +43,7 @@ class LearningRepository:
         self._seed_state_path = self._learning_dir / SEED_STATE_FILENAME
         self._patterns_path = self._learning_dir / PATTERNS_FILENAME
         self._runs_path = self._learning_dir / RUNS_FILENAME
+        self._verdicts_path = self._learning_dir / VERDICTS_FILENAME
         self._lock = threading.Lock()
 
     @property
@@ -177,6 +184,60 @@ class LearningRepository:
             if organization is None or summary.organization == organization:
                 runs.append(summary)
         return runs
+
+    def append_verdict(self, verdict: ValidationVerdict) -> ValidationVerdict:
+        with self._lock:
+            self._learning_dir.mkdir(parents=True, exist_ok=True)
+            with self._verdicts_path.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(verdict.to_dict(), default=str) + "\n")
+        return verdict
+
+    def list_verdicts(
+        self,
+        *,
+        organization: str | None = None,
+        target_kind: str | None = None,
+    ) -> list[ValidationVerdict]:
+        if not self._verdicts_path.exists():
+            return []
+        verdicts: list[ValidationVerdict] = []
+        for line in self._verdicts_path.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                verdict = ValidationVerdict.from_dict(json.loads(line))
+            except (json.JSONDecodeError, KeyError, ValueError):
+                continue
+            if organization is not None and verdict.organization != organization:
+                continue
+            if target_kind is not None and verdict.target_kind != target_kind:
+                continue
+            verdicts.append(verdict)
+        return verdicts
+
+    def validation_summary(self, *, organization: str | None = None) -> dict[str, Any]:
+        verdicts = self.list_verdicts(organization=organization)
+        rec = [v for v in verdicts if v.target_kind == "recommendation"]
+        pred = [v for v in verdicts if v.target_kind == "prediction"]
+        return {
+            "total": len(verdicts),
+            "recommendation": {
+                "count": len(rec),
+                "accepted": sum(1 for v in rec if v.verdict == "accepted"),
+                "rejected": sum(1 for v in rec if v.verdict == "rejected"),
+                "regressions": sum(1 for v in rec if v.regression),
+            },
+            "prediction": {
+                "count": len(pred),
+                "accepted": sum(1 for v in pred if v.verdict == "accepted"),
+                "rejected": sum(1 for v in pred if v.verdict == "rejected"),
+                "regressions": sum(1 for v in pred if v.regression),
+                "mean_accuracy": round(
+                    sum(v.accuracy for v in pred) / len(pred), 4
+                ) if pred else 0.0,
+            },
+        }
 
     def _index(self) -> dict[str, OutcomeRecord]:
         if not self._outcomes_path.exists():

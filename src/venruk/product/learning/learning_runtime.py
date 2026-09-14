@@ -17,6 +17,8 @@ from venruk.product.learning.models import (
     OutcomeRecord,
 )
 from venruk.product.learning.patterns import PatternDiscoveryService
+from venruk.product.learning.prediction_validation import PredictionValidator
+from venruk.product.learning.recommendation_validation import RecommendationValidator
 from venruk.product.learning.store import LearningRepository
 
 
@@ -53,6 +55,8 @@ class LearningRuntime:
             fleet_aggregator=get_fleet_pattern_aggregator(self._root),
             support_threshold=threshold,
         )
+        self._recommendation_validator = RecommendationValidator(self._fabric)
+        self._prediction_validator = PredictionValidator()
 
     def run(
         self,
@@ -75,6 +79,14 @@ class LearningRuntime:
         discovered = self._patterns.discover(organization, outcomes)
         new_n, updated_n = self._persist_patterns(discovered)
 
+        rec_val = self._recommendation_validator.validate_batch(
+            outcomes, organization=organization
+        )
+        pred_val = self._prediction_validator.validate_batch(
+            outcomes, organization=organization
+        )
+        self._persist_verdicts(rec_val.verdicts + pred_val.verdicts)
+
         for pattern in discovered:
             self._store.emit_event(
                 "learning.pattern.discovered",
@@ -95,6 +107,9 @@ class LearningRuntime:
             outcomes_processed=synced,
             patterns_new=new_n,
             patterns_updated=updated_n,
+            validations_accepted=rec_val.accepted + pred_val.accepted,
+            validations_rejected=rec_val.rejected + pred_val.rejected,
+            validations_regressions=rec_val.regressions + pred_val.regressions,
             memory_growth=max(0, memory_after - memory_before),
         )
         self._store.append_run(summary)
@@ -123,14 +138,48 @@ class LearningRuntime:
         patterns = self.list_patterns(organization=organization)
         outcomes = self._store.list_outcomes(organization=organization)
         fabric_summary = self._fabric.outcome_summary(organization)
+        validation = self._store.validation_summary(organization=organization)
         return {
             "organization": organization,
             "outcome_count": len(outcomes),
             "pattern_count": len(patterns),
             "latest_run": latest.to_dict() if latest else None,
             "fabric_adoption_rate": fabric_summary.adoption_rate,
+            "validation": validation,
             "patterns": [p.to_dict() for p in patterns[:10]],
         }
+
+    def validation_report(self, *, organization: str | None = None) -> dict[str, Any]:
+        """GET /validation payload."""
+        verdicts = self._store.list_verdicts(organization=organization)
+        return {
+            "summary": self._store.validation_summary(organization=organization),
+            "verdicts": [v.to_dict() for v in verdicts],
+        }
+
+    def _persist_verdicts(self, verdicts: tuple[Any, ...]) -> None:
+        from venruk.product.learning.models import ValidationVerdict
+
+        for verdict in verdicts:
+            if not isinstance(verdict, ValidationVerdict):
+                continue
+            self._store.append_verdict(verdict)
+            event_type = (
+                "learning.recommendation.validated"
+                if verdict.target_kind == "recommendation"
+                else "learning.prediction.validated"
+            )
+            self._store.emit_event(
+                event_type,
+                {
+                    "target_ref": verdict.target_ref,
+                    "verdict": verdict.verdict,
+                    "confidence_delta": round(
+                        verdict.confidence_actual - verdict.confidence_predicted, 4
+                    ),
+                    "accuracy": verdict.accuracy,
+                },
+            )
 
     def _outcomes_in_window(
         self, organization: str, window_days: int
