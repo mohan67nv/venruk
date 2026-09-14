@@ -11,12 +11,14 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from venruk.product.learning.models import OutcomeRecord
+from venruk.product.learning.models import LearningRunSummary, OrganizationPattern, OutcomeRecord
 
 OUTCOMES_FILENAME = "outcome_records.jsonl"
 EVENTS_FILENAME = "learning_events.jsonl"
 DEAD_LETTERS_FILENAME = "dead_letters.jsonl"
 SEED_STATE_FILENAME = "seed_ingest_state.json"
+PATTERNS_FILENAME = "organization_patterns.jsonl"
+RUNS_FILENAME = "learning_runs.jsonl"
 
 
 def _now_iso() -> str:
@@ -33,6 +35,8 @@ class LearningRepository:
         self._events_path = self._learning_dir / EVENTS_FILENAME
         self._dead_letters_path = self._learning_dir / DEAD_LETTERS_FILENAME
         self._seed_state_path = self._learning_dir / SEED_STATE_FILENAME
+        self._patterns_path = self._learning_dir / PATTERNS_FILENAME
+        self._runs_path = self._learning_dir / RUNS_FILENAME
         self._lock = threading.Lock()
 
     @property
@@ -112,6 +116,67 @@ class LearningRepository:
                 json.dumps({"ingested_ids": sorted(ids)}, indent=2),
                 encoding="utf-8",
             )
+
+    def append_pattern(self, pattern: OrganizationPattern) -> OrganizationPattern:
+        with self._lock:
+            self._learning_dir.mkdir(parents=True, exist_ok=True)
+            with self._patterns_path.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(pattern.to_dict(), default=str) + "\n")
+        return pattern
+
+    def list_patterns(self, *, organization: str | None = None) -> list[OrganizationPattern]:
+        if not self._patterns_path.exists():
+            return []
+        latest: dict[str, OrganizationPattern] = {}
+        for line in self._patterns_path.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                pattern = OrganizationPattern.from_dict(json.loads(line))
+            except (json.JSONDecodeError, KeyError, ValueError):
+                continue
+            if organization is None or pattern.organization == organization:
+                latest[pattern.pattern_id] = pattern
+        return sorted(latest.values(), key=lambda p: p.last_seen)
+
+    def append_run(self, summary: LearningRunSummary) -> LearningRunSummary:
+        with self._lock:
+            self._learning_dir.mkdir(parents=True, exist_ok=True)
+            with self._runs_path.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(summary.to_dict(), default=str) + "\n")
+        return summary
+
+    def get_run(self, run_id: str) -> LearningRunSummary | None:
+        if not self._runs_path.exists():
+            return None
+        for line in self._runs_path.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                record = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if str(record.get("run_id")) == run_id:
+                return LearningRunSummary.from_dict(record)
+        return None
+
+    def list_runs(self, *, organization: str | None = None) -> list[LearningRunSummary]:
+        if not self._runs_path.exists():
+            return []
+        runs: list[LearningRunSummary] = []
+        for line in self._runs_path.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                summary = LearningRunSummary.from_dict(json.loads(line))
+            except (json.JSONDecodeError, KeyError, ValueError):
+                continue
+            if organization is None or summary.organization == organization:
+                runs.append(summary)
+        return runs
 
     def _index(self) -> dict[str, OutcomeRecord]:
         if not self._outcomes_path.exists():

@@ -10,7 +10,14 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from venruk.product.learning.models import OutcomeRecord
+from venruk.product.learning.learning_runtime import LearningRuntime
+from venruk.product.learning.models import (
+    LEARNING_RUN_SUMMARY_VERSION,
+    ORGANIZATION_PATTERN_VERSION,
+    LearningRunSummary,
+    OrganizationPattern,
+    OutcomeRecord,
+)
 from venruk.product.learning.outcome_runtime import OutcomeRuntime, ensure_outcome_runtime
 from venruk.product.learning.seed_ingest import SeedCorpusIngestor, SeedIngestResult
 from venruk.product.learning.store import LearningRepository
@@ -30,6 +37,7 @@ class OrganizationLearningService:
         self._store = LearningRepository(self._root)
         self._runtime = OutcomeRuntime(self._root, store=self._store)
         self._seed = SeedCorpusIngestor(self._root, runtime=self._runtime, store=self._store)
+        self._learning = LearningRuntime(self._root, store=self._store)
 
     def ingest_outcome(self, record: OutcomeRecord) -> OutcomeRecord:
         """Ingest a normalized outcome (API / non-event sources)."""
@@ -71,6 +79,31 @@ class OrganizationLearningService:
         """Idempotent PR-learning dataset ingestion."""
         return self._seed.ingest(force=force)
 
+    def run_learning(
+        self,
+        *,
+        organization: str = "default",
+        window_days: int | None = None,
+        repository: str = "",
+    ) -> LearningRunSummary:
+        """Trigger a session-scoped learning run (L2)."""
+        from venruk.product.learning.models import DEFAULT_OUTCOME_WINDOW_DAYS
+
+        return self._learning.run(
+            organization=organization,
+            window_days=window_days or DEFAULT_OUTCOME_WINDOW_DAYS,
+            repository=repository or self._root.name,
+        )
+
+    def list_patterns(
+        self, *, organization: str | None = None
+    ) -> list[OrganizationPattern]:
+        return self._learning.list_patterns(organization=organization)
+
+    def learning_summary(self, *, organization: str = "default") -> dict[str, Any]:
+        """Payload for ``venruk learn`` and GET /summary."""
+        return self._learning.summary_payload(organization=organization)
+
     def coverage(self) -> dict[str, Any]:
         """L1 coverage metrics for sign-off and dashboards."""
         outcomes = self._store.list_outcomes()
@@ -82,6 +115,8 @@ class OrganizationLearningService:
             "sources": sorted(sources),
             "organizations": sorted({o.organization for o in outcomes}),
             "memorized_count": sum(1 for o in outcomes if o.state == "memorized"),
+            "pattern_count": len(self._store.list_patterns()),
+            "run_count": len(self._store.list_runs()),
         }
 
     def ensure_consumer_registered(self) -> None:
@@ -95,6 +130,10 @@ class OrganizationLearningService:
     @property
     def runtime(self) -> OutcomeRuntime:
         return self._runtime
+
+    @property
+    def learning_runtime(self) -> LearningRuntime:
+        return self._learning
 
 
 _service: OrganizationLearningService | None = None
