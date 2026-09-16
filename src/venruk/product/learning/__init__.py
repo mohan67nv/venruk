@@ -21,9 +21,13 @@ from venruk.product.learning.models import (
     OUTCOME_STATES,
     PATTERN_KINDS,
     SEED_CORPUS_SCHEMA,
+    VALIDATION_VERDICT_VERSION,
+    VERDICT_LABELS,
+    VERDICT_TARGET_KINDS,
     LearningRunSummary,
     OrganizationPattern,
     OutcomeRecord,
+    ValidationVerdict,
 )
 from venruk.product.learning.outcome_runtime import (
     OutcomeRuntime,
@@ -31,6 +35,14 @@ from venruk.product.learning.outcome_runtime import (
     reset_outcome_runtime_registry,
 )
 from venruk.product.learning.patterns import PatternDiscoveryService
+from venruk.product.learning.prediction_validation import (
+    PredictionValidationResult,
+    PredictionValidator,
+)
+from venruk.product.learning.recommendation_validation import (
+    RecommendationValidationResult,
+    RecommendationValidator,
+)
 from venruk.product.learning.seed_ingest import SeedCorpusIngestor, SeedIngestResult
 from venruk.product.learning.store import LearningRepository
 
@@ -44,6 +56,9 @@ __all__ = [
     "OUTCOME_STATES",
     "PATTERN_KINDS",
     "SEED_CORPUS_SCHEMA",
+    "VALIDATION_VERDICT_VERSION",
+    "VERDICT_LABELS",
+    "VERDICT_TARGET_KINDS",
     "LearningRepository",
     "LearningRunSummary",
     "LearningRuntime",
@@ -53,8 +68,13 @@ __all__ = [
     "OutcomeRecord",
     "OutcomeRuntime",
     "PatternDiscoveryService",
+    "PredictionValidationResult",
+    "PredictionValidator",
+    "RecommendationValidationResult",
+    "RecommendationValidator",
     "SeedCorpusIngestor",
     "SeedIngestResult",
+    "ValidationVerdict",
     "ensure_outcome_runtime",
     "get_learning_service",
     "repo_fingerprint",

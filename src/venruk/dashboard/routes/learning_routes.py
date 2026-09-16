@@ -15,6 +15,7 @@ def register_learning_routes(app: FastAPI, root: Path) -> None:
         LEARNING_RUN_SUMMARY_VERSION,
         ORGANIZATION_PATTERN_VERSION,
         OUTCOME_RECORD_VERSION,
+        VALIDATION_VERDICT_VERSION,
         get_learning_service,
     )
 
@@ -118,4 +119,16 @@ def register_learning_routes(app: FastAPI, root: Path) -> None:
             "status": "ok",
             "schema": LEARNING_RUN_SUMMARY_VERSION,
             "summary": payload,
+        }
+
+    @app.get("/v1/api/product/learning/validation")
+    def get_learning_validation(organization: str | None = None) -> dict[str, Any]:
+        _require_learning()
+        report = get_learning_service(project_root=root).validation_report(
+            organization=organization
+        )
+        return {
+            "status": "ok",
+            "schema": VALIDATION_VERDICT_VERSION,
+            "validation": report,
         }
