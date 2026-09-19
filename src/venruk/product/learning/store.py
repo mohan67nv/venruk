@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from venruk.product.learning.models import (
+    CalibrationModel,
     LearningRunSummary,
     OrganizationPattern,
     OutcomeRecord,
@@ -25,6 +26,7 @@ SEED_STATE_FILENAME = "seed_ingest_state.json"
 PATTERNS_FILENAME = "organization_patterns.jsonl"
 RUNS_FILENAME = "learning_runs.jsonl"
 VERDICTS_FILENAME = "validation_verdicts.jsonl"
+CALIBRATION_FILENAME = "calibration_models.jsonl"
 
 
 def _now_iso() -> str:
@@ -44,6 +46,7 @@ class LearningRepository:
         self._patterns_path = self._learning_dir / PATTERNS_FILENAME
         self._runs_path = self._learning_dir / RUNS_FILENAME
         self._verdicts_path = self._learning_dir / VERDICTS_FILENAME
+        self._calibration_path = self._learning_dir / CALIBRATION_FILENAME
         self._lock = threading.Lock()
 
     @property
@@ -238,6 +241,55 @@ class LearningRepository:
                 ) if pred else 0.0,
             },
         }
+
+    def append_calibration(self, model: CalibrationModel) -> CalibrationModel:
+        with self._lock:
+            self._learning_dir.mkdir(parents=True, exist_ok=True)
+            with self._calibration_path.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(model.to_dict(), default=str) + "\n")
+        return model
+
+    def get_active_calibration(
+        self,
+        organization: str,
+        strategy_class: str = "execution",
+    ) -> CalibrationModel | None:
+        if not self._calibration_path.exists():
+            return None
+        active: CalibrationModel | None = None
+        for line in self._calibration_path.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                model = CalibrationModel.from_dict(json.loads(line))
+            except (json.JSONDecodeError, KeyError, ValueError):
+                continue
+            if (
+                model.organization == organization
+                and model.strategy_class == strategy_class
+                and model.status == "active"
+            ):
+                active = model
+        return active
+
+    def list_calibrations(
+        self, *, organization: str | None = None
+    ) -> list[CalibrationModel]:
+        if not self._calibration_path.exists():
+            return []
+        models: list[CalibrationModel] = []
+        for line in self._calibration_path.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                model = CalibrationModel.from_dict(json.loads(line))
+            except (json.JSONDecodeError, KeyError, ValueError):
+                continue
+            if organization is None or model.organization == organization:
+                models.append(model)
+        return models
 
     def _index(self) -> dict[str, OutcomeRecord]:
         if not self._outcomes_path.exists():

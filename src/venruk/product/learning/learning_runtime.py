@@ -16,6 +16,7 @@ from venruk.product.learning.models import (
     OrganizationPattern,
     OutcomeRecord,
 )
+from venruk.product.learning.calibration import ConfidenceCalibrator
 from venruk.product.learning.patterns import PatternDiscoveryService
 from venruk.product.learning.prediction_validation import PredictionValidator
 from venruk.product.learning.recommendation_validation import RecommendationValidator
@@ -57,6 +58,7 @@ class LearningRuntime:
         )
         self._recommendation_validator = RecommendationValidator(self._fabric)
         self._prediction_validator = PredictionValidator()
+        self._calibrator = ConfidenceCalibrator(self._root, store=self._store)
 
     def run(
         self,
@@ -87,6 +89,12 @@ class LearningRuntime:
         )
         self._persist_verdicts(rec_val.verdicts + pred_val.verdicts)
 
+        cal_result = self._calibrator.fit(
+            list(rec_val.verdicts) + list(pred_val.verdicts),
+            organization=organization,
+        )
+        calibration_updates = 1 if cal_result.updated else 0
+
         for pattern in discovered:
             self._store.emit_event(
                 "learning.pattern.discovered",
@@ -110,6 +118,7 @@ class LearningRuntime:
             validations_accepted=rec_val.accepted + pred_val.accepted,
             validations_rejected=rec_val.rejected + pred_val.rejected,
             validations_regressions=rec_val.regressions + pred_val.regressions,
+            calibration_updates_n=calibration_updates,
             memory_growth=max(0, memory_after - memory_before),
         )
         self._store.append_run(summary)
@@ -139,6 +148,7 @@ class LearningRuntime:
         outcomes = self._store.list_outcomes(organization=organization)
         fabric_summary = self._fabric.outcome_summary(organization)
         validation = self._store.validation_summary(organization=organization)
+        calibration = self._store.get_active_calibration(organization)
         return {
             "organization": organization,
             "outcome_count": len(outcomes),
@@ -146,7 +156,21 @@ class LearningRuntime:
             "latest_run": latest.to_dict() if latest else None,
             "fabric_adoption_rate": fabric_summary.adoption_rate,
             "validation": validation,
+            "calibration": calibration.to_dict() if calibration else None,
             "patterns": [p.to_dict() for p in patterns[:10]],
+        }
+
+    def calibration_model(
+        self, *, organization: str = "default", strategy_class: str = "execution"
+    ) -> dict[str, Any]:
+        """GET /calibration payload."""
+        model = self._calibrator.active_model(organization, strategy_class)
+        return {
+            "active": model.to_dict() if model else None,
+            "calibration_factor": self._calibrator.active_factor(
+                organization, strategy_class=strategy_class
+            ),
+            "history_count": len(self._store.list_calibrations(organization=organization)),
         }
 
     def validation_report(self, *, organization: str | None = None) -> dict[str, Any]:
