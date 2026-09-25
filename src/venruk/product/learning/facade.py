@@ -110,6 +110,14 @@ class OrganizationLearningService:
         """Recommendation and prediction validation accuracy (L3)."""
         return self._learning.validation_report(organization=organization)
 
+    def calibration_report(
+        self, *, organization: str = "default", strategy_class: str = "execution"
+    ) -> dict[str, Any]:
+        """Active calibration model and factor (L4)."""
+        return self._learning.calibration_model(
+            organization=organization, strategy_class=strategy_class
+        )
+
     def list_verdicts(
         self,
         *,
@@ -134,6 +142,11 @@ class OrganizationLearningService:
             "pattern_count": len(self._store.list_patterns()),
             "run_count": len(self._store.list_runs()),
             "validation": self._store.validation_summary(),
+            "calibration": (
+                self._store.get_active_calibration("default").to_dict()
+                if self._store.get_active_calibration("default")
+                else None
+            ),
         }
 
     def ensure_consumer_registered(self) -> None:

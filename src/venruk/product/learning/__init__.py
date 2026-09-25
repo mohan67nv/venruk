@@ -4,6 +4,11 @@ Implements `docs/PRODUCT_STRATEGY/IMPLEMENTATION/14_ORGANIZATION_LEARNING_PROGRA
 Consumes frozen VPAS + Gen3 ``learning/`` only; registers as PC-08 in the
 non-VPAS ProductCapabilityRegistry.
 """
+from venruk.product.learning.calibration import (
+    CalibrationFitResult,
+    ConfidenceCalibrator,
+    resolve_calibration_factor,
+)
 from venruk.product.learning.facade import (
     OrganizationLearningService,
     get_learning_service,
@@ -12,6 +17,8 @@ from venruk.product.learning.facade import (
 from venruk.product.learning.learning_runtime import LearningRuntime
 from venruk.product.learning.memory_update import MemoryUpdateService, repo_fingerprint
 from venruk.product.learning.models import (
+    CALIBRATION_MODEL_VERSION,
+    DEFAULT_CALIBRATION_MIN_SAMPLES,
     DEFAULT_OUTCOME_WINDOW_DAYS,
     DEFAULT_PATTERN_SUPPORT_THRESHOLD,
     LEARNING_RUN_SUMMARY_VERSION,
@@ -24,6 +31,7 @@ from venruk.product.learning.models import (
     VALIDATION_VERDICT_VERSION,
     VERDICT_LABELS,
     VERDICT_TARGET_KINDS,
+    CalibrationModel,
     LearningRunSummary,
     OrganizationPattern,
     OutcomeRecord,
@@ -47,6 +55,11 @@ from venruk.product.learning.seed_ingest import SeedCorpusIngestor, SeedIngestRe
 from venruk.product.learning.store import LearningRepository
 
 __all__ = [
+    "CALIBRATION_MODEL_VERSION",
+    "CalibrationFitResult",
+    "CalibrationModel",
+    "ConfidenceCalibrator",
+    "DEFAULT_CALIBRATION_MIN_SAMPLES",
     "DEFAULT_OUTCOME_WINDOW_DAYS",
     "DEFAULT_PATTERN_SUPPORT_THRESHOLD",
     "LEARNING_RUN_SUMMARY_VERSION",
@@ -80,4 +93,5 @@ __all__ = [
     "repo_fingerprint",
     "reset_learning_service",
     "reset_outcome_runtime_registry",
+    "resolve_calibration_factor",
 ]
