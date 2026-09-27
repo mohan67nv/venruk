@@ -21,6 +21,7 @@ from venruk.product.learning.patterns import PatternDiscoveryService
 from venruk.product.learning.prediction_validation import PredictionValidator
 from venruk.product.learning.recommendation_validation import RecommendationValidator
 from venruk.product.learning.store import LearningRepository
+from venruk.product.learning.wisdom import WisdomService
 
 
 def _now_iso() -> str:
@@ -59,6 +60,7 @@ class LearningRuntime:
         self._recommendation_validator = RecommendationValidator(self._fabric)
         self._prediction_validator = PredictionValidator()
         self._calibrator = ConfidenceCalibrator(self._root, store=self._store)
+        self._wisdom = WisdomService(self._root, store=self._store, support_threshold=threshold)
 
     def run(
         self,
@@ -95,6 +97,10 @@ class LearningRuntime:
         )
         calibration_updates = 1 if cal_result.updated else 0
 
+        wisdom_result = self._wisdom.distill(
+            discovered, outcomes, organization=organization
+        )
+
         for pattern in discovered:
             self._store.emit_event(
                 "learning.pattern.discovered",
@@ -119,6 +125,8 @@ class LearningRuntime:
             validations_rejected=rec_val.rejected + pred_val.rejected,
             validations_regressions=rec_val.regressions + pred_val.regressions,
             calibration_updates_n=calibration_updates,
+            lessons_new=wisdom_result.new_n,
+            lessons_retired=wisdom_result.retired_n,
             memory_growth=max(0, memory_after - memory_before),
         )
         self._store.append_run(summary)
@@ -149,15 +157,75 @@ class LearningRuntime:
         fabric_summary = self._fabric.outcome_summary(organization)
         validation = self._store.validation_summary(organization=organization)
         calibration = self._store.get_active_calibration(organization)
+        wisdom = self._store.list_wisdom(organization=organization, status="active")
         return {
             "organization": organization,
             "outcome_count": len(outcomes),
             "pattern_count": len(patterns),
+            "lesson_count": len(wisdom),
             "latest_run": latest.to_dict() if latest else None,
             "fabric_adoption_rate": fabric_summary.adoption_rate,
             "validation": validation,
             "calibration": calibration.to_dict() if calibration else None,
+            "wisdom": [w.to_dict() for w in wisdom[:10]],
             "patterns": [p.to_dict() for p in patterns[:10]],
+        }
+
+    def organization_payload(self, *, organization: str = "default") -> dict[str, Any]:
+        """``venruk organization`` / GET /organization payload."""
+        patterns = self.list_patterns(organization=organization)
+        wisdom = self._store.list_wisdom(organization=organization, status="active")
+        latest = self.latest_summary(organization=organization)
+        validation = self._store.validation_summary(organization=organization)
+        calibration = self._store.get_active_calibration(organization)
+
+        def _top_patterns(kind: str | None = None) -> list[dict[str, Any]]:
+            filtered = patterns
+            if kind == "architecture":
+                filtered = [p for p in patterns if p.kind == "recurring_decision"]
+            elif kind == "security":
+                filtered = [
+                    p for p in patterns if "security" in p.statement.lower()
+                ]
+            elif kind == "delivery":
+                filtered = [
+                    p for p in patterns if p.kind in ("recurring_issue", "ci_failure")
+                ]
+            elif kind == "tech_debt":
+                filtered = [
+                    p for p in patterns if "debt" in p.statement.lower()
+                ]
+            ranked = sorted(
+                filtered,
+                key=lambda p: len(p.support_outcome_ids),
+                reverse=True,
+            )
+            return [p.to_dict() for p in ranked[:5]]
+
+        return {
+            "organization": organization,
+            "most_common_problems": _top_patterns(),
+            "architecture_trends": _top_patterns("architecture"),
+            "delivery_trends": _top_patterns("delivery"),
+            "security_trends": _top_patterns("security"),
+            "technical_debt_trends": _top_patterns("tech_debt"),
+            "learning_progress": {
+                "latest_run": latest.to_dict() if latest else None,
+                "outcome_count": len(self._store.list_outcomes(organization=organization)),
+                "pattern_count": len(patterns),
+                "validation": validation,
+                "calibration": calibration.to_dict() if calibration else None,
+            },
+            "engineering_wisdom": [w.to_dict() for w in wisdom],
+            "wisdom_summary": self._store.wisdom_summary(organization=organization),
+        }
+
+    def wisdom_report(self, *, organization: str = "default") -> dict[str, Any]:
+        """GET /wisdom payload."""
+        entries = self._store.list_wisdom(organization=organization)
+        return {
+            "summary": self._store.wisdom_summary(organization=organization),
+            "lessons": [e.to_dict() for e in entries],
         }
 
     def calibration_model(
