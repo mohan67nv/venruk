@@ -150,3 +150,29 @@ def register_learning_routes(app: FastAPI, root: Path) -> None:
             "schema": VALIDATION_VERDICT_VERSION,
             "validation": report,
         }
+
+    @app.get("/v1/api/product/learning/wisdom")
+    def get_learning_wisdom(organization: str = "default") -> dict[str, Any]:
+        _require_learning()
+        from venruk.product.learning.models import WISDOM_ENTRY_VERSION
+
+        report = get_learning_service(project_root=root).wisdom_report(
+            organization=organization
+        )
+        return {
+            "status": "ok",
+            "schema": WISDOM_ENTRY_VERSION,
+            "wisdom": report,
+        }
+
+    @app.get("/v1/api/product/learning/organization")
+    def get_learning_organization(organization: str = "default") -> dict[str, Any]:
+        _require_learning()
+        payload = get_learning_service(project_root=root).organization_report(
+            organization=organization
+        )
+        return {
+            "status": "ok",
+            "schema": "learning-organization/1.0",
+            "organization": payload,
+        }

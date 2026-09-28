@@ -15,10 +15,12 @@ from venruk.product.learning.models import (
     LEARNING_RUN_SUMMARY_VERSION,
     ORGANIZATION_PATTERN_VERSION,
     VALIDATION_VERDICT_VERSION,
+    WISDOM_ENTRY_VERSION,
     LearningRunSummary,
     OrganizationPattern,
     OutcomeRecord,
     ValidationVerdict,
+    WisdomEntry,
 )
 from venruk.product.learning.outcome_runtime import OutcomeRuntime, ensure_outcome_runtime
 from venruk.product.learning.seed_ingest import SeedCorpusIngestor, SeedIngestResult
@@ -118,6 +120,19 @@ class OrganizationLearningService:
             organization=organization, strategy_class=strategy_class
         )
 
+    def wisdom_report(self, *, organization: str = "default") -> dict[str, Any]:
+        """Active and retired lessons (L5)."""
+        return self._learning.wisdom_report(organization=organization)
+
+    def organization_report(self, *, organization: str = "default") -> dict[str, Any]:
+        """Payload for ``venruk organization`` and GET /organization."""
+        return self._learning.organization_payload(organization=organization)
+
+    def list_wisdom(
+        self, *, organization: str | None = None, status: str | None = None
+    ) -> list[WisdomEntry]:
+        return self._store.list_wisdom(organization=organization, status=status)
+
     def list_verdicts(
         self,
         *,
@@ -147,6 +162,7 @@ class OrganizationLearningService:
                 if self._store.get_active_calibration("default")
                 else None
             ),
+            "wisdom": self._store.wisdom_summary(),
         }
 
     def ensure_consumer_registered(self) -> None:
