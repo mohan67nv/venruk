@@ -210,6 +210,17 @@ class DocumentationSync:
                 )
 
             get_outcome_event_bus().subscribe("execution.outcome.recorded", _outcome_handler)
+
+            def _lesson_handler(event: Any) -> None:
+                if getattr(event, "outcome_type", "") != "learning.lesson.recorded":
+                    return
+                meta = dict(getattr(event, "metadata", {}) or {})
+                sync.on_learning_lesson(
+                    lesson_id=str(meta.get("lesson_id", "")),
+                    topic=str(meta.get("category", "")),
+                )
+
+            get_outcome_event_bus().subscribe("learning.lesson.recorded", _lesson_handler)
             _sync_registered.add(key)
 
     def mark_aged_stale(self, *, threshold_days: int = DEFAULT_STALE_THRESHOLD_DAYS) -> int:
