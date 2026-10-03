@@ -176,3 +176,15 @@ def register_learning_routes(app: FastAPI, root: Path) -> None:
             "schema": "learning-organization/1.0",
             "organization": payload,
         }
+
+    @app.get("/v1/api/product/learning/readiness")
+    def get_learning_readiness() -> dict[str, Any]:
+        _require_learning()
+        from venruk.product.learning.readiness import GEN10_READINESS_VERSION
+
+        report = get_learning_service(project_root=root).readiness_report()
+        return {
+            "status": "ok",
+            "schema": GEN10_READINESS_VERSION,
+            "readiness": report,
+        }

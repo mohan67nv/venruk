@@ -128,6 +128,12 @@ class OrganizationLearningService:
         """Payload for ``venruk organization`` and GET /organization."""
         return self._learning.organization_payload(organization=organization)
 
+    def readiness_report(self) -> dict[str, Any]:
+        """Gen10 readiness report for program sign-off (L6)."""
+        from venruk.product.learning.readiness import build_gen10_readiness_report
+
+        return build_gen10_readiness_report(self._root)
+
     def list_wisdom(
         self, *, organization: str | None = None, status: str | None = None
     ) -> list[WisdomEntry]:
@@ -163,11 +169,22 @@ class OrganizationLearningService:
                 else None
             ),
             "wisdom": self._store.wisdom_summary(),
+            "gen10_readiness": self.readiness_report(),
         }
 
     def ensure_consumer_registered(self) -> None:
         """Wire ``execution.outcome.recorded`` subscriber."""
         ensure_outcome_runtime(self._root)
+        self._ensure_knowledge_bridge()
+
+    def _ensure_knowledge_bridge(self) -> None:
+        """Register P13 sync subscriber for ``learning.lesson.recorded``."""
+        try:
+            from venruk.product.knowledge import get_knowledge_service
+
+            get_knowledge_service(project_root=self._root).register_sync_subscribers()
+        except Exception:
+            pass
 
     @property
     def repository(self) -> LearningRepository:
