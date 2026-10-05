@@ -1,0 +1,27 @@
+{
+  "generated_at": "2026-07-11T01:42:53.679914+00:00",
+  "sprint": "P6-3",
+  "job_type": "fleet.analyze",
+  "repo_count": 500,
+  "wall_time_seconds": 0.083,
+  "completed": 500,
+  "failed": 0,
+  "batch_mode": "parallel",
+  "parallel_workers": 8,
+  "analyze_budget_seconds": 60,
+  "bottlenecks": [
+    {
+      "component": "job_orchestrator",
+      "note": "ThreadPoolExecutor bounded by fleet.parallel_workers (default 8)"
+    },
+    {
+      "component": "store_index",
+      "note": "Staleness monitor reads index.json only \u2014 no full scan artifact load"
+    },
+    {
+      "component": "analyze_incremental",
+      "note": "scan=False path skips DiscoveryStage/ScannerStage \u2014 Gen1\u2013Gen3 only"
+    }
+  ],
+  "status": "passed"
+}

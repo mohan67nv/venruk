@@ -1,0 +1,63 @@
+# ─── Venruk AI indexing exclusions ───────────────────────────────────────────
+# Goal: reduce token consumption while keeping development-critical docs indexed.
+# See docs/archive/README.md for archived content policy.
+
+# Generated graph analysis cache
+docs/graphify-out/**
+
+# Diagram assets (SVG/PNG/HTML viewers — not prose documentation)
+docs/images/**
+
+# Archived historical documentation (preserved on disk, not indexed)
+docs/archive/**
+
+# Compatibility symlinks → docs/archive (CI/tests resolve these paths; not indexed)
+docs/platform_qualification/**
+docs/PRODUCT_STRATEGY/**
+docs/architecture/02-generations/**
+docs/architecture/03-integration/phase5/**
+docs/architecture/03-integration/phase6/**
+docs/architecture/03-integration/post_phase6/**
+docs/ROADMAP.md
+docs/GA3B_ENTERPRISE_SCALE_ARCHITECTURE_REVIEW.md
+docs/GA4_PERSISTENT_INTELLIGENCE_CLI_ARCHITECTURE.md
+docs/vision/**
+docs/enterprise/benchmarks/**
+
+# Qualification / sprint evidence bundles (JSON reports)
+docs/**/evidence/**
+
+# Multi-model review and gate result bundles
+docs/**/results/**
+
+# Test fixture repositories embedded under docs
+docs/**/fixtures/**
+
+# Generated engineering dashboards and reports
+docs/engineering/dashboard*
+docs/engineering/*.html
+docs/engineering/*.json
+docs/engineering/*.txt
+
+# Generated JSON under docs (API spec is explicitly kept)
+docs/**/*.json
+!docs/api/openapi_v1.json
+
+# Generated HTML viewers under docs
+docs/**/*.html
+
+# Native-engine evidence still in active tree
+docs/architecture/03-integration/native_engine/evidence/**
+
+# Ephemeral artifacts
+*.cache
+*.log
+*.tmp
+
+# Build, test, and dependency artifacts (repo-wide)
+**/coverage/**
+**/dist/**
+**/build/**
+**/.pytest_cache/**
+**/.mypy_cache/**
+**/node_modules/**
