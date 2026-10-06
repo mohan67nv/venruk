@@ -84,7 +84,7 @@ Most tools ignore reviewer load and bus factor. Venruk makes **team health first
 
 ---
 
-## Full mock library (29 concepts)
+## Full mock library (39 concepts)
 
 All mocks live in `docs/PRODUCTION_READINESS/FRONTEND/mocks/`.
 
@@ -114,11 +114,21 @@ All mocks live in `docs/PRODUCTION_READINESS/FRONTEND/mocks/`.
 | 22 | Policy rules editor (Editor Gray) | `venruk-dashboard-mock-policy-rules-editor-editor-gray.png` | Settings sub-surface | P-06 / P-08 |
 | 23 | Day One onboarding wizard | `venruk-dashboard-mock-onboarding-wizard.png` | Global overlay | P-05 / P-09 |
 | 24 | Command palette (`Cmd+K`) | `venruk-dashboard-mock-command-palette.png` | Global overlay | P-05 |
-| 25 | **Notifications center** | `venruk-dashboard-mock-notifications-center.png` | Global panel | P-05 |
-| 26 | **PR Review surface** | `venruk-dashboard-mock-pr-review-surface.png` | Engineering sub-surface | P-05 |
-| 27 | **Blueprint viewer** | `venruk-dashboard-mock-blueprint-viewer.png` | Knowledge drill-down | P-05 |
-| 28 | **Passport viewer** | `venruk-dashboard-mock-passport-viewer.png` | Knowledge drill-down | P-05 |
-| 29 | **Benchmarks mode** | `venruk-dashboard-mock-benchmarks-mode.png` | Face mode | P-05 stub / P-08 |
+| 25 | Notifications center | `venruk-dashboard-mock-notifications-center.png` | Global panel | P-05 |
+| 26 | PR Review surface | `venruk-dashboard-mock-pr-review-surface.png` | Engineering sub-surface | P-05 |
+| 27 | Blueprint viewer | `venruk-dashboard-mock-blueprint-viewer.png` | Knowledge drill-down | P-05 |
+| 28 | Passport viewer | `venruk-dashboard-mock-passport-viewer.png` | Knowledge drill-down | P-05 |
+| 29 | Benchmarks mode | `venruk-dashboard-mock-benchmarks-mode.png` | Face mode | P-05 stub / P-08 |
+| 30 | **Billing & licensing admin** | `venruk-dashboard-mock-billing-admin.png` | Settings sub-surface | P-08 |
+| 31 | **RBAC roles editor** | `venruk-dashboard-mock-rbac-roles-editor.png` | Settings sub-surface | P-08 |
+| 32 | **Audit center** | `venruk-dashboard-mock-audit-center.png` | Settings sub-surface | P-08 |
+| 33 | **SSO / auth admin** | `venruk-dashboard-mock-sso-auth-admin.png` | Settings sub-surface | P-08 |
+| 34 | **Webhooks & alerting** | `venruk-dashboard-mock-webhooks-alerting.png` | Settings sub-surface | P-08 |
+| 35 | **General Copilot chat** | `venruk-dashboard-mock-copilot-chat.png` | Global panel | P-05 / P-06 |
+| 36 | **Suppression rule manager** | `venruk-dashboard-mock-suppression-manager.png` | Settings sub-surface | P-06 |
+| 37 | **API keys portal** | `venruk-dashboard-mock-api-keys-portal.png` | Settings sub-surface | P-08 |
+| 38 | **Plugin marketplace** | `venruk-dashboard-mock-plugin-marketplace.png` | Settings sub-surface | Post-GA |
+| 39 | **Mobile / tablet responsive** | `venruk-dashboard-mock-mobile-tablet-responsive.png` | Responsive spec | P-09 |
 
 ---
 
@@ -170,13 +180,19 @@ All mocks live in `docs/PRODUCTION_READINESS/FRONTEND/mocks/`.
 ├── /findings/:id          — Copilot finding intelligence (full page)
 │   └── Drawer variant @ ≥1280px from queue (same content, narrower code pane)
 │
+├── /copilot               — general AI chat (also persistent side panel)
+│
 └── /settings
     ├── /integrations        — ecosystem hub (GitHub, Jira, scanners, …)
     ├── /policies            — custom policy rules editor
+    ├── /suppressions        — fleet-wide suppression rules
     ├── /billing             — licensing & tier limits (org admin)
     ├── /roles               — RBAC editor
     ├── /audit               — audit center
+    ├── /security            — SSO / OIDC / session policy
+    ├── /webhooks            — webhooks & alerting
     ├── /api-keys            — developer portal
+    ├── /marketplace         — plugin marketplace
     └── /appearance          — global theme + density
 ```
 
@@ -646,6 +662,132 @@ Motion communicates system state — aligned with `03_FRONTEND_DESIGN_SYSTEM.md`
 
 ---
 
+### Billing & licensing admin (`/settings/billing`)
+
+**Mock:** `venruk-dashboard-mock-billing-admin.png` (Editor Gray).
+
+**Layout:** Current plan card · usage meters (repos, scans, API) · entitlements checklist · upgrade path · invoice history.
+
+**Hero:** Plan tier + seat usage bar.
+
+**Backend:** `enterprise.licensing` partial — P-08.
+
+---
+
+### RBAC roles editor (`/settings/roles`)
+
+**Mock:** `venruk-dashboard-mock-rbac-roles-editor.png`.
+
+**Layout:** Roles list · permission matrix per role · member assignment rail.
+
+**Hero:** Selected role + permission summary sentence.
+
+**Backend:** `trust.scopes` partial — P-08.
+
+---
+
+### Audit center (`/settings/audit`)
+
+**Mock:** `venruk-dashboard-mock-audit-center.png`.
+
+**Layout:** Filterable immutable log table · expandable event detail · export CSV/SIEM · retention policy.
+
+**Hero:** 30-day event stats strip.
+
+**Backend:** `trust.audit` partial — P-08.
+
+---
+
+### SSO / auth admin (`/settings/security`)
+
+**Mock:** `venruk-dashboard-mock-sso-auth-admin.png`.
+
+**Layout:** OIDC provider card · domain enforcement · session/MFA policy · login methods toggles.
+
+**Hero:** Auth health score + OIDC connection status.
+
+**Backend:** `sso_routes.py`, OIDC P-06/P-08.
+
+---
+
+### Webhooks & alerting (`/settings/webhooks`)
+
+**Mock:** `venruk-dashboard-mock-webhooks-alerting.png`.
+
+**Layout:** Endpoint table · add/edit form · event subscriptions · alert rules · delivery log.
+
+**Hero:** Active webhooks with health status.
+
+**Backend:** Wave B integrations — P-08.
+
+---
+
+### General Copilot chat (`/copilot` side panel)
+
+**Mock:** `venruk-dashboard-mock-copilot-chat.png` (Obsidian Glass).
+
+**Layout:** Persistent right panel or full page · chat thread with repo context chip · finding links · follow-up chips.
+
+**Hero:** Latest Copilot answer with actionable links.
+
+**Backend:** MCP server — P-05/P-06.
+
+---
+
+### Suppression rule manager (`/settings/suppressions`)
+
+**Mock:** `venruk-dashboard-mock-suppression-manager.png`.
+
+**Layout:** Active suppressions table (pattern, scope, expiry, count) · add from finding · fleet impact preview.
+
+**Distinct from:** per-finding suppress in Copilot action rail; policy gates in `/settings/policies`.
+
+**Backend:** P-06.
+
+---
+
+### API keys portal (`/settings/api-keys`)
+
+**Mock:** `venruk-dashboard-mock-api-keys-portal.png`.
+
+**Layout:** Keys table with scopes · create key flow (copy-once) · rate limits · OpenAPI/curl examples.
+
+**Hero:** Create key CTA + docs link.
+
+**Backend:** Partial — P-08.
+
+---
+
+### Plugin marketplace (`/settings/marketplace`)
+
+**Mock:** `venruk-dashboard-mock-plugin-marketplace.png`.
+
+**Layout:** Category sidebar · certified plugin cards · install/manage · search.
+
+**Hero:** Featured plugin banner.
+
+**Backend:** ENG-0810 — post-GA.
+
+---
+
+### Mobile / tablet responsive spec
+
+**Mock:** `venruk-dashboard-mock-mobile-tablet-responsive.png`.
+
+**Breakpoints:**
+
+| Viewport | Nav | Grid | Notes |
+|----------|-----|------|-------|
+| **Mobile** `<768px` | Bottom tabs + hamburger | Single column stack | Copilot full-screen; drawer → full page |
+| **Tablet** `768–1024px` | Icon sidebar | 2-column widgets | Mode switcher horizontal scroll (P-03 started) |
+| **Desktop** `>1024px` | Full sidebar | 3–4 column virtualized grid | Default spec |
+
+**Hero:** Side-by-side device comparison in one spec mock.
+
+**Sprint:** P-09 polish pass.
+
+---
+
 ## Sprint mapping (recommended)
 
 | Sprint | Surfaces | Notes |
@@ -698,6 +840,15 @@ Motion communicates system state — aligned with `03_FRONTEND_DESIGN_SYSTEM.md`
 | `blueprint_reader` | `/knowledge/blueprints/:id` | Knowledge workspace |
 | `passport_identity` | `/knowledge/passport` | Project overview link |
 | `benchmark_percentile` | `/engineering?mode=benchmarks` | Executive sparkline |
+| `billing_usage` | `/settings/billing` | — |
+| `rbac_matrix` | `/settings/roles` | — |
+| `audit_log` | `/settings/audit` | — |
+| `sso_health` | `/settings/security` | — |
+| `webhook_endpoints` | `/settings/webhooks` | Workflow mode |
+| `copilot_chat` | `/copilot` | Engineering side panel |
+| `suppression_rules` | `/settings/suppressions` | Policies link |
+| `api_keys` | `/settings/api-keys` | — |
+| `marketplace_catalog` | `/settings/marketplace` | Integration hub |
 
 ---
 
@@ -738,40 +889,43 @@ organization → org tenant + fleet enabled + RBAC scopes
 
 ---
 
-## Addendum B — Remaining design gaps
+## Addendum B — Design gap tracker
 
-Surfaces **not yet mocked** — planned for sprint design passes. No implementation until mock + route spec exists.
+**Status:** All identified gaps now have mocks (#1–39). No implementation until route + BFF spec per surface.
 
-| Gap | Route (proposed) | Why it matters | Backend | Target sprint | Mock |
-|-----|------------------|----------------|---------|---------------|------|
-| ~~Onboarding / Day One wizard~~ | `/onboarding` overlay | 15-min TTFV | Partial CLI flow | P-05 / P-09 | ✅ #23 |
-| Billing & licensing admin | `/settings/billing` | Org admin sees tier limits | `enterprise.licensing` partial | P-08 | — |
-| RBAC / roles editor | `/settings/roles` | Org-level admin | `trust.scopes` partial | P-08 | — |
-| Audit center | `/settings/audit` | Enterprise buyer | `trust.audit` partial | P-08 | — |
-| ~~Global search / command palette~~ | `Cmd+K` overlay | Power-user nav | None | P-05 | ✅ #24 |
-| ~~Notifications center~~ | Header bell / `/notifications` | Scan complete, gate blocked | Thin | P-05 | ✅ #25 |
-| Suppression rule manager | `/settings/suppressions` or Policies tab | Fleet-wide suppress vs per-finding | Finding actions only | P-06 | — |
-| API keys / developer portal | `/settings/api-keys` | Automation integrations | Partial | P-08 | — |
-| Plugin marketplace | `/settings/marketplace` | ENG-0810 | `ecosystem.marketplace` partial | Post-GA | — |
-| ~~PR Review dedicated surface~~ | `/engineering/reviews` | Day One PR review | Backend yes, UI thin | P-05 | ✅ #26 |
-| ~~Blueprint viewer~~ | `/knowledge/blueprints/:id` | Knowledge drill-down | Backend yes | P-05 | ✅ #27 |
-| ~~Passport viewer~~ | `/knowledge/passport` | Knowledge drill-down | Backend yes | P-05 | ✅ #28 |
-| General AI Copilot chat | `/copilot` or side panel | Beyond finding detail | MCP exists | P-05 / P-06 | — |
-| Login / auth / SSO admin | `/settings/security` | Enterprise OIDC | P-06 / P-08 | P-08 | — |
-| Webhook & alerting config | `/settings/webhooks` | Workflow companion | Wave B integrations | P-08 | — |
-| ~~Benchmarks mode~~ | `/engineering?mode=benchmarks` | Peer comparison | Stub | P-05 / P-08 | ✅ #29 |
-| Mobile / tablet patterns | responsive spec doc | 1024px started P-03 | Partial | P-09 | — |
+| Gap | Route | Mock |
+|-----|-------|------|
+| Onboarding / Day One wizard | `/onboarding` | ✅ #23 |
+| Command palette | `Cmd+K` | ✅ #24 |
+| Notifications center | `/notifications` | ✅ #25 |
+| PR Review | `/engineering/reviews` | ✅ #26 |
+| Blueprint viewer | `/knowledge/blueprints/:id` | ✅ #27 |
+| Passport viewer | `/knowledge/passport` | ✅ #28 |
+| Benchmarks mode | `?mode=benchmarks` | ✅ #29 |
+| Billing & licensing | `/settings/billing` | ✅ #30 |
+| RBAC roles editor | `/settings/roles` | ✅ #31 |
+| Audit center | `/settings/audit` | ✅ #32 |
+| SSO / auth admin | `/settings/security` | ✅ #33 |
+| Webhooks & alerting | `/settings/webhooks` | ✅ #34 |
+| General Copilot chat | `/copilot` | ✅ #35 |
+| Suppression rules | `/settings/suppressions` | ✅ #36 |
+| API keys portal | `/settings/api-keys` | ✅ #37 |
+| Plugin marketplace | `/settings/marketplace` | ✅ #38 |
+| Mobile / tablet patterns | responsive spec | ✅ #39 |
+| Integration hub | `/settings/integrations` | ✅ #21 |
+| Policy rules editor | `/settings/policies` | ✅ #22 |
 
-### Gap priority for next mock batch (design-only)
+### Mock batch history
 
-1. ~~Onboarding wizard~~ ✅ #23
-2. ~~Command palette~~ ✅ #24
-3. ~~Notifications center~~ ✅ #25
-4. ~~PR Review surface~~ ✅ #26
-5. ~~Blueprint + Passport viewers~~ ✅ #27–28
-6. ~~Benchmarks mode~~ ✅ #29
+| Batch | Items | Status |
+|-------|-------|--------|
+| Core workspaces + face modes | #1–20 | ✅ |
+| Admin (integration, policy) | #21–22 | ✅ |
+| Onboarding + power-user | #23–24 | ✅ |
+| Product drill-downs | #25–29 | ✅ |
+| Enterprise admin + responsive | #30–39 | ✅ |
 
-**Next batch (admin + enterprise):** Billing admin · RBAC editor · Audit center · SSO admin · Webhooks · General Copilot chat
+**Design phase complete** — ready for P-05+ route-level implementation planning.
 
 ---
 
