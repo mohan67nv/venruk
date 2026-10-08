@@ -3,7 +3,8 @@
 **Status:** Design reference — pre-implementation  
 **Owner:** Frontend / Product  
 **Date:** 2026-07-17 (addendum A/B: 2026-07-17)  
-**Companion:** `02_FRONTEND_ARCHITECTURE.md`, `03_FRONTEND_DESIGN_SYSTEM.md`, mock library in `./mocks/`
+**Companion:** `02_FRONTEND_ARCHITECTURE.md`, `03_FRONTEND_DESIGN_SYSTEM.md`, mock library in `./mocks/`  
+**Build registry:** [`MOCK_REGISTRY.json`](./MOCK_REGISTRY.json) · [`MOCK_REGISTRY.md`](./MOCK_REGISTRY.md) — machine-readable specs for all 39 mocks (regenerate: `uv run python scripts/engineering/build_mock_registry.py`)
 
 ---
 
@@ -86,7 +87,8 @@ Most tools ignore reviewer load and bus factor. Venruk makes **team health first
 
 ## Full mock library (39 concepts)
 
-All mocks live in `docs/PRODUCTION_READINESS/FRONTEND/mocks/`.
+All mocks live in `docs/PRODUCTION_READINESS/FRONTEND/mocks/`.  
+**Implementation specs:** each mock has a full entry in [`MOCK_REGISTRY.json`](./MOCK_REGISTRY.json) (route, theme, layout, VDS components, BFF, motion, `display_when`).
 
 | # | Concept | File | Layer | Primary sprint |
 |---|---------|------|-------|----------------|
