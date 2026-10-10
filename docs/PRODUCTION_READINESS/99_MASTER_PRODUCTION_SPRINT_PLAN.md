@@ -3,12 +3,12 @@
 # Canonical Engineering Execution Roadmap — Today → General Availability
 # ==============================================================================
 
-Version: 1.1  
+Version: 1.2  
 Status: **ACTIVE** — sole execution roadmap until GA  
 Owner: Lead Staff Engineer / Platform Engineering  
 Classification: Production Execution  
 Date: 2026-07-14  
-**Updated:** 2026-07-17 — Face UX / MOCK_REGISTRY gap closure (G-16…G-22)
+**Updated:** 2026-07-17 — PR Velocity + Platform Velocity market tracks (PR-01…PR-05, PV-01…PV-05); Face UX / MOCK_REGISTRY (G-16…G-22)
 
 ---
 
@@ -66,6 +66,10 @@ Venruk is an **engineering-capable platform** with **incomplete product shell**.
 
 **North-star customer outcome (Day One):** Stranger → install → connect repo → first scan → first blueprint → dashboard delight **< 15 minutes** (`07_DAY_ONE_CUSTOMER_JOURNEY.md`).
 
+**North-star PR outcome (PR Velocity):** Install GitHub App → open PR → Check + review comment **< 3 minutes** — competes with Greptile-style time-to-value without replacing the platform wedge.
+
+**North-star moat outcome (Platform Velocity):** Customers stay for portfolio intelligence, fix-with-proof, outcome learning, executive artifacts, and local/cloud unity — capabilities point PR tools do not offer.
+
 ---
 
 ## Gap closure map
@@ -77,7 +81,7 @@ Every open item from `BUILD_STATUS_GAP_MATRIX.md` and the production readiness a
 | G-01 | Phase 0 | P-00 | Full test suite green; CI truth restored |
 | G-02 | Phase 1 | P-00 | Progressive CLI disclosure finalized |
 | G-03 | Phase 2 | P-06 | Domain-scoped policy engine |
-| G-04 | Phase 3/5 | P-08 | GitHub Checks / App productization |
+| G-04 | Phase 3/5 | P-08, **PR-01…PR-05** | GitHub Checks / App productization + **PR Velocity** |
 | G-05 | Phase 4 | P-06, P-08 | Live billing + entitlement enforcement |
 | G-06 | Phase 4 | P-06, P-08 | Production OIDC/JWKS hardening |
 | G-07 | Phase 4 | P-06 | Postgres index layer (`_postgres_indexes.py`) |
@@ -89,6 +93,8 @@ Every open item from `BUILD_STATUS_GAP_MATRIX.md` and the production readiness a
 | G-20 | Mock registry | P-08 | Settings admin surfaces: integrations hub, webhooks, API keys, billing, RBAC, audit, SSO |
 | G-21 | Mock registry | P-09 | VDS themes **Editor Gray** + **Executive Hybrid**; mock fidelity + visual regression |
 | G-22 | Mock registry | P-05, **P-09** | Onboarding wizard (`/onboarding` M023); motion + overlay polish in P-09 |
+| G-23 | Market / PR | **PR-01…PR-05** | **PR Velocity** — bot install → review on next PR < 3 min; sandbox + fix-on-PR |
+| G-24 | Market / moat | **PV-01…PV-05** | **Platform Velocity** — five moat leaps vs Greptile-class point tools |
 | G-09 | Tech debt | P-00, P-06 | Ruff burn-down; gate-path cleanliness |
 | G-10 | Packaging | P-00, P-10 | Alpha → Production PyPI classifier |
 | G-11 | Observability | P-07 | Metrics/tracing/alerting pack |
@@ -142,6 +148,104 @@ Every mock surface (M001–M039) maps to exactly one primary sprint. Gaps listed
 
 ---
 
+## Market competitiveness — PR Velocity & Platform Velocity
+
+**Positioning:** Do **not** sell Venruk as “another Greptile.” Greptile owns **AI PR review**. Venruk owns **engineering intelligence** (scan → understand → fix → document → learn). Both tracks run **in parallel** with P-03…P-09 until GA.
+
+| Track | Goal | Customer promise |
+|-------|------|------------------|
+| **PR Velocity** (PR-01…PR-05) | Match Greptile **table stakes** on speed and PR UX | “Install bot → next PR reviewed in minutes” |
+| **Platform Velocity** (PV-01…PV-05) | **Leap ahead** — moat Greptile cannot copy quickly | “Greptile reviews your diff; Venruk runs your engineering system” |
+
+**Rule:** Ship PR Velocity for **acquisition** (PR-led deals). Ship Platform Velocity for **retention** (CTO/platform/security buyers). Both required before GA GTM.
+
+### PR Velocity track (PR-01 … PR-05)
+
+Closes **G-23** and accelerates **G-04**. Reuses existing modules — no new PC-* IDs.
+
+| ID | Deliverable | Primary sprint | Key modules | Acceptance |
+|----|-------------|----------------|-------------|------------|
+| **PR-01** | **GitHub App GA** — `pull_request` webhook → delta scan → GitHub Check + PR comment | **P-08** | `integrations/github_app/`, `workflow/publish/github.py`, `cli/commands/ci.py` | Install App → open PR → Check + comment **< 3 min** P95 |
+| **PR-02** | **Review agent v1** — graph/workspace context, confidence filter, high-signal comments only | **P-03**, **P-05** | `workflow/`, `copilot/`, `ai/reviewer.py`, `intelligence/` | ≤3 comments/PR avg on fixture repos; no style nitpicks by default |
+| **PR-03** | **PR Sandbox MVP (TREX-lite)** — git worktree on PR head → detect tests → run in isolation → report in Check | **P-06**, **P-08** | `intelligence/fix_validation.py`, `intelligence/testing.py`, `worker run` | Sandbox test result on PR comment; teardown guaranteed |
+| **PR-04** | **Fix-on-PR** — inline “Fix” → `FixValidationPipeline` → suggest patch → approve-gated apply / PR update | **P-04**, **PR-03** | `product/fix_agent/`, `product/execution/`, `fixes/` | Fix comment includes validation verdict (lint/tests/security) |
+| **PR-05** | **PR policy UX** — strictness tiers, auto-approve low-risk PRs, `.venruk.yml` bot config (`@venruk`, triggerOnUpdates) | **P-06**, **P-08** | `governance/ci_policy.py`, `core/config.py` | Docs-only + grade A + zero security delta → optional auto-approve |
+
+**PR Velocity dependencies:**
+
+```
+P-03 (scan + engineering context)
+    └─► PR-02 Review agent
+P-04 Wave 2 (execution bridge) ✓
+    └─► PR-04 Fix-on-PR
+P-06 (worker + hardening)
+    └─► PR-03 Sandbox MVP
+P-08 (enterprise + GitHub App)
+    └─► PR-01 GitHub App GA
+         ├─► PR-03 Sandbox
+         ├─► PR-04 Fix-on-PR
+         └─► PR-05 PR policy
+```
+
+**PR Velocity exit (G-23 closed):**
+
+- [ ] Public GitHub App install path documented
+- [ ] First PR on fresh install reviewed without CLI
+- [ ] Sandbox test summary visible on PR
+- [ ] At least one “Fix with validation proof” flow on PR
+- [ ] Strictness + auto-approve config in `.venruk.yml`
+
+---
+
+### Platform Velocity track (PV-01 … PV-05)
+
+Closes **G-24**. These are Venruk’s **moat** — why customers stay after trying the bot.
+
+| ID | Deliverable | Primary sprint | Key modules | Why it beats point tools |
+|----|-------------|----------------|-------------|--------------------------|
+| **PV-01** | **Portfolio PR intelligence** — PR comment cites fleet impact (“touches 3 services; 2 had incidents”) | **P-05**, **P-08** | `fleet/`, `intelligence/`, `projections/` | Greptile is per-repo; Venruk is portfolio-aware |
+| **PV-02** | **Fix with proof** — every fix suggestion embeds 4-level validation result in UI + PR comment | **P-04**, **PR-04** | `FixValidationPipeline`, execution validate | Comments vs **proven** patches |
+| **PV-03** | **Outcome learning loop** — PR accept/ignore/defer feeds PC-08; “teams that ignored X had N regressions” | **P-06**, **P-05** | `product/learning/`, `trust/audit.py` | Learning from **outcomes**, not just comment style |
+| **PV-04** | **Executive artifact triggers** — grade milestone → auto passport/blueprint snapshot + publish hook | **P-05**, **P-09** | `product/knowledge/`, `reports/` | Board/investor-ready output; no PR tool does this |
+| **PV-05** | **Unified local + cloud** — same CLI/App behavior in air-gap (BYO LLM) and SaaS; profile flag only | **P-07**, **P-08**, **P-10** | `core/config.py`, `saas/`, `deploy/` | Regulated + startup with one product |
+
+**Platform Velocity dependencies:**
+
+```
+PR-01…PR-04 (PR table stakes)
+    └─► PV-02 Fix with proof (requires PR-04)
+P-05 Knowledge + P-08 Fleet
+    └─► PV-01 Portfolio PR intelligence
+P-06 + PC-08 learning
+    └─► PV-03 Outcome learning loop
+P-05 + P-09 polish
+    └─► PV-04 Executive artifact triggers
+P-07 Cloud + P-10 GA
+    └─► PV-05 Local/cloud unity sign-off
+```
+
+**Platform Velocity exit (G-24 closed):**
+
+- [ ] PR comment shows fleet/portfolio context on multi-repo fixture
+- [ ] Fix suggestions include validation proof block
+- [ ] Learning API reflects at least one PR-driven outcome pattern
+- [ ] Passport/blueprint auto-generated on grade threshold demo
+- [ ] Air-gap install doc + SaaS install doc — same feature parity matrix
+
+---
+
+### Competitive messaging (do not change positioning)
+
+| Say | Do not say |
+|-----|------------|
+| “Greptile reviews your PR. Venruk runs your engineering system.” | “Better AI code review than Greptile” |
+| “Scan → decide → fix (proven) → document → learn” | “We also do PR review” |
+| “Approve-gated AI — you decide, we audit” | “Auto-merge everything” |
+
+**Lovability hooks (Platform Velocity + DDE):** Engineering Wrapped, passport for the board, Day-One blueprint, high-signal not noisy bot — scheduled in **P-05**, **P-09**, **PV-04**.
+
+---
+
 ## Sprint dependency graph
 
 ```
@@ -160,10 +264,20 @@ P-00 Repository Alignment
  ├─► P-07 Cloud Platform (depends P-06 baseline)
  │
  ├─► P-08 Enterprise Operations (depends P-06, P-07)
+ │        │
+ │        └─► PR Velocity PR-01…PR-05 (parallel — GitHub App GTM wedge)
+ │                 └─► feeds PV-02 Fix with proof
  │
- └─► P-09 Launch Readiness (depends P-03…P-08 customer paths)
+ ├─► P-05 Knowledge + P-08 Fleet
+ │        └─► Platform Velocity PV-01, PV-04
+ │
+ ├─► P-06 + learning seam
+ │        └─► Platform Velocity PV-03
+ │
+ └─► P-09 Launch Readiness (depends P-03…P-08 + PR/PV exit criteria)
           │
           └─► P-10 General Availability
+               └─► Platform Velocity PV-05 local/cloud sign-off
 ```
 
 ---
@@ -909,7 +1023,9 @@ Deliver **enterprise buyer readiness** — admin, RBAC, audit, integrations, lic
 
 ## Purpose
 
-`04_ENTERPRISE_PROGRAM.md` completion. Close G-04, G-05, G-06. OIDC-only GA; SAML explicitly post-GA.
+`04_ENTERPRISE_PROGRAM.md` completion. Close G-04, G-05, G-06, **G-23** (PR Velocity). OIDC-only GA; SAML explicitly post-GA.
+
+**Parallel track:** [PR Velocity PR-01…PR-05](#pr-velocity-track-pr-01--pr-05) — GitHub App GA is the GTM wedge; do not defer behind dashboard-only work.
 
 ## Repository modules
 
@@ -953,7 +1069,7 @@ Deliver **enterprise buyer readiness** — admin, RBAC, audit, integrations, lic
 4. Audit log viewer with export (CSV/JSON) for compliance pack
 5. Domain policy admin UI (ties to P-06 policy engine)
 6. Fleet management UI: register repos, schedule scans, health dashboard
-7. **GitHub App GA** — install flow, Checks in PR, webhook hardening
+7. **GitHub App GA (PR-01)** — install flow, Checks in PR, webhook hardening; enables PR-03…PR-05
 8. Licensing + usage dashboard; tier limits visible to org admin
 9. Billing admin view (usage, invoices link to Stripe portal)
 10. SIEM-friendly audit export adapter (webhook or file shipper)
@@ -1020,6 +1136,8 @@ Prepare **public launch** — documentation, onboarding, polish, legal, support,
 ## Purpose
 
 `05_LAUNCH_PROGRAM.md`, `06_GA_CHECKLIST.md`, `07_DAY_ONE_CUSTOMER_JOURNEY.md`, `08_PRODUCT_POLISH_CHECKLIST.md`, `10_RELEASE_PLAYBOOK.md`.
+
+**Gate:** PR Velocity exit (G-23) and Platform Velocity **PV-04** executive-artifact demo must pass before P-09 sign-off.
 
 ## Repository modules
 
@@ -1223,6 +1341,8 @@ All items from `06_GA_CHECKLIST.md` and `00_GA_MASTER_EXECUTION_PLAN.md` GA defi
 | Gate paths | Every PR (`make check`) |
 | Full suite | Nightly from P-00; blocks release from P-06 |
 | E2E Day-One | P-09, P-10 |
+| **PR Velocity E2E** | PR-01 gate; PR-05 before P-10 |
+| **Platform Velocity demo** | PV-04 before P-09; PV-05 at P-10 |
 | **Visual regression vs mocks** | P-09 gate; expand per sprint from P-05 |
 | Load/fleet | P-06, P-08 regression |
 
@@ -1264,6 +1384,7 @@ Every sprint ships with: structured logs, metric counters for new paths, correla
 | ✓ Every sprint customer focused | Customer value line per sprint |
 | ✓ Roadmap leads directly to GA | P-10 GA declaration |
 | ✓ Mock registry gaps scheduled | G-16…G-22 + Face UX allocation section |
+| ✓ PR + Platform Velocity scheduled | G-23 (PR-01…PR-05), G-24 (PV-01…PV-05) |
 
 ---
 
@@ -1275,7 +1396,7 @@ Every sprint ships with: structured logs, metric counters for new paths, correla
 | Updated by | Lead Staff Engineer at each sprint exit |
 | Live status | [01_LIVE_EXECUTION_STATUS.md](./01_LIVE_EXECUTION_STATUS.md) |
 | Review cadence | Weekly founder dashboard per `00_GA_MASTER_EXECUTION_PLAN.md` |
-| Next action | **Sprint P-02 IN PROGRESS** — platform shell Wave 1 — see [P-02/SCOPE_GRAPH.md](./P-02/SCOPE_GRAPH.md) |
+| Next action | **PR Velocity PR-01** (GitHub App GA) + **P-02** platform shell — see [P-08](./P-08/) when scheduled; PR track details in § Market competitiveness |
 
 ---
 
