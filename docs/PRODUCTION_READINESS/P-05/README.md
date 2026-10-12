@@ -1,0 +1,106 @@
+# Sprint P-05 — Knowledge Workspace
+
+**Status:** **IN PROGRESS** (started 2026-07-17)  
+**Scope graph:** [SCOPE_GRAPH.md](./SCOPE_GRAPH.md) — read this first  
+**Exit record:** *(create at sprint close)* `SPRINT_EXIT.md`  
+**Master plan:** [§ P-05](../99_MASTER_PRODUCTION_SPRINT_PLAN.md#sprint-p-05--knowledge-workspace)  
+**Mock index:** [FRONTEND/MOCK_REGISTRY_MAP.md](../FRONTEND/MOCK_REGISTRY_MAP.md)  
+**P-04 exit:** [P-04/SPRINT_EXIT.md](../P-04/SPRINT_EXIT.md)  
+**Live status:** [01_LIVE_EXECUTION_STATUS.md](../01_LIVE_EXECUTION_STATUS.md)
+
+---
+
+## Sprint goal
+
+Complete **Knowledge + Organization workspace surfaces** — blueprints, reports, passport, org drill-downs, face modes, onboarding, copilot chat, and **customer architecture graphs** (G-25). Closes registry mocks **M004–M011, M013–M016, M018–M019, M023–M029, M035** (18 surfaces).
+
+**North-star:** Execute → Document loop + org portfolio visibility + Understand → Visualize (real dependency/architecture diagrams, not list placeholders).
+
+---
+
+## Wave 1 — Organization + Knowledge shell *(active)*
+
+| ID | Deliverable | Mock | Status |
+|----|-------------|------|--------|
+| K-01 | Organization portfolio panel | M010 | ✅ Done |
+| K-02 | `/organization/projects` | M014 | ✅ Done |
+| K-03 | `/organization/projects/:slug` overview | M015 | ◻ Planned |
+| K-04 | `/organization/people` | M011 | ◻ Planned |
+| K-05 | `/organization/reports` | M013 | ◻ Planned |
+| K-06 | `/organization/projects/:slug/scans` | M016 | ◻ Planned |
+| K-07 | Knowledge workspace home | M009 | ◻ Planned |
+| K-08 | `useCustomerSegment()` nav + tier gates | registry | ◻ Planned |
+| K-09 | Integration smoke | — | ◻ Planned |
+
+## Wave 2 — Diagram Generator (G-25)
+
+| ID | Deliverable | Mock | Status |
+|----|-------------|------|--------|
+| DG-01 | `DiagramGenerator` + `DiagramSpec` | — | ◻ Planned |
+| DG-02 | Kinds: architecture, dependency, security | M004 | ◻ Planned |
+| DG-05 | BFF repository view payloads | M004 | ◻ Planned |
+| DG-04 | M004 interactive graph lenses | M004 | ◻ Planned |
+| DG-06 | `ImportGraph` → Knowledge Objects | — | ◻ Planned |
+| DG-07 | `venruk graph --kind` CLI | — | ◻ Planned |
+
+## Wave 3 — Day-One surfaces + polish
+
+| ID | Deliverable | Mock | Status |
+|----|-------------|------|--------|
+| K-10 | Onboarding wizard | M023 | ◻ Planned |
+| K-11 | Notifications center page | M025 | ◻ Planned |
+| K-12 | Copilot chat panel | M035 | ◻ Planned |
+| K-13 | `/findings/:id` full page | M019 | ◻ Planned |
+| K-14 | Blueprint + passport drill-downs | M027, M028 | ◻ Planned |
+| K-15 | Face modes: Executive, Trends, Benchmarks | M005–M006, M018, M029 | ◻ Planned |
+| K-16 | Command palette overlay polish | M024 | ◻ Planned |
+| K-17 | Playwright E2E (org + knowledge + M004 lenses) | — | ◻ Planned |
+
+---
+
+## Key paths
+
+| Area | Path |
+|------|------|
+| Shell routing | `web/src/components/WorkspaceShell.tsx` |
+| Platform placeholder | `web/src/components/platform/PlatformWorkspacePanel.tsx` |
+| Org route (today) | `web/src/app/organization/page.tsx` → shell only |
+| Knowledge route (today) | `web/src/app/knowledge/page.tsx` → shell only |
+| Fleet BFF | `/v1/api/workspace/view/fleet` in `workspace_routes.py` |
+| Knowledge product BFF | `routes/knowledge_routes.py`, `product/knowledge/` |
+| Import graph | `scanners/architecture/import_graph.py` |
+| Graph widget (placeholder) | `widgets/batch-bc/BatchBCWidgets.tsx` → `DependencyGraphWidget` |
+| Registry authority | `FRONTEND/MOCK_REGISTRY.json` (M001–M039) |
+
+---
+
+## Verification (target at sprint exit)
+
+```bash
+make face-build
+uv run pytest tests/integration/devex/test_organization_knowledge_smoke.py -q
+uv run pytest tests/unit/product/knowledge/ -q
+uv run pytest tests/integration/devex/test_repository_graph_lenses.py -q
+make face-e2e   # knowledge-org + M004 lens specs when K-17 lands
+```
+
+Wave 1 verify (target):
+
+```bash
+make face-build
+uv run pytest tests/integration/devex/test_organization_knowledge_smoke.py -q
+```
+
+---
+
+## Exit targets (from live dashboard)
+
+| Track | P-04 exit | P-05 target |
+|-------|----------:|------------:|
+| Frontend | 88% | 92% |
+| Integration | 72% | 78% |
+| Overall | 84% | 86% |
+
+---
+
+END

@@ -10,7 +10,10 @@ import Sidebar from "@/components/Sidebar";
 import EngineeringSubNav from "@/components/EngineeringSubNav";
 import PrReviewPanel from "@/components/PrReviewPanel";
 import HomeWorkspacePanel from "@/components/platform/HomeWorkspacePanel";
+import OrganizationSubNav from "@/components/organization/OrganizationSubNav";
+import OrganizationWorkspacePanel from "@/components/organization/OrganizationWorkspacePanel";
 import PlatformWorkspacePanel from "@/components/platform/PlatformWorkspacePanel";
+import { organizationSubviewFromPathname } from "@/lib/organization-workspace";
 import ExecutionWorkspacePanel from "@/components/execution/ExecutionWorkspacePanel";
 import type { Density, ReportProfile } from "@/lib/types";
 import {
@@ -480,8 +483,11 @@ function WorkspaceShellInner() {
   const activeMode = getFaceMode(activeModeId) ?? DEFAULT_FACE_MODE;
   const headerLabel = platformId === "engineering" || platformId === "home" ? activeMode.label : platform.label;
 
+  const orgSubview = organizationSubviewFromPathname(pathname);
+
   const workspaceContent = (() => {
     const showEngineeringNav = platformId === "engineering" || platformId === "home";
+    const showOrganizationNav = platformId === "organization";
     const inner = (() => {
       if (platformId === "home") {
         return <HomeWorkspacePanel profile={profile} density={density} />;
@@ -491,6 +497,15 @@ function WorkspaceShellInner() {
       }
       if (platformId === "execution") {
         return <ExecutionWorkspacePanel />;
+      }
+      if (platformId === "organization") {
+        return (
+          <OrganizationWorkspacePanel
+            profile={profile}
+            density={density}
+            subview={orgSubview}
+          />
+        );
       }
       return <PlatformWorkspacePanel platformId={platformId} />;
     })();
@@ -504,6 +519,7 @@ function WorkspaceShellInner() {
             onOpenPrReview={() => setPrReviewOpen(true)}
           />
         ) : null}
+        {showOrganizationNav ? <OrganizationSubNav activeSubview={orgSubview} /> : null}
         {inner}
       </>
     );
