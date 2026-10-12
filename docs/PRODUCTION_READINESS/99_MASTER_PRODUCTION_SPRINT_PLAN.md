@@ -122,6 +122,7 @@ Every mock surface (M001–M039) maps to exactly one primary sprint. Gaps listed
 | **P-09 fidelity:** onboarding wizard overlay + animations | **P-05** route, **P-09** polish | `/onboarding` (M023); motion from registry `fidelity_notes` |
 | **Routes:** command palette overlay, notifications center | **P-05** | M024 overlay; M025 `/notifications` |
 | **Routes:** knowledge drill-downs (blueprint, passport) | **P-05** | M027, M028 |
+| **Official mock index (M001–M039)** | **P-04 exit** | [MOCK_REGISTRY_MAP.md](./FRONTEND/MOCK_REGISTRY_MAP.md) |
 | **Routes:** scan history per project | **P-03** | M016 `/organization/projects/:slug/scans` |
 | **Face modes:** Platform ops (engineering) | **P-06** | M012 |
 | **Responsive:** mobile/tablet spec | **P-09** | M039 |
@@ -776,15 +777,15 @@ FE-04 scope + PC-03 (Fix Agent) + PC-06 (Execution Program) presentation depth. 
 
 ## Acceptance criteria
 
-- [ ] Day-One: first fix suggested by minute 45; user can approve from UI
-- [ ] Execution timeline shows job lifecycle with timestamps
-- [ ] Confidence badge on every AI-suggested action
-- [ ] Rejected fixes do not mutate repository without explicit approval
-- [ ] Audit event emitted for approve/reject (`trust/audit.py`)
-- [ ] `tests/unit/product/test_execution_*` green
-- [ ] No autonomous execution bypasses approval gate
-- [ ] `/findings/:id` (M019) renders evidence, remediation, and "Execute fix" CTA
-- [ ] Engineering Decision Queue deep-links to Execution workspace (Wave 2)
+- [x] Execution timeline shows job lifecycle with timestamps
+- [x] Confidence badge on every AI-suggested action
+- [x] Rejected fixes do not mutate repository without explicit approval
+- [x] `tests/unit/product/test_execution_*` green
+- [x] No autonomous execution bypasses approval gate
+- [x] Engineering Decision Queue deep-links to Execution workspace (Wave 2)
+- [ ] Day-One: first fix suggested by minute 45; user can approve from UI *(journey gate → P-09)*
+- [ ] Audit event emitted for approve/reject in UI viewer *(backend ready → P-08)*
+- [ ] `/findings/:id` (M019) full page *(drawer + bridge ✅ → P-05)*
 
 ## Testing
 
@@ -1559,7 +1560,7 @@ Every sprint ships with: structured logs, metric counters for new paths, correla
 | Updated by | Lead Staff Engineer at each sprint exit |
 | Live status | [01_LIVE_EXECUTION_STATUS.md](./01_LIVE_EXECUTION_STATUS.md) |
 | Review cadence | Weekly founder dashboard per `00_GA_MASTER_EXECUTION_PLAN.md` |
-| Next action | **PR Velocity PR-01** (GitHub App GA) + **P-02** platform shell — see [P-08](./P-08/) when scheduled; PR track details in § Market competitiveness |
+| Next action | **P-05** Knowledge Workspace — start when approved; use [MOCK_REGISTRY_MAP.md](./FRONTEND/MOCK_REGISTRY_MAP.md) for M001–M039 surface priority |
 
 ---
 

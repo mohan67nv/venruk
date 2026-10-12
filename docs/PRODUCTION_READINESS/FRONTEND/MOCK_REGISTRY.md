@@ -10,7 +10,7 @@
 
 ## Purpose
 
-Turn mock PNGs into **buildable specs** so production matches reference art within 4px layout tolerance. Compare registries using **[MOCK_REGISTRY_MAP.md](./MOCK_REGISTRY_MAP.md)** (UI-design ↔ M001–M039).
+Turn mock PNGs into **buildable specs** so production matches reference art within 4px layout tolerance. Quick surface index: **[MOCK_REGISTRY_MAP.md](./MOCK_REGISTRY_MAP.md)** (M001–M039 ↔ official `mocks/` PNGs).
 
 ---
 
