@@ -3,12 +3,12 @@
 # Canonical Engineering Execution Roadmap — Today → General Availability
 # ==============================================================================
 
-Version: 1.3  
+Version: 1.4  
 Status: **ACTIVE** — sole execution roadmap until GA  
 Owner: Lead Staff Engineer / Platform Engineering  
 Classification: Production Execution  
 Date: 2026-07-14  
-**Updated:** 2026-07-17 — P-05 Diagram Generator + graph lens wiring (G-25); PR Velocity + Platform Velocity (PR-01…PR-05, PV-01…PV-05); Face UX / MOCK_REGISTRY (G-16…G-22)
+**Updated:** 2026-07-17 — Post-GA Developer Product OS track (DPO-01…DPO-11); P-05 G-25; PR/PV Velocity; Face UX (G-16…G-22)
 
 ---
 
@@ -40,6 +40,7 @@ This document **transitions the program from planning to execution**.
 - Programs: `02_BACKEND_PROGRAM.md`, `03_CLOUD_PROGRAM.md`, `04_ENTERPRISE_PROGRAM.md`, `05_LAUNCH_PROGRAM.md`
 - GA artifacts: `06_GA_CHECKLIST.md`, `07_DAY_ONE_CUSTOMER_JOURNEY.md`, `08_PRODUCT_POLISH_CHECKLIST.md`, `10_RELEASE_PLAYBOOK.md`
 - GA coordination: `ROADMAP/00_GA_MASTER_EXECUTION_PLAN.md`
+- Post-GA DPO: [`DEVELOPER_PRODUCT_OS.md`](./DEVELOPER_PRODUCT_OS.md) *(DPO-01…DPO-11 — after P-10)*
 - Repository: `src/venruk/`, `tests/`, `deploy/`, `.github/workflows/`
 
 **Execution ratio until GA:** ~90% implementation · ~5% bug fix/polish · ~5% planning/doc updates
@@ -96,6 +97,7 @@ Every open item from `BUILD_STATUS_GAP_MATRIX.md` and the production readiness a
 | G-23 | Market / PR | **PR-01…PR-05** | **PR Velocity** — bot install → review on next PR < 3 min; sandbox + fix-on-PR |
 | G-24 | Market / moat | **PV-01…PV-05** | **Platform Velocity** — five moat leaps vs Greptile-class point tools |
 | G-25 | EKPP / viz | **P-05** | **Diagram Generator + graph lens wiring** — M004 interactive lenses, real ImportGraph, `venruk graph --kind`, mermaid→PNG/SVG, EKPP flow blueprints |
+| G-26 | Post-GA / DPO | **DPO-01…DPO-11** *(after P-10)* | **Developer Product OS** — market analysis, drift, sprint plans, structure generator, install welcome, memory surprises *(not GA-blocking)* |
 | G-09 | Tech debt | P-00, P-06 | Ruff burn-down; gate-path cleanliness |
 | G-10 | Packaging | P-00, P-10 | Alpha → Production PyPI classifier |
 | G-11 | Observability | P-07 | Metrics/tracing/alerting pack |
@@ -248,6 +250,89 @@ P-07 Cloud + P-10 GA
 
 ---
 
+## Post-GA — Developer Product OS (DPO-01 … DPO-11)
+
+**Schedule:** **After P-10 GA only.** Does **not** displace P-05…P-10 work. PR Velocity and Platform Velocity remain the pre-GA market tracks; DPO is the **solo-founder / greenfield SaaS** wedge.
+
+**Reference template:** Venruk dogfoods this methodology today (VPAS freeze, gap matrix, master sprint plan, MOCK_REGISTRY, EKPP). External reference pack: [DEVELOPER_PRODUCT_OS.md](./DEVELOPER_PRODUCT_OS.md) — patterns validated on the **Moolox** venture doc suite (Founder Research Bible, CTO Review, MEP, Feature Registry, Authority Stack).
+
+| Track | Goal | Customer promise |
+|-------|------|------------------|
+| **Developer Product OS** (DPO-01…DPO-11) | Help builders **start right and stay aligned** — before and during code | “Idea → frozen architecture → gap-closed sprint plan → clean repo structure → no drift” |
+
+**Rule:** DPO targets **new developers and greenfield SaaS** (idea + prompts today). Existing-repo scan/fix remains core Venruk. Cross-sell: DPO for day 0, scan platform for day 30+.
+
+### DPO track (DPO-01 … DPO-11)
+
+Closes **G-26** (post-GA). Extends PC-07 EKPP, PC-08 learning, and presentation — **no new PC-* until post-GA program approval**.
+
+| ID | Deliverable | Key modules / artifacts | CLI / UX | Acceptance |
+|----|-------------|---------------------------|----------|------------|
+| **DPO-01** | **SaaS baseline gap catalog** — auth, billing, tenant, observability, CI checklist vs repo | `product/knowledge/coverage.py`, new `product/dpo/baseline_catalog.json` | `venruk product gaps [PATH]` | Gap report lists ≥10 baseline items with sprint suggestion |
+| **DPO-02** | **Market + competitor analysis** — competitor matrix, wedge, moat horizon (“5-year ahead” hints) | EKPP reports + research agent seam | `venruk analyze market [--competitors a,b]` | Markdown + JSON artifact in `.venruk/knowledge/` |
+| **DPO-03** | **Architecture freeze pack** — ADR-001, boundary rules, import law, BFF contract, **Authority Stack** doc | `governance/`, templates from VPAS-lite export | `venruk architecture freeze [PATH]` | `docs/ARCHITECTURE/AUTHORITY_STACK.md` + ADR folder generated |
+| **DPO-04** | **Drift detector** — repo vs declared layers (ImportGraph + policy) → CI Check | `scanners/architecture/import_graph.py`, `governance/ci_policy.py` | `venruk drift check [PATH]` | CI fails on boundary violation with fix hint |
+| **DPO-05** | **Gap matrix + sprint plan generator** — G-xx closure map + P-xx style plan from gaps (Moolox MEP pattern) | Template engine over gap JSON | `venruk plan generate [--weeks N]` | `docs/SPRINT_PLAN.md` + `gaps.json` regenerated from scan |
+| **DPO-06** | **Mock → registry pipeline** — PNG/Figma description → route + component registry (MOCK_REGISTRY shape) | `scripts/engineering/build_mock_registry.py`, vision ingest | `venruk registry from-image FILE [--route /path]` | Valid registry JSON + sprint owner per surface |
+| **DPO-07** | **Integration cookbook** — stack fingerprint → BFF/auth/billing wiring suggestions | `intelligence/` stack detect, doc templates | `venruk cookbook [PATH]` | Cookbook MD for detected stack (Next+FastAPI, etc.) |
+| **DPO-08** | **Project structure generator** — high-level (modules/layers) + low-level (folders, packages, boundaries) | ImportGraph + VPAS layer rules + clean layout templates | `venruk structure suggest [PATH]` · `venruk structure init [--profile saas\|lib\|monorepo]` | Suggested tree + optional scaffold; no destructive writes without `--apply` |
+| **DPO-09** | **Program document metadata standard** — author, owner, description, version, status headers on all program `.md` files | `scripts/engineering/validate_program_docs.py` | `venruk docs lint [PATH]` · `venruk docs header --fix` | All `docs/PRODUCTION_READINESS/**/*.md` pass header schema |
+| **DPO-10** | **Engineering memory surprises** — timeline flashbacks (“1 year ago you fixed X”), dashboard toast / CLI delight | `intelligence/memory/`, `product/learning/`, passport timeline | `venruk memory surprises [PATH]` · auto on dashboard login (opt-in) | Surprise event when snapshot ≥365d old with material change |
+| **DPO-11** | **Install welcome experience** — liteLLM-style illustrated welcome card: repo name, Venruk version, next commands, doc map | `cli/output/console.py`, Rich/HTML banner assets | First `venruk` invocation per machine · `venruk welcome [--plain]` | ASCII/Unicode art + version + 3 suggested next steps |
+
+**DPO dependency order:**
+
+```
+P-10 GA declared
+    └─► DPO-01 SaaS baseline catalog
+         ├─► DPO-02 Market analysis
+         ├─► DPO-03 Architecture freeze pack
+         ├─► DPO-04 Drift detector (needs DPO-03 boundaries)
+         ├─► DPO-05 Sprint plan generator (needs DPO-01 gaps)
+         ├─► DPO-06 Mock → registry
+         ├─► DPO-07 Integration cookbook
+         ├─► DPO-08 Project structure generator
+         ├─► DPO-09 Program doc headers
+         ├─► DPO-10 Memory surprises (needs PC-08 + timeline store)
+         └─► DPO-11 Install welcome (CLI presentation; independent)
+```
+
+**DPO exit (G-26 closed):**
+
+- [ ] Greenfield fixture: `venruk product init` → market brief + gap matrix + sprint plan + AUTHORITY_STACK in `< 60 min`
+- [ ] `venruk structure suggest` produces high-level layer diagram + low-level folder tree
+- [ ] `venruk drift check` blocks CI on import-law violation
+- [ ] First `venruk` on fresh install shows welcome card with version + repo context
+- [ ] Opt-in memory surprise fires on 1-year-old resolved finding (dashboard toast or CLI)
+- [ ] `venruk docs lint` passes on Venruk program docs (DPO-09 dogfood)
+
+**GA optional thin slice (P-09 only, does not expand scope):** plain-text `venruk --help` banner with version + docs URL — full **DPO-11** illustration remains post-GA.
+
+### Proposed Venruk commands (DPO + existing)
+
+| Command | Track | Purpose |
+|---------|-------|---------|
+| `venruk product init [PATH]` | DPO | Onboarding pack for greenfield: gaps + plan + freeze doc stub |
+| `venruk product gaps [PATH]` | DPO-01 | SaaS baseline gap report |
+| `venruk analyze market [PATH]` | DPO-02 | Competitor + moat horizon report |
+| `venruk architecture freeze [PATH]` | DPO-03 | Authority stack + ADR scaffold |
+| `venruk drift check [PATH]` | DPO-04 | Architecture drift vs declared boundaries |
+| `venruk plan generate [PATH]` | DPO-05 | Gap matrix + sprint plan markdown |
+| `venruk registry from-image FILE` | DPO-06 | Mock PNG → registry JSON |
+| `venruk cookbook [PATH]` | DPO-07 | Stack-specific integration guide |
+| `venruk structure suggest [PATH]` | DPO-08 | High + low level structure recommendation |
+| `venruk structure init [PATH]` | DPO-08 | Scaffold folders/packages (`--apply` gated) |
+| `venruk docs lint [PATH]` | DPO-09 | Program file header validation |
+| `venruk docs header --fix` | DPO-09 | Add/normalize author/description headers |
+| `venruk memory surprises [PATH]` | DPO-10 | List/dispatch timeline delight events |
+| `venruk welcome` | DPO-11 | Show install welcome card on demand |
+| `venruk onboard [PATH]` | PC-07 *(exists)* | Passport + blueprint + report + publish |
+| `venruk blueprint …` / `venruk graph …` | PC-07 / scan *(exists)* | Knowledge + topology |
+
+**Moolox patterns adopted (reference only, not copied):** multi-part bibles with master indices; 16-field feature registry; MEP 8-doc execution suite; CTO Review → Authority Stack; PROGRESS_TRACKER; golden-path journey spec. See [DEVELOPER_PRODUCT_OS.md](./DEVELOPER_PRODUCT_OS.md).
+
+---
+
 ## Sprint dependency graph
 
 ```
@@ -280,6 +365,8 @@ P-00 Repository Alignment
           │
           └─► P-10 General Availability
                └─► Platform Velocity PV-05 local/cloud sign-off
+                    │
+                    └─► **Post-GA: Developer Product OS DPO-01…DPO-11** (G-26)
 ```
 
 ---
@@ -1413,6 +1500,7 @@ All items from `06_GA_CHECKLIST.md` and `00_GA_MASTER_EXECUTION_PLAN.md` GA defi
 | E2E Day-One | P-09, P-10 |
 | **PR Velocity E2E** | PR-01 gate; PR-05 before P-10 |
 | **Platform Velocity demo** | PV-04 before P-09; PV-05 at P-10 |
+| **DPO post-GA** | After P-10 only; no DPO work in GA gate paths |
 | **Visual regression vs mocks** | P-09 gate; expand per sprint from P-05; **M004 graph canvas** baseline in P-05 |
 | Load/fleet | P-06, P-08 regression |
 
@@ -1428,6 +1516,7 @@ Every sprint ships with: structured logs, metric counters for new paths, correla
 
 | Item | Reason |
 |------|--------|
+| **Developer Product OS (DPO-01…DPO-11)** | **Primary post-GA product track** — see § Post-GA Developer Product OS; [DEVELOPER_PRODUCT_OS.md](./DEVELOPER_PRODUCT_OS.md) |
 | Gen10 (ENG-0900…0907) | Future evolution |
 | SAML SSO | Post-GA enterprise expansion |
 | pgvector semantic memory | ADR-025 deferral |
@@ -1438,6 +1527,8 @@ Every sprint ships with: structured logs, metric counters for new paths, correla
 | Engineering Execution Platform expansion | Post-GA program |
 | Knowledge/Learning expansion | Post-GA program |
 | Adaptive/personalized UI (2031) | Experience plane deferral |
+| EKPP publishing: Confluence, Notion, SharePoint | External integrations |
+| Full-screen Graph Explorer mock M040 | Optional; M004 lenses sufficient unless UX demands |
 
 ---
 
@@ -1456,6 +1547,7 @@ Every sprint ships with: structured logs, metric counters for new paths, correla
 | ✓ Mock registry gaps scheduled | G-16…G-22 + Face UX allocation section |
 | ✓ PR + Platform Velocity scheduled | G-23 (PR-01…PR-05), G-24 (PV-01…PV-05) |
 | ✓ Diagram Generator + graph lenses scheduled | G-25 (DG-01…DG-11) in P-05 |
+| ✓ Developer Product OS scheduled post-GA | G-26 (DPO-01…DPO-11); not GA-blocking |
 
 ---
 
