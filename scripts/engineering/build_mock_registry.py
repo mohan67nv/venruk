@@ -10,9 +10,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "docs/PRODUCTION_READINESS/FRONTEND/MOCK_REGISTRY.json"
 MOCKS_DIR = "docs/PRODUCTION_READINESS/FRONTEND/mocks"
+CLAUDE_SPEC = ROOT / "docs/PRODUCTION_READINESS/FRONTEND/MOCK_REGISTRY_CLAUDE.json"
 
 GLOBAL = {
-    "schema_version": "1.0.0",
+    "schema_version": "2.0.0",
     "generated": date.today().isoformat(),
     "purpose": "Buildable pixel-fidelity spec linking mock PNGs to routes, VDS, BFF, motion, and theme behavior.",
     "companion_docs": [
@@ -328,7 +329,11 @@ GLOBAL = {
             "semantic_severity_colors",
             "motion_on_state_transitions",
         ],
-        "reference_image_usage": "visual_regression_baseline_optional_p09",
+        "reference_image_usage": (
+            "canonical_screenshots_only: regression baselines are regenerated app "
+            "screenshots approved after side-by-side review — NEVER the AI mock PNGs, "
+            "which contain hallucinated navs/logos (see normalization_rules)."
+        ),
     },
 }
 
@@ -994,7 +999,7 @@ MOCK_DEFS: list[dict] = [
             {"id": "filter_chips", "vds": ["Badge"], "filters": ["unread", "scans", "gates", "fixes", "integrations"]},
             {"id": "notification_row", "vds": ["Card"], "unread_border": "cyan_left_2px"},
         ],
-        "data_sources": ["/v1/api/notifications"],
+        "data_sources": ["/api/workspace/notifications"],
         "display_when": {"bell_click": True, "mobile_route": "/notifications"},
         "motion": ["notification_panel_open"],
         "sprint": "P-05",
@@ -1291,7 +1296,136 @@ MOCK_DEFS: list[dict] = [
 ]
 
 
-def enrich_mock(m: dict) -> dict:
+ALL_THEMES = ["obsidian-glass", "editor-gray", "executive-paper", "executive-hybrid"]
+
+_STOP = {"card", "panel", "list", "row", "rows", "table", "the", "and", "of", "with", "strip", "band", "rail", "grid"}
+
+
+def _tokens(text: str) -> set[str]:
+    import re
+    return {t for t in re.split(r"[^a-z0-9]+", (text or "").lower()) if t and t not in _STOP}
+
+
+def load_claude_spec() -> dict[int, dict]:
+    """Index Claude's content-layer registry by mock number (M-<n> -> n)."""
+    if not CLAUDE_SPEC.exists():
+        print(f"WARNING: {CLAUDE_SPEC} not found — emitting registry without content layer.")
+        return {}
+    data = json.loads(CLAUDE_SPEC.read_text(encoding="utf-8"))
+    index: dict[int, dict] = {}
+    for entry in data.get("entries", []):
+        try:
+            index[int(entry["id"].split("-")[1])] = entry
+        except (KeyError, IndexError, ValueError):
+            continue
+    return {"__doc__": data, **index} if index else {}
+
+
+def merge_components(n: int, cursor_components: list[dict], claude_components: list[dict]) -> list[dict]:
+    """One components array: Cursor ids kept (implementation truth), Claude content layer
+    (content_spec / data_binding / empty_state) attached by semantic-name match; unmatched
+    Claude components appended so every visible card in the mock is represented."""
+    merged = [dict(c) for c in cursor_components]
+    used = set()
+    for ci, cc in enumerate(claude_components):
+        c_tok = _tokens(cc.get("name", "")) | _tokens(cc.get("region", ""))
+        best, best_n = None, 0
+        for mi, mc in enumerate(merged):
+            if mi in used or mc.get("source") == "claude_spec":
+                continue
+            overlap = len(c_tok & _tokens(mc.get("id", "")))
+            if overlap > best_n:
+                best, best_n = mi, overlap
+        if best is not None and best_n >= 1:
+            used.add(best)
+            merged[best].update({
+                "claude_name": cc.get("name"),
+                "region": cc.get("region"),
+                "content_spec": cc.get("content_spec"),
+                "data_binding": cc.get("data_binding"),
+                "empty_state": cc.get("empty_state"),
+                "vds_spec": cc.get("vds"),
+            })
+        else:
+            merged.append({
+                "id": "_".join(sorted(_tokens(cc.get("name", "component"))))[:48] or f"claude_component_{ci}",
+                "source": "claude_spec",
+                "claude_name": cc.get("name"),
+                "region": cc.get("region"),
+                "vds_spec": cc.get("vds"),
+                "content_spec": cc.get("content_spec"),
+                "data_binding": cc.get("data_binding"),
+                "empty_state": cc.get("empty_state"),
+            })
+    # Deterministic fold pass for skeletons the token matcher could not pair
+    by_name = {c.get("name"): c for c in claude_components}
+    folded_names: set[str] = set()
+    for mc in merged:
+        target = FOLD_MAP.get((n, mc.get("id", "")))
+        if target is None or "content_spec" in mc:
+            continue
+        if isinstance(target, dict):
+            mc.update(target)
+        else:
+            cc = by_name.get(target)
+            if cc:
+                mc.update({
+                    "claude_name": cc.get("name"),
+                    "region": cc.get("region"),
+                    "content_spec": cc.get("content_spec"),
+                    "data_binding": cc.get("data_binding"),
+                    "empty_state": cc.get("empty_state"),
+                    "vds_spec": cc.get("vds"),
+                    "covered_by": target,
+                })
+                folded_names.add(target)
+    # Remove appended duplicates whose spec was folded into a Cursor id
+    merged = [
+        mc for mc in merged
+        if not (mc.get("source") == "claude_spec" and mc.get("claude_name") in folded_names)
+    ]
+    return merged
+
+
+FOLD_MAP: dict[tuple[int, str], object] = {
+    (1, "quick_mode_links"): "Your workspaces",
+    (3, "attack-surface"): "Security posture banner",
+    (4, "hotspot"): "Architecture health",
+    (6, "executive-summary"): "Engineering Brief + DORA tiles",
+    (8, "fix_suggestion"): "Remediation queue",
+    (8, "confidence"): "Remediation queue",
+    (9, "publish_actions"): "Repository Passport card",
+    (10, "repository-ranking"): "Repos needing attention",
+    (15, "breadcrumb"): {"content_spec": "Breadcrumb: Organization \u203a Projects \u203a {slug} (current segment non-link).", "empty_state": "n/a"},
+    (15, "tabs"): {"content_spec": "Tabs: Overview (default) \u00b7 Scan history \u00b7 Settings \u2014 lazy-loaded, deep-linkable via URL.", "empty_state": "n/a"},
+    (17, "compliance"): "Control mapping",
+    (20, "milestone-progress"): "Workflow pipeline flow",
+    (21, "integration_cards"): "Category sections",
+    (21, "status_semantic"): "Ecosystem health",
+    (23, "wizard_stepper"): "Step indicator",
+    (23, "connect_github"): {"content_spec": "Step 1 \u2014 Connect: provider buttons (GitHub primary; GitLab secondary), OAuth flow; on success auto-advance to First scan; connect duration recorded for the momentum banner.", "empty_state": "OAuth failure \u2192 inline error + retry; never dead-ends."},
+    (23, "dashboard_preview"): {"content_spec": "Step 3 \u2014 Your dashboard: modal dissolves to the live dashboard (ring snap per motion catalog); engineering brief populated from first scan; optional one-time tour tooltip on the hero.", "empty_state": "Scan still running \u2192 dashboard opens with live progress chip in header."},
+    (24, "result_groups"): "NAVIGATE group",
+    (27, "doc_reader"): "Document canvas",
+    (27, "export_rail"): "Actions + meta",
+    (28, "passport_grid"): "Identity band",
+    (29, "benchmark-against-fleet"): "Overall percentile",
+    (31, "permission_grid"): "Permissions matrix",
+    (32, "audit_table"): "Event table + row detail",
+    (35, "copilot_chat"): "Thread",
+    (35, "repo_context_chip"): "Composer",
+    (36, "suppression_table"): "Active suppressions",
+    (38, "category_sidebar"): "Categories",
+}
+
+
+MERGE_FIXES = {
+    23: {"fidelity_fix": "card_max_width_px corrected 560 -> 960: mock modal measures ~63% of a 1536px frame; 560 violated the 4px tolerance."},
+    11: {"hero_decision": "DECISION RECORDED: image's visual hero is the team-health band; reviewer_load remains the differentiation widget per vision doc hero table. Visual hero = team_health_band."},
+}
+
+
+def enrich_mock(m: dict, claude: dict | None = None) -> dict:
     layout_key = m.get("layout_template")
     layout = LAYOUTS.get(layout_key, {"type": "custom"})
     out = {
@@ -1314,10 +1448,41 @@ def enrich_mock(m: dict) -> dict:
         out["shell_override"] = m["shell_override"]
     if "fidelity_notes" in m:
         out["fidelity_notes"] = m["fidelity_notes"]
+
+    # §5.1 Global theme policy: every routed surface renders in ALL four themes.
+    # theme_reference stays the review-screenshot theme; original list preserved for audit.
+    out["theme_rendering"]["compatible_themes"] = list(ALL_THEMES)
+    out["themes_compatible"] = list(ALL_THEMES)
+    out["theme_rendering"]["original_compatible_themes"] = m["themes_compatible"]
+
+    # Content layer from Claude registry (components / empty states / normalization / acceptance)
+    if claude:
+        out["components"] = merge_components(m["n"], m.get("components", []), claude.get("components", []))
+        out["layout_spec"] = claude.get("layout")
+        out["normalization_notes"] = claude.get("normalization_notes", [])
+        out["acceptance"] = claude.get("acceptance", [])
+        out["data_sources_spec"] = claude.get("data_sources", [])  # availability + notes; endpoint truth stays in data_sources[]
+        out["claude_ref"] = claude.get("id")
+
+    # §5.2 / §5.3 recorded fixes
+    fix = MERGE_FIXES.get(m["n"])
+    if fix:
+        out["merge_fixes"] = fix
+        if m["n"] == 23 and "fidelity_notes" in out:
+            fn = dict(out["fidelity_notes"])
+            fn["card_width_px"] = 960
+            out["fidelity_notes"] = fn
+            out["layout"] = {**out["layout"], "card_max_width_px": 960}
+        if m["n"] == 11:
+            out["hero"] = {**out["hero"], "visual_hero": "team_health_band"}
     return out
 
 
 def main() -> None:
+    claude_index = load_claude_spec()
+    claude_doc = claude_index.pop("__doc__", {}) if claude_index else {}
+    claude_canon = claude_doc.get("canonical_rules", {})
+    mocks = [enrich_mock(m, claude_index.get(m["n"])) for m in MOCK_DEFS]
     registry = {
         **GLOBAL,
         "layout_templates": LAYOUTS,
@@ -1341,7 +1506,6 @@ def main() -> None:
             "vds_themes_missing": ["editor-gray", "executive-hybrid"],
             "routes_not_implemented": "see mocks[].route where implementation_status design_only",
             "bff_endpoints_partial": [
-                "/v1/api/notifications",
                 "/v1/api/enterprise/licensing",
                 "/v1/api/trust/audit",
                 "/v1/api/governance/suppressions",
@@ -1354,13 +1518,46 @@ def main() -> None:
                 "onboarding_wizard_overlay",
             ],
         },
-        "mocks": [enrich_mock(m) for m in MOCK_DEFS],
+        "mocks": mocks,
         "mock_count": len(MOCK_DEFS),
+        "data_policy": claude_canon.get("data_policy", {}),
+        "visual_treatments": claude_canon.get("visual_treatments", {}),
+        "normalization_rules": {
+            "why": "The 39 mock PNGs are AI-generated and internally inconsistent (~10 logo variants, per-image hallucinated sidebars, a GPT-4o badge in M035, an Observe/Hunt/Response tab bar in M017, cartoon/photo avatars, hardcoded 2025 dates). Canon wins over pixels.",
+            "logo": claude_canon.get("logo", {}),
+            "navigation": claude_canon.get("navigation", {}),
+            "forbidden": claude_canon.get("forbidden", []),
+            "people_and_identity": claude_canon.get("people_and_identity", {}),
+            "per_mock": "see mocks[].normalization_notes",
+        },
+        "cross_cutting": {
+            "event_enum": {
+                "types": ["scan.complete", "gate.blocked", "remediation.approved", "finding.critical", "integration.warning", "audit.*"],
+                "consumers": ["notifications (M025)", "webhooks (M034)", "siem_export (M032)"],
+                "rule": "One enum, three consumers — never parallel lists.",
+            },
+            "scope_vocabulary": {"rule": "RBAC scopes (M031) === API-key scopes (M037), enforced server-side."},
+            "audit_emission": {"rule": "Every mutating action on any surface writes an M032 audit event (approve/reject, policy change, role change, key create/revoke, suppression, webhook change, secret reveal)."},
+            "one_time_secrets": {"rule": "API keys and webhook signing keys are shown once at creation, stored hashed, no reveal path (M037 pattern)."},
+            "shared_components": ["grade_hex_badge (projects/scan-history/fleet/portfolio)", "severity_pills", "org_solo_badges (ORG cyan / SOLO purple)"],
+            "new_widgets": {"dora_metrics": "pro+", "initiatives": "team+", "top_risks": "pro+"},
+            "new_primitives": ["VRadarChart (M029 dimensional profile)"],
+        },
+        "merge_provenance": {
+            "base": "Cursor generated registry (repo-grounded: components, endpoints, tokens, layout templates, motion catalog)",
+            "content_layer": str(CLAUDE_SPEC.name) + " v" + str(claude_doc.get("$schema_version", "?")),
+            "directive": "CURSOR_MERGE_DIRECTIVE.md",
+        },
         "validation": {
-            "all_mocks_have_png": True,
-            "all_mocks_have_route_or_trigger": True,
-            "all_mocks_have_components": True,
-            "all_mocks_have_data_sources": True,
+            "all_mocks_have_png": all("mock_asset" in m for m in mocks),
+            "all_mocks_have_route_or_trigger": all(m.get("route") or m.get("trigger") or m.get("applies_to_all_mocks") for m in mocks),
+            "all_mocks_have_components": all(m.get("components") for m in mocks),
+            "all_mocks_have_data_sources": all("data_sources" in m for m in mocks),
+            "all_components_have_content_spec": all(all(("content_spec" in c) or c.get("ref") for c in m.get("components", [])) for m in mocks),
+            "all_components_have_empty_state": all(all(("empty_state" in c) or c.get("ref") for c in m.get("components", [])) for m in mocks),
+            "all_mocks_have_normalization_notes": all("normalization_notes" in m for m in mocks),
+            "all_mocks_have_acceptance": all("acceptance" in m for m in mocks),
+            "themes_compatible_is_all_four": all(set(m["themes_compatible"]) == set(ALL_THEMES) for m in mocks),
         },
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)

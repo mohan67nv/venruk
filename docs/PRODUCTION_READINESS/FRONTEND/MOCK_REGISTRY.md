@@ -1,6 +1,7 @@
 # Mock Registry — build guide
 
-**Machine-readable source:** [`MOCK_REGISTRY.json`](./MOCK_REGISTRY.json)  
+**Machine-readable source:** [`MOCK_REGISTRY.json`](./MOCK_REGISTRY.json) (generated — do not hand-edit)  
+**Content layer:** [`MOCK_REGISTRY_CLAUDE.json`](./MOCK_REGISTRY_CLAUDE.json)  
 **Generator:** `uv run python scripts/engineering/build_mock_registry.py`  
 **Vision doc:** [`VENRUK_FACE_UX_VISION.md`](./VENRUK_FACE_UX_VISION.md)  
 **Assets:** [`mocks/`](./mocks/) (39 PNG reference images)
@@ -9,7 +10,7 @@
 
 ## Purpose
 
-Turn mock PNGs into **buildable specs** so production matches reference art within 4px layout tolerance. Compare your registry with this one field-by-field.
+Turn mock PNGs into **buildable specs** so production matches reference art within 4px layout tolerance. Compare registries using **[MOCK_REGISTRY_MAP.md](./MOCK_REGISTRY_MAP.md)** (UI-design ↔ M001–M039).
 
 ---
 
@@ -80,7 +81,7 @@ Theme switch: 200ms CSS variable crossfade — **layout never changes**.
 uv run python scripts/engineering/build_mock_registry.py
 ```
 
-Edit `scripts/engineering/build_mock_registry.py` — JSON is generated, not hand-edited.
+Edit **`scripts/engineering/build_mock_registry.py`** (`MOCK_DEFS`, `FOLD_MAP`, endpoint truth) or **`MOCK_REGISTRY_CLAUDE.json`** (content specs, acceptance, normalization) — then regenerate. Never hand-edit `MOCK_REGISTRY.json`.
 
 ---
 
