@@ -36,7 +36,7 @@ See [THEME_ADDENDA_REGISTRY_VDS_MAP.md](../FRONTEND/THEME_ADDENDA_REGISTRY_VDS_M
 |----|-------------|------|--------|
 | K-01 | Organization portfolio panel | M010 | ✅ Done |
 | K-02 | `/organization/projects` | M014 | ✅ Done |
-| K-03 | `/organization/projects/:slug` overview | M015 | ◻ Planned |
+| K-03 | `/organization/projects/:slug` overview | M015 | ✅ Done |
 | K-04 | `/organization/people` | M011 | ◻ Planned |
 | K-05 | `/organization/reports` | M013 | ◻ Planned |
 | K-06 | `/organization/projects/:slug/scans` | M016 | ◻ Planned |
