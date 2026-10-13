@@ -28,6 +28,22 @@
 
 ---
 
+## P-05 Wave 0 — Theme foundation *(parallel to Wave 1; registry-first)*
+
+Claude addenda mapped in [THEME_ADDENDA_REGISTRY_VDS_MAP.md](../FRONTEND/THEME_ADDENDA_REGISTRY_VDS_MAP.md).
+
+| ID | Deliverable | Path / notes | Blocks K-03? |
+|----|-------------|--------------|--------------|
+| T-01 | Registry motion v2 + visual tokens + validation | `mock_registry_theme_addenda.py`, `build_mock_registry.py` | No |
+| T-02 | Severity + chart CSS tokens (obsidian + paper + editor-gray stub) | `vds/themes/semantic-status.css` | No |
+| T-03 | `useMotionSignal()` + core technique classes | `vds/motion/`, new hook | No |
+| T-04 | Card interaction state mixins on Card / Table | `vds/primitives/primitives.css` | No |
+| T-05 | Token audit CI (no rogue hex in face CSS) | `scripts/ci/` | No |
+
+**Wave 1 rule:** org/knowledge panels use `SeverityBadge` + VDS tokens — no per-page hex. Full four-theme liveliness ships with Wave 3 (M023) and P-09 (editor-gray CSS).
+
+---
+
 ## P-05 Wave 1 — Organization + Knowledge shell *(implement first)*
 
 | ID | Deliverable | Path / notes | Depends | Mock |

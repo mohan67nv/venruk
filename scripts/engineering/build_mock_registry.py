@@ -4,8 +4,21 @@
 from __future__ import annotations
 
 import json
+import sys
 from datetime import date
 from pathlib import Path
+
+_SCRIPTS = Path(__file__).resolve().parent
+if str(_SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS))
+
+from mock_registry_theme_addenda import (
+    MOTION_CATALOG,
+    MOTION_MOCK_EXPOSURE,
+    THEME_FAMILY_CROSSWALK,
+    VISUAL_TOKEN_SYSTEM,
+    validate_theme_system,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "docs/PRODUCTION_READINESS/FRONTEND/MOCK_REGISTRY.json"
@@ -19,6 +32,9 @@ GLOBAL = {
     "companion_docs": [
         "VENRUK_FACE_UX_VISION.md",
         "03_FRONTEND_DESIGN_SYSTEM.md",
+        "THEME_LIVELINESS_ADDENDUM.md",
+        "THEME_VISUAL_CONSISTENCY_ADDENDUM.md",
+        "THEME_ADDENDA_REGISTRY_VDS_MAP.md",
         "src/venruk/dashboard/web/src/vds/themes/",
     ],
     "logo": {
@@ -223,79 +239,7 @@ GLOBAL = {
         "business": {"modes_limit": 10, "blocks": []},
         "enterprise": {"modes_limit": 10, "blocks": []},
     },
-    "motion_catalog": {
-        "scan_started": {
-            "targets": ["scan_button", "hero_grade_ring"],
-            "className": "vds-motion-loading",
-            "duration_ms": 1200,
-            "easing": "ease-in-out",
-            "loop": True,
-        },
-        "scan_progress_sse": {
-            "targets": ["hero_progress_arc", "widget_grid"],
-            "skeleton_className": "vds-motion-thinking",
-            "populate": "fade_in_200ms",
-        },
-        "scan_complete": {
-            "targets": ["hero_grade_ring"],
-            "keyframes": "scale_1_1.02_1",
-            "duration_ms": 400,
-            "easing": "spring",
-        },
-        "onboarding_step_transition": {
-            "targets": ["wizard_card_content"],
-            "type": "crossfade",
-            "duration_ms": 200,
-        },
-        "onboarding_scan_ring": {
-            "targets": ["wizard_progress_ring"],
-            "className": "vds-motion-loading",
-            "duration_ms": 1200,
-            "loop": True,
-        },
-        "command_palette_open": {
-            "targets": ["workspace-palette"],
-            "type": "scale_fade",
-            "from": {"opacity": 0, "scale": 0.98},
-            "duration_ms": 150,
-        },
-        "drawer_open": {
-            "targets": ["workspace-sheet"],
-            "slide_px": 24,
-            "backdrop_opacity": 0.4,
-            "duration_ms": 200,
-        },
-        "notification_panel_open": {
-            "targets": ["notifications_sheet"],
-            "slide_from": "right",
-            "width_px": 400,
-            "duration_ms": 200,
-        },
-        "theme_switch": {
-            "targets": ["documentElement"],
-            "type": "css_variable_crossfade",
-            "duration_ms": 200,
-        },
-        "graph_node_focus": {
-            "duration_ms": 300,
-            "dim_non_neighbors_opacity": 0.4,
-            "edge_highlight_token": "--primary-default",
-        },
-        "copilot_thinking": {
-            "targets": ["copilot_analysis_panel"],
-            "className": "vds-motion-thinking",
-        },
-        "execution_job_running": {
-            "targets": ["timeline_active_node"],
-            "className": "vds-motion-execution",
-            "loop": True,
-        },
-        "reduced_motion": {
-            "media": "prefers-reduced-motion: reduce",
-            "disable": ["loop", "pulse", "shimmer"],
-            "keep": ["instant_state_swaps"],
-        },
-    },
+    "motion_catalog_schema": "2.1.0-four-theme-families",
     "vds_primitives": [
         "Badge",
         "Button",
@@ -1475,6 +1419,11 @@ def enrich_mock(m: dict, claude: dict | None = None) -> dict:
             out["layout"] = {**out["layout"], "card_max_width_px": 960}
         if m["n"] == 11:
             out["hero"] = {**out["hero"], "visual_hero": "team_health_band"}
+
+    exposure = MOTION_MOCK_EXPOSURE.get(m["n"], [])
+    if exposure:
+        out["motion_catalog_refs"] = exposure
+
     return out
 
 
@@ -1483,6 +1432,7 @@ def main() -> None:
     claude_doc = claude_index.pop("__doc__", {}) if claude_index else {}
     claude_canon = claude_doc.get("canonical_rules", {})
     mocks = [enrich_mock(m, claude_index.get(m["n"])) for m in MOCK_DEFS]
+    theme_validation = validate_theme_system()
     registry = {
         **GLOBAL,
         "layout_templates": LAYOUTS,
@@ -1546,8 +1496,13 @@ def main() -> None:
         "merge_provenance": {
             "base": "Cursor generated registry (repo-grounded: components, endpoints, tokens, layout templates, motion catalog)",
             "content_layer": str(CLAUDE_SPEC.name) + " v" + str(claude_doc.get("$schema_version", "?")),
+            "theme_addenda": "THEME_LIVELINESS_ADDENDUM.md + THEME_VISUAL_CONSISTENCY_ADDENDUM.md → mock_registry_theme_addenda.py",
             "directive": "CURSOR_MERGE_DIRECTIVE.md",
         },
+        "theme_family_crosswalk": THEME_FAMILY_CROSSWALK,
+        "motion_catalog": MOTION_CATALOG,
+        "motion_mock_exposure": {str(k): v for k, v in MOTION_MOCK_EXPOSURE.items()},
+        "visual_token_system": VISUAL_TOKEN_SYSTEM,
         "validation": {
             "all_mocks_have_png": all("mock_asset" in m for m in mocks),
             "all_mocks_have_route_or_trigger": all(m.get("route") or m.get("trigger") or m.get("applies_to_all_mocks") for m in mocks),
@@ -1558,8 +1513,12 @@ def main() -> None:
             "all_mocks_have_normalization_notes": all("normalization_notes" in m for m in mocks),
             "all_mocks_have_acceptance": all("acceptance" in m for m in mocks),
             "themes_compatible_is_all_four": all(set(m["themes_compatible"]) == set(ALL_THEMES) for m in mocks),
+            **theme_validation,
         },
     }
+    failed = [k for k, v in theme_validation.items() if v is False]
+    if failed:
+        print(f"WARNING: theme validation flags false: {', '.join(failed)}", file=sys.stderr)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(registry, indent=2) + "\n", encoding="utf-8")
     print(f"Wrote {OUT} ({len(MOCK_DEFS)} mocks)")

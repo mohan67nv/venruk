@@ -18,6 +18,18 @@ Complete **Knowledge + Organization workspace surfaces** — blueprints, reports
 
 ---
 
+## Wave 0 — Theme foundation *(parallel)*
+
+| ID | Deliverable | Status |
+|----|-------------|--------|
+| T-01 | Registry motion v2 + visual tokens | ✅ Done |
+| T-02 | Severity + chart CSS tokens | ✅ Done (obsidian/paper/editor-gray stub) |
+| T-03 | `useMotionSignal()` hook | ◻ Planned |
+| T-04 | Card interaction mixins | ◻ Planned |
+| T-05 | Token audit CI | ◻ Planned |
+
+See [THEME_ADDENDA_REGISTRY_VDS_MAP.md](../FRONTEND/THEME_ADDENDA_REGISTRY_VDS_MAP.md).
+
 ## Wave 1 — Organization + Knowledge shell *(active)*
 
 | ID | Deliverable | Mock | Status |

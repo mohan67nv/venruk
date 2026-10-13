@@ -1,0 +1,146 @@
+/* Cross-theme semantic status/chart tokens — components reference these, not raw hex. */
+
+/* Severity tokens (THEME_VISUAL_CONSISTENCY_ADDENDUM) — prefer over --color-status-* for pills/tables. */
+
+[data-theme="obsidian-glass"],
+[data-theme="dark"] {
+  --severity-critical-text: #f09595;
+  --severity-critical-bg: rgba(226, 75, 74, 0.15);
+  --severity-critical-border: rgba(226, 75, 74, 0.4);
+  --severity-high-text: #fac775;
+  --severity-high-bg: rgba(239, 159, 39, 0.15);
+  --severity-high-border: rgba(239, 159, 39, 0.35);
+  --severity-medium-text: #f5d08a;
+  --severity-medium-bg: rgba(204, 167, 0, 0.14);
+  --severity-medium-border: rgba(204, 167, 0, 0.35);
+  --severity-low-text: #7fb3f0;
+  --severity-low-bg: rgba(55, 148, 255, 0.14);
+  --severity-low-border: rgba(55, 148, 255, 0.35);
+  --severity-info-text: #9aa5b1;
+  --severity-info-bg: rgba(154, 165, 177, 0.12);
+  --severity-info-border: rgba(154, 165, 177, 0.3);
+  --severity-success-text: #7ddba8;
+  --severity-success-bg: rgba(125, 219, 168, 0.14);
+  --severity-success-border: rgba(125, 219, 168, 0.35);
+  --chart-complement: #a78bfa;
+  --chart-tertiary-warm: #f59e0b;
+  --chart-neutral: #64748b;
+  --chart-benchmark-dashed: color-mix(in srgb, var(--accent-default) 55%, var(--chart-neutral));
+  --chart-seq-cool-1: #1e3a5f;
+  --chart-seq-cool-2: #2563eb;
+  --chart-seq-mid: #eab308;
+  --chart-seq-warm-1: #ea580c;
+  --chart-seq-warm-2: #dc2626;
+  --color-status-healthy: #1d9e75;
+  --color-status-good: #1d9e75;
+  --color-status-warn: #ba7517;
+  --color-status-critical: #e24b4a;
+  --color-status-bad: #e24b4a;
+  --color-status-blocked: #e24b4a;
+  --color-status-medium: #534ab7;
+  --color-status-low: #1d9e75;
+  --color-status-neutral: #888780;
+  --color-status-unknown: #888888;
+  --color-status-info: #378add;
+  --color-status-ai: #378add;
+  --color-status-human: #534ab7;
+  --color-chart-positive: #24b47e;
+  --color-chart-critical: #e24b4a;
+  --color-chart-warn: #ba7517;
+  --color-chart-grid: rgba(255, 255, 255, 0.08);
+  --color-highlight-soft: rgba(36, 180, 126, 0.08);
+  --color-on-primary: #ffffff;
+}
+
+[data-theme="executive-paper"] {
+  --severity-critical-text: #991b1b;
+  --severity-critical-bg: #fef2f2;
+  --severity-critical-border: #fecaca;
+  --severity-high-text: #9a3412;
+  --severity-high-bg: #fff7ed;
+  --severity-high-border: #fed7aa;
+  --severity-medium-text: #854d0e;
+  --severity-medium-bg: #fefce8;
+  --severity-medium-border: #fef08a;
+  --severity-low-text: #1d4ed8;
+  --severity-low-bg: #eff6ff;
+  --severity-low-border: #bfdbfe;
+  --severity-info-text: #475569;
+  --severity-info-bg: #f1f5f9;
+  --severity-info-border: #cbd5e1;
+  --severity-success-text: #166534;
+  --severity-success-bg: #f0fdf4;
+  --severity-success-border: #bbf7d0;
+  --chart-complement: #7c3aed;
+  --chart-tertiary-warm: #d97706;
+  --chart-neutral: #64748b;
+  --chart-benchmark-dashed: color-mix(in srgb, var(--accent-default) 50%, var(--chart-neutral));
+  --chart-seq-cool-1: #ecfdf5;
+  --chart-seq-cool-2: #6ee7b7;
+  --chart-seq-mid: #fde68a;
+  --chart-seq-warm-1: #fdba74;
+  --chart-seq-warm-2: #ef4444;
+  --color-status-healthy: #059669;
+  --color-status-good: #059669;
+  --color-status-warn: #d97706;
+  --color-status-critical: #dc2626;
+  --color-status-bad: #dc2626;
+  --color-status-blocked: #dc2626;
+  --color-status-medium: #0891b2;
+  --color-status-low: #0f766e;
+  --color-status-neutral: #64748b;
+  --color-status-unknown: #94a3b8;
+  --color-status-info: #0284c7;
+  --color-status-ai: #0284c7;
+  --color-status-human: #0f766e;
+  --color-chart-positive: #0f766e;
+  --color-chart-critical: #dc2626;
+  --color-chart-warn: #d97706;
+  --color-chart-grid: rgba(15, 23, 42, 0.08);
+  --color-highlight-soft: rgba(15, 118, 110, 0.08);
+  --color-on-primary: #ffffff;
+}
+
+[data-theme="high-contrast"] {
+  --severity-critical-text: #ff4d4d;
+  --severity-critical-bg: rgba(255, 77, 77, 0.15);
+  --severity-critical-border: #ff4d4d;
+  --severity-high-text: #ffcc00;
+  --severity-high-bg: rgba(255, 204, 0, 0.12);
+  --severity-medium-text: #00e5ff;
+  --severity-low-text: #00ff88;
+  --severity-success-text: #00ff88;
+  --color-status-healthy: #00ff88;
+  --color-status-good: #00ff88;
+  --color-status-warn: #ffcc00;
+  --color-status-critical: #ff4d4d;
+  --color-status-bad: #ff4d4d;
+  --color-status-blocked: #ff4d4d;
+  --color-status-medium: #00e5ff;
+  --color-status-low: #00ff88;
+  --color-status-neutral: #d4d4d4;
+  --color-status-unknown: #d4d4d4;
+  --color-status-info: #00e5ff;
+  --color-status-ai: #00e5ff;
+  --color-status-human: #ffe600;
+  --color-chart-positive: #00ff88;
+  --color-chart-critical: #ff4d4d;
+  --color-chart-warn: #ffcc00;
+  --color-chart-grid: rgba(255, 255, 255, 0.2);
+  --color-highlight-soft: rgba(0, 229, 255, 0.15);
+  --color-on-primary: #000000;
+}
+
+/* editor-gray severity tokens — values from MOCK_REGISTRY visual_token_system (P-09 ships theme file). */
+[data-theme="editor-gray"] {
+  --severity-critical-text: #f14c4c;
+  --severity-critical-bg: rgba(241, 76, 76, 0.12);
+  --severity-critical-border: rgba(241, 76, 76, 0.35);
+  --severity-high-text: #dd8452;
+  --severity-high-bg: rgba(221, 132, 82, 0.12);
+  --severity-medium-text: #cca700;
+  --severity-low-text: #4fc1ff;
+  --severity-success-text: #4ec9b0;
+  --chart-complement: #c586c0;
+  --chart-neutral: #858585;
+}

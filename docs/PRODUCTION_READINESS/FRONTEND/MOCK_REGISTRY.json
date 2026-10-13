@@ -5,6 +5,9 @@
   "companion_docs": [
     "VENRUK_FACE_UX_VISION.md",
     "03_FRONTEND_DESIGN_SYSTEM.md",
+    "THEME_LIVELINESS_ADDENDUM.md",
+    "THEME_VISUAL_CONSISTENCY_ADDENDUM.md",
+    "THEME_ADDENDA_REGISTRY_VDS_MAP.md",
     "src/venruk/dashboard/web/src/vds/themes/"
   ],
   "logo": {
@@ -317,112 +320,7 @@
       "blocks": []
     }
   },
-  "motion_catalog": {
-    "scan_started": {
-      "targets": [
-        "scan_button",
-        "hero_grade_ring"
-      ],
-      "className": "vds-motion-loading",
-      "duration_ms": 1200,
-      "easing": "ease-in-out",
-      "loop": true
-    },
-    "scan_progress_sse": {
-      "targets": [
-        "hero_progress_arc",
-        "widget_grid"
-      ],
-      "skeleton_className": "vds-motion-thinking",
-      "populate": "fade_in_200ms"
-    },
-    "scan_complete": {
-      "targets": [
-        "hero_grade_ring"
-      ],
-      "keyframes": "scale_1_1.02_1",
-      "duration_ms": 400,
-      "easing": "spring"
-    },
-    "onboarding_step_transition": {
-      "targets": [
-        "wizard_card_content"
-      ],
-      "type": "crossfade",
-      "duration_ms": 200
-    },
-    "onboarding_scan_ring": {
-      "targets": [
-        "wizard_progress_ring"
-      ],
-      "className": "vds-motion-loading",
-      "duration_ms": 1200,
-      "loop": true
-    },
-    "command_palette_open": {
-      "targets": [
-        "workspace-palette"
-      ],
-      "type": "scale_fade",
-      "from": {
-        "opacity": 0,
-        "scale": 0.98
-      },
-      "duration_ms": 150
-    },
-    "drawer_open": {
-      "targets": [
-        "workspace-sheet"
-      ],
-      "slide_px": 24,
-      "backdrop_opacity": 0.4,
-      "duration_ms": 200
-    },
-    "notification_panel_open": {
-      "targets": [
-        "notifications_sheet"
-      ],
-      "slide_from": "right",
-      "width_px": 400,
-      "duration_ms": 200
-    },
-    "theme_switch": {
-      "targets": [
-        "documentElement"
-      ],
-      "type": "css_variable_crossfade",
-      "duration_ms": 200
-    },
-    "graph_node_focus": {
-      "duration_ms": 300,
-      "dim_non_neighbors_opacity": 0.4,
-      "edge_highlight_token": "--primary-default"
-    },
-    "copilot_thinking": {
-      "targets": [
-        "copilot_analysis_panel"
-      ],
-      "className": "vds-motion-thinking"
-    },
-    "execution_job_running": {
-      "targets": [
-        "timeline_active_node"
-      ],
-      "className": "vds-motion-execution",
-      "loop": true
-    },
-    "reduced_motion": {
-      "media": "prefers-reduced-motion: reduce",
-      "disable": [
-        "loop",
-        "pulse",
-        "shimmer"
-      ],
-      "keep": [
-        "instant_state_swaps"
-      ]
-    }
-  },
+  "motion_catalog_schema": "2.1.0-four-theme-families",
   "vds_primitives": [
     "Badge",
     "Button",
@@ -1391,7 +1289,10 @@
           "notes": "hotspots + confidence"
         }
       ],
-      "claude_ref": "M-4"
+      "claude_ref": "M-4",
+      "motion_catalog_refs": [
+        "graph_node_focus"
+      ]
     },
     {
       "id": "M005",
@@ -1731,7 +1632,10 @@
           "notes": ""
         }
       ],
-      "claude_ref": "M-6"
+      "claude_ref": "M-6",
+      "motion_catalog_refs": [
+        "graph_node_focus"
+      ]
     },
     {
       "id": "M007",
@@ -2100,7 +2004,10 @@
           "notes": "timeline + validation detail"
         }
       ],
-      "claude_ref": "M-8"
+      "claude_ref": "M-8",
+      "motion_catalog_refs": [
+        "approve_morph"
+      ]
     },
     {
       "id": "M009",
@@ -2270,7 +2177,10 @@
           "notes": ""
         }
       ],
-      "claude_ref": "M-9"
+      "claude_ref": "M-9",
+      "motion_catalog_refs": [
+        "notification_unread"
+      ]
     },
     {
       "id": "M010",
@@ -2764,7 +2674,10 @@
           "notes": "expose existing ENG-* registry"
         }
       ],
-      "claude_ref": "M-12"
+      "claude_ref": "M-12",
+      "motion_catalog_refs": [
+        "notification_unread"
+      ]
     },
     {
       "id": "M013",
@@ -3075,7 +2988,10 @@
           "notes": "fleet repos API + solo workspace registry merge"
         }
       ],
-      "claude_ref": "M-14"
+      "claude_ref": "M-14",
+      "motion_catalog_refs": [
+        "tab_switch"
+      ]
     },
     {
       "id": "M015",
@@ -3421,7 +3337,10 @@
           "notes": "delta computation"
         }
       ],
-      "claude_ref": "M-16"
+      "claude_ref": "M-16",
+      "motion_catalog_refs": [
+        "table_row_update"
+      ]
     },
     {
       "id": "M017",
@@ -4136,7 +4055,10 @@
           "notes": "shared with policy editor; writes commit to .venruk/policies/gates.yml"
         }
       ],
-      "claude_ref": "M-20"
+      "claude_ref": "M-20",
+      "motion_catalog_refs": [
+        "pipeline_active_stage"
+      ]
     },
     {
       "id": "M021",
@@ -4731,7 +4653,12 @@
       "claude_ref": "M-23",
       "merge_fixes": {
         "fidelity_fix": "card_max_width_px corrected 560 -> 960: mock modal measures ~63% of a 1536px frame; 560 violated the 4px tolerance."
-      }
+      },
+      "motion_catalog_refs": [
+        "onboarding_ring",
+        "onboarding_step_transition",
+        "scan_complete"
+      ]
     },
     {
       "id": "M024",
@@ -5070,7 +4997,12 @@
           "notes": "single + mark-all"
         }
       ],
-      "claude_ref": "M-25"
+      "claude_ref": "M-25",
+      "motion_catalog_refs": [
+        "notification_unread",
+        "drawer_open",
+        "notification_panel_open"
+      ]
     },
     {
       "id": "M026",
@@ -6784,7 +6716,11 @@
           "notes": "history"
         }
       ],
-      "claude_ref": "M-35"
+      "claude_ref": "M-35",
+      "motion_catalog_refs": [
+        "copilot_thinking",
+        "drawer_open"
+      ]
     },
     {
       "id": "M036",
@@ -7472,7 +7408,655 @@
   "merge_provenance": {
     "base": "Cursor generated registry (repo-grounded: components, endpoints, tokens, layout templates, motion catalog)",
     "content_layer": "MOCK_REGISTRY_CLAUDE.json v2.0.0",
+    "theme_addenda": "THEME_LIVELINESS_ADDENDUM.md + THEME_VISUAL_CONSISTENCY_ADDENDUM.md \u2192 mock_registry_theme_addenda.py",
     "directive": "CURSOR_MERGE_DIRECTIVE.md"
+  },
+  "theme_family_crosswalk": {
+    "glass-dark": "obsidian-glass",
+    "flat-dark": "editor-gray",
+    "paper-light": "executive-paper",
+    "hybrid-light": "executive-hybrid"
+  },
+  "motion_catalog": {
+    "scan_complete": {
+      "signal": "a running scan has just finished successfully",
+      "targets": [
+        "hero_grade_ring",
+        "wizard_progress_ring"
+      ],
+      "by_theme_family": {
+        "glass-dark": {
+          "technique": "glow_settle",
+          "mechanism": "active glow ring fades from --glow-md to resting border over 400ms, single soft bloom pulse",
+          "duration_ms": 400
+        },
+        "flat-dark": {
+          "technique": "edge_flash_in",
+          "mechanism": "top-edge progress line completes fill, then 2px accent left-border flashes in on the row",
+          "duration_ms": 300
+        },
+        "paper-light": {
+          "technique": "highlighter_flash",
+          "mechanism": "accent briefly fully saturates then eases to muted tone; card elevation lifts one step",
+          "duration_ms": 400
+        },
+        "hybrid-light": {
+          "technique": "inherit:paper-light",
+          "sidebar_exception": "nav live-status dot pulses once with Obsidian-style glow (intentional bridge)"
+        }
+      }
+    },
+    "onboarding_ring": {
+      "signal": "background work is actively in progress, percentage-driven",
+      "targets": [
+        "wizard_progress_ring"
+      ],
+      "by_theme_family": {
+        "glass-dark": {
+          "technique": "glow_ring_particles",
+          "mechanism": "arc has --glow-md, particle field drifts behind ring",
+          "duration_ms": "continuous while active"
+        },
+        "flat-dark": {
+          "technique": "top_edge_fill",
+          "mechanism": "ring replaced by numeric % + thin top-edge fill bar; no ring glow",
+          "duration_ms": "continuous while active"
+        },
+        "paper-light": {
+          "technique": "flat_arc_plus_micro_rotation",
+          "mechanism": "solid accent arc; dashed ring segment rotates slowly (6s) behind arc while active",
+          "duration_ms": "continuous while active"
+        },
+        "hybrid-light": {
+          "technique": "inherit:paper-light"
+        }
+      }
+    },
+    "pipeline_active_stage": {
+      "signal": "this pipeline stage is currently executing",
+      "targets": [
+        "timeline_active_node",
+        "workflow_stage_card"
+      ],
+      "by_theme_family": {
+        "glass-dark": {
+          "technique": "breathing_border",
+          "mechanism": "border opacity oscillates 40%\u219280%\u219240% over 2s loop with --glow-sm"
+        },
+        "flat-dark": {
+          "technique": "dot_micro_pulse",
+          "mechanism": "status dot scale-pulses 1\u21921.15\u21921, no border animation"
+        },
+        "paper-light": {
+          "technique": "dot_micro_pulse_muted",
+          "mechanism": "same scale-pulse, muted accent; stage card elevation one step above idle"
+        },
+        "hybrid-light": {
+          "technique": "inherit:paper-light"
+        }
+      }
+    },
+    "drawer_open": {
+      "signal": "a detail drawer/modal is entering",
+      "targets": [
+        "workspace-sheet",
+        "notifications_sheet"
+      ],
+      "by_theme_family": {
+        "glass-dark": {
+          "technique": "slide_plus_backdrop_blur",
+          "mechanism": "translateX + backdrop-filter blur(12px), 200ms ease-out",
+          "duration_ms": 200
+        },
+        "flat-dark": {
+          "technique": "slide_no_blur",
+          "mechanism": "translateX only, no blur, 180ms ease-out",
+          "duration_ms": 180
+        },
+        "paper-light": {
+          "technique": "slide_plus_shadow_lift",
+          "mechanism": "translateX + shadow-md\u2192shadow-lg, 200ms ease-out",
+          "duration_ms": 200
+        },
+        "hybrid-light": {
+          "technique": "inherit:paper-light"
+        }
+      }
+    },
+    "approve_morph": {
+      "signal": "an approve/reject action just succeeded",
+      "targets": [
+        "fix_suggestion_card",
+        "remediation_queue_row"
+      ],
+      "by_theme_family": {
+        "glass-dark": {
+          "technique": "button_to_check_glow",
+          "mechanism": "button morphs to check icon with --glow-sm success, card slides out 350ms spring",
+          "duration_ms": 350
+        },
+        "flat-dark": {
+          "technique": "button_to_check_flash",
+          "mechanism": "button morphs to check icon, single left-border success flash, card slides out 300ms ease",
+          "duration_ms": 300
+        },
+        "paper-light": {
+          "technique": "button_to_check_ink",
+          "mechanism": "button morphs to check icon, one-shot success highlighter flash, card slides out 300ms ease",
+          "duration_ms": 300
+        },
+        "hybrid-light": {
+          "technique": "inherit:paper-light"
+        }
+      }
+    },
+    "table_row_update": {
+      "signal": "a table row's data just changed (live SSE update)",
+      "targets": [
+        "scan_history_table_row"
+      ],
+      "by_theme_family": {
+        "glass-dark": {
+          "technique": "row_glow_flash",
+          "mechanism": "row background flashes --glow-sm tint for 200ms then settles",
+          "duration_ms": 200
+        },
+        "flat-dark": {
+          "technique": "row_edge_flash",
+          "mechanism": "left-border accent flash 200ms, no background change",
+          "duration_ms": 200
+        },
+        "paper-light": {
+          "technique": "row_tint_flash",
+          "mechanism": "row background briefly tints bg-accent at 15% then fades over 400ms",
+          "duration_ms": 400
+        },
+        "hybrid-light": {
+          "technique": "inherit:paper-light"
+        }
+      }
+    },
+    "notification_unread": {
+      "signal": "an unread item needs attention",
+      "targets": [
+        "notification_row",
+        "live_status_dot",
+        "header_bell_badge"
+      ],
+      "by_theme_family": {
+        "glass-dark": {
+          "technique": "left_edge_glow",
+          "mechanism": "1px accent left edge with --glow-sm, static (not looping)"
+        },
+        "flat-dark": {
+          "technique": "left_edge_flat",
+          "mechanism": "2px solid accent left edge, no glow"
+        },
+        "paper-light": {
+          "technique": "left_edge_flat",
+          "mechanism": "2px solid accent left edge; dot indicator uses full accent saturation"
+        },
+        "hybrid-light": {
+          "technique": "inherit:paper-light",
+          "sidebar_exception": "one Obsidian-style glowing live-status dot in dark sidebar (intentional bridge)"
+        }
+      }
+    },
+    "graph_node_focus": {
+      "signal": "user focused a graph node; neighbors dim",
+      "targets": [
+        "architecture_graph_canvas"
+      ],
+      "by_theme_family": {
+        "glass-dark": {
+          "technique": "pan_dim_geometry",
+          "mechanism": "pan to node; non-neighbors opacity 0.4; violation pill may use --glow-critical",
+          "duration_ms": 300
+        },
+        "flat-dark": {
+          "technique": "pan_dim_geometry",
+          "mechanism": "same geometry; violation pill is solid fill + border, no glow",
+          "duration_ms": 300
+        },
+        "paper-light": {
+          "technique": "pan_dim_geometry",
+          "mechanism": "same geometry; violation pill solid + border on paper card",
+          "duration_ms": 300
+        },
+        "hybrid-light": {
+          "technique": "inherit:paper-light"
+        }
+      }
+    },
+    "scan_started": {
+      "signal": "user triggered a scan; work is starting",
+      "targets": [
+        "scan_button",
+        "hero_grade_ring"
+      ],
+      "by_theme_family": {
+        "glass-dark": {
+          "technique": "glow_ring_particles",
+          "mechanism": "hero ring activates with --glow-sm and pulse class",
+          "duration_ms": "continuous while active"
+        },
+        "flat-dark": {
+          "technique": "top_edge_fill",
+          "mechanism": "scan button shows top-edge indeterminate bar; hero uses count-up % when available",
+          "duration_ms": "continuous while active"
+        },
+        "paper-light": {
+          "technique": "flat_arc_plus_micro_rotation",
+          "mechanism": "solid progress arc without glow",
+          "duration_ms": "continuous while active"
+        },
+        "hybrid-light": {
+          "technique": "inherit:paper-light"
+        }
+      }
+    },
+    "scan_progress_sse": {
+      "signal": "scan progress streaming via SSE",
+      "targets": [
+        "hero_progress_arc",
+        "widget_grid"
+      ],
+      "by_theme_family": {
+        "glass-dark": {
+          "technique": "skeleton_shimmer",
+          "mechanism": "widget skeleton shimmer then fade-in populate 200ms"
+        },
+        "flat-dark": {
+          "technique": "skeleton_flat",
+          "mechanism": "flat skeleton bars, no shimmer loop on mobile"
+        },
+        "paper-light": {
+          "technique": "skeleton_ink",
+          "mechanism": "muted skeleton blocks; widgets fade in with elevation lift"
+        },
+        "hybrid-light": {
+          "technique": "inherit:paper-light"
+        }
+      }
+    },
+    "onboarding_step_transition": {
+      "signal": "wizard advanced to next step",
+      "targets": [
+        "wizard_card_content"
+      ],
+      "by_theme_family": {
+        "glass-dark": {
+          "technique": "crossfade",
+          "mechanism": "opacity crossfade 200ms",
+          "duration_ms": 200
+        },
+        "flat-dark": {
+          "technique": "crossfade",
+          "mechanism": "opacity crossfade 180ms",
+          "duration_ms": 180
+        },
+        "paper-light": {
+          "technique": "crossfade_lift",
+          "mechanism": "crossfade + 2px card settle",
+          "duration_ms": 200
+        },
+        "hybrid-light": {
+          "technique": "inherit:paper-light"
+        }
+      }
+    },
+    "command_palette_open": {
+      "signal": "command palette opened",
+      "targets": [
+        "workspace-palette"
+      ],
+      "by_theme_family": {
+        "glass-dark": {
+          "technique": "scale_fade_blur",
+          "mechanism": "scale 0.98\u21921 + fade + backdrop blur",
+          "duration_ms": 150
+        },
+        "flat-dark": {
+          "technique": "scale_fade",
+          "mechanism": "scale 0.98\u21921 + fade, no blur",
+          "duration_ms": 150
+        },
+        "paper-light": {
+          "technique": "scale_fade_shadow",
+          "mechanism": "scale fade + shadow-md",
+          "duration_ms": 150
+        },
+        "hybrid-light": {
+          "technique": "inherit:paper-light"
+        }
+      }
+    },
+    "notification_panel_open": {
+      "signal": "notifications sheet opened from header",
+      "targets": [
+        "notifications_sheet"
+      ],
+      "extends": "drawer_open",
+      "by_theme_family": {
+        "glass-dark": {
+          "technique": "slide_plus_backdrop_blur",
+          "mechanism": "slide from right 400px + blur",
+          "duration_ms": 200
+        },
+        "flat-dark": {
+          "technique": "slide_no_blur",
+          "mechanism": "slide from right 400px",
+          "duration_ms": 180
+        },
+        "paper-light": {
+          "technique": "slide_plus_shadow_lift",
+          "mechanism": "slide from right + shadow lift",
+          "duration_ms": 200
+        },
+        "hybrid-light": {
+          "technique": "inherit:paper-light"
+        }
+      }
+    },
+    "theme_switch": {
+      "signal": "user changed global theme",
+      "targets": [
+        "documentElement"
+      ],
+      "by_theme_family": {
+        "glass-dark": {
+          "technique": "css_variable_crossfade",
+          "duration_ms": 200
+        },
+        "flat-dark": {
+          "technique": "css_variable_crossfade",
+          "duration_ms": 200
+        },
+        "paper-light": {
+          "technique": "css_variable_crossfade",
+          "duration_ms": 200
+        },
+        "hybrid-light": {
+          "technique": "css_variable_crossfade",
+          "duration_ms": 200
+        }
+      }
+    },
+    "copilot_thinking": {
+      "signal": "copilot is analyzing",
+      "targets": [
+        "copilot_analysis_panel"
+      ],
+      "by_theme_family": {
+        "glass-dark": {
+          "technique": "skeleton_shimmer",
+          "mechanism": "shimmer on analysis panel"
+        },
+        "flat-dark": {
+          "technique": "skeleton_flat",
+          "mechanism": "flat pulsing bars"
+        },
+        "paper-light": {
+          "technique": "skeleton_ink",
+          "mechanism": "muted ink blocks"
+        },
+        "hybrid-light": {
+          "technique": "inherit:paper-light"
+        }
+      }
+    },
+    "execution_job_running": {
+      "signal": "remediation job running on timeline",
+      "extends": "pipeline_active_stage",
+      "targets": [
+        "timeline_active_node"
+      ],
+      "by_theme_family": {
+        "glass-dark": {
+          "technique": "breathing_border",
+          "mechanism": "timeline node breathing border with --glow-sm"
+        },
+        "flat-dark": {
+          "technique": "dot_micro_pulse",
+          "mechanism": "timeline dot micro-pulse"
+        },
+        "paper-light": {
+          "technique": "dot_micro_pulse_muted",
+          "mechanism": "muted dot pulse"
+        },
+        "hybrid-light": {
+          "technique": "inherit:paper-light"
+        }
+      }
+    },
+    "count_up_stat": {
+      "signal": "numeric stat value changed or first rendered",
+      "targets": [
+        "stat_tile",
+        "hero_metric"
+      ],
+      "by_theme_family": {
+        "glass-dark": {
+          "technique": "count_up",
+          "mechanism": "tabular numerals animate 0\u2192target 600ms (optional glow on complete)"
+        },
+        "flat-dark": {
+          "technique": "count_up",
+          "mechanism": "tabular numerals animate 0\u2192target 500\u2013700ms, no glow"
+        },
+        "paper-light": {
+          "technique": "count_up",
+          "mechanism": "same count-up as flat-dark"
+        },
+        "hybrid-light": {
+          "technique": "inherit:paper-light"
+        }
+      }
+    },
+    "tab_switch": {
+      "signal": "user switched tabs",
+      "targets": [
+        "tabs_panel"
+      ],
+      "by_theme_family": {
+        "glass-dark": {
+          "technique": "crossfade",
+          "duration_ms": 150
+        },
+        "flat-dark": {
+          "technique": "crossfade",
+          "duration_ms": 150
+        },
+        "paper-light": {
+          "technique": "crossfade",
+          "duration_ms": 150
+        },
+        "hybrid-light": {
+          "technique": "inherit:paper-light"
+        }
+      }
+    },
+    "reduced_motion": {
+      "signal": "user prefers reduced motion",
+      "policy": true,
+      "media": "prefers-reduced-motion: reduce",
+      "disable": [
+        "loop",
+        "pulse",
+        "shimmer",
+        "particle",
+        "breathing_border"
+      ],
+      "keep": [
+        "instant_state_swaps",
+        "count_up_instant"
+      ],
+      "mobile_disable_loops": true
+    }
+  },
+  "motion_mock_exposure": {
+    "4": [
+      "graph_node_focus"
+    ],
+    "6": [
+      "graph_node_focus"
+    ],
+    "8": [
+      "approve_morph"
+    ],
+    "9": [
+      "notification_unread"
+    ],
+    "12": [
+      "notification_unread"
+    ],
+    "14": [
+      "tab_switch"
+    ],
+    "16": [
+      "table_row_update"
+    ],
+    "20": [
+      "pipeline_active_stage"
+    ],
+    "23": [
+      "onboarding_ring",
+      "onboarding_step_transition",
+      "scan_complete"
+    ],
+    "25": [
+      "notification_unread",
+      "drawer_open",
+      "notification_panel_open"
+    ],
+    "35": [
+      "copilot_thinking",
+      "drawer_open"
+    ]
+  },
+  "visual_token_system": {
+    "severity": {
+      "hue_mapping": {
+        "critical": "red",
+        "high": "orange",
+        "medium": "amber",
+        "low": "blue",
+        "info": "gray",
+        "success": "green"
+      },
+      "by_theme_family": {
+        "glass-dark": {
+          "--severity-critical-text": "#F09595",
+          "--severity-critical-bg": "rgba(226,75,74,.15)",
+          "--severity-critical-border": "rgba(226,75,74,.40)",
+          "--severity-high-text": "#FAC775",
+          "--severity-high-bg": "rgba(239,159,39,.15)",
+          "--severity-high-border": "rgba(239,159,39,.35)",
+          "--severity-medium-text": "#F5D08A",
+          "--severity-medium-bg": "rgba(204,167,0,.14)",
+          "--severity-medium-border": "rgba(204,167,0,.35)",
+          "--severity-low-text": "#7FB3F0",
+          "--severity-low-bg": "rgba(55,148,255,.14)",
+          "--severity-low-border": "rgba(55,148,255,.35)",
+          "--severity-info-text": "#9AA5B1",
+          "--severity-info-bg": "rgba(154,165,177,.12)",
+          "--severity-info-border": "rgba(154,165,177,.30)",
+          "--severity-success-text": "#7DDBA8",
+          "--severity-success-bg": "rgba(125,219,168,.14)",
+          "--severity-success-border": "rgba(125,219,168,.35)"
+        },
+        "flat-dark": {
+          "--severity-critical-text": "#F14C4C",
+          "--severity-critical-bg": "rgba(241,76,76,.12)",
+          "--severity-critical-border": "rgba(241,76,76,.35)",
+          "--severity-high-text": "#DD8452",
+          "--severity-high-bg": "rgba(221,132,82,.12)",
+          "--severity-high-border": "rgba(221,132,82,.35)",
+          "--severity-medium-text": "#CCA700",
+          "--severity-medium-bg": "rgba(204,167,0,.12)",
+          "--severity-medium-border": "rgba(204,167,0,.35)",
+          "--severity-low-text": "#4FC1FF",
+          "--severity-low-bg": "rgba(79,193,255,.12)",
+          "--severity-low-border": "rgba(79,193,255,.35)",
+          "--severity-info-text": "#858585",
+          "--severity-info-bg": "rgba(133,133,133,.12)",
+          "--severity-info-border": "rgba(133,133,133,.30)",
+          "--severity-success-text": "#4EC9B0",
+          "--severity-success-bg": "rgba(78,201,176,.12)",
+          "--severity-success-border": "rgba(78,201,176,.35)"
+        },
+        "paper-light": {
+          "--severity-critical-text": "#991B1B",
+          "--severity-critical-bg": "#FEF2F2",
+          "--severity-critical-border": "#FECACA",
+          "--severity-high-text": "#9A3412",
+          "--severity-high-bg": "#FFF7ED",
+          "--severity-high-border": "#FED7AA",
+          "--severity-medium-text": "#854D0E",
+          "--severity-medium-bg": "#FEFCE8",
+          "--severity-medium-border": "#FEF08A",
+          "--severity-low-text": "#1D4ED8",
+          "--severity-low-bg": "#EFF6FF",
+          "--severity-low-border": "#BFDBFE",
+          "--severity-info-text": "#475569",
+          "--severity-info-bg": "#F1F5F9",
+          "--severity-info-border": "#CBD5E1",
+          "--severity-success-text": "#166534",
+          "--severity-success-bg": "#F0FDF4",
+          "--severity-success-border": "#BBF7D0"
+        },
+        "hybrid-light": {
+          "inherits": "paper-light",
+          "content_region": "paper-light",
+          "sidebar": "glass-dark bridge dot only"
+        }
+      }
+    },
+    "chart_palette": {
+      "categorical": {
+        "--chart-series-1": "var(--accent-primary)",
+        "--chart-series-2": "var(--chart-complement)",
+        "--chart-series-3": "var(--chart-tertiary-warm)",
+        "--chart-series-4": "var(--chart-neutral)",
+        "--chart-series-5": "var(--chart-benchmark-dashed)"
+      },
+      "sequential": {
+        "--chart-sequential-1": "var(--chart-seq-cool-1)",
+        "--chart-sequential-2": "var(--chart-seq-cool-2)",
+        "--chart-sequential-3": "var(--chart-seq-mid)",
+        "--chart-sequential-4": "var(--chart-seq-warm-1)",
+        "--chart-sequential-5": "var(--chart-seq-warm-2)"
+      },
+      "rules": [
+        "industry_benchmark and fleet_average lines use --chart-series-4 or --chart-series-5 with dashed stroke",
+        "heatmaps use sequential ramp only, not categorical"
+      ]
+    },
+    "card_interaction_states": {
+      "glass": {
+        "hover": "border opacity 6%\u219210%, no movement",
+        "focus_visible": "--glow-sm ring",
+        "disabled": "opacity 0.5, hover disabled",
+        "selected": "accent border + --glow-sm"
+      },
+      "flat_admin": {
+        "hover": "background one surface step lighter, no glow",
+        "focus_visible": "1px accent outline, 2px offset, no glow",
+        "disabled": "opacity 0.4, hover disabled",
+        "selected": "2px accent left border, no glow"
+      },
+      "paper": {
+        "hover": "shadow-sm \u2192 shadow-md, 1\u20132px lift",
+        "focus_visible": "2px accent outline, 2px offset, no glow",
+        "disabled": "opacity 0.45, background stays white",
+        "selected": "accent border + bg-accent at 6%"
+      }
+    },
+    "icons_and_art": {
+      "icon_set": "single library, stroke via token, currentColor only",
+      "decorative_svg": "token-driven fills; paper theme disables ambient pattern layers",
+      "avatar_hue": "deterministic hash from user id, shared function"
+    }
   },
   "validation": {
     "all_mocks_have_png": true,
@@ -7483,6 +8067,15 @@
     "all_components_have_empty_state": true,
     "all_mocks_have_normalization_notes": true,
     "all_mocks_have_acceptance": true,
-    "themes_compatible_is_all_four": true
+    "themes_compatible_is_all_four": true,
+    "every_motion_has_four_theme_realizations": true,
+    "no_glass_only_effect_reused_verbatim_in_light_themes": false,
+    "hybrid_sidebar_bridge_dot_documented_as_intentional": true,
+    "severity_colors_resolve_to_shared_tokens": true,
+    "chart_series_resolve_to_shared_palette": true,
+    "motion_mock_exposure_refs_valid": true,
+    "no_hardcoded_hex_outside_token_system": false,
+    "icon_set_single_source_across_themes": false,
+    "avatar_hue_deterministic_per_user": false
   }
 }
