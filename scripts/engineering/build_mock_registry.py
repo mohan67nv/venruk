@@ -591,7 +591,12 @@ MOCK_DEFS: list[dict] = [
             {"id": "ownership_graph", "vds": ["Card"]},
             {"id": "team_avatars", "vds": ["Badge"]},
         ],
-        "data_sources": ["/v1/api/enterprise/ownership", "/v1/api/enterprise/teams"],
+        "data_sources": [
+            "/v1/api/organization/teams",
+            "/v1/api/organization/health",
+            "/v1/api/organization/ownership",
+            "/v1/api/organization/anomalies",
+        ],
         "display_when": {"segment_min": "small_team", "org_tab": "people"},
         "motion": [],
         "sprint": "P-05",

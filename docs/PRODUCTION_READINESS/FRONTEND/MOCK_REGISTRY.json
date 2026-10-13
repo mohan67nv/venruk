@@ -2453,8 +2453,10 @@
         }
       ],
       "data_sources": [
-        "/v1/api/enterprise/ownership",
-        "/v1/api/enterprise/teams"
+        "/v1/api/organization/teams",
+        "/v1/api/organization/health",
+        "/v1/api/organization/ownership",
+        "/v1/api/organization/anomalies"
       ],
       "display_when": {
         "segment_min": "small_team",
@@ -8069,7 +8071,7 @@
     "all_mocks_have_acceptance": true,
     "themes_compatible_is_all_four": true,
     "every_motion_has_four_theme_realizations": true,
-    "no_glass_only_effect_reused_verbatim_in_light_themes": false,
+    "no_glass_only_effect_reused_verbatim_in_light_themes": true,
     "hybrid_sidebar_bridge_dot_documented_as_intentional": true,
     "severity_colors_resolve_to_shared_tokens": true,
     "chart_series_resolve_to_shared_palette": true,

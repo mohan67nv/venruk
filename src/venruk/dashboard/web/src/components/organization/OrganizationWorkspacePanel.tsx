@@ -4,6 +4,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import React from "react";
 
 import DashboardShell from "@/components/DashboardShell";
+import OrganizationPeoplePanel from "@/components/organization/OrganizationPeoplePanel";
 import OrganizationProjectOverviewPanel from "@/components/organization/OrganizationProjectOverviewPanel";
 import OrganizationProjectScansPanel from "@/components/organization/OrganizationProjectScansPanel";
 import OrganizationProjectsPanel from "@/components/organization/OrganizationProjectsPanel";
@@ -28,7 +29,7 @@ const SUBVIEW_HEADERS: Record<
   },
   people: {
     title: "People & teams",
-    description: "Reviewer load, ownership, and team health — Wave 1 K-04 (M011).",
+    description: "Team health, reviewer load, and ownership — aggregate metrics only.",
   },
   reports: {
     title: "Reports",
@@ -48,6 +49,7 @@ export default function OrganizationWorkspacePanel({
 
   const isPortfolio = subview === "portfolio";
   const isProjects = subview === "projects";
+  const isPeople = subview === "people";
   const isScansRoute = isOrganizationProjectScansPath(pathname);
   const subHeader = !isPortfolio ? SUBVIEW_HEADERS[subview] : null;
 
@@ -97,6 +99,8 @@ export default function OrganizationWorkspacePanel({
         <DashboardShell viewKind="fleet" profile={profile} density={density} />
       ) : isProjects ? (
         projectsBody
+      ) : isPeople ? (
+        <OrganizationPeoplePanel />
       ) : (
         <EmptyState
           title={subHeader?.title ?? "Organization"}
