@@ -52,7 +52,7 @@ Claude addenda mapped in [THEME_ADDENDA_REGISTRY_VDS_MAP.md](../FRONTEND/THEME_A
 | K-02 | `/organization/projects` | `app/organization/projects/page.tsx` | K-01 | M014 |
 | K-03 | Project overview | `OrganizationProjectOverviewPanel`; `?repo_id=` static-export route | K-02 | M015 |
 | K-04 | People & teams | `OrganizationPeoplePanel.tsx`; BFF `/v1/api/organization/*` | K-01 | M011 |
-| K-05 | Reports | `app/organization/reports/page.tsx` | K-01 | M013 |
+| K-05 | Reports | `OrganizationReportsPanel.tsx`; BFF `/v1/api/reports/*` | K-01 | M013 |
 | K-06 | Scan history per project | `app/organization/projects/[slug]/scans/page.tsx` | K-03 | M016 |
 | K-07 | Knowledge workspace home | `KnowledgeWorkspacePanel.tsx`; blueprint gallery stub → real list | — | M009 |
 | K-08 | Customer segment hook | `useCustomerSegment.ts`; sidebar + empty states per registry | K-01, K-07 | — |

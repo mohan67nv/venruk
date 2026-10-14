@@ -5,6 +5,7 @@ import React from "react";
 
 import DashboardShell from "@/components/DashboardShell";
 import OrganizationPeoplePanel from "@/components/organization/OrganizationPeoplePanel";
+import OrganizationReportsPanel from "@/components/organization/OrganizationReportsPanel";
 import OrganizationProjectOverviewPanel from "@/components/organization/OrganizationProjectOverviewPanel";
 import OrganizationProjectScansPanel from "@/components/organization/OrganizationProjectScansPanel";
 import OrganizationProjectsPanel from "@/components/organization/OrganizationProjectsPanel";
@@ -33,7 +34,7 @@ const SUBVIEW_HEADERS: Record<
   },
   reports: {
     title: "Reports",
-    description: "Exportable engineering reports for stakeholders — Wave 1 K-05 (M013).",
+    description: "Exportable engineering reports and scheduled delivery for stakeholders.",
   },
 };
 
@@ -50,6 +51,7 @@ export default function OrganizationWorkspacePanel({
   const isPortfolio = subview === "portfolio";
   const isProjects = subview === "projects";
   const isPeople = subview === "people";
+  const isReports = subview === "reports";
   const isScansRoute = isOrganizationProjectScansPath(pathname);
   const subHeader = !isPortfolio ? SUBVIEW_HEADERS[subview] : null;
 
@@ -101,6 +103,8 @@ export default function OrganizationWorkspacePanel({
         projectsBody
       ) : isPeople ? (
         <OrganizationPeoplePanel />
+      ) : isReports ? (
+        <OrganizationReportsPanel />
       ) : (
         <EmptyState
           title={subHeader?.title ?? "Organization"}
