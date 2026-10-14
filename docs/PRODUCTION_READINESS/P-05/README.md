@@ -39,7 +39,7 @@ See [THEME_ADDENDA_REGISTRY_VDS_MAP.md](../FRONTEND/THEME_ADDENDA_REGISTRY_VDS_M
 | K-03 | `/organization/projects/:slug` overview | M015 | ✅ Done |
 | K-04 | `/organization/people` | M011 | ✅ Done |
 | K-05 | `/organization/reports` | M013 | ✅ Done |
-| K-06 | `/organization/projects/:slug/scans` | M016 | ◻ Planned |
+| K-06 | `/organization/projects/:slug/scans` | M016 | ✅ Done |
 | K-07 | Knowledge workspace home | M009 | ◻ Planned |
 | K-08 | `useCustomerSegment()` nav + tier gates | registry | ◻ Planned |
 | K-09 | Integration smoke | — | ◻ Planned |

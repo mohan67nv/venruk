@@ -39,7 +39,7 @@ Quick **human index** of all 39 dashboard surfaces: mock id, official PNG filena
 | **M013** | Reports | `venruk-dashboard-mock-reports.png` | `/organization/reports` | P-05 | `/v1/api/reports/export` |
 | **M014** | Organization projects | `venruk-dashboard-mock-organization-projects.png` | `/organization/projects` | P-05 | `/api/workspace/repos` |
 | **M015** | Project overview | `venruk-dashboard-mock-project-overview.png` | `/organization/projects/:slug` | P-05 | `/v1/api/workspace/view/engineering` |
-| **M016** | Scan history | `venruk-dashboard-mock-scan-history.png` | `/organization/projects/:slug/scans` | P-03 route partial | `/v1/api/workspace/scans` |
+| **M016** | Scan history | `venruk-dashboard-mock-scan-history.png` | `/organization/projects/:slug/scans` | ✅ P-05 K-06 | `/v1/api/workspace/scans` |
 | **M017** | Compliance mode | `venruk-dashboard-mock-compliance-mode.png` | `/engineering?mode=compliance` | P-08 | `/v1/api/workspace/view/compliance` |
 | **M018** | Trends mode | `venruk-dashboard-mock-trends-mode.png` | `/engineering?mode=trends` | P-05 | `/v1/api/workspace/trends` |
 | **M019** | Copilot finding detail | `venruk-dashboard-mock-copilot-finding-detail.png` | `/findings/:id` | partial → P-05 | `/v1/api/workspace/findings/{id}` |
