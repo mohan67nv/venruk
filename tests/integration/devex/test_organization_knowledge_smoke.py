@@ -137,6 +137,20 @@ def test_organization_project_scans_list_and_compare() -> None:
         assert "delta" in data
 
 
+def test_knowledge_workspace_home_bff() -> None:
+    """M009 data_sources: GET /v1/api/workspace/knowledge"""
+    from venruk.dashboard.server import app
+
+    client = TestClient(app)
+    resp = client.get("/v1/api/workspace/knowledge", headers=_AUTH_HEADERS)
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data.get("status") == "ok"
+    assert "passport_completeness_pct" in data
+    assert isinstance(data.get("blueprints"), list)
+    assert isinstance(data.get("coverage"), dict)
+
+
 def test_organization_teams_and_ownership_bff() -> None:
     """M011 data_sources: organization teams + ownership."""
     from venruk.dashboard.server import app

@@ -27,6 +27,7 @@ from venruk.dashboard.routes.learning_routes import register_learning_routes
 from venruk.dashboard.routes.os_routes import register_os_routes
 from venruk.dashboard.routes.product_routes import register_product_routes
 from venruk.dashboard.routes.reports_routes import register_reports_routes
+from venruk.dashboard.routes.workspace_knowledge_routes import register_workspace_knowledge_routes
 from venruk.dashboard.routes.workspace_scans_routes import register_workspace_scans_routes
 from venruk.dashboard.routes.workspace_routes import (
     build_workspace_route_services,
@@ -67,3 +68,4 @@ def register_v1_routes(
     register_learning_routes(app, root)
     register_reports_routes(app, root)
     register_workspace_scans_routes(app, root)
+    register_workspace_knowledge_routes(app, root, workspace_services.workspace_service)

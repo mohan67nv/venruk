@@ -32,7 +32,7 @@ Quick **human index** of all 39 dashboard surfaces: mock id, official PNG filena
 | **M006** | Executive Paper (full light) | `venruk-dashboard-mock-executive-paper-light.png` | `/engineering?mode=executive&profile=executive` | P-05 | `/v1/api/workspace/view/executive` |
 | **M007** | Executive Paper + dark sidebar hybrid | `venruk-dashboard-mock-executive-paper-dark-sidebar.png` | `/engineering?mode=executive` | P-09 | `/v1/api/workspace/view/executive` |
 | **M008** | Execution workspace | `venruk-dashboard-mock-execution-workspace.png` | `/execution` | ✅ P-04 | `/v1/api/remediation/queue` |
-| **M009** | Knowledge workspace | `venruk-dashboard-mock-knowledge-workspace.png` | `/knowledge` | P-05 | `/v1/api/workspace/knowledge` |
+| **M009** | Knowledge workspace | `venruk-dashboard-mock-knowledge-workspace.png` | `/knowledge` | ✅ P-05 K-07 | `/v1/api/workspace/knowledge` |
 | **M010** | Organization — portfolio | `venruk-dashboard-mock-portfolio-organization.png` | `/organization` | P-05 | `/v1/api/workspace/view/fleet` |
 | **M011** | People & teams | `venruk-dashboard-mock-people-teams.png` | `/organization/people` | P-05 | `/v1/api/organization/teams` |
 | **M012** | Platform operations | `venruk-dashboard-mock-platform-operations.png` | `/engineering?mode=platform` | P-06 | `/v1/api/workspace/view/platform` |
