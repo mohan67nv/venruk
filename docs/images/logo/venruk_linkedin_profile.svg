@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#7c3aed"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="400" height="400" fill="url(#bg)"/>
+
+  <!--
+    Path bounding box on 24x24 grid:
+      x: 2 → 22  (width  = 20)
+      y: 3 → 21  (height = 18)
+
+    Scale = 13 so rendered size = 260 × 234 px
+    Centre in 400×400:
+      x padding = (400 - 260) / 2 = 70  →  translate_x = 70 - 2×13 = 44
+      y padding = (400 - 234) / 2 = 83  →  translate_y = 83 - 3×13 = 44
+
+    Canvas coords after transform:
+      left  (2,  12) → (70,  200)   baseline left
+      peak  (9,   3) → (161,  83)   top of spike
+      trough(15, 21) → (239, 317)   bottom of valley
+      right (22, 12) → (330, 200)   baseline right
+  -->
+  <g transform="translate(44,44) scale(13)">
+    <path
+      d="M22 12h-4l-3 9L9 3l-3 9H2"
+      stroke="white"
+      stroke-width="0.7"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      fill="none"
+    />
+  </g>
+</svg>

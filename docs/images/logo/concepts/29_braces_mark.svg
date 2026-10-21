@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-label="venruk">
+  <title>venruk — braces</title>
+  <path d="M9 6 C6 6 6 9 6 12 C6 15 6 18 9 18" stroke="#B3A7FF" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M15 6 C18 6 18 9 18 12 C18 15 18 18 15 18" stroke="#B3A7FF" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="10.5" y="11" width="3" height="2" rx="1" fill="#FF5C72"/>
+</svg>
