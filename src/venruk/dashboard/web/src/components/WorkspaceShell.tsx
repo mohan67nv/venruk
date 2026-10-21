@@ -7,14 +7,13 @@ import { useQueryClient } from "@tanstack/react-query";
 
 import Header from "@/components/Header";
 import Sidebar from "@/components/Sidebar";
-import EngineeringSubNav from "@/components/EngineeringSubNav";
 import PrReviewPanel from "@/components/PrReviewPanel";
 import HomeWorkspacePanel from "@/components/platform/HomeWorkspacePanel";
-import OrganizationSubNav from "@/components/organization/OrganizationSubNav";
 import KnowledgeWorkspacePanel from "@/components/knowledge/KnowledgeWorkspacePanel";
 import OrganizationWorkspacePanel from "@/components/organization/OrganizationWorkspacePanel";
 import PlatformWorkspacePanel from "@/components/platform/PlatformWorkspacePanel";
 import { organizationSubviewFromPathname, organizationSubviewPath } from "@/lib/organization-workspace";
+import type { SidebarContextItem } from "@/lib/sidebar-context-nav";
 import { filterPlatformWorkspaces } from "@/lib/customer-segment";
 import { useCustomerSegment } from "@/lib/hooks/useCustomerSegment";
 import ExecutionWorkspacePanel from "@/components/execution/ExecutionWorkspacePanel";
@@ -59,7 +58,6 @@ const ScanConfirmDialog = dynamic(() => import("@/components/ScanConfirmDialog")
 
 const PROFILES: ReportProfile[] = ["developer", "lead", "executive", "compliance"];
 const DENSITIES: Density[] = ["summary", "standard", "forensic"];
-const SCROLL_HIDE_THRESHOLD = 64;
 const GOTO_WINDOW_MS = 900;
 
 function cycleValue<T extends string>(values: readonly T[], current: T): T {
@@ -84,11 +82,9 @@ function WorkspaceShellInner() {
     [segmentPolicy],
   );
   const scrollRef = useRef<HTMLDivElement>(null);
-  const lastScrollTop = useRef(0);
   const gotoBuffer = useRef("");
   const gotoTimer = useRef<number | null>(null);
-  const [sidebarCompact, setSidebarCompact] = useState(false);
-  const [sidebarPinned, setSidebarPinned] = useState(true);
+  const [sidebarWidthPx, setSidebarWidthPx] = useState(288);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [scanConfirmOpen, setScanConfirmOpen] = useState(false);
@@ -247,24 +243,35 @@ function WorkspaceShellInner() {
     [handleModeChange, handlePlatformChange],
   );
 
-  const handleContentScroll = useCallback(() => {
-    if (sidebarPinned) {
-      return;
-    }
-    const node = scrollRef.current;
-    if (!node) {
-      return;
-    }
-    const top = node.scrollTop;
-    const scrollingDown = top > lastScrollTop.current;
-    lastScrollTop.current = top;
-
-    if (scrollingDown && top > SCROLL_HIDE_THRESHOLD) {
-      setSidebarCompact(true);
-    } else if (!scrollingDown && top < SCROLL_HIDE_THRESHOLD) {
-      setSidebarCompact(false);
-    }
-  }, [sidebarPinned]);
+  const handleContextItemSelect = useCallback(
+    (targetPlatform: PlatformWorkspaceId, item: SidebarContextItem) => {
+      if (item.kind === "mode" && item.modeId) {
+        const modePlatform: PlatformWorkspaceId =
+          targetPlatform === "home" || targetPlatform === "engineering" ? targetPlatform : "engineering";
+        syncUrl(modePlatform, item.modeId, profile, density);
+        scrollRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      if (item.kind === "route" && item.href) {
+        router.push(item.href);
+        scrollRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      if (item.action === "pr-review") {
+        if (platformId !== "engineering") {
+          syncUrl("engineering", activeModeId, profile, density);
+        }
+        setPrReviewOpen(true);
+        return;
+      }
+      if (item.action === "command-palette") {
+        setPaletteOpen(true);
+        return;
+      }
+      handlePlatformChange(targetPlatform);
+    },
+    [activeModeId, density, handlePlatformChange, platformId, profile, router, syncUrl],
+  );
 
   const closeOverlays = useCallback(() => {
     setPaletteOpen(false);
@@ -508,82 +515,44 @@ function WorkspaceShellInner() {
   const headerLabel = platformId === "engineering" || platformId === "home" ? activeMode.label : platform.label;
 
   const workspaceContent = (() => {
-    const showEngineeringNav = platformId === "engineering" || platformId === "home";
-    const showOrganizationNav = platformId === "organization";
-    const inner = (() => {
-      if (platformId === "home") {
-        return <HomeWorkspacePanel profile={profile} density={density} />;
-      }
-      if (platformId === "engineering") {
-        return <DashboardShell viewKind={activeMode.viewKind} profile={profile} density={density} />;
-      }
-      if (platformId === "execution") {
-        return <ExecutionWorkspacePanel />;
-      }
-      if (platformId === "organization") {
-        return (
-          <OrganizationWorkspacePanel
-            profile={profile}
-            density={density}
-            subview={orgSubview}
-          />
-        );
-      }
-      if (platformId === "knowledge") {
-        return <KnowledgeWorkspacePanel />;
-      }
-      return <PlatformWorkspacePanel platformId={platformId} />;
-    })();
-    return (
-      <>
-        {showEngineeringNav ? (
-          <EngineeringSubNav
-            activeModeId={activeModeId}
-            prReviewOpen={prReviewOpen}
-            onModeChange={handleModeChange}
-            onOpenPrReview={() => setPrReviewOpen(true)}
-          />
-        ) : null}
-        {showOrganizationNav ? (
-          <OrganizationSubNav
-            activeSubview={orgSubview}
-            visibleSubviews={segmentPolicy.organizationSubviews}
-          />
-        ) : null}
-        {inner}
-      </>
-    );
+    if (platformId === "home") {
+      return <HomeWorkspacePanel profile={profile} density={density} />;
+    }
+    if (platformId === "engineering") {
+      return <DashboardShell viewKind={activeMode.viewKind} profile={profile} density={density} />;
+    }
+    if (platformId === "execution") {
+      return <ExecutionWorkspacePanel />;
+    }
+    if (platformId === "organization") {
+      return (
+        <OrganizationWorkspacePanel profile={profile} density={density} subview={orgSubview} />
+      );
+    }
+    if (platformId === "knowledge") {
+      return <KnowledgeWorkspacePanel />;
+    }
+    return <PlatformWorkspacePanel platformId={platformId} />;
   })();
-
-  const sidebarWidth = sidebarCompact ? "72px" : "260px";
 
   return (
     <div
       className="workspace-app"
-      style={{ "--sidebar-width": sidebarWidth } as React.CSSProperties}
+      style={{ "--sidebar-width": `${sidebarWidthPx}px` } as React.CSSProperties}
     >
-      <aside
-        className={`workspace-sidebar${sidebarCompact ? " workspace-sidebar--compact" : ""}`}
-        onMouseEnter={!sidebarPinned && sidebarCompact ? () => setSidebarCompact(false) : undefined}
-      >
+      <aside className="workspace-sidebar">
         <Sidebar
           platformWorkspaces={visiblePlatformWorkspaces}
           activePlatformId={platformId}
           modes={WorkspaceModeRegistry.getSidebarModes()}
           activeModeId={activeModeId}
-          profile={profile}
-          density={density}
-          showFaceModes={platform.showsFaceModes}
+          orgSubviews={segmentPolicy.organizationSubviews}
+          activeOrgSubview={orgSubview}
+          pathname={pathname}
           onPlatformChange={handlePlatformChange}
-          onModeChange={handleModeChange}
-          onProfileChange={handleProfileChange}
-          onDensityChange={handleDensityChange}
-          onCycleProfile={() => handleProfileChange(cycleValue(PROFILES, profile))}
-          onCycleDensity={() => handleDensityChange(cycleValue(DENSITIES, density))}
-          onLogout={() => {
-            auth.logout();
-            router.push("/login");
-          }}
+          onContextItemSelect={handleContextItemSelect}
+          onOpenCommandPalette={() => setPaletteOpen(true)}
+          onLayoutWidthChange={setSidebarWidthPx}
         />
       </aside>
 
@@ -594,18 +563,20 @@ function WorkspaceShellInner() {
             modeLabel={headerLabel}
             profile={profile}
             density={density}
+            onProfileChange={handleProfileChange}
+            onDensityChange={handleDensityChange}
             onOpenCommandPalette={() => setPaletteOpen(true)}
             onSearchHit={handleSearchHit}
             notificationsOpen={notificationsOpen}
             onToggleNotifications={() => setNotificationsOpen((open) => !open)}
             scanProgress={scanProgress}
+            onLogout={() => {
+              auth.logout();
+              router.push("/login");
+            }}
           />
         </div>
-        <div
-          ref={scrollRef}
-          className="workspace-scroll"
-          onScroll={handleContentScroll}
-        >
+        <div ref={scrollRef} className="workspace-scroll">
           <div className="container animate-fade-in">
             <WorkspaceDensityProvider density={density} setDensity={handleDensityChange}>
               {workspaceContent}
@@ -613,24 +584,6 @@ function WorkspaceShellInner() {
           </div>
         </div>
       </div>
-
-      <button
-        type="button"
-        className={`workspace-sidebar-toggle${!sidebarCompact ? " workspace-sidebar-toggle--expanded" : ""}`}
-        aria-label={sidebarCompact ? "Expand sidebar" : "Collapse sidebar to icons"}
-        title={sidebarPinned ? "Collapse sidebar (auto-compact on scroll when unpinned)" : "Pin sidebar expanded"}
-        onClick={() => {
-          if (sidebarCompact) {
-            setSidebarCompact(false);
-            setSidebarPinned(true);
-            return;
-          }
-          setSidebarCompact(true);
-          setSidebarPinned(false);
-        }}
-      >
-        {sidebarCompact ? "☰" : "◧"}
-      </button>
 
       <CommandPalette
         open={paletteOpen}
