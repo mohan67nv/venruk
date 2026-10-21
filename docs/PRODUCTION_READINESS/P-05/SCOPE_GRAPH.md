@@ -55,7 +55,7 @@ Claude addenda mapped in [THEME_ADDENDA_REGISTRY_VDS_MAP.md](../FRONTEND/THEME_A
 | K-05 | Reports | `OrganizationReportsPanel.tsx`; BFF `/v1/api/reports/*` | K-01 | M013 |
 | K-06 | Scan history | `OrganizationProjectScansPanel.tsx`; BFF `/v1/api/workspace/scans/*` | K-03 | M016 |
 | K-07 | Knowledge workspace home | `KnowledgeWorkspacePanel.tsx`; BFF `/v1/api/workspace/knowledge` | — | M009 |
-| K-08 | Customer segment hook | `useCustomerSegment.ts`; sidebar + empty states per registry | K-01, K-07 | — |
+| K-08 | Customer segment hook | `useCustomerSegment.ts`; BFF `/v1/api/workspace/segment`; sidebar + org sub-nav filters | K-01, K-07 | — |
 | K-09 | Integration smoke | `test_organization_knowledge_smoke.py` | K-01…K-07 | — |
 
 **Wave 1 routing rule:** Replace `PlatformWorkspacePanel` branches for `organization` and `knowledge` with dedicated panels + Next.js sub-routes (static export compatible).

@@ -14,7 +14,9 @@ import OrganizationSubNav from "@/components/organization/OrganizationSubNav";
 import KnowledgeWorkspacePanel from "@/components/knowledge/KnowledgeWorkspacePanel";
 import OrganizationWorkspacePanel from "@/components/organization/OrganizationWorkspacePanel";
 import PlatformWorkspacePanel from "@/components/platform/PlatformWorkspacePanel";
-import { organizationSubviewFromPathname } from "@/lib/organization-workspace";
+import { organizationSubviewFromPathname, organizationSubviewPath } from "@/lib/organization-workspace";
+import { filterPlatformWorkspaces } from "@/lib/customer-segment";
+import { useCustomerSegment } from "@/lib/hooks/useCustomerSegment";
 import ExecutionWorkspacePanel from "@/components/execution/ExecutionWorkspacePanel";
 import type { Density, ReportProfile } from "@/lib/types";
 import {
@@ -73,8 +75,14 @@ function WorkspaceShellInner() {
   const auth = useWorkspaceAuth();
   const { pushToast } = useToast();
   const scanProgress = useScanEvents();
+  const { policy: segmentPolicy } = useCustomerSegment();
   const platformId = platformFromPathname(pathname);
   const platform = getPlatformWorkspace(platformId);
+  const orgSubview = organizationSubviewFromPathname(pathname);
+  const visiblePlatformWorkspaces = useMemo(
+    () => filterPlatformWorkspaces(listPlatformWorkspaces(), segmentPolicy),
+    [segmentPolicy],
+  );
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastScrollTop = useRef(0);
   const gotoBuffer = useRef("");
@@ -99,6 +107,20 @@ function WorkspaceShellInner() {
   }, [pushToast, queryClient]);
 
   useWorkspaceSse(invalidateWorkspaceViews);
+
+  useEffect(() => {
+    if (platformId === "organization" && !segmentPolicy.showOrganizationInSidebar) {
+      router.replace(segmentPolicy.defaultLanding);
+      return;
+    }
+    if (
+      platformId === "organization" &&
+      segmentPolicy.organizationSubviews.length > 0 &&
+      !segmentPolicy.organizationSubviews.includes(orgSubview)
+    ) {
+      router.replace(organizationSubviewPath(segmentPolicy.organizationSubviews[0]));
+    }
+  }, [orgSubview, platformId, router, segmentPolicy]);
 
   useEffect(() => {
     if (scanProgress.status === "completed") {
@@ -260,7 +282,7 @@ function WorkspaceShellInner() {
       keywords: item.modeId,
       run: () => handleModeChange(item.modeId),
     }));
-    const platformActions: CommandAction[] = listPlatformWorkspaces()
+    const platformActions: CommandAction[] = visiblePlatformWorkspaces
       .filter((workspace) => workspace.id !== platformId)
       .map((workspace) => ({
         id: `platform-${workspace.id}`,
@@ -385,6 +407,7 @@ function WorkspaceShellInner() {
     platformId,
     profile,
     pushToast,
+    visiblePlatformWorkspaces,
   ]);
 
   useEffect(() => {
@@ -484,8 +507,6 @@ function WorkspaceShellInner() {
   const activeMode = getFaceMode(activeModeId) ?? DEFAULT_FACE_MODE;
   const headerLabel = platformId === "engineering" || platformId === "home" ? activeMode.label : platform.label;
 
-  const orgSubview = organizationSubviewFromPathname(pathname);
-
   const workspaceContent = (() => {
     const showEngineeringNav = platformId === "engineering" || platformId === "home";
     const showOrganizationNav = platformId === "organization";
@@ -523,7 +544,12 @@ function WorkspaceShellInner() {
             onOpenPrReview={() => setPrReviewOpen(true)}
           />
         ) : null}
-        {showOrganizationNav ? <OrganizationSubNav activeSubview={orgSubview} /> : null}
+        {showOrganizationNav ? (
+          <OrganizationSubNav
+            activeSubview={orgSubview}
+            visibleSubviews={segmentPolicy.organizationSubviews}
+          />
+        ) : null}
         {inner}
       </>
     );
@@ -541,7 +567,7 @@ function WorkspaceShellInner() {
         onMouseEnter={!sidebarPinned && sidebarCompact ? () => setSidebarCompact(false) : undefined}
       >
         <Sidebar
-          platformWorkspaces={listPlatformWorkspaces()}
+          platformWorkspaces={visiblePlatformWorkspaces}
           activePlatformId={platformId}
           modes={WorkspaceModeRegistry.getSidebarModes()}
           activeModeId={activeModeId}

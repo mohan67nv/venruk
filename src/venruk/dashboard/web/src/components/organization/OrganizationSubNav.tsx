@@ -10,6 +10,7 @@ import {
 
 interface OrganizationSubNavProps {
   activeSubview: OrganizationSubview;
+  visibleSubviews: readonly OrganizationSubview[];
 }
 
 const TABS: Array<{ id: OrganizationSubview; label: string }> = [
@@ -19,7 +20,15 @@ const TABS: Array<{ id: OrganizationSubview; label: string }> = [
   { id: "reports", label: "Reports" },
 ];
 
-export default function OrganizationSubNav({ activeSubview }: OrganizationSubNavProps) {
+export default function OrganizationSubNav({
+  activeSubview,
+  visibleSubviews,
+}: OrganizationSubNavProps) {
+  const tabs = TABS.filter((tab) => visibleSubviews.includes(tab.id));
+  if (tabs.length === 0) {
+    return null;
+  }
+
   return (
     <nav
       aria-label="Organization workspace views"
@@ -31,7 +40,7 @@ export default function OrganizationSubNav({ activeSubview }: OrganizationSubNav
         marginBottom: "var(--space-2)",
       }}
     >
-      {TABS.map((tab) => {
+      {tabs.map((tab) => {
         const active = tab.id === activeSubview;
         return (
           <Link
