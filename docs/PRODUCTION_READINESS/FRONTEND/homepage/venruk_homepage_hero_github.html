@@ -3007,7 +3007,7 @@
     border-radius: 0;
     background: transparent;
     overflow: visible;
-    min-height: 400px;
+    min-height: 460px;
     display: flex;
     flex-direction: column;
   }
@@ -3034,6 +3034,9 @@
     font-weight: 500;
     color: var(--text-muted);
     border: 1px solid transparent;
+    background: transparent;
+    cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
   }
   .kg-tab.on { color: var(--signal-bright); background: rgba(139, 124, 252, 0.08); border-color: rgba(139, 124, 252, 0.14); }
 
@@ -3129,11 +3132,86 @@
 
   @keyframes kg-dash { to { stroke-dashoffset: -22; } }
 
+  .kg-node.memory {
+    border-color: rgba(121, 192, 255, 0.28);
+    background: rgba(121, 192, 255, 0.04);
+  }
+  .kg-node.memory .type { color: #79c0ff; }
+
+  .kg-node.federation {
+    border-color: rgba(155, 138, 255, 0.4);
+    background: rgba(139, 124, 252, 0.12);
+    min-width: 128px;
+    box-shadow: 0 0 24px rgba(139, 124, 252, 0.08);
+  }
+  .kg-node.federation .type { color: var(--accent-emphasis); }
+
+  .kg-node.path {
+    border-color: rgba(255, 166, 87, 0.32);
+    background: rgba(255, 166, 87, 0.05);
+  }
+  .kg-node.path .type { color: #ffa657; }
+
+  .kg-node.dim { opacity: 0.38; }
+  .kg-node.lit { opacity: 1; }
+
+  .kg-layer-strip {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0;
+    margin-top: 14px;
+    border-top: 1px solid var(--hairline-v311);
+    padding-top: 12px;
+    flex-shrink: 0;
+  }
+
+  .kg-layer {
+    padding: 8px 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    line-height: 1.35;
+    text-transform: lowercase;
+    color: var(--muted-v311);
+    border-right: 1px solid var(--hairline-v311);
+    text-align: center;
+    transition: color 0.35s ease, background 0.35s ease;
+    cursor: default;
+  }
+
+  .kg-layer:last-child { border-right: none; }
+
+  .kg-layer-num {
+    display: block;
+    font-size: 8px;
+    letter-spacing: 1px;
+    opacity: 0.5;
+    margin-bottom: 4px;
+  }
+
+  .kg-layer.is-on {
+    color: var(--signal-bright);
+    background: rgba(139, 124, 252, 0.07);
+  }
+
+  .kg-footnote {
+    margin-top: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    line-height: 1.5;
+    color: var(--muted-v311);
+    text-transform: lowercase;
+  }
+
+  .kg-footnote b { color: var(--text-v311); font-weight: 600; }
+
   @media (max-width: 640px) {
     .fix-steps { flex-wrap: wrap; }
     .fix-step-sep { display: none; }
     .kg-node { min-width: 88px; padding: 8px 10px; font-size: 11px; }
     .kg-node .name { font-size: 10px; }
+    .kg-layer-strip { grid-template-columns: 1fr 1fr; }
+    .kg-layer:nth-child(2n) { border-right: none; }
+    .kg-layer:nth-child(-n+3) { border-bottom: 1px solid var(--hairline-v311); }
   }
 
   @media (max-width: 960px) {
@@ -3750,73 +3828,87 @@
     </div>
   </section>
 
-  <section class="split-section alt">
+  <section class="split-section alt" aria-label="Engineering Knowledge Graph">
     <div class="split-inner">
       <div class="split-copy">
-        <span class="section-eyebrow">Knowledge · PC-08</span>
-        <h2>Your org learning graph.</h2>
-        <p>Repos, findings, patterns, and fixes connect in the Knowledge workspace — so every execution makes the next scan smarter.</p>
+        <span class="section-eyebrow">Engineering Knowledge Graph</span>
+        <h2>Five layers.<br>One org brain.</h2>
+        <p>Not a dev symbol index — Venruk builds a <b>security intelligence graph</b> per repo, persists it as repository memory, and federates cross-repo patterns with full provenance back to each scan.</p>
         <ul class="split-list">
-          <li>Findings linked to repos and attack paths</li>
-          <li>Cross-repo patterns like jwt-bypass surfaced</li>
-          <li>Merged PRs feed org intelligence automatically</li>
+          <li><b>Scan graph</b> — callables, findings, CALLS edges, reachability, attack paths</li>
+          <li><b>Repository memory</b> — stable entity identity across every scan</li>
+          <li><b>Org federation</b> — jwt-bypass linked across auth-service, platform-api, payments-core</li>
+          <li><b>Evidence</b> — VEN-JWT-001 → decision → PR #847 merge closes the loop</li>
         </ul>
       </div>
-      <div class="kg-canvas">
+      <div class="kg-canvas" id="kgCanvas">
         <div class="kg-toolbar">
-          <span><b>Knowledge</b> · org graph</span>
-          <div class="kg-tabs">
-            <span class="kg-tab on">Graph</span>
-            <span class="kg-tab">Library</span>
-            <span class="kg-tab">Patterns</span>
+          <span><b>Engineering KG</b> · acme-org · 34 repos</span>
+          <div class="kg-tabs" id="kgTabs">
+            <button type="button" class="kg-tab" data-layer="0">Scan graph</button>
+            <button type="button" class="kg-tab" data-layer="2">Memory</button>
+            <button type="button" class="kg-tab on" data-layer="3">Federation</button>
           </div>
         </div>
         <div class="kg-viewport" id="kgViewport">
           <svg class="kg-svg-layer" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">
-            <path class="kg-edge-line violet animated" d="M 88 66 Q 140 90 200 138"/>
-            <path class="kg-edge-line violet animated" d="M 312 60 Q 260 90 200 138" style="animation-delay:-1s"/>
-            <path class="kg-edge-line violet" d="M 200 36 L 200 138"/>
-            <path class="kg-edge-line red animated" d="M 56 216 Q 120 180 200 138" style="animation-delay:-0.5s"/>
-            <path class="kg-edge-line violet animated" d="M 344 204 Q 280 170 200 138" style="animation-delay:-1.5s"/>
-            <path class="kg-edge-line green animated" d="M 200 138 L 200 246" style="animation-delay:-0.8s"/>
-            <path class="kg-edge-line green" d="M 56 216 L 200 246" opacity="0.5"/>
-            <path class="kg-edge-line violet" d="M 344 204 L 200 246" opacity="0.35"/>
+            <!-- repo memories → org federation -->
+            <path class="kg-edge-line violet animated" data-layer="2" d="M 72 54 Q 128 92 200 132"/>
+            <path class="kg-edge-line violet animated" data-layer="2" d="M 328 54 Q 272 92 200 132" style="animation-delay:-1s"/>
+            <path class="kg-edge-line violet animated" data-layer="2" d="M 200 30 L 200 132" style="animation-delay:-0.4s"/>
+            <!-- finding + attack path → federation -->
+            <path class="kg-edge-line red animated" data-layer="0" d="M 52 208 Q 110 168 200 132" style="animation-delay:-0.6s"/>
+            <path class="kg-edge-line red" data-layer="0" d="M 52 208 L 120 208" opacity="0.45"/>
+            <path class="kg-edge-line violet animated" data-layer="0" d="M 348 200 Q 285 165 200 132" style="animation-delay:-1.2s"/>
+            <!-- federation → evidence -->
+            <path class="kg-edge-line green animated" data-layer="4" d="M 200 132 L 200 258" style="animation-delay:-0.8s"/>
           </svg>
           <div class="kg-nodes">
-            <div class="kg-node repo pos-r1">
-              <div class="type">repo</div>
+            <div class="kg-node memory pos-r1 lit" data-layer="2">
+              <div class="type">repo memory</div>
               <div class="name">auth-service</div>
+              <div class="sub">scan graph · kg.v1</div>
             </div>
-            <div class="kg-node repo pos-r2">
-              <div class="type">repo</div>
+            <div class="kg-node memory pos-r2 lit" data-layer="2">
+              <div class="type">repo memory</div>
               <div class="name">platform-api</div>
+              <div class="sub">scan graph · kg.v1</div>
             </div>
-            <div class="kg-node repo pos-r3">
-              <div class="type">repo</div>
+            <div class="kg-node memory pos-r3 lit" data-layer="2">
+              <div class="type">repo memory</div>
               <div class="name">payments-core</div>
+              <div class="sub">scan graph · kg.v1</div>
             </div>
-            <div class="kg-node finding pos-f1">
+            <div class="kg-node finding pos-f1 lit" data-layer="0">
               <div class="type">finding</div>
               <div class="name">VEN-JWT-001</div>
-              <div class="sub">critical · jwt</div>
+              <div class="sub">critical · src/jwt.ts:42</div>
             </div>
-            <div class="kg-node pattern pos-p1">
-              <div class="type">pattern</div>
+            <div class="kg-node path pos-p1 lit" data-layer="0">
+              <div class="type">attack path</div>
+              <div class="name">3-hop chain</div>
+              <div class="sub">auth → api → payments</div>
+            </div>
+            <div class="kg-node federation pos-hub lit" data-layer="3">
+              <div class="type">org federation</div>
               <div class="name">jwt-bypass</div>
-              <div class="sub">3 repos</div>
+              <div class="sub">OrganizationEntity · 3 repos</div>
             </div>
-            <div class="kg-node hub pos-hub">
-              <div class="type">org learning</div>
-              <div class="name">Knowledge hub</div>
-              <div class="sub">PC-08</div>
-            </div>
-            <div class="kg-node outcome pos-o1">
-              <div class="type">outcome</div>
+            <div class="kg-node outcome pos-o1 lit" data-layer="4">
+              <div class="type">evidence</div>
               <div class="name">PR #847 merged</div>
-              <div class="sub">feeds graph</div>
+              <div class="sub">finding → fix → graph</div>
             </div>
           </div>
         </div>
+        <div class="kg-layer-strip" id="kgLayerStrip" aria-label="Knowledge graph layers">
+          <div class="kg-layer" data-layer="0"><span class="kg-layer-num">01</span>Scan graph</div>
+          <div class="kg-layer" data-layer="1"><span class="kg-layer-num">02</span>Knowledge</div>
+          <div class="kg-layer" data-layer="2"><span class="kg-layer-num">03</span>Memory</div>
+          <div class="kg-layer is-on" data-layer="3"><span class="kg-layer-num">04</span>Federation</div>
+          <div class="kg-layer" data-layer="4"><span class="kg-layer-num">05</span>Evidence</div>
+        </div>
+        <div class="kg-footnote"><b>RepositoryMemory is authoritative.</b> org knowledge federates — it never duplicates repo intelligence.</div>
       </div>
     </div>
   </section>
@@ -4643,6 +4735,57 @@
 
   go(0);
   if (!reduced) setInterval(function () { go(cur + 1); }, 3800);
+})();
+</script>
+
+
+<script>
+(function () {
+  const tabs = document.querySelectorAll('#kgTabs .kg-tab');
+  const layers = document.querySelectorAll('#kgLayerStrip .kg-layer');
+  const nodes = document.querySelectorAll('#kgViewport .kg-node');
+  const edges = document.querySelectorAll('#kgViewport .kg-edge-line[data-layer]');
+  if (!tabs.length) return;
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let cur = 3;
+  let timer;
+
+  function apply(layer) {
+    cur = layer;
+    tabs.forEach(function (t) {
+      t.classList.toggle('on', Number(t.dataset.layer) === layer);
+    });
+    layers.forEach(function (l) {
+      l.classList.toggle('is-on', Number(l.dataset.layer) === layer);
+    });
+    nodes.forEach(function (n) {
+      var nl = Number(n.dataset.layer);
+      var on = nl === layer || (layer === 3 && nl === 2) || (layer === 0 && nl === 0);
+      n.classList.toggle('lit', on);
+      n.classList.toggle('dim', !on);
+    });
+    edges.forEach(function (e) {
+      e.style.opacity = Number(e.dataset.layer) === layer ? '1' : '0.2';
+    });
+  }
+
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () {
+      if (timer) clearInterval(timer);
+      apply(Number(t.dataset.layer));
+    });
+  });
+
+  apply(3);
+  if (!reduced) {
+    var seq = [0, 2, 3, 4];
+    var i = 0;
+    timer = setInterval(function () {
+      i = (i + 1) % seq.length;
+      apply(seq[i]);
+    }, 4200);
+  }
 })();
 </script>
 
