@@ -97,7 +97,7 @@ def prepare_category(version: str, category: Category, prompt_path: Path | None 
 
     # Single file to paste into model: prompt + context + evidence index
     run_brief = bundle / "RUN_BRIEF.md"
-    run_brief.write_text(
+    run_brief.write_text(  # venruk:ignore CC-AI-008 — offline PQP bundle text, not live user prompt
         f"# PQP-6 {category.title()} Review — Run Brief\n\n"
         f"**Version:** {version}  \n"
         f"**Git SHA:** {git_sha()}  \n"

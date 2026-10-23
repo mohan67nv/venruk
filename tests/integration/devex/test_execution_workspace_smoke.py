@@ -56,6 +56,7 @@ def test_face_execution_route_serves_clean_url() -> None:
 def test_remediation_validate_route(tmp_path) -> None:
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
+
     from venruk.dashboard.v1_routes import register_v1_routes
     from venruk.fixes.autonomous import RemediationRecord, RemediationStore
 
