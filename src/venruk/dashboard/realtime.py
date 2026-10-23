@@ -191,3 +191,74 @@ def register_realtime_routes(app: FastAPI, *, default_project_root: Path) -> Non
         if summary is None:
             summary = FleetMaterializationWorker(root).recompute_portfolio(tid)
         return {"status": "ok", **summary.to_dict()}
+
+    @app.get("/api/workspace/repos")
+    def list_workspace_repos(
+        project_root: str | None = None,
+        org_id: str | None = None,
+    ) -> dict[str, Any]:
+        root = resolve_root(project_root)
+        tid = org_id or _tenant_for_root(root)
+        repos: dict[str, dict[str, Any]] = {}
+
+        try:
+            from venruk.fleet.persistence import default_registry_path, load_fleet_registry
+
+            registry_path = default_registry_path(root)
+            if registry_path.exists():
+                fabric = load_fleet_registry(registry_path)
+                for desc in fabric.repositories():
+                    repos[desc.repo_id] = {
+                        "repo_id": desc.repo_id,
+                        "display_name": desc.display_name or desc.repo_id,
+                        "project_root": desc.repo_path or str(root),
+                        "source": "fleet_registry",
+                    }
+        except Exception:
+            pass
+
+        for summary in MaterializedFleetStore(root).list_repos(tid):
+            entry = repos.setdefault(
+                summary.repo_id,
+                {
+                    "repo_id": summary.repo_id,
+                    "display_name": summary.repo_id,
+                    "project_root": str(root),
+                    "source": "fleet_materialized",
+                },
+            )
+            entry["health_score"] = summary.health_score
+            entry["last_scan_at"] = summary.computed_at
+            entry["source"] = "fleet_materialized"
+
+        jobs, _ = ScanManager(root).list_scans(limit=50)
+        for job in jobs:
+            if not job.repo_id:
+                continue
+            entry = repos.setdefault(
+                job.repo_id,
+                {
+                    "repo_id": job.repo_id,
+                    "display_name": job.repo_id,
+                    "project_root": job.project_root or str(root),
+                    "source": "scan_jobs",
+                },
+            )
+            entry["last_scan_at"] = job.updated_at
+            entry["project_root"] = job.project_root or entry.get("project_root", str(root))
+
+        meta_repo = _repo_id_for_root(root)
+        if meta_repo and meta_repo not in repos:
+            repos[meta_repo] = {
+                "repo_id": meta_repo,
+                "display_name": meta_repo,
+                "project_root": str(root),
+                "source": "active_workspace",
+            }
+
+        active_repo_id = meta_repo or (next(iter(repos.keys()), None))
+        return {
+            "status": "ok",
+            "active_repo_id": active_repo_id,
+            "repos": list(repos.values()),
+        }

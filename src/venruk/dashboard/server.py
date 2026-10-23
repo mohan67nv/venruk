@@ -13,7 +13,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.responses import JSONResponse
-from fastapi.staticfiles import StaticFiles
+from venruk.dashboard.face_static import NextExportStaticFiles
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from starlette.requests import Request
@@ -935,4 +935,4 @@ def ingest_kubernetes(payload: dict, project_root: str | None = None) -> dict:
     return {"status": "ok", **bridge.ingest_kubernetes(payload)}
 
 
-app.mount("/", StaticFiles(directory=str(FRONTEND_DIR), html=True), name="frontend")
+app.mount("/", NextExportStaticFiles(directory=str(FRONTEND_DIR), html=True), name="frontend")
