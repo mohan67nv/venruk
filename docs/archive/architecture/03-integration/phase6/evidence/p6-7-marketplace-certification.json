@@ -1,0 +1,57 @@
+{
+  "generated_at": "2026-07-11T01:42:57.822460+00:00",
+  "sprint": "P6-7",
+  "connector_count": 4,
+  "certified_count": 4,
+  "results": [
+    {
+      "plugin_id": "backstage",
+      "passed": true,
+      "checks": [
+        "manifest_valid",
+        "signature_valid",
+        "integration_smoke",
+        "not_revoked"
+      ],
+      "failed_checks": [],
+      "certified_at": "2026-07-11T01:42:57.821150+00:00"
+    },
+    {
+      "plugin_id": "jira",
+      "passed": true,
+      "checks": [
+        "manifest_valid",
+        "signature_valid",
+        "integration_smoke",
+        "not_revoked"
+      ],
+      "failed_checks": [],
+      "certified_at": "2026-07-11T01:42:57.821512+00:00"
+    },
+    {
+      "plugin_id": "pagerduty",
+      "passed": true,
+      "checks": [
+        "manifest_valid",
+        "signature_valid",
+        "integration_smoke",
+        "not_revoked"
+      ],
+      "failed_checks": [],
+      "certified_at": "2026-07-11T01:42:57.821883+00:00"
+    },
+    {
+      "plugin_id": "slack",
+      "passed": true,
+      "checks": [
+        "manifest_valid",
+        "signature_valid",
+        "integration_smoke",
+        "not_revoked"
+      ],
+      "failed_checks": [],
+      "certified_at": "2026-07-11T01:42:57.822237+00:00"
+    }
+  ],
+  "status": "passed"
+}

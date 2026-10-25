@@ -1,0 +1,11 @@
+{
+  "generated_at": "2026-07-01T00:00:00+00:00",
+  "org_id": "org-100",
+  "repo_count": 100,
+  "wall_time_seconds": 0.009,
+  "completed": 100,
+  "failed": 0,
+  "simulated_scan": true,
+  "slo_seconds": 120,
+  "status": "passed"
+}

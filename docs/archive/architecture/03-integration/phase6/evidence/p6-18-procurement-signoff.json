@@ -1,0 +1,13 @@
+{
+  "schema": "procurement-signoff/1.0",
+  "generated_at": "2026-07-11T01:44:26.471216+00:00",
+  "sprint": "P6-18",
+  "procurement_score": 97.92,
+  "score_range": "95\u201398",
+  "rfp_score_pct": 100.0,
+  "governance_gate": "passed",
+  "north_star": "passed",
+  "exit_criteria": "passed",
+  "certification": "PASS",
+  "status": "passed"
+}

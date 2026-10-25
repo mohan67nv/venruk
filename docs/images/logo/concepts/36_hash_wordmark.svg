@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 148 28" fill="none" role="img" aria-label="venruk">
+  <path d="M9 6 L7 22 M15 6 L13 22" stroke="#8B7CFC" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M5 11 H19 M4 17 H18" stroke="#B3A7FF" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="30" y="19" fill="#ECEAF3" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="16" font-weight="500">venruk</text>
+</svg>

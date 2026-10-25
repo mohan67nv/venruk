@@ -1,0 +1,211 @@
+flowchart TD
+
+%% ===========================================================
+%% FOUNDATION
+%% ===========================================================
+
+REQ["Engineering Request"]
+
+REQ --> SESSION["Engineering Session"]
+
+SESSION --> CONFIG["Platform Configuration"]
+
+%% ===========================================================
+%% PART 02 — PLATFORM CORE
+%% ===========================================================
+
+subgraph CORE["PART 02 — PLATFORM CORE"]
+
+CAP["Capability Registry"]
+
+PLUGIN["Plugin Registry"]
+
+SCANNER["Scanner Registry"]
+
+POLICY["Platform Policies"]
+
+COMPUTE["Compute Plane"]
+
+SNAP["Engineering Snapshot"]
+
+PERSIST["Persistence Plane"]
+
+MEM["Engineering Memory"]
+
+WSMODEL["Engineering Workspace Model"]
+
+WSBUILDER["Workspace Builder"]
+
+WORKSPACE["Engineering Workspace"]
+
+CAP --> WSBUILDER
+
+PLUGIN --> COMPUTE
+
+SCANNER --> COMPUTE
+
+POLICY --> COMPUTE
+
+COMPUTE --> SNAP
+
+SNAP --> PERSIST
+
+PERSIST --> MEM
+
+MEM --> WSBUILDER
+
+WSMODEL --> WSBUILDER
+
+WSBUILDER --> WORKSPACE
+
+end
+
+%% ===========================================================
+%% PART 03 — PLATFORM INTELLIGENCE
+%% ===========================================================
+
+WORKSPACE --> IC
+
+subgraph PI["PART 03 — PLATFORM INTELLIGENCE"]
+
+IC["Intelligence Coordinator"]
+
+IC --> RI["Repository Intelligence"]
+
+IC --> SI["Security Intelligence"]
+
+IC --> AI["Architecture Intelligence"]
+
+IC --> QI["Quality Intelligence"]
+
+IC --> DI["Delivery Intelligence"]
+
+IC --> II["Infrastructure Intelligence"]
+
+IC --> AII["AI Engineering Intelligence"]
+
+IC --> BI["Business Intelligence"]
+
+IC --> OI["Organization Intelligence"]
+
+RI --> KG
+
+SI --> KG
+
+AI --> KG
+
+QI --> KG
+
+DI --> KG
+
+II --> KG
+
+AII --> KG
+
+BI --> KG
+
+OI --> KG
+
+KG["Engineering Knowledge Graph"]
+
+KG --> DNA["Engineering DNA"]
+
+KG --> TOPO["Engineering Topology"]
+
+DNA --> UNDER
+
+TOPO --> UNDER
+
+KG --> UNDER
+
+MEM --> UNDER
+
+WORKSPACE --> UNDER
+
+UNDER["Engineering Understanding"]
+
+end
+
+%% ===========================================================
+%% CONTRACT PLANE
+%% ===========================================================
+
+UNDER --> CONTRACT
+
+subgraph CONTRACTS["Contract Plane"]
+
+CONTRACT["Contract Registry"]
+
+SCHEMA["Schema Registry"]
+
+DTO["DTO Registry"]
+
+VERSION["Version Manager"]
+
+COMPAT["Compatibility Layer"]
+
+CONTRACT --> SCHEMA
+
+SCHEMA --> DTO
+
+DTO --> VERSION
+
+VERSION --> COMPAT
+
+end
+
+%% ===========================================================
+%% PART 04 — ENGINEERING REASONING
+%% ===========================================================
+
+COMPAT --> RC
+
+subgraph REASON["PART 04 — ENGINEERING REASONING"]
+
+RC["Reasoning Coordinator"]
+
+RC --> CAPMODEL["Capability Model"]
+
+CAPMODEL --> STRATEGY["Strategy Registry"]
+
+STRATEGY --> PLAN["Execution Plan"]
+
+PLAN --> RUNTIME["Reasoning Runtime"]
+
+RUNTIME --> ENGINES["Reasoning Engines"]
+
+ENGINES --> GRAPH["Reasoning Graph"]
+
+GRAPH --> DECISION["Decision Intelligence"]
+
+DECISION --> PRED["Prediction Engine"]
+
+DECISION --> SCENARIO["Scenario Engine"]
+
+PRED --> REC
+
+SCENARIO --> REC
+
+DECISION --> REC
+
+REC["Recommendation Engine"]
+
+REC --> EXPLAIN["Explainability"]
+
+EXPLAIN --> GOV["Governance"]
+
+GOV --> OBS["Observability"]
+
+OBS --> RESULT["Engineering Reasoning"]
+
+end
+
+%% ===========================================================
+%% FUTURE
+%% ===========================================================
+
+RESULT --> EXPERIENCE["PART 05 — Engineering Experience"]
+
+EXPERIENCE --> PRESENTATION["PART 06 — Presentation Layer"]
+
+PRESENTATION --> EOS["PART 07 — Engineering Operating System"]

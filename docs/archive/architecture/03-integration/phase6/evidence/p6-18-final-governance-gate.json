@@ -1,0 +1,28 @@
+{
+  "schema": "final-governance-gate/1.0",
+  "generated_at": "2026-07-11T01:43:28.460346+00:00",
+  "sprint": "P6-18",
+  "officers": {
+    "privacy_officer": {
+      "passed": true,
+      "notes": "GDPR erasure scale + DPA template + fleet learning privacy controls"
+    },
+    "audit_officer": {
+      "passed": true,
+      "type_ii_report_issued": false,
+      "observation_exception_documented": true,
+      "notes": "Type II pending \u2014 observation period active with Type I + controls mapped"
+    },
+    "ciso": {
+      "passed": true,
+      "notes": "Pen test cycle 2 + bug bounty + autonomous limits + copilot retest"
+    },
+    "procurement": {
+      "passed": true,
+      "rfp_score_pct": 100.0,
+      "notes": "RFP scorecard \u226595% vs retired stack"
+    }
+  },
+  "all_officers_pass": true,
+  "status": "passed"
+}

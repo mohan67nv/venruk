@@ -1,0 +1,4793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Venruk — Full visibility. Zero blind spots.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-default: #0d1117;
+    --bg-subtle: #010409;
+    --bg-muted: #161b22;
+    --bg-emphasis: #21262d;
+    --border: #30363d;
+    --border-muted: #21262d;
+    --text: #f0f6fc;
+    --text-muted: #7d8590;
+    --accent: #8B7CFC;
+    --accent-emphasis: #9B8AFF;
+    --accent-muted: rgba(139, 124, 252, 0.15);
+    --danger: #f85149;
+    --success: #3fb950;
+    --topbar-h: 64px;
+    /* v3.1.1 inline-print tokens */
+    --bg-v311: #06070A;
+    --text-v311: #F0EEF6;
+    --muted-v311: #7E7D92;
+    --signal: #8B7CFC;
+    --signal-bright: #B3A7FF;
+    --hairline-v311: rgba(255, 255, 255, 0.06);
+    --glass-v311: rgba(14, 13, 22, 0.55);
+    --glass-border-v311: rgba(179, 167, 255, 0.12);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    background: var(--bg-default);
+    color: var(--text);
+    font-family: 'Manrope', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .page { min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* ── Nav (GitHub-style) ── */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: var(--topbar-h);
+    padding: 0 clamp(20px, 4vw, 48px);
+    background: rgba(6, 7, 10, 0.82);
+    backdrop-filter: blur(16px) saturate(1.4);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    border-bottom: 1px solid rgba(179, 167, 255, 0.06);
+    box-shadow: 0 1px 0 rgba(179, 167, 255, 0.04);
+  }
+
+  .topbar-inner {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    text-decoration: none;
+    color: var(--text-v311);
+    flex-shrink: 0;
+  }
+
+  .brand-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 500;
+    font-size: 14px;
+    letter-spacing: 0.04em;
+    color: var(--text-v311);
+  }
+
+  .brand-mark { width: 24px; height: 24px; display: block; }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex: 1;
+    margin-left: 8px;
+  }
+
+  .nav-links a {
+    color: var(--muted-v311);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 0;
+    border-radius: 0;
+    transition: color 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .nav-links a:hover { color: var(--text-v311); background: none; }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 16px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid transparent;
+    font-family: inherit;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .btn-ghost {
+    color: var(--text);
+    background: transparent;
+    border-color: var(--border);
+  }
+
+  .btn-ghost:hover {
+    background: var(--bg-emphasis);
+    border-color: var(--text-muted);
+  }
+
+  .topbar .btn-primary {
+    color: var(--bg-v311);
+    background: linear-gradient(135deg, #C4B8FF 0%, #9B8AFF 100%);
+    border-color: transparent;
+    font-weight: 700;
+    font-family: 'Manrope', sans-serif;
+    box-shadow: 0 4px 20px rgba(139, 124, 252, 0.28);
+  }
+
+  .topbar .btn-primary:hover {
+    box-shadow: 0 6px 24px rgba(139, 124, 252, 0.38);
+  }
+
+  .topbar .btn-ghost {
+    color: var(--text-v311);
+    background: var(--glass-v311);
+    border: 1px solid var(--glass-border-v311);
+    backdrop-filter: blur(8px);
+    font-family: 'Manrope', sans-serif;
+  }
+
+  .btn-primary {
+    color: #fff;
+    background: var(--accent-emphasis);
+    border-color: rgba(240, 246, 252, 0.1);
+    box-shadow: 0 1px 0 rgba(255,255,255,0.04) inset;
+  }
+
+  .btn-primary:hover { background: #8B7CFC; }
+
+  .btn-lg {
+    padding: 12px 20px;
+    font-size: 16px;
+    border-radius: 8px;
+  }
+
+  /* ── Hero ── */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding: 80px 24px 48px;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(139,124,252,0.18), transparent),
+      radial-gradient(ellipse 60% 40% at 80% 0%, rgba(63,185,80,0.06), transparent),
+      var(--bg-default);
+  }
+
+  .hero h1 {
+    margin: 0 0 24px;
+    font-family: 'Manrope', sans-serif;
+    font-size: clamp(32px, 4vw, 48px);
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    line-height: 1.18;
+    color: var(--text-v311);
+  }
+
+  .hero h1 .gradient {
+    background: linear-gradient(135deg, #E8E2FF 0%, #B3A7FF 45%, #8B7CFC 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-inner {
+    max-width: 1012px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+    padding: 5px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(139, 124, 252, 0.14);
+    background: rgba(139, 124, 252, 0.08);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    color: var(--signal-bright);
+  }
+
+  .hero-badge span.label {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--accent-muted);
+    color: var(--accent-emphasis);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  h1 {
+    margin: 0 0 16px;
+    font-size: clamp(40px, 5vw, 56px);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+
+  .hero-sub {
+    margin: 0 auto 32px;
+    max-width: 640px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 14px;
+    line-height: 1.68;
+    color: var(--muted-v311);
+    font-weight: 400;
+  }
+
+  .hero-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 48px;
+  }
+
+  .hero-note {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 12px;
+  }
+
+  /* ── CLI commands (inline printed + animated) ── */
+  .cli-section {
+    background: var(--bg-default);
+    padding: 0;
+    margin-bottom: 0;
+  }
+
+  .cli-split {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: stretch;
+    min-height: clamp(300px, 32vw, 380px);
+  }
+
+  .cli-copy {
+    padding: 52px clamp(20px, 4vw, 48px);
+    border-right: 1px solid var(--hairline-v311);
+    font-family: 'Manrope', sans-serif;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .cli-copy h2 {
+    margin: 0 0 14px;
+    font-size: clamp(24px, 2.4vw, 32px);
+    font-weight: 800;
+    letter-spacing: -0.45px;
+    line-height: 1.18;
+    color: var(--text-v311);
+  }
+
+  .cli-copy p {
+    margin: 0 0 20px;
+    font-size: 14px;
+    line-height: 1.68;
+    color: var(--muted-v311);
+    max-width: 420px;
+  }
+
+  .cli-ref {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .cli-ref li {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted-v311);
+    letter-spacing: -0.02em;
+  }
+
+  .cli-ref li code {
+    color: var(--signal-bright);
+    font-size: 11px;
+  }
+
+  .cli-stage {
+    padding: 44px clamp(20px, 4vw, 48px) 36px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background:
+      radial-gradient(ellipse 55% 45% at 50% 40%, rgba(139, 124, 252, 0.05) 0%, transparent 70%);
+  }
+
+  .cli-terminal {
+    width: min(100%, 420px);
+    border-left: 2px solid rgba(139, 124, 252, 0.45);
+    background: rgba(14, 13, 22, 0.72);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    padding: 16px 18px 14px;
+    min-height: 132px;
+    position: relative;
+  }
+
+  .cli-terminal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted-v311);
+  }
+
+  .cli-copy-btn {
+    padding: 3px 8px;
+    border: 1px solid var(--hairline-v311);
+    background: transparent;
+    color: var(--muted-v311);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+
+  .cli-copy-btn:hover { color: var(--signal-bright); border-color: rgba(179, 167, 255, 0.25); }
+
+  .cli-line {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text-v311);
+    min-height: 1.55em;
+  }
+
+  .cli-line .prompt { color: #3fb950; margin-right: 6px; }
+
+  .cli-cursor {
+    display: inline-block;
+    width: 7px;
+    height: 14px;
+    margin-left: 2px;
+    vertical-align: text-bottom;
+    background: var(--signal-bright);
+    animation: cliBlink 1s step-end infinite;
+  }
+
+  @keyframes cliBlink { 50% { opacity: 0; } }
+
+  .cli-out {
+    margin-top: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    line-height: 1.55;
+    color: var(--muted-v311);
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+    text-transform: lowercase;
+  }
+
+  .cli-out.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .cli-out .ok { color: #3fb950; }
+
+  .cli-steps {
+    display: flex;
+    gap: 6px;
+    margin-top: 18px;
+  }
+
+  .cli-step {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(126, 125, 146, 0.35);
+    transition: background 0.25s ease, transform 0.25s ease;
+    cursor: pointer;
+  }
+
+  .cli-step.on {
+    background: var(--signal-bright);
+    transform: scale(1.15);
+  }
+
+  @media (max-width: 1024px) {
+    .cli-split { grid-template-columns: 1fr; }
+    .cli-copy { border-right: none; border-bottom: 1px solid var(--hairline-v311); padding: 44px clamp(20px, 4vw, 48px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cli-cursor { animation: none; opacity: 0; }
+  }
+
+
+  /* ── Native scan engine + Venruk AI ── */
+  .scan-engine-section {
+    background: var(--bg-v311);
+    padding: 0 0 80px;
+  }
+
+  .scan-engine-inner {
+    width: 100%;
+  }
+
+  .scan-engine-head {
+    text-align: center;
+    padding: 56px clamp(20px, 4vw, 48px) 32px;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  .scan-engine-head h2 {
+    margin: 0;
+    font-family: 'Manrope', sans-serif;
+    font-size: clamp(26px, 2.8vw, 36px);
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    line-height: 1.18;
+    color: var(--text-v311);
+  }
+
+  .scan-engine-head p {
+    margin: 14px 0 0;
+    font-family: 'Manrope', sans-serif;
+    font-size: 14px;
+    line-height: 1.68;
+    color: var(--muted-v311);
+  }
+
+  .scan-pipeline {
+    border-top: 1px solid var(--hairline-v311);
+    border-bottom: 1px solid var(--hairline-v311);
+  }
+
+  .scan-pipeline-strip {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    width: 100%;
+  }
+
+  .scan-stage {
+    padding: 18px clamp(10px, 1.4vw, 18px);
+    border-right: 1px solid var(--hairline-v311);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 88px;
+    transition: background 0.35s ease;
+    cursor: pointer;
+  }
+
+  .scan-stage:last-child { border-right: none; }
+  .scan-stage.is-active { background: rgba(139, 124, 252, 0.06); }
+  .scan-stage.is-done { opacity: 0.72; }
+
+  .scan-stage-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: rgba(126, 125, 146, 0.65);
+  }
+
+  .scan-stage-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted-v311);
+  }
+
+  .scan-stage.is-active .scan-stage-label { color: var(--signal-bright); }
+
+  .scan-stage-desc {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    line-height: 1.45;
+    color: var(--muted-v311);
+    text-transform: lowercase;
+  }
+
+  .scan-engine-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-bottom: 1px solid var(--hairline-v311);
+  }
+
+  .scan-validators {
+    padding: 28px clamp(20px, 3vw, 40px) 32px;
+    border-right: 1px solid var(--hairline-v311);
+  }
+
+  .scan-validators .scan-block-label,
+  .scan-ai-panel .scan-block-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--signal);
+    margin-bottom: 16px;
+  }
+
+  .scan-validator-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+
+  .scan-validator-cell {
+    padding: 12px 10px 12px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--muted-v311);
+  }
+
+  .scan-validator-cell:nth-child(odd) { padding-right: 14px; }
+  .scan-validator-cell:nth-last-child(-n+2) { border-bottom: none; }
+
+  .scan-validator-cell::before {
+    content: '✓';
+    flex-shrink: 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--signal);
+    margin-top: 1px;
+  }
+
+  .scan-validator-cell b {
+    display: block;
+    color: var(--text-v311);
+    font-weight: 600;
+    font-size: 12px;
+  }
+
+  .scan-scanner-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--hairline-v311);
+  }
+
+  .scan-scanner-chip {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    padding: 4px 8px;
+    border: 1px solid var(--hairline-v311);
+    color: var(--muted-v311);
+    background: rgba(14, 13, 22, 0.45);
+  }
+
+  /* Left: live native scanner telemetry */
+  .scan-live-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    margin-bottom: 16px;
+    border: 1px solid var(--hairline-v311);
+    background: rgba(14, 13, 22, 0.45);
+  }
+
+  .scan-stat {
+    padding: 12px 8px;
+    text-align: center;
+    border-right: 1px solid var(--hairline-v311);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--muted-v311);
+  }
+
+  .scan-stat:last-child { border-right: none; }
+
+  .scan-stat b {
+    display: block;
+    font-family: 'Manrope', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--text-v311);
+    letter-spacing: -0.5px;
+    margin-bottom: 4px;
+    text-transform: none;
+  }
+
+  .scan-live-log {
+    margin-bottom: 20px;
+    padding: 12px 14px;
+    border: 1px solid var(--hairline-v311);
+    background: rgba(13, 17, 23, 0.65);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    line-height: 1.65;
+    min-height: 96px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .scan-log-line {
+    color: rgba(126, 125, 146, 0.55);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    transition: color 0.3s ease;
+  }
+
+  .scan-log-line.is-active { color: var(--text-v311); }
+  .scan-log-line.is-done { color: var(--muted-v311); }
+
+  .scan-log-line .ts {
+    color: rgba(126, 125, 146, 0.45);
+    flex-shrink: 0;
+    width: 32px;
+  }
+
+  .scan-log-line .chip {
+    font-size: 8px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 2px 5px;
+    border: 1px solid var(--hairline-v311);
+    flex-shrink: 0;
+  }
+
+  .scan-log-line .chip.discover { color: #79c0ff; border-color: rgba(121, 192, 255, 0.25); }
+  .scan-log-line .chip.fleet { color: #d2a8ff; border-color: rgba(210, 168, 255, 0.25); }
+  .scan-log-line .chip.correlate { color: #ffa657; border-color: rgba(255, 166, 87, 0.25); }
+  .scan-log-line .chip.graph { color: #3fb950; border-color: rgba(63, 185, 80, 0.25); }
+  .scan-log-line .chip.rank { color: var(--signal-bright); border-color: rgba(139, 124, 252, 0.3); }
+  .scan-log-line .chip.validate { color: #3fb950; border-color: rgba(63, 185, 80, 0.3); }
+
+  /* Right: GitHub-style Venruk AI review */
+  .scan-ai-panel {
+    padding: 28px clamp(20px, 3vw, 40px) 32px;
+    display: flex;
+    flex-direction: column;
+    min-height: 380px;
+    background:
+      radial-gradient(ellipse 90% 60% at 85% 15%, rgba(139, 124, 252, 0.09) 0%, transparent 65%),
+      linear-gradient(165deg, rgba(22, 18, 38, 0.4) 0%, transparent 45%);
+  }
+
+  .scan-ai-comment {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .scan-ai-bot-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .scan-ai-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(139, 124, 252, 0.15);
+    border: 1px solid rgba(139, 124, 252, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .scan-ai-avatar svg { width: 16px; height: 16px; }
+
+  .scan-ai-bot-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-v311);
+  }
+
+  .scan-ai-bot-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(139, 124, 252, 0.12);
+    border: 1px solid rgba(139, 124, 252, 0.28);
+    color: var(--signal-bright);
+    letter-spacing: 0.3px;
+  }
+
+  .scan-ai-bot-meta {
+    margin-left: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--muted-v311);
+    text-transform: lowercase;
+  }
+
+  .scan-ai-finding-inline {
+    margin-bottom: 14px;
+    padding: 10px 12px;
+    border: 1px solid rgba(255, 92, 114, 0.2);
+    border-radius: 8px;
+    background: rgba(255, 92, 114, 0.04);
+  }
+
+  .scan-ai-finding-inline .fid {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: #FF5C72;
+    margin-bottom: 4px;
+  }
+
+  .scan-ai-finding-inline .ftitle {
+    font-family: 'Manrope', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-v311);
+    margin-bottom: 2px;
+  }
+
+  .scan-ai-finding-inline .fpath {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--muted-v311);
+    text-transform: lowercase;
+  }
+
+  .scan-ai-bot-body p {
+    margin: 0 0 12px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 13px;
+    line-height: 1.62;
+    color: var(--text-v311);
+  }
+
+  .scan-ai-bot-body p:last-of-type { margin-bottom: 16px; }
+
+  .scan-ai-bot-body code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--signal-bright);
+    background: rgba(139, 124, 252, 0.08);
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+
+  .scan-ai-bot-body strong { font-weight: 600; color: var(--text-v311); }
+
+  .scan-autofix-card {
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.03);
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+  }
+
+  .scan-autofix-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--hairline-v311);
+    background: rgba(14, 13, 22, 0.55);
+  }
+
+  .scan-autofix-icon {
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    background: linear-gradient(135deg, rgba(139, 124, 252, 0.35), rgba(179, 167, 255, 0.2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    color: var(--signal-bright);
+  }
+
+  .scan-autofix-title {
+    font-family: 'Manrope', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-v311);
+  }
+
+  .scan-autofix-ai-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: rgba(139, 124, 252, 0.15);
+    border: 1px solid rgba(139, 124, 252, 0.35);
+    color: var(--signal-bright);
+    letter-spacing: 0.5px;
+  }
+
+  .scan-autofix-diff {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    line-height: 1.55;
+    overflow-x: auto;
+  }
+
+  .scan-diff-line {
+    display: flex;
+    align-items: stretch;
+    min-height: 22px;
+    white-space: pre;
+  }
+
+  .scan-diff-line .ln {
+    flex-shrink: 0;
+    width: 36px;
+    padding: 2px 8px 2px 10px;
+    text-align: right;
+    color: rgba(126, 125, 146, 0.5);
+    user-select: none;
+    background: rgba(0, 0, 0, 0.15);
+  }
+
+  .scan-diff-line .sign {
+    flex-shrink: 0;
+    width: 18px;
+    text-align: center;
+    padding: 2px 0;
+    user-select: none;
+  }
+
+  .scan-diff-line .code {
+    flex: 1;
+    padding: 2px 12px 2px 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .scan-diff-line.ctx { background: rgba(13, 17, 23, 0.4); color: var(--muted-v311); }
+  .scan-diff-line.del { background: rgba(248, 81, 73, 0.12); }
+  .scan-diff-line.del .sign { color: #ff7b72; }
+  .scan-diff-line.del .code { color: #ffa198; }
+  .scan-diff-line.add { background: rgba(63, 185, 80, 0.12); }
+  .scan-diff-line.add .sign { color: #3fb950; }
+  .scan-diff-line.add .code { color: #7ee787; }
+
+  .scan-diff-line .kw { color: #ff7b72; }
+  .scan-diff-line .fn { color: #d2a8ff; }
+  .scan-diff-line .str { color: #a5d6ff; }
+  .scan-diff-line .hl {
+    background: rgba(46, 160, 67, 0.35);
+    border-radius: 2px;
+    padding: 0 2px;
+  }
+
+  .scan-ai-foot {
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px solid var(--hairline-v311);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--muted-v311);
+    text-transform: lowercase;
+  }
+
+  .scan-ai-foot .ok { color: #3fb950; }
+
+  .scan-engine-subline {
+    text-align: center;
+    padding: 14px 20px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.4px;
+    color: var(--muted-v311);
+  }
+
+  .scan-engine-subline span { opacity: 0.45; margin: 0 10px; }
+
+  @media (max-width: 1024px) {
+    .scan-pipeline-strip { grid-template-columns: repeat(3, 1fr); }
+    .scan-stage:nth-child(3n) { border-right: none; }
+    .scan-stage:nth-child(-n+3) { border-bottom: 1px solid var(--hairline-v311); }
+    .scan-engine-body { grid-template-columns: 1fr; }
+    .scan-validators { border-right: none; border-bottom: 1px solid var(--hairline-v311); }
+  }
+
+  @media (max-width: 640px) {
+    .scan-pipeline-strip { grid-template-columns: 1fr; }
+    .scan-stage { border-right: none; border-bottom: 1px solid var(--hairline-v311); min-height: 0; }
+    .scan-stage:last-child { border-bottom: none; }
+    .scan-validator-grid { grid-template-columns: 1fr; }
+    .scan-live-stats { grid-template-columns: repeat(2, 1fr); }
+    .scan-stat:nth-child(2) { border-right: none; }
+    .scan-stat:nth-child(1), .scan-stat:nth-child(2) { border-bottom: 1px solid var(--hairline-v311); }
+    .scan-autofix-diff { font-size: 10px; }
+    .scan-ai-bot-meta { margin-left: 0; width: 100%; }
+  }
+
+  /* ── GitHub App connect + VEN-JWT-001 loop (side by side) ── */
+  .connect-loop-section {
+    background: var(--bg-default);
+    color: var(--text-v311);
+    padding: 64px 0 80px;
+  }
+
+  .connect-loop-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    border-top: 1px solid var(--hairline-v311);
+  }
+
+  .connect-loop-pane {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-right: 1px solid var(--hairline-v311);
+  }
+
+  .connect-loop-pane:last-child { border-right: none; }
+
+  .connect-loop-pane .v311-band-head {
+    padding: 48px clamp(20px, 3vw, 40px) 24px;
+    text-align: center;
+  }
+
+  .connect-loop-pane .v311-band-head p {
+    margin-left: auto;
+    margin-right: auto;
+    max-width: 420px;
+  }
+
+  .connect-loop-pane .v311-inline-strip {
+    flex: 1;
+    border-top: 1px solid var(--hairline-v311);
+  }
+
+  .connect-loop-pane .v311-inline-cell {
+    padding: 18px clamp(12px, 1.6vw, 22px);
+  }
+
+  .connect-strip {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .loop-strip {
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  .connect-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: rgba(126, 125, 146, 0.55);
+    margin-bottom: 2px;
+  }
+
+  .connect-loop-subline {
+    border-top: 1px solid var(--hairline-v311);
+  }
+
+  @media (max-width: 1100px) {
+    .connect-loop-grid { grid-template-columns: 1fr; }
+    .connect-loop-pane { border-right: none; border-bottom: 1px solid var(--hairline-v311); }
+    .connect-loop-pane:last-child { border-bottom: none; }
+    .connect-strip { grid-template-columns: 1fr; }
+    .loop-strip { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 640px) {
+    .loop-strip { grid-template-columns: 1fr; }
+  }
+
+
+  /* ── Flash ticker — live stats (LTR) ── */
+  .flash-ticker {
+    height: 40px;
+    background: var(--bg-v311);
+    border-top: 1px solid var(--hairline-v311);
+    border-bottom: 1px solid var(--hairline-v311);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .flash-ticker::before,
+  .flash-ticker::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 48px;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .flash-ticker::before {
+    left: 0;
+    background: linear-gradient(90deg, var(--bg-v311) 20%, transparent);
+  }
+
+  .flash-ticker::after {
+    right: 0;
+    background: linear-gradient(270deg, var(--bg-v311) 20%, transparent);
+  }
+
+  .flash-ticker-track {
+    display: flex;
+    width: max-content;
+    animation: flashTickerLTR 52s linear infinite;
+    will-change: transform;
+  }
+
+  .flash-ticker:hover .flash-ticker-track {
+    animation-play-state: paused;
+  }
+
+  @keyframes flashTickerLTR {
+    0% { transform: translateX(-50%); }
+    100% { transform: translateX(0); }
+  }
+
+  .flash-ticker-row {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding: 0 24px;
+    white-space: nowrap;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.35px;
+    color: var(--muted-v311);
+    text-transform: lowercase;
+    line-height: 40px;
+  }
+
+  .flash-ticker-row .flash-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--signal-bright);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 9px;
+    margin-right: 18px;
+  }
+
+  .flash-ticker-row .flash-live i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #3fb950;
+    box-shadow: 0 0 8px rgba(63, 185, 80, 0.55);
+    animation: flashPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes flashPulse {
+    50% { opacity: 0.45; transform: scale(0.85); }
+  }
+
+  .flash-item b {
+    color: var(--text-v311);
+    font-weight: 600;
+  }
+
+  .flash-item .flag { color: #FF5C72; }
+  .flash-item .ok { color: #3fb950; }
+  .flash-item .signal { color: var(--signal-bright); }
+
+  .flash-sep {
+    opacity: 0.35;
+    margin: 0 14px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flash-ticker-track { animation: none; transform: none; flex-wrap: wrap; width: 100%; }
+    .flash-ticker { height: auto; min-height: 40px; }
+    .flash-ticker-row { flex-wrap: wrap; line-height: 1.6; padding: 10px 16px; }
+    .flash-ticker::before, .flash-ticker::after { display: none; }
+    .flash-ticker-row[aria-hidden="true"] { display: none; }
+    .flash-live i { animation: none; }
+  }
+
+  /* ── Dashboard — full shell, inline printed (GitHub / VS Code gray) ── */
+  .dash-section {
+    background: var(--bg-default);
+    padding: 64px clamp(16px, 3vw, 24px) 80px;
+  }
+
+  .dash-section .section-eyebrow {
+    border-color: var(--border);
+    background: var(--bg-muted);
+    color: var(--text-muted);
+  }
+
+  .dash-intro {
+    max-width: 1280px;
+    margin: 0 auto 28px;
+    text-align: center;
+    font-family: 'Manrope', sans-serif;
+  }
+
+  .dash-intro h2 {
+    margin: 0 0 10px;
+    font-size: clamp(24px, 2.6vw, 32px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .dash-intro p {
+    margin: 0 auto;
+    max-width: 560px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+
+  .ws-shell {
+    --ws-hairline: var(--border-muted);
+    max-width: 1280px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 48px 188px minmax(0, 1fr);
+    min-height: clamp(400px, 42vw, 480px);
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .ws-rail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 0;
+    border-right: 1px solid var(--ws-hairline);
+    background: var(--bg-default);
+  }
+
+  .ws-rail-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0;
+  }
+
+  .ws-rail-btn.on {
+    color: var(--text);
+    background: var(--bg-muted);
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+
+  .ws-nav {
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--ws-hairline);
+    background: var(--bg-default);
+    min-height: 0;
+  }
+
+  .ws-nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 14px 12px;
+    border-bottom: 1px solid var(--ws-hairline);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: 0.04em;
+  }
+
+  .ws-nav-logo svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
+  .ws-nav-scroll {
+    flex: 1;
+    padding: 10px 8px;
+    overflow: hidden;
+  }
+
+  .ws-nav-label {
+    font-size: 9px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 8px 8px 6px;
+    opacity: 0.85;
+  }
+
+  .ws-nav-item {
+    display: block;
+    padding: 6px 8px;
+    border-radius: 5px;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 1px;
+    font-family: 'Manrope', sans-serif;
+  }
+
+  .ws-nav-item.on {
+    color: var(--text);
+    background: var(--bg-muted);
+    font-weight: 600;
+  }
+
+  .ws-nav-foot {
+    padding: 10px 14px 12px;
+    border-top: 1px solid var(--ws-hairline);
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: lowercase;
+  }
+
+  .ws-nav-foot b { color: var(--text); font-weight: 600; }
+
+  .ws-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: var(--bg-default);
+  }
+
+  .ws-topbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--ws-hairline);
+    font-size: 10px;
+  }
+
+  .ws-topbar-crumb {
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .ws-topbar-crumb b { color: var(--text); font-weight: 600; }
+
+  .ws-topbar-search {
+    flex: 1;
+    min-width: 120px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg-muted);
+    color: var(--text-muted);
+    font-size: 10px;
+  }
+
+  .ws-topbar-repo {
+    padding: 5px 8px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: var(--bg-muted);
+    color: var(--text);
+    font-size: 10px;
+    white-space: nowrap;
+  }
+
+  .ws-topbar-status {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    color: var(--text-muted);
+  }
+
+  .ws-topbar-status i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--success);
+  }
+
+  .ws-main-body {
+    flex: 1;
+    padding: 0 14px 14px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .ws-print-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--ws-hairline);
+    margin: 0 -14px;
+    padding: 0 14px;
+  }
+
+  .ws-print-tab {
+    padding: 8px 10px;
+    font-size: 11px;
+    color: var(--text-muted);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    font-family: 'Manrope', sans-serif;
+  }
+
+  .ws-print-tab.on {
+    color: var(--text);
+    border-bottom-color: var(--text-muted);
+  }
+
+  .ws-print-brief {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 14px;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--ws-hairline);
+    font-size: 11px;
+  }
+
+  .ws-print-grade {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1;
+    padding-right: 14px;
+    border-right: 1px solid var(--ws-hairline);
+  }
+
+  .ws-print-grade small {
+    display: block;
+    font-size: 9px;
+    font-weight: 500;
+    color: var(--text-muted);
+    margin-top: 4px;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+  }
+
+  .ws-print-brief-copy {
+    color: var(--text-muted);
+    line-height: 1.5;
+    font-family: 'Manrope', sans-serif;
+    font-size: 12px;
+  }
+
+  .ws-print-brief-copy b { color: var(--text); font-weight: 600; }
+
+  .ws-print-score {
+    text-align: right;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .ws-print-score small {
+    display: block;
+    font-size: 9px;
+    font-weight: 500;
+    color: var(--success);
+    margin-top: 4px;
+  }
+
+  .ws-print-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 0;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .ws-print-pane {
+    padding: 12px 14px 0 0;
+    border-right: 1px solid var(--ws-hairline);
+    min-width: 0;
+  }
+
+  .ws-print-pane:last-child {
+    border-right: none;
+    padding: 12px 0 0 14px;
+  }
+
+  .ws-print-label {
+    font-size: 9px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+
+  .ws-print-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+  }
+
+  .ws-print-table th {
+    text-align: left;
+    padding: 5px 8px 5px 0;
+    font-size: 9px;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 500;
+    border-bottom: 1px solid var(--ws-hairline);
+  }
+
+  .ws-print-table td {
+    padding: 7px 8px 7px 0;
+    border-bottom: 1px solid var(--ws-hairline);
+    color: var(--text-muted);
+    vertical-align: middle;
+  }
+
+  .ws-print-table tr:last-child td { border-bottom: none; }
+
+  .ws-print-table tr.hot td { color: var(--text); }
+
+  .ws-print-table tr.hot td:nth-child(2) {
+    border-left: 2px solid var(--danger);
+    padding-left: 8px;
+    color: var(--danger);
+    font-weight: 500;
+  }
+
+  .ws-print-table .ws-rank {
+    color: var(--text-muted);
+    font-size: 10px;
+    width: 18px;
+  }
+
+  .ws-sev {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 9px;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    border: 1px solid var(--border);
+    background: var(--bg-muted);
+    color: var(--text-muted);
+  }
+
+  .ws-sev.crit {
+    color: var(--danger);
+    border-color: rgba(248, 81, 73, 0.35);
+    background: rgba(248, 81, 73, 0.08);
+  }
+
+  .ws-sev.high { color: var(--text); }
+
+  .ws-print-side {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .ws-print-metric {
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--ws-hairline);
+  }
+
+  .ws-print-metric:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .ws-print-metric-val {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+    margin: 3px 0 2px;
+  }
+
+  .ws-print-metric-sub {
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: lowercase;
+  }
+
+  .ws-spark {
+    display: block;
+    width: 100%;
+    height: 26px;
+    margin-top: 6px;
+    opacity: 0.5;
+  }
+
+  .ws-bars {
+    display: flex;
+    gap: 3px;
+    align-items: flex-end;
+    height: 22px;
+    margin-top: 6px;
+  }
+
+  .ws-bars span {
+    flex: 1;
+    background: var(--bg-emphasis);
+    border: 1px solid var(--border);
+    border-radius: 1px;
+  }
+
+  .ws-bars span:nth-child(1) { height: 45%; }
+  .ws-bars span:nth-child(2) { height: 72%; }
+  .ws-bars span:nth-child(3) { height: 58%; }
+  .ws-bars span:nth-child(4) { height: 35%; }
+
+  .ws-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    margin-top: 2px;
+  }
+
+  .ws-strip-cell {
+    text-align: center;
+    border-right: 1px solid var(--ws-hairline);
+    padding: 0 2px;
+  }
+
+  .ws-strip-cell:last-child { border-right: none; }
+
+  .ws-strip-k {
+    font-size: 8px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 3px;
+  }
+
+  .ws-strip-v {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .ws-strip-v.flag { color: var(--danger); }
+
+  .ws-print-pane-primary {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .ws-print-extra {
+    margin-top: auto;
+    padding: 10px 14px 12px 0;
+    border-top: 1px solid var(--ws-hairline);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .ws-print-extra-card {
+    padding: 8px 10px;
+    border: 1px solid var(--ws-hairline);
+    border-radius: 6px;
+    background: var(--bg-muted);
+    min-width: 0;
+  }
+
+  .ws-print-extra-card .ws-print-label { margin-bottom: 5px; }
+
+  .ws-print-extra-val {
+    font-size: 11px;
+    color: var(--text);
+    line-height: 1.45;
+    font-family: 'Manrope', sans-serif;
+  }
+
+  .ws-print-extra-sub {
+    margin-top: 4px;
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: lowercase;
+  }
+
+  .ws-path-chain {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  .ws-path-chain b { color: var(--text); font-weight: 600; }
+  .ws-path-chain .ws-path-arrow { opacity: 0.45; }
+
+  .ws-print-extra-card .ok { color: var(--success); }
+
+  @media (max-width: 960px) {
+    .ws-shell { grid-template-columns: 48px minmax(0, 1fr); }
+    .ws-nav { display: none; }
+  }
+
+  @media (max-width: 720px) {
+    .ws-shell { grid-template-columns: 1fr; }
+    .ws-rail { display: none; }
+    .ws-print-grid { grid-template-columns: 1fr; }
+    .ws-print-pane {
+      border-right: none;
+      border-bottom: 1px solid var(--ws-hairline);
+      padding: 12px 0 0;
+    }
+    .ws-print-pane:last-child { border-bottom: none; }
+    .ws-print-brief { grid-template-columns: 1fr; gap: 8px; }
+    .ws-print-grade { border-right: none; padding-right: 0; }
+    .ws-print-score { text-align: left; }
+    .ws-topbar-search { display: none; }
+  }
+
+  .label {
+    display: inline-block;
+    padding: 0 7px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 22px;
+    border: 1px solid transparent;
+  }
+
+  .label-danger {
+    color: var(--danger);
+    background: rgba(248,81,73,0.1);
+    border-color: rgba(248,81,73,0.3);
+  }
+
+  .label-success {
+    color: var(--success);
+    background: rgba(63,185,80,0.1);
+    border-color: rgba(63,185,80,0.3);
+  }
+
+  .label-purple {
+    color: var(--accent-emphasis);
+    background: var(--accent-muted);
+    border-color: rgba(139,124,252,0.35);
+  }
+
+  .link-btn {
+    color: var(--accent-emphasis);
+    font-weight: 500;
+    text-decoration: none;
+    font-size: 13px;
+  }
+
+  .link-btn:hover { text-decoration: underline; }
+
+  /* ── Features (GitHub grid) ── */
+  /* ── v3.1.1 inline bands (shared) ── */
+  .v311-band {
+    background: var(--bg-default);
+    color: var(--text-v311);
+  }
+
+  .v311-band-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .v311-band-head {
+    padding: 48px clamp(20px, 4vw, 48px) 28px;
+  }
+
+  .v311-band-head h2 {
+    margin: 0;
+    font-family: 'Manrope', sans-serif;
+    font-size: clamp(22px, 2.2vw, 28px);
+    font-weight: 800;
+    letter-spacing: -0.4px;
+    line-height: 1.2;
+    color: var(--text-v311);
+  }
+
+  .v311-band-head p {
+    margin: 10px 0 0;
+    font-family: 'Manrope', sans-serif;
+    font-size: 14px;
+    line-height: 1.68;
+    color: var(--muted-v311);
+    max-width: 520px;
+  }
+
+  .v311-inline-strip {
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--hairline-v311);
+  }
+
+  .v311-inline-cell {
+    padding: 22px 26px;
+    border-right: 1px solid var(--hairline-v311);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: background 0.25s ease;
+  }
+
+  .v311-inline-cell:last-child { border-right: none; }
+  .v311-inline-cell:hover { background: rgba(139, 124, 252, 0.04); }
+
+  .v311-mono-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--signal);
+  }
+
+  .v311-mono-desc {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted-v311);
+    line-height: 1.5;
+    text-transform: lowercase;
+  }
+
+  .v311-subline {
+    text-align: center;
+    padding: 14px 20px 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.4px;
+    color: var(--muted-v311);
+    border-top: 1px solid var(--hairline-v311);
+  }
+
+  .v311-subline span { opacity: 0.45; margin: 0 10px; }
+
+  /* ── VEN-JWT-001 loop timeline ── */
+  .loop-cell .loop-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: var(--muted-v311);
+    opacity: 0.7;
+  }
+
+  .loop-cell .loop-arrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: rgba(139, 124, 252, 0.35);
+    margin-top: 2px;
+  }
+
+  .loop-cell.is-lock .v311-mono-label { color: #FF5C72; }
+
+
+
+
+
+
+  /* ── DDE roast toasts (inline printed) ── */
+  .toast-section {
+    background: var(--bg-v311);
+    padding: 0;
+  }
+
+  .toast-split {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: stretch;
+    min-height: clamp(320px, 34vw, 400px);
+  }
+
+  .toast-copy {
+    padding: 56px clamp(20px, 4vw, 48px);
+    border-right: 1px solid var(--hairline-v311);
+    font-family: 'Manrope', sans-serif;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .toast-copy h2 {
+    margin: 0 0 14px;
+    font-size: clamp(24px, 2.4vw, 32px);
+    font-weight: 800;
+    letter-spacing: -0.45px;
+    line-height: 1.18;
+    color: var(--text-v311);
+  }
+
+  .toast-copy p {
+    margin: 0 0 22px;
+    font-size: 14px;
+    line-height: 1.68;
+    color: var(--muted-v311);
+    max-width: 420px;
+  }
+
+  .toast-stage {
+    position: relative;
+    padding: 48px clamp(20px, 4vw, 48px) 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 45%, rgba(255, 92, 114, 0.05) 0%, transparent 55%),
+      radial-gradient(ellipse 50% 40% at 60% 55%, rgba(139, 124, 252, 0.04) 0%, transparent 70%);
+  }
+
+  .toast-rail {
+    position: relative;
+    width: min(100%, 360px);
+    min-height: 118px;
+  }
+
+  .dev-toast {
+    position: absolute;
+    inset: 0;
+    padding: 14px 16px 14px 18px;
+    border-left: 2px solid rgba(255, 92, 114, 0.62);
+    background: rgba(14, 13, 22, 0.72);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+    transition: opacity 0.45s ease, transform 0.45s ease;
+    pointer-events: none;
+  }
+
+  .dev-toast.is-active {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+
+  .dev-toast.is-exit {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
+  }
+
+  .dev-toast[data-toast="1"] { border-left-color: rgba(255, 138, 101, 0.62); }
+  .dev-toast[data-toast="2"] { border-left-color: rgba(255, 92, 114, 0.72); }
+  .dev-toast[data-toast="3"] { border-left-color: rgba(255, 120, 80, 0.58); }
+
+  .dev-toast .toast-kicker { color: #FF8A65; }
+
+  .toast-kicker {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--signal);
+    margin-bottom: 6px;
+  }
+
+  .toast-title {
+    display: block;
+    font-family: 'Manrope', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-v311);
+    margin-bottom: 4px;
+    letter-spacing: -0.2px;
+    line-height: 1.35;
+  }
+
+  .toast-copy code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--signal-bright);
+  }
+
+  .toast-body {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--muted-v311);
+    text-transform: lowercase;
+  }
+
+  .toast-dots {
+    display: flex;
+    gap: 6px;
+    margin-top: 22px;
+  }
+
+  .toast-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(126, 125, 146, 0.35);
+    transition: background 0.25s ease, transform 0.25s ease;
+  }
+
+  .toast-dot.on {
+    background: var(--signal-bright);
+    transform: scale(1.15);
+  }
+
+  @media (max-width: 1024px) {
+    .toast-split { grid-template-columns: 1fr; }
+    .toast-copy { border-right: none; border-bottom: 1px solid var(--hairline-v311); padding: 48px clamp(20px, 4vw, 48px); }
+    .toast-stage { padding: 40px clamp(20px, 4vw, 48px) 36px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dev-toast { transition: none; }
+    .dev-toast:not(.is-active) { display: none; }
+    .dev-toast.is-active { position: relative; opacity: 1; transform: none; }
+    .toast-rail { min-height: auto; }
+    .toast-dots { display: none; }
+  }
+
+  /* ── Before / after ── */
+  .contrast-section {
+    background: var(--bg-v311);
+  }
+
+  .contrast-section .contrast-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: 1px solid var(--hairline-v311);
+  }
+
+  .contrast-col {
+    padding: 28px clamp(20px, 4vw, 48px) 36px;
+    border-right: 1px solid var(--hairline-v311);
+  }
+
+  .contrast-col:last-child { border-right: none; }
+
+  .contrast-col .contrast-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+    display: block;
+  }
+
+  .contrast-col.without .contrast-tag { color: var(--muted-v311); }
+  .contrast-col.with .contrast-tag { color: var(--signal-bright); }
+
+  .contrast-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    font-family: 'Manrope', sans-serif;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--muted-v311);
+  }
+
+  .contrast-row:last-child { border-bottom: none; }
+
+  .contrast-row::before {
+    flex-shrink: 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    width: 14px;
+  }
+
+  .contrast-col.without .contrast-row::before { content: '—'; color: rgba(255, 92, 114, 0.55); }
+  .contrast-col.with .contrast-row::before { content: '✓'; color: var(--signal); }
+
+  .contrast-col.with .contrast-row { color: var(--text-v311); }
+
+
+
+  /* ── 2×2 platform quad grid ── */
+  .v311-quad-section {
+    padding: 0;
+    background: var(--bg-v311);
+  }
+
+  .v311-quad-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    max-width: 1280px;
+    margin: 0 auto;
+    width: 100%;
+    border-left: 1px solid var(--hairline-v311);
+    border-right: 1px solid var(--hairline-v311);
+  }
+
+  .v311-quad-pane {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    min-height: 300px;
+    border-right: 1px solid var(--hairline-v311);
+    border-bottom: 1px solid var(--hairline-v311);
+    background: var(--bg-v311);
+  }
+
+  .v311-quad-pane:nth-child(2n) { border-right: none; }
+  .v311-quad-pane:nth-child(n+3) { border-bottom: none; }
+
+  .v311-quad-pane.has-foot {
+    grid-template-rows: auto 1fr auto;
+  }
+
+  .v311-quad-head {
+    padding: 36px 32px 24px;
+    border-bottom: 1px solid var(--hairline-v311);
+    min-height: 148px;
+  }
+
+  .v311-quad-head h2 {
+    margin: 0;
+    font-family: 'Manrope', sans-serif;
+    font-size: clamp(18px, 1.9vw, 24px);
+    font-weight: 800;
+    letter-spacing: -0.35px;
+    line-height: 1.22;
+    color: var(--text-v311);
+  }
+
+  .v311-quad-head p {
+    margin: 10px 0 0;
+    font-family: 'Manrope', sans-serif;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--muted-v311);
+  }
+
+  .v311-quad-head .quad-head-spacer {
+    visibility: hidden;
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .v311-quad-body {
+    min-height: 0;
+  }
+
+  .v311-quad-foot {
+    padding: 14px 32px 16px;
+    border-top: 1px solid var(--hairline-v311);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.35px;
+    color: var(--muted-v311);
+    text-align: left;
+  }
+
+  .v311-quad-foot span { opacity: 0.45; margin: 0 8px; }
+
+
+
+  /* Integrations list */
+  .integrate-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .integrate-row {
+    display: grid;
+    grid-template-columns: 24px 1fr;
+    gap: 12px;
+    align-items: start;
+    padding: 14px 32px;
+    border-bottom: 1px solid var(--hairline-v311);
+  }
+
+  .integrate-row:last-child { border-bottom: none; }
+
+  .integrate-row .integrate-icon {
+    color: var(--signal-bright);
+    font-size: 14px;
+    line-height: 1.4;
+    padding-top: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 18px;
+  }
+
+  .integrate-row .integrate-icon svg {
+    width: 16px;
+    height: 16px;
+    display: block;
+  }
+
+  .integrate-row.is-muted .integrate-icon,
+  .integrate-row.is-muted .v311-mono-label { opacity: 0.55; }
+
+  .integrate-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .integrate-soon {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.6px;
+    color: var(--muted-v311);
+    text-transform: lowercase;
+  }
+
+  /* Telemetry 2×2 inside pane */
+  .telemetry-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    height: 100%;
+  }
+
+  .telemetry-grid .telemetry-cell {
+    padding: 18px 32px;
+    border-right: 1px solid var(--hairline-v311);
+    border-bottom: 1px solid var(--hairline-v311);
+    font-family: 'JetBrains Mono', monospace;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .telemetry-grid .telemetry-cell:nth-child(2n) { border-right: none; }
+  .telemetry-grid .telemetry-cell:nth-child(n+3) { border-bottom: none; }
+
+  .telemetry-grid .t-key {
+    font-size: 9px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--muted-v311);
+    margin-bottom: 6px;
+  }
+
+  .telemetry-grid .t-val {
+    font-size: 24px;
+    font-weight: 500;
+    color: var(--signal-bright);
+    letter-spacing: -0.5px;
+    line-height: 1;
+  }
+
+  .telemetry-grid .t-val.flag { color: #FF5C72; }
+  .telemetry-grid .t-val.ok { color: #3fb950; }
+
+  .telemetry-grid .t-sub {
+    margin-top: 6px;
+    font-size: 10px;
+    color: var(--muted-v311);
+    text-transform: lowercase;
+  }
+
+  /* Proof pane */
+  .proof-body {
+    padding: 22px 32px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+  }
+
+  .proof-copy {
+    margin: 0;
+    font-family: 'Manrope', sans-serif;
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--muted-v311);
+  }
+
+  .proof-copy b { color: var(--text-v311); font-weight: 600; }
+
+  .proof-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 20px;
+    margin-top: 20px;
+  }
+
+  .proof-logo {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    color: rgba(126, 125, 146, 0.55);
+    text-transform: uppercase;
+  }
+
+  /* Trust list */
+  .v311-quad-body.trust-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .trust-row {
+    display: grid;
+    grid-template-columns: 76px 1fr;
+    gap: 12px;
+    align-items: baseline;
+    padding: 12px 32px;
+    border-bottom: 1px solid var(--hairline-v311);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+  }
+
+  .trust-row:last-child { border-bottom: none; }
+
+  .trust-k {
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--signal);
+    font-size: 9px;
+  }
+
+  .trust-v {
+    color: var(--muted-v311);
+    text-transform: lowercase;
+  }
+
+  .trust-v em {
+    font-style: normal;
+    color: var(--signal-bright);
+  }
+
+  /* ── Final CTA ── */
+  .cta-section .cta-inner {
+    padding: 56px clamp(20px, 4vw, 48px) 60px;
+    text-align: center;
+    border-top: 1px solid var(--hairline-v311);
+  }
+
+  .cta-section h2 {
+    margin: 0 0 12px;
+    font-family: 'Manrope', sans-serif;
+    font-size: clamp(26px, 2.8vw, 36px);
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--text-v311);
+  }
+
+  .cta-section p {
+    margin: 0 auto 28px;
+    max-width: 480px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 14px;
+    line-height: 1.68;
+    color: var(--muted-v311);
+  }
+
+  .cta-section .cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .cta-section .btn-v311-primary {
+    display: inline-flex;
+    align-items: center;
+    padding: 11px 20px;
+    border-radius: 8px;
+    border: none;
+    text-decoration: none;
+    font-family: 'Manrope', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--bg-v311);
+    background: linear-gradient(135deg, #C4B8FF 0%, #9B8AFF 100%);
+    box-shadow: 0 4px 24px rgba(139, 124, 252, 0.32);
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+  }
+
+  .cta-section .btn-v311-primary:hover {
+    box-shadow: 0 6px 28px rgba(139, 124, 252, 0.42);
+    transform: translateY(-1px);
+  }
+
+  .cta-section .btn-v311-ghost {
+    display: inline-flex;
+    align-items: center;
+    padding: 11px 18px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-family: 'Manrope', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-v311);
+    background: var(--glass-v311);
+    border: 1px solid var(--glass-border-v311);
+    backdrop-filter: blur(8px);
+    transition: border-color 0.2s ease;
+  }
+
+  .cta-section .btn-v311-ghost:hover {
+    border-color: rgba(179, 167, 255, 0.28);
+  }
+
+  .cta-section .cta-note {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.4px;
+    color: var(--muted-v311);
+  }
+
+  .footer.v311-footer {
+    border-top: 1px solid var(--hairline-v311);
+    padding: 18px 24px 24px;
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.4px;
+    color: var(--muted-v311);
+    background: var(--bg-v311);
+  }
+
+  .footer.v311-footer span { opacity: 0.45; margin: 0 10px; }
+
+  @media (max-width: 1024px) {
+    .v311-quad-grid { grid-template-columns: 1fr; border-left: none; border-right: none; }
+    .v311-quad-pane { border-right: none; border-bottom: 1px solid var(--hairline-v311); min-height: 0; }
+    .v311-quad-pane:last-child { border-bottom: none; }
+    .v311-quad-head { min-height: 0; }
+    .contrast-section .contrast-grid { grid-template-columns: 1fr; }
+    .contrast-col { border-right: none; border-bottom: 1px solid var(--hairline-v311); }
+    .contrast-col:last-child { border-bottom: none; }
+  }
+
+  @media (max-width: 640px) {
+    .nav-links { display: none; }
+    .telemetry-grid { grid-template-columns: 1fr; }
+    .telemetry-grid .telemetry-cell { border-right: none; border-bottom: 1px solid var(--hairline-v311); }
+    .telemetry-grid .telemetry-cell:last-child { border-bottom: none; }
+    h1 { font-size: 36px; }
+  }
+
+  .footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 24px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 12px;
+    background: var(--bg-default);
+  }
+
+  .footer span { margin: 0 8px; opacity: 0.5; }
+
+
+  /* ── Split sections (radar / AI / knowledge) ── */
+  .split-section {
+    background: var(--bg-default);
+    padding: 80px 24px;
+  }
+
+  
+
+  .split-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: 48px;
+    align-items: center;
+  }
+
+  .split-inner.reverse { direction: rtl; }
+  .split-inner.reverse > * { direction: ltr; }
+
+  .section-eyebrow {
+    display: inline-block;
+    margin-bottom: 12px;
+    padding: 5px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(139, 124, 252, 0.14);
+    background: rgba(139, 124, 252, 0.08);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    color: var(--signal-bright);
+  }
+
+  .split-copy h2 {
+    margin: 0 0 16px;
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .split-copy p {
+    margin: 0 0 20px;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+
+  .split-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .split-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--muted-v311);
+  }
+
+  .split-list li::before {
+    content: '✓';
+    color: var(--signal);
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+
+  /* ── Repo sweep radar — v3.1.1 full-bleed inline (text over radar) ── */
+  .radar-section {
+    --bg: #06070A;
+    --glass: rgba(14, 13, 22, 0.55);
+    --glass-border: rgba(179, 167, 255, 0.12);
+    --grid: rgba(139, 124, 252, 0.045);
+    --signal-bright: #B3A7FF;
+    --flag: #FF5C72;
+    --muted: #7E7D92;
+    --text-v311: #F0EEF6;
+    --hairline: rgba(255, 255, 255, 0.06);
+    position: relative;
+    background: var(--bg-default);
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .split-section.radar-section {
+    padding: 0;
+  }
+
+  .radar-section .radar-hero {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    background: var(--bg);
+  }
+
+  .radar-section .nebula {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 55% 45% at 78% 42%, rgba(139, 124, 252, 0.16) 0%, transparent 55%),
+      radial-gradient(ellipse 40% 35% at 65% 65%, rgba(255, 92, 114, 0.06) 0%, transparent 50%),
+      radial-gradient(ellipse 30% 25% at 90% 20%, rgba(91, 140, 255, 0.05) 0%, transparent 45%);
+    animation: nebula-drift 18s ease-in-out infinite alternate;
+  }
+
+  @keyframes nebula-drift {
+    from { opacity: 0.85; transform: scale(1); }
+    to { opacity: 1; transform: scale(1.04) translate(-1%, 1%); }
+  }
+
+  .radar-section .hero-stage {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+  }
+
+  .radar-section canvas#radar {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .radar-section .grid-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: radial-gradient(ellipse 70% 65% at 70% 50%, black 0%, transparent 72%);
+  }
+
+  .radar-section .scanline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 1px;
+    z-index: 3;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(179, 167, 255, 0.25), transparent);
+    animation: scanline 8s linear infinite;
+    opacity: 0.5;
+  }
+
+  @keyframes scanline {
+    0% { top: -2px; opacity: 0; }
+    8% { opacity: 0.45; }
+    92% { opacity: 0.45; }
+    100% { top: 100%; opacity: 0; }
+  }
+
+  .radar-section .vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(102deg, rgba(6,7,10,0.97) 0%, rgba(6,7,10,0.78) 36%, transparent 56%),
+      linear-gradient(to bottom, rgba(6,7,10,0.1) 0%, rgba(6,7,10,0.5) 84%, var(--bg) 100%);
+  }
+
+  .radar-section .noise {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .radar-section .hud-glass {
+    position: absolute;
+    bottom: 24px;
+    right: clamp(20px, 4vw, 48px);
+    z-index: 5;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    line-height: 1.75;
+    color: var(--muted);
+    text-align: right;
+    pointer-events: none;
+  }
+
+  .radar-section .hud-glass .val { color: var(--signal-bright); }
+  .radar-section .hud-glass .lock { color: var(--flag); }
+
+  .split-section.radar-section .split-inner {
+    position: relative;
+    z-index: 2;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 72px clamp(20px, 4vw, 48px);
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: clamp(28px, 4vw, 56px);
+    min-height: clamp(380px, 42vw, 460px);
+  }
+
+  .radar-section .split-copy {
+    font-family: 'Manrope', -apple-system, sans-serif;
+  }
+
+  .radar-section .section-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    color: var(--signal-bright);
+    margin-bottom: 18px;
+    padding: 5px 12px;
+    border-radius: 6px;
+    background: rgba(139, 124, 252, 0.08);
+    border: 1px solid rgba(139, 124, 252, 0.14);
+  }
+
+  .radar-section .split-copy h2 {
+    font-family: 'Manrope', sans-serif;
+    font-weight: 800;
+    font-size: clamp(26px, 2.6vw, 34px);
+    line-height: 1.18;
+    letter-spacing: -0.5px;
+    color: var(--text-v311);
+    margin: 0 0 16px;
+  }
+
+  .radar-section .split-copy p {
+    font-family: 'Manrope', sans-serif;
+    font-size: 14px;
+    line-height: 1.68;
+    color: var(--muted);
+    max-width: 460px;
+    margin: 0 0 24px;
+  }
+
+  .radar-section .split-list li {
+    font-family: 'Manrope', sans-serif;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+
+  .radar-section .split-list li::before {
+    color: #8B7CFC;
+  }
+
+  .radar-spacer {
+    min-height: 280px;
+  }
+
+  @media (max-width: 1024px) {
+    .split-section.radar-section .split-inner {
+      grid-template-columns: 1fr;
+      min-height: auto;
+      padding: 64px clamp(20px, 4vw, 48px);
+    }
+    .radar-spacer { min-height: 300px; }
+    .radar-section .hud-glass { bottom: 16px; right: 20px; }
+  }
+
+  @media (max-width: 900px) {
+    .radar-section .hud-glass { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .radar-section .nebula,
+    .radar-section .scanline { animation: none; }
+  }
+
+  /* ── Venruk AI: fix flow (no scroll) ── */
+  .fix-flow {
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    overflow: visible;
+  }
+
+  .fix-flow-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 0 0 14px;
+    border-bottom: 1px solid var(--hairline-v311);
+    background: transparent;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+  }
+
+  .fix-flow-head .meta {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .fix-flow-head .meta b { color: var(--text); }
+
+  .fix-flow-track {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1fr;
+    align-items: stretch;
+    gap: 0;
+    padding: 18px 0 0;
+    background: transparent;
+    border-bottom: 1px solid var(--hairline-v311);
+  }
+
+  .fix-flow-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    color: var(--border);
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .fix-col {
+    display: flex;
+    flex-direction: column;
+    min-height: 248px;
+    border: none;
+    border-right: 1px solid var(--hairline-v311);
+    border-radius: 0;
+    background: transparent;
+    overflow: hidden;
+    opacity: 0.5;
+    transform: none;
+    padding-right: 14px;
+    transition: opacity 0.45s ease;
+  }
+
+  .fix-col:last-of-type { border-right: none; padding-right: 0; }
+
+  .fix-col.active {
+    opacity: 1;
+    background: rgba(139, 124, 252, 0.03);
+  }
+
+  .fix-col.done {
+    opacity: 0.82;
+  }
+
+  .fix-col-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 0 10px;
+    border-bottom: 1px solid var(--hairline-v311);
+    background: transparent;
+    flex-shrink: 0;
+  }
+
+  .fix-col-head .step-num {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .fix-col-head .step-num i {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-style: normal;
+    background: var(--bg-muted);
+    border: 1px solid var(--border);
+  }
+
+  .fix-col.active .fix-col-head .step-num { color: var(--text); }
+  .fix-col.active .fix-col-head .step-num i {
+    background: var(--accent-emphasis);
+    border-color: transparent;
+    color: #fff;
+  }
+
+  .fix-col.done .fix-col-head .step-num i {
+    background: rgba(63, 185, 80, 0.15);
+    border-color: rgba(63, 185, 80, 0.3);
+    color: var(--success);
+  }
+
+  .fix-col-body {
+    padding: 12px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .fix-finding {
+    padding: 10px 0;
+    border-radius: 0;
+    border: none;
+    border-left: 2px solid rgba(255, 92, 114, 0.65);
+    padding-left: 12px;
+    background: transparent;
+  }
+
+  .fix-finding .fid {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--danger);
+    margin-bottom: 4px;
+  }
+
+  .fix-finding .ftitle {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+    margin-bottom: 6px;
+  }
+
+  .fix-finding .fpath {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  .fix-meta-line {
+    margin-top: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  .fix-diff {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    line-height: 1.55;
+    border-radius: 0;
+    border: none;
+    border-left: 1px solid var(--hairline-v311);
+    overflow: hidden;
+  }
+
+  .fix-diff .df {
+    padding: 5px 10px;
+    background: var(--bg-emphasis);
+    color: var(--text-muted);
+    font-size: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .fix-diff .dl {
+    padding: 1px 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .fix-diff .dl.del { color: var(--danger); background: rgba(248, 81, 73, 0.08); }
+  .fix-diff .dl.add { color: var(--success); background: rgba(63, 185, 80, 0.08); }
+
+  .fix-ai-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent-emphasis);
+    background: rgba(139, 124, 252, 0.1);
+    border: 1px solid rgba(139, 124, 252, 0.2);
+  }
+
+  .fix-success {
+    text-align: center;
+    padding: 8px 4px;
+  }
+
+  .fix-success-icon {
+    width: 44px;
+    height: 44px;
+    margin: 0 auto 10px;
+    border-radius: 50%;
+    background: rgba(63, 185, 80, 0.12);
+    border: 1px solid rgba(63, 185, 80, 0.28);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    color: var(--success);
+  }
+
+  .fix-success h4 {
+    margin: 0 0 4px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .fix-success p {
+    margin: 0 0 12px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .fix-checks {
+    text-align: left;
+    border-top: 1px solid var(--border-muted);
+    padding-top: 10px;
+  }
+
+  .fix-check-line {
+    font-size: 11px;
+    color: var(--text-muted);
+    padding: 3px 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .fix-check-line b { color: var(--success); font-weight: 700; }
+
+  .fix-flow-dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    padding: 12px 0 0;
+    border-top: none;
+    background: transparent;
+  }
+
+  .fix-flow-dots button {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: none;
+    padding: 0;
+    background: var(--border);
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+  }
+
+  .fix-flow-dots button.on {
+    background: var(--accent-emphasis);
+    transform: scale(1.15);
+  }
+
+  @media (max-width: 900px) {
+    .fix-flow-track {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .fix-flow-arrow { display: none; }
+    .fix-col { min-height: auto; opacity: 1; transform: none; }
+    .fix-col:not(.active) { display: none; }
+  }
+
+  /* ── Knowledge: layered graph canvas ── */
+  .kg-canvas {
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    overflow: visible;
+    min-height: 460px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .kg-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 0 12px;
+    border-bottom: 1px solid var(--hairline-v311);
+    background: transparent;
+    flex-shrink: 0;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .kg-toolbar span { font-size: 12px; color: var(--text-muted); }
+  .kg-toolbar b { color: var(--text); }
+
+  .kg-tabs { display: flex; gap: 4px; }
+  .kg-tab {
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+    border: 1px solid transparent;
+    background: transparent;
+    cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .kg-tab.on { color: var(--signal-bright); background: rgba(139, 124, 252, 0.08); border-color: rgba(139, 124, 252, 0.14); }
+
+  .kg-viewport {
+    position: relative;
+    flex: 1;
+    min-height: 340px;
+    padding: 16px 0 0;
+  }
+
+  .kg-svg-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .kg-nodes {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 300px;
+  }
+
+  .kg-node {
+    position: absolute;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--glass-border-v311);
+    background: var(--glass-v311);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: none;
+    min-width: 100px;
+    transform: translate(-50%, -50%);
+  }
+
+  .kg-node .type {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .kg-node .name { font-size: 12px; font-weight: 600; line-height: 1.3; }
+  .kg-node .sub { font-size: 10px; color: var(--text-muted); margin-top: 3px; font-family: 'JetBrains Mono', monospace; }
+
+  .kg-node.repo { border-color: #30363d; }
+  .kg-node.repo .type { color: var(--text-muted); }
+
+  .kg-node.finding { border-color: rgba(248,81,73,0.35); background: rgba(248,81,73,0.05); }
+  .kg-node.finding .type { color: var(--danger); }
+
+  .kg-node.pattern { border-color: rgba(155,138,255,0.35); background: rgba(139,124,252,0.06); }
+  .kg-node.pattern .type { color: var(--accent-emphasis); }
+
+  .kg-node.hub {
+    border-color: rgba(155,138,255,0.35);
+    background: rgba(139, 124, 252, 0.1);
+    min-width: 120px;
+    box-shadow: none;
+  }
+  .kg-node.hub .type { color: var(--accent-emphasis); }
+
+  .kg-node.outcome { border-color: rgba(63,185,80,0.35); background: rgba(63,185,80,0.05); }
+  .kg-node.outcome .type { color: var(--success); }
+
+  /* positions % within viewport */
+  .kg-node.pos-hub { left: 50%; top: 46%; }
+  .kg-node.pos-r1 { left: 22%; top: 22%; }
+  .kg-node.pos-r2 { left: 78%; top: 20%; }
+  .kg-node.pos-r3 { left: 50%; top: 12%; }
+  .kg-node.pos-f1 { left: 14%; top: 72%; }
+  .kg-node.pos-p1 { left: 86%; top: 68%; }
+  .kg-node.pos-o1 { left: 50%; top: 82%; }
+
+  .kg-edge-line {
+    fill: none;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+
+  .kg-edge-line.violet { stroke: rgba(155,138,255,0.35); }
+  .kg-edge-line.red { stroke: rgba(248,81,73,0.35); }
+  .kg-edge-line.green { stroke: rgba(63,185,80,0.45); stroke-width: 2; }
+
+  .kg-edge-line.animated {
+    stroke-dasharray: 6 5;
+    animation: kg-dash 3s linear infinite;
+  }
+
+  @keyframes kg-dash { to { stroke-dashoffset: -22; } }
+
+  .kg-node.memory {
+    border-color: rgba(121, 192, 255, 0.28);
+    background: rgba(121, 192, 255, 0.04);
+  }
+  .kg-node.memory .type { color: #79c0ff; }
+
+  .kg-node.federation {
+    border-color: rgba(155, 138, 255, 0.4);
+    background: rgba(139, 124, 252, 0.12);
+    min-width: 128px;
+    box-shadow: 0 0 24px rgba(139, 124, 252, 0.08);
+  }
+  .kg-node.federation .type { color: var(--accent-emphasis); }
+
+  .kg-node.path {
+    border-color: rgba(255, 166, 87, 0.32);
+    background: rgba(255, 166, 87, 0.05);
+  }
+  .kg-node.path .type { color: #ffa657; }
+
+  .kg-node.dim { opacity: 0.38; }
+  .kg-node.lit { opacity: 1; }
+
+  .kg-layer-strip {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0;
+    margin-top: 14px;
+    border-top: 1px solid var(--hairline-v311);
+    padding-top: 12px;
+    flex-shrink: 0;
+  }
+
+  .kg-layer {
+    padding: 8px 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    line-height: 1.35;
+    text-transform: lowercase;
+    color: var(--muted-v311);
+    border-right: 1px solid var(--hairline-v311);
+    text-align: center;
+    transition: color 0.35s ease, background 0.35s ease;
+    cursor: default;
+  }
+
+  .kg-layer:last-child { border-right: none; }
+
+  .kg-layer-num {
+    display: block;
+    font-size: 8px;
+    letter-spacing: 1px;
+    opacity: 0.5;
+    margin-bottom: 4px;
+  }
+
+  .kg-layer.is-on {
+    color: var(--signal-bright);
+    background: rgba(139, 124, 252, 0.07);
+  }
+
+  .kg-footnote {
+    margin-top: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    line-height: 1.5;
+    color: var(--muted-v311);
+    text-transform: lowercase;
+  }
+
+  .kg-footnote b { color: var(--text-v311); font-weight: 600; }
+
+  @media (max-width: 640px) {
+    .fix-steps { flex-wrap: wrap; }
+    .fix-step-sep { display: none; }
+    .kg-node { min-width: 88px; padding: 8px 10px; font-size: 11px; }
+    .kg-node .name { font-size: 10px; }
+    .kg-layer-strip { grid-template-columns: 1fr 1fr; }
+    .kg-layer:nth-child(2n) { border-right: none; }
+    .kg-layer:nth-child(-n+3) { border-bottom: 1px solid var(--hairline-v311); }
+  }
+
+  @media (max-width: 960px) {
+    .split-inner, .split-inner.reverse {
+      grid-template-columns: 1fr;
+      direction: ltr;
+    }
+    #radarSection { height: 360px; }
+  }
+
+  @media (max-width: 1024px) {
+    .feature-strip { grid-template-columns: repeat(2, 1fr); }
+    .feature-cell:nth-child(2) { border-right: none; }
+    .feature-cell:nth-child(1), .feature-cell:nth-child(2) { border-bottom: 1px solid var(--hairline-v311); }
+
+  }
+
+  @media (max-width: 640px) {
+    .nav-links { display: none; }
+    .feature-strip { grid-template-columns: 1fr; }
+    .feature-cell { border-right: none !important; border-bottom: 1px solid var(--hairline-v311); }
+    .feature-cell:last-child { border-bottom: none; }
+    h1 { font-size: 36px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#" aria-label="venruk home">
+<svg class="brand-mark" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="5" y="13" width="12" height="7" rx="1.5" stroke="#6B6088" stroke-width="1.1" opacity="0.55"/>
+          <rect x="7" y="9" width="12" height="7" rx="1.5" stroke="#8B7CFC" stroke-width="1.1" opacity="0.7"/>
+          <rect x="9" y="5" width="12" height="7" rx="1.5" stroke="#B3A7FF" stroke-width="1.3"/>
+          <circle cx="17" cy="8.5" r="1.6" fill="#FF5C72"/>
+        </svg>
+        <span class="brand-name">venruk</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#">Platform</a>
+        <a href="#">Pricing</a>
+        <a href="#">Docs</a>
+        <a href="#">Customers</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="#" class="btn btn-ghost">Sign in</a>
+        <a href="#" class="btn btn-primary">Start free</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-badge">
+        <span class="label">New</span>
+        GitHub App · continuous repo sweep
+      </div>
+      <h1>Full visibility.<br>Zero <span class="gradient">blind spots</span>.</h1>
+      <p class="hero-sub">Scan every repo, rank attack paths, and ship fixes through PRs — on the same platform your team already uses.</p>
+      <div class="hero-cta">
+        <a href="#" class="btn btn-primary btn-lg">Start free — no card</a>
+        <a href="#" class="btn btn-ghost btn-lg">Book a demo</a>
+      </div>
+      <p class="hero-note">21-day Pro trial · CLI + Dashboard · Org learning on every tier</p>
+    </div>
+  </section>
+
+  <section class="flash-ticker" aria-label="Live Venruk platform stats">
+    <div class="flash-ticker-track">
+      <div class="flash-ticker-row">
+        <span class="flash-live"><i aria-hidden="true"></i> live</span>
+        <span class="flash-item"><b>34</b> repos tracked</span><span class="flash-sep">·</span>
+        <span class="flash-item"><b>1,204</b> attack paths mapped</span><span class="flash-sep">·</span>
+        <span class="flash-item"><b>847</b> findings ranked</span><span class="flash-sep">·</span>
+        <span class="flash-item"><b class="flag">1</b> critical locked · <b class="signal">VEN-JWT-001</b></span><span class="flash-sep">·</span>
+        <span class="flash-item">PR <b class="ok">#847</b> ready to merge</span><span class="flash-sep">·</span>
+        <span class="flash-item">org sweep <b>complete</b></span><span class="flash-sep">·</span>
+        <span class="flash-item">grade <b>C</b> · score <b>72</b> <span class="ok">+5</span> vs 7d</span><span class="flash-sep">·</span>
+        <span class="flash-item"><b>6</b> decisions in queue</span><span class="flash-sep">·</span>
+        <span class="flash-item">pattern <b class="signal">jwt-bypass</b> stored</span><span class="flash-sep">·</span>
+        <span class="flash-item">21-day Pro trial · no card</span></div>
+      <div class="flash-ticker-row" aria-hidden="true">
+        <span class="flash-live"><i aria-hidden="true"></i> live</span>
+        <span class="flash-item"><b>34</b> repos tracked</span><span class="flash-sep">·</span>
+        <span class="flash-item"><b>1,204</b> attack paths mapped</span><span class="flash-sep">·</span>
+        <span class="flash-item"><b>847</b> findings ranked</span><span class="flash-sep">·</span>
+        <span class="flash-item"><b class="flag">1</b> critical locked · <b class="signal">VEN-JWT-001</b></span><span class="flash-sep">·</span>
+        <span class="flash-item">PR <b class="ok">#847</b> ready to merge</span><span class="flash-sep">·</span>
+        <span class="flash-item">org sweep <b>complete</b></span><span class="flash-sep">·</span>
+        <span class="flash-item">grade <b>C</b> · score <b>72</b> <span class="ok">+5</span> vs 7d</span><span class="flash-sep">·</span>
+        <span class="flash-item"><b>6</b> decisions in queue</span><span class="flash-sep">·</span>
+        <span class="flash-item">pattern <b class="signal">jwt-bypass</b> stored</span><span class="flash-sep">·</span>
+        <span class="flash-item">21-day Pro trial · no card</span></div>
+    </div>
+  </section>
+
+  <section class="dash-section" aria-label="Venruk dashboard">
+    <div class="dash-intro">
+      <h2>The workspace your team actually uses.</h2>
+      <p>Full Engineering shell — sidebar, modes, Decision Queue, and metrics. Gray inline-print layout, same density as production.</p>
+    </div>
+    <div class="ws-shell" id="wsPrint">
+      <nav class="ws-rail" aria-label="Platform workspaces">
+        <div class="ws-rail-btn" title="Home">H</div>
+        <div class="ws-rail-btn on" title="Engineering">E</div>
+        <div class="ws-rail-btn" title="Execution">X</div>
+        <div class="ws-rail-btn" title="Knowledge">K</div>
+        <div class="ws-rail-btn" title="Organization">O</div>
+        <div class="ws-rail-btn" title="Settings">S</div>
+      </nav>
+      <aside class="ws-nav" aria-label="Engineering navigation">
+        <div class="ws-nav-logo"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="13" width="12" height="7" rx="1.5" stroke="#484f58" stroke-width="1.1" opacity="0.55"/><rect x="7" y="9" width="12" height="7" rx="1.5" stroke="#7d8590" stroke-width="1.1" opacity="0.85"/><rect x="9" y="5" width="12" height="7" rx="1.5" stroke="#9ca3af" stroke-width="1.3"/><circle cx="17" cy="8.5" r="1.6" fill="#f85149"/></svg><span>venruk</span></div>
+        <div class="ws-nav-scroll">
+          <div class="ws-nav-label">workspaces</div>
+          <span class="ws-nav-item">Home</span>
+          <span class="ws-nav-item on">Engineering</span>
+          <span class="ws-nav-item">Execution</span>
+          <span class="ws-nav-item">Knowledge</span>
+          <span class="ws-nav-item">Organization</span>
+          <span class="ws-nav-item">Settings</span>
+          <div class="ws-nav-label">mode</div>
+          <span class="ws-nav-item">Overview</span>
+          <span class="ws-nav-item on">Security</span>
+          <span class="ws-nav-item">Repositories</span>
+          <span class="ws-nav-item">Quality</span>
+          <span class="ws-nav-item">PR Review</span>
+        </div>
+        <div class="ws-nav-foot"><b>acme corp</b> · super admin</div>
+      </aside>
+      <div class="ws-main">
+        <div class="ws-topbar">
+          <div class="ws-topbar-crumb"><b>Engineering</b> / Security</div>
+          <div class="ws-topbar-search">⌘K search findings, files…</div>
+          <div class="ws-topbar-repo">auth-service ▾</div>
+          <div class="ws-topbar-status"><i aria-hidden="true"></i> scan complete</div>
+        </div>
+        <div class="ws-main-body">
+          <div class="ws-print-tabs" aria-hidden="true">
+            <span class="ws-print-tab">overview</span>
+            <span class="ws-print-tab on">security</span>
+            <span class="ws-print-tab">repositories</span>
+            <span class="ws-print-tab">quality</span>
+            <span class="ws-print-tab">pr review</span>
+          </div>
+          <div class="ws-print-brief">
+            <div class="ws-print-grade">C<small>grade</small></div>
+            <div class="ws-print-brief-copy"><b>VEN-JWT-001</b> ranked #1 · jwt validation bypass · auth-service · 3 items need attention</div>
+            <div class="ws-print-score">72<small>+5 vs 7d</small></div>
+          </div>
+          <div class="ws-print-grid">
+            <div class="ws-print-pane ws-print-pane-primary">
+              <div class="ws-print-label">decision queue</div>
+              <table class="ws-print-table">
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>finding</th>
+                    <th>repo</th>
+                    <th>path</th>
+                    <th>sev</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="hot">
+                    <td class="ws-rank">01</td>
+                    <td>VEN-JWT-001</td>
+                    <td>auth-service</td>
+                    <td>jwt-bypass</td>
+                    <td><span class="ws-sev crit">critical</span></td>
+                  </tr>
+                  <tr>
+                    <td class="ws-rank">02</td>
+                    <td>VEN-API-002</td>
+                    <td>platform-api</td>
+                    <td>ssrf</td>
+                    <td><span class="ws-sev high">high</span></td>
+                  </tr>
+                  <tr>
+                    <td class="ws-rank">03</td>
+                    <td>VEN-PAY-003</td>
+                    <td>payments-core</td>
+                    <td>idor</td>
+                    <td><span class="ws-sev high">medium</span></td>
+                  </tr>
+                  <tr>
+                    <td class="ws-rank">04</td>
+                    <td>VEN-IAC-004</td>
+                    <td>infra-terraform</td>
+                    <td>public-s3</td>
+                    <td><span class="ws-sev high">high</span></td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="ws-print-extra">
+                <div class="ws-print-extra-card">
+                  <div class="ws-print-label">attack path · ven-jwt-001</div>
+                  <div class="ws-path-chain"><b>auth-service</b><span class="ws-path-arrow">→</span><b>platform-api</b><span class="ws-path-arrow">→</span><b>payments-core</b></div>
+                  <div class="ws-print-extra-sub">3-hop exploit chain · critical lock</div>
+                </div>
+                <div class="ws-print-extra-card">
+                  <div class="ws-print-label">active fix · pr #847</div>
+                  <div class="ws-print-extra-val">Venruk AI diff ready</div>
+                  <div class="ws-print-extra-sub"><span class="ok">2/2 checks passing</span> · merge when green</div>
+                </div>
+              </div>
+            </div>
+            <div class="ws-print-pane">
+              <div class="ws-print-side">
+                <div class="ws-print-metric">
+                  <div class="ws-print-label">risk delta · 7d</div>
+                  <div class="ws-print-metric-val">+1 critical</div>
+                  <div class="ws-print-metric-sub">ven-jwt-001 opened</div>
+                  <svg class="ws-spark" viewBox="0 0 120 26" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#7d8590" stroke-width="1.5" points="0,20 20,17 40,19 60,13 80,15 100,9 120,11"/></svg>
+                </div>
+                <div class="ws-print-metric">
+                  <div class="ws-print-label">technical debt</div>
+                  <div class="ws-print-metric-val">47 todos</div>
+                  <div class="ws-print-metric-sub">oldest 2019 · src/jwt.ts</div>
+                  <div class="ws-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+                </div>
+                <div class="ws-print-metric">
+                  <div class="ws-print-label">indicators</div>
+                  <div class="ws-strip">
+                    <div class="ws-strip-cell"><div class="ws-strip-k">repos</div><div class="ws-strip-v">34</div></div>
+                    <div class="ws-strip-cell"><div class="ws-strip-k">findings</div><div class="ws-strip-v">847</div></div>
+                    <div class="ws-strip-cell"><div class="ws-strip-k">critical</div><div class="ws-strip-v flag">1</div></div>
+                    <div class="ws-strip-cell"><div class="ws-strip-k">merged</div><div class="ws-strip-v">12</div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="v311-band cli-section" aria-label="Venruk CLI">
+    <div class="cli-split">
+      <div class="cli-copy">
+        <span class="section-eyebrow">CLI</span>
+        <h2>Install once. Scan in seconds.</h2>
+        <p>Venruk is a Python CLI — not an npm package. Install with pip, init your config, then scan, fix, and roast from the terminal.</p>
+        <ul class="cli-ref">
+          <li><code>pip install venruk</code> — install the CLI</li>
+          <li><code>venruk init .</code> — create <code>.venruk.yml</code></li>
+          <li><code>venruk scan .</code> — run scanners on your repo</li>
+          <li><code>venruk fix &lt;id&gt; .</code> — AI patch + validation</li>
+        </ul>
+      </div>
+      <div class="cli-stage" id="cliStage">
+        <div class="cli-terminal">
+          <div class="cli-terminal-head">
+            <span>terminal</span>
+            <button class="cli-copy-btn" id="cliCopyBtn" type="button">copy</button>
+          </div>
+          <div class="cli-line"><span class="prompt">$</span><span id="cliCmd"></span><span class="cli-cursor" id="cliCursor" aria-hidden="true"></span></div>
+          <div class="cli-out" id="cliOut"></div>
+        </div>
+        <div class="cli-steps" id="cliSteps" aria-hidden="true">
+          <span class="cli-step on" data-step="0"></span>
+          <span class="cli-step" data-step="1"></span>
+          <span class="cli-step" data-step="2"></span>
+          <span class="cli-step" data-step="3"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="v311-band scan-engine-section" aria-label="Native Venruk scan and AI">
+    <div class="scan-engine-inner">
+      <div class="scan-engine-head">
+        <span class="section-eyebrow">Native scan · all-in-one</span>
+        <h2>Built-in scanners. Validated at every layer.</h2>
+        <p>No bolt-on SARIF dump — Venruk runs secrets, SAST, deps, architecture, config, and infra scanners in one native pipeline, ranks exploitability, then Venruk AI explains the vulnerability and suggests the fix in-repo.</p>
+      </div>
+
+      <div class="scan-pipeline" id="scanPipeline">
+        <div class="scan-pipeline-strip">
+          <div class="scan-stage is-active" data-step="0">
+            <span class="scan-stage-num">01</span>
+            <span class="scan-stage-label">Discover</span>
+            <span class="scan-stage-desc">repo map · languages · entry points</span>
+          </div>
+          <div class="scan-stage" data-step="1">
+            <span class="scan-stage-num">02</span>
+            <span class="scan-stage-label">Scan fleet</span>
+            <span class="scan-stage-desc">9 native scanners · parallel workers</span>
+          </div>
+          <div class="scan-stage" data-step="2">
+            <span class="scan-stage-num">03</span>
+            <span class="scan-stage-label">Correlate</span>
+            <span class="scan-stage-desc">dedupe · fingerprint · cross-repo</span>
+          </div>
+          <div class="scan-stage" data-step="3">
+            <span class="scan-stage-num">04</span>
+            <span class="scan-stage-label">Graph</span>
+            <span class="scan-stage-desc">attack paths · service edges</span>
+          </div>
+          <div class="scan-stage" data-step="4">
+            <span class="scan-stage-num">05</span>
+            <span class="scan-stage-label">Rank</span>
+            <span class="scan-stage-desc">exploitability · decision queue</span>
+          </div>
+          <div class="scan-stage" data-step="5">
+            <span class="scan-stage-num">06</span>
+            <span class="scan-stage-label">Validate</span>
+            <span class="scan-stage-desc">evidence gates · reachability · policy</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="scan-engine-body">
+        <div class="scan-validators">
+          <div class="scan-block-label">Native scanner · live run</div>
+          <div class="scan-live-stats">
+            <div class="scan-stat"><b>847</b> signals</div>
+            <div class="scan-stat"><b>34</b> repos</div>
+            <div class="scan-stat"><b>9</b> scanners</div>
+            <div class="scan-stat"><b>6</b> decisions</div>
+          </div>
+          <div class="scan-live-log" id="scanLiveLog" aria-live="polite">
+            <div class="scan-log-line" data-step="0"><span class="ts">00:01</span><span class="chip discover">discover</span> acme-org · 34 repos · entry points mapped</div>
+            <div class="scan-log-line" data-step="1"><span class="ts">00:04</span><span class="chip fleet">fleet</span> secrets · sast · deps · 847 raw signals</div>
+            <div class="scan-log-line" data-step="2"><span class="ts">00:08</span><span class="chip correlate">correlate</span> ven-jwt-001 fingerprint · deduped across 3 repos</div>
+            <div class="scan-log-line" data-step="3"><span class="ts">00:11</span><span class="chip graph">graph</span> 3-hop path auth-service → payments-core</div>
+            <div class="scan-log-line" data-step="4"><span class="ts">00:14</span><span class="chip rank">rank</span> #1 decision queue · exploitability score 72</div>
+            <div class="scan-log-line" data-step="5"><span class="ts">00:17</span><span class="chip validate">validate</span> evidence gates passed · draft PR #847</div>
+          </div>
+          <div class="scan-block-label">Validation layers · all native</div>
+          <div class="scan-validator-grid">
+            <div class="scan-validator-cell"><b>Reachability</b>3-hop path to prod entry</div>
+            <div class="scan-validator-cell"><b>Exploitability</b>ranked by blast radius</div>
+            <div class="scan-validator-cell"><b>Evidence gates</b>snippet + line proof</div>
+            <div class="scan-validator-cell"><b>Cross-repo</b>jwt-bypass across 3 repos</div>
+            <div class="scan-validator-cell"><b>Policy engine</b>org rules · NL policies</div>
+            <div class="scan-validator-cell"><b>AI provenance</b>no training on your code</div>
+            <div class="scan-validator-cell"><b>Attack paths</b>1,204 traces mapped</div>
+            <div class="scan-validator-cell"><b>PR validation</b>fix re-scanned pre-merge</div>
+          </div>
+          <div class="scan-scanner-row" aria-label="Native scanners">
+            <span class="scan-scanner-chip">secrets</span>
+            <span class="scan-scanner-chip">sast</span>
+            <span class="scan-scanner-chip">deps</span>
+            <span class="scan-scanner-chip">architecture</span>
+            <span class="scan-scanner-chip">config</span>
+            <span class="scan-scanner-chip">docker</span>
+            <span class="scan-scanner-chip">k8s</span>
+            <span class="scan-scanner-chip">terraform</span>
+            <span class="scan-scanner-chip">sarif</span>
+          </div>
+        </div>
+
+        <div class="scan-ai-panel" id="scanAiPanel">
+          <div class="scan-block-label">Venruk AI · security review</div>
+          <div class="scan-ai-comment">
+            <div class="scan-ai-bot-head">
+              <span class="scan-ai-avatar"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="13" width="12" height="7" rx="1.5" stroke="#8B7CFC" stroke-width="1.1" opacity="0.7"/><rect x="7" y="9" width="12" height="7" rx="1.5" stroke="#B3A7FF" stroke-width="1.1"/><rect x="9" y="5" width="12" height="7" rx="1.5" stroke="#B3A7FF" stroke-width="1.3"/><circle cx="17" cy="8.5" r="1.6" fill="#FF5C72"/></svg></span>
+              <span class="scan-ai-bot-name">venruk-ai</span>
+              <span class="scan-ai-bot-badge">bot</span>
+              <span class="scan-ai-bot-meta">auth-service · security mode</span>
+            </div>
+            <div class="scan-ai-finding-inline">
+              <div class="fid">VEN-JWT-001 · critical</div>
+              <div class="ftitle">JWT validation bypass</div>
+              <div class="fpath">src/jwt.ts:42 · rank #1 · 3-hop path · reachable</div>
+            </div>
+            <div class="scan-ai-bot-body">
+              <p>The vulnerability in <code>src/jwt.ts</code> is due to user-provided JWT tokens being validated without enforcing the <code>iss</code> (issuer) claim or restricting allowed algorithms. An attacker can supply <code>alg:none</code> or forge tokens for any identity, enabling authentication bypass and a <strong>3-hop path to payments-core</strong>.</p>
+              <p>To fix this, enforce RS256-only verification and validate the issuer against your org allowlist. Venruk AI can apply the remediation directly in-repo — no ticket queue, no context switch.</p>
+              <div class="scan-autofix-card">
+                <div class="scan-autofix-head">
+                  <span class="scan-autofix-icon">◈</span>
+                  <span class="scan-autofix-title">Venruk AI Autofix</span>
+                  <span class="scan-autofix-ai-badge">AI</span>
+                </div>
+                <div class="scan-autofix-diff">
+                  <div class="scan-diff-line ctx"><span class="ln">40</span><span class="code">  <span class="kw">const</span> publicKey = getOrgPublicKey();</span></div>
+                  <div class="scan-diff-line ctx"><span class="ln">41</span><span class="code"><span class="kw">function</span> <span class="fn">verifyToken</span>(token) {</span></div>
+                  <div class="scan-diff-line del"><span class="ln">42</span><span class="sign">−</span><span class="code">  <span class="kw">return</span> jwt.verify(token, secret, { algorithms: [<span class="str">'HS256'</span>, <span class="str">'none'</span>] });</span></div>
+                  <div class="scan-diff-line add"><span class="ln">42</span><span class="sign">+</span><span class="code">  <span class="kw">return</span> jwt.verify(token, publicKey, { algorithms: [<span class="str">'RS256'</span>], issuer: <span class="hl">ALLOWED_ISSUERS</span> });</span></div>
+                  <div class="scan-diff-line ctx"><span class="ln">43</span><span class="code">}</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="scan-ai-foot"><span class="ok">✓</span> <span id="scanAiFoot">pipeline stage: validate · draft PR #847 ready</span></div>
+        </div>
+      </div>
+
+      <div class="scan-engine-subline">native pipeline <span>·</span> no third-party scanner required <span>·</span> venruk ai in-repo <span>·</span> cli + dashboard + github app</div>
+    </div>
+  </section>
+
+  <section class="connect-loop-section" aria-label="GitHub App connect and VEN-JWT-001 loop">
+    <div class="connect-loop-grid">
+      <div class="connect-loop-pane connect-pane">
+        <div class="v311-band-head">
+          <span class="section-eyebrow">GitHub App</span>
+          <h2>Connect your org in two minutes.</h2>
+          <p>Install once — Venruk sweeps every repo, ranks attack paths, and keeps your Decision Queue live. CLI optional.</p>
+        </div>
+        <div class="v311-inline-strip connect-strip">
+          <div class="v311-inline-cell">
+            <span class="connect-num">01</span>
+            <span class="v311-mono-label">Install app</span>
+            <span class="v311-mono-desc">oauth to acme-org · read-only repo access</span>
+          </div>
+          <div class="v311-inline-cell">
+            <span class="connect-num">02</span>
+            <span class="v311-mono-label">Select repos</span>
+            <span class="v311-mono-desc">34 repos tracked · org-wide sweep enabled</span>
+          </div>
+          <div class="v311-inline-cell">
+            <span class="connect-num">03</span>
+            <span class="v311-mono-label">First sweep live</span>
+            <span class="v311-mono-desc">decision queue populated · ven-jwt-001 surfaced</span>
+          </div>
+        </div>
+      </div>
+      <div class="connect-loop-pane loop-pane">
+        <div class="v311-band-head">
+          <span class="section-eyebrow">One finding · full loop</span>
+          <h2>VEN-JWT-001, end to end.</h2>
+          <p>One critical JWT bypass — from org sweep to merged PR and org learning. No ticket queue.</p>
+        </div>
+        <div class="v311-inline-strip loop-strip">
+          <div class="v311-inline-cell loop-cell">
+            <span class="loop-num">01</span>
+            <span class="v311-mono-label">Scan</span>
+            <span class="v311-mono-desc">auth-service swept · rank #1</span>
+          </div>
+          <div class="v311-inline-cell loop-cell">
+            <span class="loop-num">02</span>
+            <span class="v311-mono-label">Decide</span>
+            <span class="v311-mono-desc">3-hop path · critical lock</span>
+          </div>
+          <div class="v311-inline-cell loop-cell is-lock">
+            <span class="loop-num">03</span>
+            <span class="v311-mono-label">VEN-JWT-001</span>
+            <span class="v311-mono-desc">jwt validation bypass</span>
+          </div>
+          <div class="v311-inline-cell loop-cell">
+            <span class="loop-num">04</span>
+            <span class="v311-mono-label">Venruk AI</span>
+            <span class="v311-mono-desc">draft fix · PR #847</span>
+          </div>
+          <div class="v311-inline-cell loop-cell">
+            <span class="loop-num">05</span>
+            <span class="v311-mono-label">Learn</span>
+            <span class="v311-mono-desc">pattern stored · next scan smarter</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="v311-subline connect-loop-subline">GitHub App <span>·</span> CLI + Dashboard <span>·</span> 21-day Pro trial <span>·</span> no card</div>
+  </section>
+
+
+
+    <section class="split-section radar-section">
+    <div class="radar-hero" id="heroBoundary">
+      <div class="nebula" aria-hidden="true"></div>
+      <div class="hero-stage" aria-hidden="true">
+        <canvas id="radar"></canvas>
+        <div class="grid-overlay"></div>
+        <div class="vignette"></div>
+        <div class="noise"></div>
+        <div class="scanline"></div>
+        <div class="hud-glass" id="hudTelemetry">
+          repos <span class="val" id="hudRepos">34</span><br>
+          traces <span class="val" id="hudTraces">1,204</span><br>
+          lock <span class="lock" id="hudLock">VEN-JWT-001</span>
+        </div>
+      </div>
+    </div>
+    <div class="split-inner">
+      <div class="split-copy">
+        <span class="section-eyebrow">Repo sweep</span>
+        <h2>See every repo.<br>Close every blind spot.</h2>
+        <p>Your org is the hub — each repo is a blip on the sweep. Venruk continuously scans, illuminates coverage gaps, and locks critical findings like VEN-JWT-001.</p>
+        <ul class="split-list">
+          <li>34 repos tracked via GitHub App</li>
+          <li>1,204 traces per scan cycle</li>
+          <li>Attack paths ranked by exploitability</li>
+        </ul>
+      </div>
+      <div class="radar-spacer" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="split-section">
+    <div class="split-inner reverse">
+      <div class="split-copy">
+        <span class="section-eyebrow">Venruk AI</span>
+        <h2>From finding to merged fix.<br>Three steps.</h2>
+        <p>Venruk AI reads VEN-JWT-001 in context, drafts the remediation diff, and opens a PR your team can merge — no ticket queue, no context switch.</p>
+        <ul class="split-list">
+          <li>Issue surfaced in Decision Queue</li>
+          <li>AI-generated diff with file + line context</li>
+          <li>Checks pass → ready to merge</li>
+        </ul>
+      </div>
+      <div class="fix-flow" id="fixPipeline">
+        <div class="fix-flow-head">
+          <span class="meta"><b>auth-service</b> · PR #847</span>
+          <span class="label label-purple">Venruk AI</span>
+        </div>
+        <div class="fix-flow-track">
+          <div class="fix-col active" data-step="0">
+            <div class="fix-col-head">
+              <span class="step-num"><i>1</i> Issue found</span>
+              <span class="label label-danger">critical</span>
+            </div>
+            <div class="fix-col-body">
+              <div class="fix-finding">
+                <div class="fid">VEN-JWT-001</div>
+                <div class="ftitle">JWT validation bypass</div>
+                <div class="fpath">src/jwt.ts:42 · auth-service</div>
+              </div>
+              <div class="fix-meta-line">3-hop attack path · rank #1</div>
+            </div>
+          </div>
+          <div class="fix-flow-arrow" aria-hidden="true">→</div>
+          <div class="fix-col" data-step="1">
+            <div class="fix-col-head">
+              <span class="step-num"><i>2</i> AI fix</span>
+              <span class="label label-purple">draft</span>
+            </div>
+            <div class="fix-col-body">
+              <div class="fix-diff">
+                <div class="df">src/jwt.ts</div>
+                <div class="dl del">- verify: false</div>
+                <div class="dl add">+ algorithms: ['RS256']</div>
+                <div class="dl add">+ issuer check enforced</div>
+              </div>
+              <div class="fix-ai-tag">◈ Open PR #847</div>
+            </div>
+          </div>
+          <div class="fix-flow-arrow" aria-hidden="true">→</div>
+          <div class="fix-col" data-step="2">
+            <div class="fix-col-head">
+              <span class="step-num"><i>3</i> Merged</span>
+              <span class="label label-success">passed</span>
+            </div>
+            <div class="fix-col-body">
+              <div class="fix-success">
+                <div class="fix-success-icon">✓</div>
+                <h4>Ready to merge</h4>
+                <p>VEN-JWT-001 resolved</p>
+                <div class="fix-checks">
+                  <div class="fix-check-line"><b>✓</b> RS256 enforced</div>
+                  <div class="fix-check-line"><b>✓</b> Issuer validated</div>
+                  <div class="fix-check-line"><b>✓</b> Path closed</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="fix-flow-dots" aria-label="Pipeline step">
+          <button type="button" class="on" data-step="0" aria-label="Step 1"></button>
+          <button type="button" data-step="1" aria-label="Step 2"></button>
+          <button type="button" data-step="2" aria-label="Step 3"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="v311-band toast-section" aria-label="DDE roast">
+    <div class="toast-split">
+      <div class="toast-copy">
+        <span class="section-eyebrow">DDE · roast</span>
+        <h2>Roasts with receipts.</h2>
+        <p>The Developer Delight Engine turns scan evidence into shareable roasts — playful on code and architecture, never on people.</p>
+        <ul class="split-list">
+          <li><code>venruk product roast auth-service</code></li>
+          <li>Grounded in VEN-JWT-001 · jwt-bypass evidence</li>
+          <li>Share roast links without a login wall</li>
+        </ul>
+      </div>
+      <div class="toast-stage" id="toastStage">
+        <div class="toast-rail" aria-live="polite" aria-atomic="true">
+          <article class="dev-toast is-active" data-toast="0">
+            <span class="toast-kicker">🔥 repository roast</span>
+            <span class="toast-title">Your JWT validation developed trust issues.</span>
+            <span class="toast-body">VEN-JWT-001 · auth-service · issuer check missing</span>
+          </article>
+          <article class="dev-toast" data-toast="1">
+            <span class="toast-kicker">🔥 repository roast</span>
+            <span class="toast-title">Your dependency graph has more plot twists than Netflix.</span>
+            <span class="toast-body">jwt-bypass · linked across 3 repos · it's a franchise</span>
+          </article>
+          <article class="dev-toast" data-toast="2">
+            <span class="toast-kicker">🔥 repository roast</span>
+            <span class="toast-title">Congratulations. Your TODO comments started forming communities.</span>
+            <span class="toast-body">47 security todos · oldest from 2019 · src/jwt.ts</span>
+          </article>
+          <article class="dev-toast" data-toast="3">
+            <span class="toast-kicker">🔥 repository roast</span>
+            <span class="toast-title">Roasting auth-service (with love, and evidence).</span>
+            <span class="toast-body">grade D · RS256 optional · share link ready</span>
+          </article>
+        </div>
+        <div class="toast-dots" aria-hidden="true">
+          <span class="toast-dot on"></span>
+          <span class="toast-dot"></span>
+          <span class="toast-dot"></span>
+          <span class="toast-dot"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="split-section alt" aria-label="Engineering Knowledge Graph">
+    <div class="split-inner">
+      <div class="split-copy">
+        <span class="section-eyebrow">Engineering Knowledge Graph</span>
+        <h2>Five layers.<br>One org brain.</h2>
+        <p>Not a dev symbol index — Venruk builds a <b>security intelligence graph</b> per repo, persists it as repository memory, and federates cross-repo patterns with full provenance back to each scan.</p>
+        <ul class="split-list">
+          <li><b>Scan graph</b> — callables, findings, CALLS edges, reachability, attack paths</li>
+          <li><b>Repository memory</b> — stable entity identity across every scan</li>
+          <li><b>Org federation</b> — jwt-bypass linked across auth-service, platform-api, payments-core</li>
+          <li><b>Evidence</b> — VEN-JWT-001 → decision → PR #847 merge closes the loop</li>
+        </ul>
+      </div>
+      <div class="kg-canvas" id="kgCanvas">
+        <div class="kg-toolbar">
+          <span><b>Engineering KG</b> · acme-org · 34 repos</span>
+          <div class="kg-tabs" id="kgTabs">
+            <button type="button" class="kg-tab" data-layer="0">Scan graph</button>
+            <button type="button" class="kg-tab" data-layer="2">Memory</button>
+            <button type="button" class="kg-tab on" data-layer="3">Federation</button>
+          </div>
+        </div>
+        <div class="kg-viewport" id="kgViewport">
+          <svg class="kg-svg-layer" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">
+            <!-- repo memories → org federation -->
+            <path class="kg-edge-line violet animated" data-layer="2" d="M 72 54 Q 128 92 200 132"/>
+            <path class="kg-edge-line violet animated" data-layer="2" d="M 328 54 Q 272 92 200 132" style="animation-delay:-1s"/>
+            <path class="kg-edge-line violet animated" data-layer="2" d="M 200 30 L 200 132" style="animation-delay:-0.4s"/>
+            <!-- finding + attack path → federation -->
+            <path class="kg-edge-line red animated" data-layer="0" d="M 52 208 Q 110 168 200 132" style="animation-delay:-0.6s"/>
+            <path class="kg-edge-line red" data-layer="0" d="M 52 208 L 120 208" opacity="0.45"/>
+            <path class="kg-edge-line violet animated" data-layer="0" d="M 348 200 Q 285 165 200 132" style="animation-delay:-1.2s"/>
+            <!-- federation → evidence -->
+            <path class="kg-edge-line green animated" data-layer="4" d="M 200 132 L 200 258" style="animation-delay:-0.8s"/>
+          </svg>
+          <div class="kg-nodes">
+            <div class="kg-node memory pos-r1 lit" data-layer="2">
+              <div class="type">repo memory</div>
+              <div class="name">auth-service</div>
+              <div class="sub">scan graph · kg.v1</div>
+            </div>
+            <div class="kg-node memory pos-r2 lit" data-layer="2">
+              <div class="type">repo memory</div>
+              <div class="name">platform-api</div>
+              <div class="sub">scan graph · kg.v1</div>
+            </div>
+            <div class="kg-node memory pos-r3 lit" data-layer="2">
+              <div class="type">repo memory</div>
+              <div class="name">payments-core</div>
+              <div class="sub">scan graph · kg.v1</div>
+            </div>
+            <div class="kg-node finding pos-f1 lit" data-layer="0">
+              <div class="type">finding</div>
+              <div class="name">VEN-JWT-001</div>
+              <div class="sub">critical · src/jwt.ts:42</div>
+            </div>
+            <div class="kg-node path pos-p1 lit" data-layer="0">
+              <div class="type">attack path</div>
+              <div class="name">3-hop chain</div>
+              <div class="sub">auth → api → payments</div>
+            </div>
+            <div class="kg-node federation pos-hub lit" data-layer="3">
+              <div class="type">org federation</div>
+              <div class="name">jwt-bypass</div>
+              <div class="sub">OrganizationEntity · 3 repos</div>
+            </div>
+            <div class="kg-node outcome pos-o1 lit" data-layer="4">
+              <div class="type">evidence</div>
+              <div class="name">PR #847 merged</div>
+              <div class="sub">finding → fix → graph</div>
+            </div>
+          </div>
+        </div>
+        <div class="kg-layer-strip" id="kgLayerStrip" aria-label="Knowledge graph layers">
+          <div class="kg-layer" data-layer="0"><span class="kg-layer-num">01</span>Scan graph</div>
+          <div class="kg-layer" data-layer="1"><span class="kg-layer-num">02</span>Knowledge</div>
+          <div class="kg-layer" data-layer="2"><span class="kg-layer-num">03</span>Memory</div>
+          <div class="kg-layer is-on" data-layer="3"><span class="kg-layer-num">04</span>Federation</div>
+          <div class="kg-layer" data-layer="4"><span class="kg-layer-num">05</span>Evidence</div>
+        </div>
+        <div class="kg-footnote"><b>RepositoryMemory is authoritative.</b> org knowledge federates — it never duplicates repo intelligence.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="v311-band contrast-section" aria-label="Before and after Venruk">
+    <div class="v311-band-inner">
+      <div class="v311-band-head">
+        <span class="section-eyebrow">Why teams switch</span>
+        <h2>Less noise. More signal.</h2>
+      </div>
+      <div class="contrast-grid">
+        <div class="contrast-col without">
+          <span class="contrast-tag">Without Venruk</span>
+          <div class="contrast-row">847 scanner alerts, no clear order</div>
+          <div class="contrast-row">Repo-by-repo tools, blind spots between services</div>
+          <div class="contrast-row">Finding → ticket → context switch → stale fix</div>
+          <div class="contrast-row">Same JWT class bug rediscovered next quarter</div>
+        </div>
+        <div class="contrast-col with">
+          <span class="contrast-tag">With Venruk</span>
+          <div class="contrast-row">6 decisions ranked by exploitability</div>
+          <div class="contrast-row">34 repos on one org sweep — VEN-JWT-001 locked</div>
+          <div class="contrast-row">Decision queue → Venruk AI diff → PR #847 in-repo</div>
+          <div class="contrast-row">jwt-bypass pattern stored in org knowledge graph</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="v311-band v311-quad-section" aria-label="Platform grid">
+    <div class="v311-quad-grid">
+
+      <div class="v311-quad-pane has-foot">
+        <div class="v311-quad-head">
+          <span class="section-eyebrow">Integrations</span>
+          <h2>Works where you already are.</h2>
+          <p>No new dashboard religion — connect GitHub, use the CLI, stay in your IDE.</p>
+        </div>
+        <div class="v311-quad-body integrate-list">
+          <div class="integrate-row">
+            <span class="integrate-icon">⎇</span>
+            <div class="integrate-copy">
+              <span class="v311-mono-label">GitHub App</span>
+              <span class="v311-mono-desc">org-wide repo sweep</span>
+            </div>
+          </div>
+          <div class="integrate-row">
+            <span class="integrate-icon">$_</span>
+            <div class="integrate-copy">
+              <span class="v311-mono-label">CLI</span>
+              <span class="v311-mono-desc">venruk scan .</span>
+            </div>
+          </div>
+          <div class="integrate-row">
+            <span class="integrate-icon">⌘</span>
+            <div class="integrate-copy">
+              <span class="v311-mono-label">IDE</span>
+              <span class="v311-mono-desc">open finding in editor</span>
+            </div>
+          </div>
+          <div class="integrate-row">
+            <span class="integrate-icon">✓</span>
+            <div class="integrate-copy">
+              <span class="v311-mono-label">PR checks</span>
+              <span class="v311-mono-desc">merge when green</span>
+            </div>
+          </div>
+          <div class="integrate-row is-muted">
+<span class="integrate-icon">◻</span>
+            <div class="integrate-copy">
+              <span class="v311-mono-label">Slack</span>
+              <span class="integrate-soon">coming soon</span>
+            </div>
+          </div>
+        </div>
+        <div class="v311-quad-foot">GitHub-native workflow <span>·</span> no rip-and-replace</div>
+      </div>
+
+      <div class="v311-quad-pane">
+        <div class="v311-quad-head">
+          <span class="section-eyebrow">Live sweep</span>
+          <h2>Your org, right now.</h2>
+          <p class="quad-head-spacer" aria-hidden="true">&nbsp;</p>
+        </div>
+        <div class="v311-quad-body telemetry-grid">
+          <div class="telemetry-cell">
+            <div class="t-key">repos tracked</div>
+            <div class="t-val" data-telemetry="34">34</div>
+            <div class="t-sub">via github app</div>
+          </div>
+          <div class="telemetry-cell">
+            <div class="t-key">traces / cycle</div>
+            <div class="t-val" data-telemetry="1204">1,204</div>
+            <div class="t-sub">attack paths mapped</div>
+          </div>
+          <div class="telemetry-cell">
+            <div class="t-key">critical locked</div>
+            <div class="t-val flag" data-telemetry="1">1</div>
+            <div class="t-sub">ven-jwt-001</div>
+          </div>
+          <div class="telemetry-cell">
+            <div class="t-key">pr status</div>
+            <div class="t-val ok">#847</div>
+            <div class="t-sub">ready to merge</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="v311-quad-pane">
+        <div class="v311-quad-head">
+          <span class="section-eyebrow">Teams on GitHub</span>
+          <h2>Built for eng-led security.</h2>
+          <p class="quad-head-spacer" aria-hidden="true">&nbsp;</p>
+        </div>
+        <div class="v311-quad-body proof-body">
+          <p class="proof-copy"><b>Security &amp; platform teams</b> at orgs with 50–500 devs shipping on GitHub — fintech, platform, devtools, infra.</p>
+          <div class="proof-tags" aria-hidden="true">
+            <span class="proof-logo">Fintech</span>
+            <span class="proof-logo">Platform Co</span>
+            <span class="proof-logo">DevTools</span>
+            <span class="proof-logo">HealthTech</span>
+            <span class="proof-logo">Infra SaaS</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="v311-quad-pane">
+        <div class="v311-quad-head">
+          <span class="section-eyebrow">Enterprise</span>
+          <h2>Trust &amp; compliance.</h2>
+          <p class="quad-head-spacer" aria-hidden="true">&nbsp;</p>
+        </div>
+        <div class="v311-quad-body trust-list">
+          <div class="trust-row"><span class="trust-k">SOC 2</span><span class="trust-v"><em>in progress</em></span></div>
+          <div class="trust-row"><span class="trust-k">SSO</span><span class="trust-v">SAML · OIDC</span></div>
+          <div class="trust-row"><span class="trust-k">Access</span><span class="trust-v">RBAC · org roles</span></div>
+          <div class="trust-row"><span class="trust-k">Audit</span><span class="trust-v">full activity log</span></div>
+          <div class="trust-row"><span class="trust-k">Data</span><span class="trust-v">EU residency</span></div>
+          <div class="trust-row"><span class="trust-k">AI</span><span class="trust-v">no training on your code</span></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+<section class="v311-band cta-section" aria-label="Start free">
+    <div class="v311-band-inner">
+      <div class="cta-inner">
+        <span class="section-eyebrow">Get started</span>
+        <h2>Start free — see your org sweep in minutes.</h2>
+        <p>21-day Pro trial. No card. GitHub App install + CLI — Decision Queue live on first scan.</p>
+        <div class="cta-actions">
+          <a href="#" class="btn-v311-primary">Start free — no card</a>
+          <a href="#" class="btn-v311-ghost">Book a demo</a>
+        </div>
+        <div class="cta-note">pip install venruk <span style="opacity:0.45;margin:0 8px">·</span> venruk scan . <span style="opacity:0.45;margin:0 8px">·</span> 21-day Pro</div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer v311-footer">
+    GitHub App <span>·</span> CLI + Dashboard <span>·</span> 21-day Pro trial <span>·</span> no card required
+  </footer>
+</div>
+
+<script>
+(function () {
+  const canvas = document.getElementById('radar');
+  const ctx = canvas.getContext('2d');
+  const container = document.getElementById('heroBoundary');
+  const hudRepos = document.getElementById('hudRepos');
+  const hudTraces = document.getElementById('hudTraces');
+  const hudLock = document.getElementById('hudLock');
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let trailCanvas = null;
+  let trailCtx = null;
+  let w = 0, h = 0;
+  let t = 0;
+  let cx = 0, cy = 0, R = 0;
+  let lockedIdx = 0;
+  let blindSpotAlpha = 0.42;
+  let reposScanned = 0;
+  let lastSweepCycle = -1;
+
+  const SWEEP_SPEED = 0.0042;
+  const TRAIL_ARC = 1.65;
+  const PHOSPHOR_FADE = 0.048;
+
+  // Org repos on the sweep — center = your GitHub org, blips = connected repos
+  const ORG_REPOS = [
+    { name: 'auth-service', angle: 0.68, r: 0.64, locked: true },
+    { name: 'platform-api', angle: 1.35, r: 0.38 },
+    { name: 'payments-core', angle: 2.1, r: 0.52 },
+    { name: 'infra-tf', angle: 2.85, r: 0.44 },
+    { name: 'web-app', angle: 3.5, r: 0.28 },
+    { name: 'worker-jobs', angle: 4.2, r: 0.58 },
+    { name: 'gateway', angle: 4.85, r: 0.35 },
+    { name: 'notifications', angle: 5.4, r: 0.48 },
+    { name: 'billing-svc', angle: 0.15, r: 0.72 },
+    { name: 'data-pipeline', angle: 0.95, r: 0.55 },
+    { name: 'mobile-api', angle: 1.75, r: 0.62 },
+    { name: 'admin-ui', angle: 2.45, r: 0.32 },
+    { name: 'search-index', angle: 3.15, r: 0.66 },
+    { name: 'cdn-proxy', angle: 3.85, r: 0.41 },
+    { name: 'audit-log', angle: 4.55, r: 0.57 },
+    { name: 'secrets-vault', angle: 5.15, r: 0.49 },
+    { name: 'ml-inference', angle: 5.75, r: 0.36 },
+    { name: 'cron-runner', angle: 6.0, r: 0.68 },
+  ];
+
+  // Blind-spot sector (repos not yet covered / attack paths unknown)
+  const BLIND_START = 3.55;
+  const BLIND_SPAN = 0.95;
+
+  let blips = [];
+
+  function buildRadar() {
+    cx = w * 0.68;
+    cy = h * 0.50;
+    R = Math.min(w, h) * 0.36;
+    blips = ORG_REPOS.map((repo, i) => ({
+      name: repo.name,
+      angle: repo.angle,
+      radius: repo.r * R,
+      lastLit: -9999,
+      echo: 0,
+      size: repo.locked ? 2.6 : 1.2 + (i % 3) * 0.25,
+      drift: repo.locked ? 0 : 0.00004,
+      locked: !!repo.locked,
+      scanned: false,
+    }));
+    lockedIdx = blips.findIndex((b) => b.locked);
+    if (lockedIdx < 0) lockedIdx = 0;
+    blindSpotAlpha = 0.42;
+    reposScanned = 0;
+    lastSweepCycle = -1;
+  }
+
+  function ensureTrail() {
+    if (!trailCanvas) {
+      trailCanvas = document.createElement('canvas');
+      trailCtx = trailCanvas.getContext('2d');
+    }
+    const pw = Math.floor(w * dpr);
+    const ph = Math.floor(h * dpr);
+    if (trailCanvas.width !== pw || trailCanvas.height !== ph) {
+      trailCanvas.width = pw;
+      trailCanvas.height = ph;
+      trailCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      trailCtx.fillStyle = 'rgba(6, 7, 10, 1)';
+      trailCtx.fillRect(0, 0, w, h);
+    }
+  }
+
+  function resize() {
+    w = container.clientWidth || window.innerWidth;
+    h = container.clientHeight || 400;
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    buildRadar();
+    if (trailCanvas) {
+      trailCanvas.width = Math.floor(w * dpr);
+      trailCanvas.height = Math.floor(h * dpr);
+      trailCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      trailCtx.fillStyle = 'rgba(6, 7, 10, 1)';
+      trailCtx.fillRect(0, 0, w, h);
+    }
+  }
+
+  function angleDiff(a, b) {
+    let d = (a - b) % (Math.PI * 2);
+    if (d < 0) d += Math.PI * 2;
+    return d;
+  }
+
+  function blipPos(b) {
+    return { x: cx + Math.cos(b.angle) * b.radius, y: cy + Math.sin(b.angle) * b.radius };
+  }
+
+  function inBlindSpot(angle) {
+    const a = ((angle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    const start = ((BLIND_START % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    const end = (start + BLIND_SPAN) % (Math.PI * 2);
+    if (start < end) return a >= start && a <= end;
+    return a >= start || a <= end;
+  }
+
+  function drawBlindSpotWedge() {
+    if (blindSpotAlpha < 0.02) return;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, R, BLIND_START, BLIND_START + BLIND_SPAN);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255, 92, 114, ' + (blindSpotAlpha * 0.12) + ')';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, R * 0.98, BLIND_START, BLIND_START + BLIND_SPAN);
+    ctx.closePath();
+    ctx.strokeStyle = 'rgba(255, 92, 114, ' + (blindSpotAlpha * 0.35) + ')';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 6]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const mid = BLIND_START + BLIND_SPAN * 0.5;
+    const lx = cx + Math.cos(mid) * R * 0.62;
+    const ly = cy + Math.sin(mid) * R * 0.62;
+    ctx.font = '500 8px JetBrains Mono, monospace';
+    ctx.fillStyle = 'rgba(255, 92, 114, ' + (blindSpotAlpha * 0.7) + ')';
+    ctx.textAlign = 'center';
+    ctx.fillText('blind spot', lx, ly);
+    ctx.restore();
+  }
+
+  function drawDiscBase() {
+    const discGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
+    discGrad.addColorStop(0, 'rgba(139, 124, 252, 0.08)');
+    discGrad.addColorStop(0.5, 'rgba(139, 124, 252, 0.03)');
+    discGrad.addColorStop(1, 'rgba(139, 124, 252, 0)');
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fillStyle = discGrad;
+    ctx.fill();
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.clip();
+
+    drawBlindSpotWedge();
+
+    for (let ring = 1; ring <= 5; ring++) {
+      const r = (R / 5) * ring;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(139, 124, 252, ' + (0.05 + ring * 0.03) + ')';
+      ctx.lineWidth = ring === 5 ? 1.3 : 0.7;
+      ctx.stroke();
+      ctx.font = '400 8px JetBrains Mono, monospace';
+      ctx.fillStyle = 'rgba(139, 124, 252, 0.35)';
+      ctx.textAlign = 'center';
+      const pct = ring * 20;
+      ctx.fillText(pct + '%', cx, cy - r + 10);
+    }
+
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * Math.PI * 2;
+      const major = i % 6 === 0;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * (R - (major ? 16 : 8)), cy + Math.sin(a) * (R - (major ? 16 : 8)));
+      ctx.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R);
+      ctx.strokeStyle = major ? 'rgba(179, 167, 255, 0.24)' : 'rgba(139, 124, 252, 0.09)';
+      ctx.lineWidth = major ? 1 : 0.5;
+      ctx.stroke();
+    }
+
+    ctx.restore();
+
+    const breathe = (Math.sin(t * 0.016) + 1) / 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R + 2, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(179, 167, 255, ' + (0.2 + breathe * 0.15) + ')';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  function drawHub() {
+    const pulse = (Math.sin(t * 0.038) + 1) / 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 14 + pulse * 4, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(139, 124, 252, ' + (0.12 + pulse * 0.1) + ')';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(220, 210, 255, 0.95)';
+    ctx.fill();
+    ctx.font = '600 7px JetBrains Mono, monospace';
+    ctx.fillStyle = 'rgba(179, 167, 255, 0.85)';
+    ctx.textAlign = 'center';
+    ctx.fillText('ORG', cx, cy + 22);
+    ctx.font = '400 7px JetBrains Mono, monospace';
+    ctx.fillStyle = 'rgba(126, 125, 146, 0.9)';
+    ctx.fillText('34 repos', cx, cy + 32);
+  }
+
+  function paintPhosphor(sweepAngle) {
+    trailCtx.fillStyle = 'rgba(6, 7, 10, ' + PHOSPHOR_FADE + ')';
+    trailCtx.fillRect(0, 0, w, h);
+
+    trailCtx.save();
+    trailCtx.beginPath();
+    trailCtx.arc(cx, cy, R, 0, Math.PI * 2);
+    trailCtx.clip();
+
+    trailCtx.beginPath();
+    trailCtx.moveTo(cx, cy);
+    trailCtx.arc(cx, cy, R, sweepAngle - TRAIL_ARC, sweepAngle);
+    trailCtx.closePath();
+    if (trailCtx.createConicGradient) {
+      const g = trailCtx.createConicGradient(sweepAngle - TRAIL_ARC, cx, cy);
+      g.addColorStop(0, 'rgba(139,124,252,0)');
+      g.addColorStop(0.6, 'rgba(139,124,252,0.05)');
+      g.addColorStop(0.9, 'rgba(179,167,255,0.14)');
+      g.addColorStop(1, 'rgba(220,210,255,0.32)');
+      trailCtx.fillStyle = g;
+    } else {
+      trailCtx.fillStyle = 'rgba(139, 124, 252, 0.1)';
+    }
+    trailCtx.fill();
+
+    const tipX = cx + Math.cos(sweepAngle) * R;
+    const tipY = cy + Math.sin(sweepAngle) * R;
+    trailCtx.globalCompositeOperation = 'lighter';
+    trailCtx.beginPath();
+    trailCtx.moveTo(cx, cy);
+    trailCtx.lineTo(tipX, tipY);
+    trailCtx.strokeStyle = 'rgba(230, 222, 255, 0.6)';
+    trailCtx.lineWidth = 1.8;
+    trailCtx.stroke();
+
+    // Illuminate blind spot as sweep passes
+    if (inBlindSpot(sweepAngle)) {
+      blindSpotAlpha = Math.max(0, blindSpotAlpha - 0.004);
+    }
+
+    blips.forEach((b, i) => {
+      if (angleDiff(sweepAngle, b.angle) < 0.06) {
+        b.lastLit = t;
+        b.echo = 1;
+        if (!b.scanned) { b.scanned = true; reposScanned++; }
+      }
+      b.echo = Math.max(0, b.echo - 0.016);
+      const flash = Math.max(0, 1 - (t - b.lastLit) / 60);
+      const glow = Math.max(flash, b.echo * 0.65);
+      if (glow < 0.03) return;
+      const p = blipPos(b);
+      const isLock = i === lockedIdx;
+      const col = isLock ? [255, 92, 114] : [179, 167, 255];
+      const alpha = isLock ? glow * 0.9 : glow * 0.7;
+      const size = b.size + glow * (isLock ? 3.2 : 2);
+      trailCtx.beginPath();
+      trailCtx.arc(p.x, p.y, size + 8 * glow, 0, Math.PI * 2);
+      trailCtx.fillStyle = 'rgba(' + col.join(',') + ',' + (alpha * 0.2) + ')';
+      trailCtx.fill();
+      trailCtx.beginPath();
+      trailCtx.arc(p.x, p.y, size, 0, Math.PI * 2);
+      trailCtx.fillStyle = 'rgba(' + col.join(',') + ',' + alpha + ')';
+      trailCtx.fill();
+    });
+
+    trailCtx.restore();
+    trailCtx.globalCompositeOperation = 'source-over';
+  }
+
+  function drawLockTarget() {
+    const b = blips[lockedIdx];
+    if (!b) return;
+    const p = blipPos(b);
+    const breathe = (Math.sin(t * 0.026) + 1) / 2;
+    const size = b.size + 2.8 + breathe * 1.5;
+
+    ctx.setLineDash([3, 6]);
+    ctx.lineDashOffset = -t * 0.5;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(p.x, p.y);
+    ctx.strokeStyle = 'rgba(255, 92, 114, ' + (0.1 + breathe * 0.1) + ')';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    for (let i = 0; i < 4; i++) {
+      const phase = ((t * 0.7 + i * 32) % 140) / 140;
+      const pr = 12 + phase * 38;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, pr, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(255, 92, 114, ' + ((1 - phase) * 0.32) + ')';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, size, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 92, 114, ' + (0.85 + breathe * 0.15) + ')';
+    ctx.fill();
+
+    const bracketR = 18 + breathe * 3;
+    const bl = 7;
+    ctx.strokeStyle = 'rgba(255, 92, 114, ' + (0.65 + breathe * 0.3) + ')';
+    ctx.lineWidth = 1.5;
+    [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx, sy]) => {
+      ctx.beginPath();
+      ctx.moveTo(p.x + sx * bracketR, p.y + sy * (bracketR - bl));
+      ctx.lineTo(p.x + sx * bracketR, p.y + sy * bracketR);
+      ctx.lineTo(p.x + sx * (bracketR - bl), p.y + sy * bracketR);
+      ctx.stroke();
+    });
+
+    ctx.font = '600 8px JetBrains Mono, monospace';
+    ctx.fillStyle = 'rgba(255, 92, 114, ' + (0.85 + breathe * 0.15) + ')';
+    ctx.textAlign = 'center';
+    ctx.fillText('VEN-JWT-001', p.x, p.y - bracketR - 10);
+    ctx.font = '500 7px JetBrains Mono, monospace';
+    ctx.fillStyle = 'rgba(240, 238, 246, 0.75)';
+    ctx.fillText(b.name, p.x, p.y + bracketR + 14);
+  }
+
+  function drawRepoLabels() {
+    blips.forEach((b, i) => {
+      if (i === lockedIdx) return;
+      const sinceLit = t - b.lastLit;
+      if (sinceLit > 90) return;
+      const alpha = Math.max(0, 1 - sinceLit / 90) * 0.85;
+      if (alpha < 0.05) return;
+      const p = blipPos(b);
+      ctx.font = '500 7px JetBrains Mono, monospace';
+      ctx.fillStyle = 'rgba(179, 167, 255, ' + alpha + ')';
+      ctx.textAlign = 'center';
+      ctx.fillText(b.name, p.x, p.y - b.size - 6);
+    });
+  }
+
+  function drawIdleBlips() {
+    blips.forEach((b, i) => {
+      if (i === lockedIdx) return;
+      b.angle += b.drift;
+      const sinceLit = t - b.lastLit;
+      const inBlind = inBlindSpot(b.angle) && blindSpotAlpha > 0.15;
+      const dim = inBlind ? 0.06 : Math.max(0.12, 0.12 + Math.max(0, 1 - sinceLit / 140) * 0.45);
+      const p = blipPos(b);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, b.size * 0.85, 0, Math.PI * 2);
+      ctx.fillStyle = inBlind ? 'rgba(255, 92, 114, ' + (dim * 0.5) + ')' : 'rgba(110, 100, 150, ' + dim + ')';
+      ctx.fill();
+    });
+  }
+
+  function updateHud(sweepAngle) {
+    const cycle = Math.floor(t * SWEEP_SPEED / (Math.PI * 2));
+    if (cycle > lastSweepCycle) {
+      lastSweepCycle = cycle;
+      if (blindSpotAlpha > 0.05) blindSpotAlpha = Math.min(0.42, blindSpotAlpha + 0.08);
+    }
+    if (hudRepos) hudRepos.textContent = '34';
+    if (hudTraces) {
+      const pulse = Math.floor(1204 + Math.sin(t * 0.05) * 12);
+      hudTraces.textContent = pulse.toLocaleString();
+    }
+    if (hudLock) hudLock.textContent = 'VEN-JWT-001';
+  }
+
+  function draw() {
+    ensureTrail();
+    const sweepAngle = (t * SWEEP_SPEED) % (Math.PI * 2);
+    paintPhosphor(sweepAngle);
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(trailCanvas, 0, 0, w, h);
+    drawDiscBase();
+    drawIdleBlips();
+    drawHub();
+    drawLockTarget();
+    drawRepoLabels();
+    updateHud(sweepAngle);
+    if (!reduced) { t += 1; requestAnimationFrame(draw); }
+  }
+
+  const chip = document.getElementById('installChip');
+  if (chip) {
+    chip.addEventListener('click', () => { navigator.clipboard.writeText('venruk scan .').catch(() => {}); });
+    chip.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); chip.click(); }
+    });
+  }
+
+  window.addEventListener('resize', () => { resize(); if (reduced) draw(); });
+  if (document.readyState === 'complete') { resize(); draw(); }
+  else window.addEventListener('load', () => { resize(); draw(); });
+})();
+</script>
+<script>
+(function () {
+  const steps = [
+    {
+      cmd: 'pip install venruk',
+      out: '<span class="ok">✓</span> installed venruk · ready to scan',
+    },
+    {
+      cmd: 'venruk init .',
+      out: '<span class="ok">✓</span> created .venruk.yml · scanners configured',
+    },
+    {
+      cmd: 'venruk scan .',
+      out: '<span class="ok">✓</span> 3 findings · <b>VEN-JWT-001</b> critical · auth-service',
+    },
+    {
+      cmd: 'venruk fix VEN-JWT-001 .',
+      out: '<span class="ok">✓</span> draft patch ready · PR #847 opened',
+    },
+  ];
+
+  const cmdEl = document.getElementById('cliCmd');
+  const outEl = document.getElementById('cliOut');
+  const cursorEl = document.getElementById('cliCursor');
+  const copyBtn = document.getElementById('cliCopyBtn');
+  const stepDots = Array.from(document.querySelectorAll('.cli-step'));
+  if (!cmdEl || !outEl) return;
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let idx = 0;
+  let timer;
+  let typingTimer;
+  let currentCmd = steps[0].cmd;
+
+  function setDots(i) {
+    stepDots.forEach(function (d, n) { d.classList.toggle('on', n === i); });
+  }
+
+  function typeCommand(text, done) {
+    if (typingTimer) clearInterval(typingTimer);
+    cmdEl.textContent = '';
+    outEl.classList.remove('show');
+    outEl.innerHTML = '';
+    if (reduced) {
+      cmdEl.textContent = ' ' + text;
+      if (cursorEl) cursorEl.style.display = 'none';
+      done();
+      return;
+    }
+    let pos = 0;
+    typingTimer = setInterval(function () {
+      pos += 1;
+      cmdEl.textContent = ' ' + text.slice(0, pos);
+      if (pos >= text.length) {
+        clearInterval(typingTimer);
+        typingTimer = null;
+        done();
+      }
+    }, 38);
+  }
+
+  function showStep(i) {
+    idx = ((i % steps.length) + steps.length) % steps.length;
+    currentCmd = steps[idx].cmd;
+    setDots(idx);
+    typeCommand(steps[idx].cmd, function () {
+      outEl.innerHTML = steps[idx].out;
+      requestAnimationFrame(function () { outEl.classList.add('show'); });
+    });
+  }
+
+  function next() { showStep(idx + 1); }
+
+  showStep(0);
+  if (!reduced) timer = setInterval(next, 4200);
+
+  stepDots.forEach(function (dot) {
+    dot.addEventListener('click', function () {
+      if (timer) clearInterval(timer);
+      showStep(Number(dot.dataset.step));
+      if (!reduced) timer = setInterval(next, 4200);
+    });
+  });
+
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      navigator.clipboard.writeText(currentCmd).catch(function () {});
+      copyBtn.textContent = 'copied';
+      setTimeout(function () { copyBtn.textContent = 'copy'; }, 1400);
+    });
+  }
+})();
+</script>
+
+
+
+<script>
+(function () {
+  const root = document.getElementById('fixPipeline');
+  if (!root) return;
+  const cols = root.querySelectorAll('.fix-col');
+  const dots = root.querySelectorAll('.fix-flow-dots button');
+  let cur = 0;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const MS = reduced ? 999999 : 4500;
+
+  function go(n) {
+    cur = ((n % cols.length) + cols.length) % cols.length;
+    cols.forEach((c, i) => {
+      c.classList.remove('active', 'done');
+      if (i < cur) c.classList.add('done');
+      else if (i === cur) c.classList.add('active');
+    });
+    dots.forEach((d, i) => d.classList.toggle('on', i === cur));
+  }
+
+  dots.forEach((d) => d.addEventListener('click', () => go(Number(d.dataset.step))));
+  cols.forEach((c) => c.addEventListener('click', () => go(Number(c.dataset.step))));
+  go(0);
+  if (!reduced) setInterval(() => go(cur + 1), MS);
+})();
+</script>
+
+<script>
+(function () {
+  function fmt(n) { return n >= 1000 ? n.toLocaleString('en-US') : String(n); }
+  function animateVal(el, target, duration) {
+    const start = performance.now();
+    const from = 0;
+    function tick(now) {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const v = Math.round(from + (target - from) * eased);
+      el.textContent = fmt(v);
+      if (t < 1) requestAnimationFrame(tick);
+      else el.textContent = fmt(target);
+    }
+    requestAnimationFrame(tick);
+  }
+  const strip = document.querySelector('.telemetry-grid');
+  if (!strip) return;
+  const obs = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      strip.querySelectorAll('[data-telemetry]').forEach(function (el) {
+        const target = parseInt(el.getAttribute('data-telemetry'), 10);
+        if (!isNaN(target)) animateVal(el, target, 1400);
+      });
+      obs.disconnect();
+    });
+  }, { threshold: 0.35 });
+  obs.observe(strip);
+})();
+</script>
+
+
+<script>
+(function () {
+  const stage = document.getElementById('toastStage');
+  if (!stage) return;
+  const toasts = Array.from(stage.querySelectorAll('.dev-toast'));
+  const dots = Array.from(stage.querySelectorAll('.toast-dot'));
+  if (!toasts.length) return;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let idx = 0;
+  let timer;
+
+  function show(next) {
+    toasts.forEach(function (t, i) {
+      t.classList.remove('is-active', 'is-exit');
+      if (i === next) t.classList.add('is-active');
+      else if (i === idx && next !== idx) t.classList.add('is-exit');
+    });
+    dots.forEach(function (d, i) { d.classList.toggle('on', i === next); });
+    idx = next;
+  }
+
+  function next() {
+    show((idx + 1) % toasts.length);
+  }
+
+  show(0);
+  if (!reduced) timer = setInterval(next, 3800);
+
+  dots.forEach(function (dot, i) {
+    dot.style.cursor = 'pointer';
+    dot.addEventListener('click', function () {
+      if (timer) clearInterval(timer);
+      show(i);
+      if (!reduced) timer = setInterval(next, 3800);
+    });
+  });
+})();
+</script>
+
+
+<script>
+(function () {
+  const root = document.getElementById('scanPipeline');
+  if (!root) return;
+  const stages = Array.from(root.querySelectorAll('.scan-stage'));
+  const footEl = document.getElementById('scanAiFoot');
+  const logLines = Array.from(document.querySelectorAll('#scanLiveLog .scan-log-line'));
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let cur = 0;
+
+  const stageFoot = [
+    'pipeline stage: discover · repo map complete',
+    'pipeline stage: scan fleet · 847 signals collected',
+    'pipeline stage: correlate · ven-jwt-001 fingerprint locked',
+    'pipeline stage: graph · 3-hop path mapped',
+    'pipeline stage: rank · #1 in decision queue',
+    'pipeline stage: validate · evidence gates passed · PR #847 ready',
+  ];
+
+  function go(n) {
+    cur = ((n % stages.length) + stages.length) % stages.length;
+    stages.forEach(function (s, i) {
+      s.classList.remove('is-active', 'is-done');
+      if (i < cur) s.classList.add('is-done');
+      else if (i === cur) s.classList.add('is-active');
+    });
+    logLines.forEach(function (line, i) {
+      line.classList.remove('is-active', 'is-done');
+      if (i < cur) line.classList.add('is-done');
+      else if (i === cur) line.classList.add('is-active');
+    });
+    if (footEl) footEl.textContent = stageFoot[cur];
+  }
+
+  stages.forEach(function (s) {
+    s.addEventListener('click', function () { go(Number(s.dataset.step)); });
+  });
+
+  go(0);
+  if (!reduced) setInterval(function () { go(cur + 1); }, 3800);
+})();
+</script>
+
+
+<script>
+(function () {
+  const tabs = document.querySelectorAll('#kgTabs .kg-tab');
+  const layers = document.querySelectorAll('#kgLayerStrip .kg-layer');
+  const nodes = document.querySelectorAll('#kgViewport .kg-node');
+  const edges = document.querySelectorAll('#kgViewport .kg-edge-line[data-layer]');
+  if (!tabs.length) return;
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let cur = 3;
+  let timer;
+
+  function apply(layer) {
+    cur = layer;
+    tabs.forEach(function (t) {
+      t.classList.toggle('on', Number(t.dataset.layer) === layer);
+    });
+    layers.forEach(function (l) {
+      l.classList.toggle('is-on', Number(l.dataset.layer) === layer);
+    });
+    nodes.forEach(function (n) {
+      var nl = Number(n.dataset.layer);
+      var on = nl === layer || (layer === 3 && nl === 2) || (layer === 0 && nl === 0);
+      n.classList.toggle('lit', on);
+      n.classList.toggle('dim', !on);
+    });
+    edges.forEach(function (e) {
+      e.style.opacity = Number(e.dataset.layer) === layer ? '1' : '0.2';
+    });
+  }
+
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () {
+      if (timer) clearInterval(timer);
+      apply(Number(t.dataset.layer));
+    });
+  });
+
+  apply(3);
+  if (!reduced) {
+    var seq = [0, 2, 3, 4];
+    var i = 0;
+    timer = setInterval(function () {
+      i = (i + 1) % seq.length;
+      apply(seq[i]);
+    }, 4200);
+  }
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-label="venruk">
+  <title>venruk — stitch</title>
+  <path d="M4 12 H20" stroke="#5A5278" stroke-width="1" stroke-dasharray="2 3" opacity="0.5"/>
+  <path d="M4 12 C8 8 10 8 12 12 C14 16 16 16 20 12" stroke="#B3A7FF" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+  <circle cx="12" cy="12" r="2" fill="#FF5C72"/>
+</svg>

@@ -38,6 +38,7 @@ class IntelligenceBundle:
     risk: RiskIntelligence
     recommendations: RecommendationIntelligence
     knowledge_graph: dict[str, Any] | None = None
+    organization_wisdom: tuple[dict[str, Any], ...] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         payload = {
@@ -49,6 +50,8 @@ class IntelligenceBundle:
         }
         if self.knowledge_graph is not None:
             payload["knowledge_graph"] = self.knowledge_graph
+        if self.organization_wisdom:
+            payload["organization_wisdom"] = list(self.organization_wisdom)
         return payload
 
 
@@ -68,6 +71,14 @@ def _build_intelligence_bundle(
     from venruk.intelligence.knowledge_graph_query import query_knowledge_graph
 
     graph = query_knowledge_graph(workspace, kind="summary")
+    organization = str(getattr(workspace, "organization", None) or "default")
+    wisdom: tuple[dict[str, Any], ...] | None = None
+    if project_root is not None:
+        from venruk.product.learning.wisdom import load_wisdom_for_bundle
+
+        loaded = load_wisdom_for_bundle(project_root, organization=organization)
+        if loaded:
+            wisdom = loaded
     return IntelligenceBundle(
         repository=derive_repository_intelligence(workspace),
         engineering=derive_engineering_intelligence(workspace, project_root=project_root),
@@ -75,6 +86,7 @@ def _build_intelligence_bundle(
         risk=derive_risk_intelligence(workspace, trend_series=series),
         recommendations=derive_recommendation_intelligence(workspace),
         knowledge_graph=graph.to_dict(),
+        organization_wisdom=wisdom,
     )
 
 
