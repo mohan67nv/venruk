@@ -1,0 +1,59 @@
+{
+  "schema": "phase6-2031-production/1.0",
+  "generated_at": "2026-07-11T01:44:26.261498+00:00",
+  "sprint": "P6-17",
+  "spec": "docs/architecture/05-face(B)/FINAL_VENRUK_2031.md",
+  "criteria_total": 8,
+  "criteria_verified": 8,
+  "criteria": [
+    {
+      "criterion_id": "PROD-01",
+      "description": "pgvector memory on production Postgres",
+      "evidence": "src/venruk/intelligence/pgvector_memory.py",
+      "verified": true
+    },
+    {
+      "criterion_id": "PROD-02",
+      "description": "CVE alerts within 60 seconds of publication (SLO measured)",
+      "evidence": "docs/architecture/03-integration/phase6/evidence/p6-11-threat-intel-soak.json",
+      "verified": true
+    },
+    {
+      "criterion_id": "PROD-03",
+      "description": "`venruk watch` updates workspace without page reload under pilot load",
+      "evidence": "docs/architecture/03-integration/phase6/evidence/p6-11-watch-soak.json",
+      "verified": true
+    },
+    {
+      "criterion_id": "PROD-04",
+      "description": "VDS components in use across all new 2031 mode surfaces",
+      "evidence": "src/venruk/platform/vds_rollout_audit.py",
+      "verified": true
+    },
+    {
+      "criterion_id": "PROD-05",
+      "description": "Persona matrix pass on staging (5 personas \u00d7 all tiers)",
+      "evidence": "docs/architecture/03-integration/phase6/evidence/p6-13-persona-matrix-staging.json",
+      "verified": true
+    },
+    {
+      "criterion_id": "PROD-06",
+      "description": "Privacy officer sign-off on memory anonymisation + fleet learning",
+      "evidence": "docs/compliance/2031_PRIVACY_MEMORY_SIGNOFF.md",
+      "verified": true
+    },
+    {
+      "criterion_id": "PROD-07",
+      "description": "PredictionWidget: \"At current pace, target in N days\" on live pilot data",
+      "evidence": "src/venruk/projections/batch_d.py",
+      "verified": true
+    },
+    {
+      "criterion_id": "PROD-08",
+      "description": "TrustBadge on every finding (provenance) in production dashboard",
+      "evidence": "src/venruk/dashboard/web/src/vds/components/TrustBadge.tsx",
+      "verified": true
+    }
+  ],
+  "status": "passed"
+}

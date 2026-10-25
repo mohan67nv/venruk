@@ -1,0 +1,145 @@
+/* Shared Venruk Face material tokens — layout identical across all themes. */
+
+:root {
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+
+  --glass-blur: 12px;
+  --glass-blur-elevated: 20px;
+  --glass-fill: rgba(42, 42, 42, 0.72);
+  --glass-fill-elevated: rgba(48, 48, 48, 0.82);
+  --glass-fill-floating: rgba(54, 54, 54, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-highlight: rgba(255, 255, 255, 0.04);
+
+  --shadow-ambient: 0 4px 24px rgba(0, 0, 0, 0.28);
+  --shadow-elevated: 0 12px 40px rgba(0, 0, 0, 0.38);
+  --shadow-glow: none;
+
+  --motion-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-normal: 220ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  --chart-series-1: var(--accent-default);
+  --chart-series-2: var(--chart-complement);
+  --chart-series-3: var(--chart-tertiary-warm);
+  --chart-series-4: var(--chart-neutral);
+  --chart-series-5: var(--chart-benchmark-dashed);
+
+  /* Chrome surfaces — header + sidebar; themes override these tokens */
+  --chrome-header-bg: var(--glass-fill-elevated);
+  --chrome-header-backdrop: blur(var(--glass-blur-elevated));
+  --chrome-sidebar-bg: var(--bg-default);
+
+  --workspace-canvas: color-mix(in srgb, var(--bg-surface) 92%, transparent);
+  --workspace-canvas-solid: var(--bg-default);
+
+  --bg-ambient: var(--bg-default);
+}
+
+/* Tier 1 — widgets, cards */
+.glass-panel,
+.vds-widget-frame {
+  background: var(--glass-fill);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-ambient);
+  transition:
+    background var(--motion-fast),
+    border-color var(--motion-fast),
+    box-shadow var(--motion-fast),
+    transform var(--motion-fast);
+}
+
+/* Tier 2 — header, sidebar chrome */
+.glass-header,
+.vds-chrome-header {
+  background: var(--chrome-header-bg);
+  backdrop-filter: var(--chrome-header-backdrop);
+  -webkit-backdrop-filter: var(--chrome-header-backdrop);
+  border-bottom: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-ambient);
+  color: var(--text-default);
+}
+
+.glass-surface-floating {
+  background: var(--glass-fill-floating);
+  backdrop-filter: blur(var(--glass-blur-elevated));
+  -webkit-backdrop-filter: blur(var(--glass-blur-elevated));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-elevated);
+}
+
+.workspace-root {
+  background: var(--bg-ambient);
+  background-attachment: fixed;
+}
+
+.vds-interactive-card:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-elevated);
+}
+
+.btn-primary {
+  transition:
+    background-color var(--motion-fast),
+    transform var(--motion-fast),
+    box-shadow var(--motion-fast);
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+}
+
+[data-theme="dark"] .workspace-sidebar {
+  background: var(--sidebar-bg, var(--chrome-sidebar-bg));
+  border-right: 1px solid var(--sidebar-border, var(--border-default));
+}
+
+/* Legacy dark — explicit classic palette */
+[data-theme="dark"] {
+  --bg-default: #1c1c1c;
+  --bg-surface: #2a2a2a;
+  --bg-surface-hover: #333333;
+  --bg-surface-active: #3e3e3e;
+  --surface-1: rgba(255, 255, 255, 0.03);
+  --border-default: #3e3e3e;
+  --border-strong: #5a5a5a;
+  --text-default: #ededed;
+  --text-muted: #a1a1aa;
+  --primary-default: #24b47e;
+  --primary-hover: #2fcc8f;
+  --primary-active: #20996b;
+  --secondary-default: #0070f3;
+  --accent-default: #24b47e;
+  --glass-blur: 12px;
+  --glass-fill: rgba(42, 42, 42, 0.7);
+  --glass-fill-elevated: rgba(28, 28, 28, 0.8);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --bg-ambient: #1c1c1c;
+  --chrome-header-bg: var(--glass-fill-elevated);
+  --chrome-header-backdrop: blur(var(--glass-blur-elevated));
+  --chrome-sidebar-bg: var(--bg-default);
+
+  --sidebar-bg: #1c1c1c;
+  --sidebar-fg: #ededed;
+  --sidebar-fg-muted: #a1a1aa;
+  --sidebar-border: #3e3e3e;
+  --sidebar-control-bg: #2a2a2a;
+  --sidebar-control-fg: #ededed;
+  --sidebar-control-border: #5a5a5a;
+  --sidebar-color-scheme: dark;
+  --sidebar-option-bg: #2a2a2a;
+  --sidebar-option-fg: #ededed;
+
+  --workspace-canvas: #2a2a2a;
+  --workspace-canvas-solid: #1c1c1c;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.24);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.28);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.32);
+
+  color-scheme: dark;
+}

@@ -1,0 +1,15 @@
+{
+  "kind": "architecture",
+  "title": "Architecture Blueprint",
+  "section_ids": ["overview", "topology", "capabilities", "evidence"],
+  "section_titles": [
+    "Repository Overview",
+    "Component Topology",
+    "Engineering Capabilities",
+    "Knowledge Graph Evidence"
+  ],
+  "object_types": ["metric", "component", "capability", "evidence"],
+  "diagram_kinds": ["mermaid"],
+  "diagram_titles": ["Architecture Topology"],
+  "content_hash_present": true
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-label="venruk">
+  <title>venruk — halo</title>
+  <path d="M12 3 A9 9 0 1 1 5.5 18" stroke="#B3A7FF" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M12 3 A9 9 0 0 1 18.5 18" stroke="#8B7CFC" stroke-width="1.5" stroke-linecap="round" opacity="0.35"/>
+  <circle cx="12" cy="12" r="2.5" fill="#B3A7FF"/>
+  <circle cx="18.5" cy="18" r="1.5" fill="#FF5C72"/>
+</svg>

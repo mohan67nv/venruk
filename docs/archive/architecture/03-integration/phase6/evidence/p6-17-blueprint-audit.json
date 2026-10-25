@@ -1,0 +1,172 @@
+{
+  "schema": "phase6-blueprint-audit/1.0",
+  "generated_at": "2026-07-11T01:44:26.263919+00:00",
+  "sprint": "P6-17",
+  "blueprint": "docs/architecture/03-integration/phase6/PHASE6_ARCH_BLUEPRINT.md",
+  "requirements_checked": 20,
+  "omission_count": 0,
+  "omissions": [],
+  "checks": [
+    {
+      "omission_id": "BP-001",
+      "section": "Seams",
+      "requirement": "WorkspaceService entry seam (ADR-012)",
+      "evidence": "src/venruk/app/workspace_service.py",
+      "sprint": "MRP-12",
+      "present": true
+    },
+    {
+      "omission_id": "BP-002",
+      "section": "Seams",
+      "requirement": "Job orchestration contracts (ADR-013)",
+      "evidence": "src/venruk/app/job_orchestrator.py",
+      "sprint": "MRP-13",
+      "present": true
+    },
+    {
+      "omission_id": "BP-003",
+      "section": "Seams",
+      "requirement": "Tenant routing (ADR-010)",
+      "evidence": "src/venruk/store/tenant_router.py",
+      "sprint": "MRP-11",
+      "present": true
+    },
+    {
+      "omission_id": "BP-004",
+      "section": "Deployable cells",
+      "requirement": "DEPLOYABLE_CELLS architecture doc",
+      "evidence": "docs/architecture/DEPLOYABLE_CELLS.md",
+      "sprint": "P6-4",
+      "present": true
+    },
+    {
+      "omission_id": "BP-005",
+      "section": "Gates",
+      "requirement": "7/7 Phase 6 architecture gates PASS",
+      "evidence": "src/venruk/platform/phase6_gates.py",
+      "sprint": "MRP-13",
+      "present": true
+    },
+    {
+      "omission_id": "BP-006",
+      "section": "Scale",
+      "requirement": "2000-repo fleet proof",
+      "evidence": "docs/architecture/03-integration/phase6/evidence/p6-5-fleet-2000-proof.json",
+      "sprint": "P6-5",
+      "present": true
+    },
+    {
+      "omission_id": "BP-007",
+      "section": "Scale",
+      "requirement": "Monorepo sub-5min benchmark gate",
+      "evidence": "docs/architecture/03-integration/phase6/evidence/p6-2-monorepo-benchmark.json",
+      "sprint": "P6-2",
+      "present": true
+    },
+    {
+      "omission_id": "BP-008",
+      "section": "SaaS workers",
+      "requirement": "Worker queue separable from API",
+      "evidence": "docs/architecture/03-integration/phase6/evidence/p6-4-worker-queue-report.json",
+      "sprint": "P6-4",
+      "present": true
+    },
+    {
+      "omission_id": "BP-009",
+      "section": "Residency",
+      "requirement": "GDPR erasure at scale benchmark",
+      "evidence": "docs/architecture/03-integration/phase6/evidence/p6-6-gdpr-erasure-benchmark.json",
+      "sprint": "P6-6",
+      "present": true
+    },
+    {
+      "omission_id": "BP-010",
+      "section": "Marketplace",
+      "requirement": "Signed manifests + connector certification",
+      "evidence": "docs/architecture/03-integration/phase6/evidence/p6-7-marketplace-certification.json",
+      "sprint": "P6-7",
+      "present": true
+    },
+    {
+      "omission_id": "BP-011",
+      "section": "Marketplace",
+      "requirement": "Revocation + rotation pipeline",
+      "evidence": "docs/architecture/03-integration/phase6/evidence/p6-13-marketplace-revocation.json",
+      "sprint": "P6-13",
+      "present": true
+    },
+    {
+      "omission_id": "BP-012",
+      "section": "Procurement",
+      "requirement": "RFP scorecard \u226595%",
+      "evidence": "src/venruk/platform/rfp_scorecard.py",
+      "sprint": "P6-14",
+      "present": true
+    },
+    {
+      "omission_id": "BP-013",
+      "section": "Deployable cells",
+      "requirement": "Helm chart v1 with independent worker replicas",
+      "evidence": "deploy/helm/venruk/Chart.yaml",
+      "sprint": "P6-16",
+      "present": true
+    },
+    {
+      "omission_id": "BP-014",
+      "section": "2031 hardening",
+      "requirement": "pgvector memory factory for production Postgres",
+      "evidence": "src/venruk/intelligence/pgvector_memory.py",
+      "sprint": "P6-12",
+      "present": true
+    },
+    {
+      "omission_id": "BP-015",
+      "section": "2031 hardening",
+      "requirement": "Threat intel 60s publication SLO soak",
+      "evidence": "docs/architecture/03-integration/phase6/evidence/p6-11-threat-intel-soak.json",
+      "sprint": "P6-11",
+      "present": true
+    },
+    {
+      "omission_id": "BP-016",
+      "section": "2031 hardening",
+      "requirement": "venruk watch soak without page reload",
+      "evidence": "docs/architecture/03-integration/phase6/evidence/p6-11-watch-soak.json",
+      "sprint": "P6-11",
+      "present": true
+    },
+    {
+      "omission_id": "BP-017",
+      "section": "2031 hardening",
+      "requirement": "VDS badge rollout across 2031 modes",
+      "evidence": "src/venruk/platform/vds_rollout_audit.py",
+      "sprint": "P6-16",
+      "present": true
+    },
+    {
+      "omission_id": "BP-018",
+      "section": "Governance",
+      "requirement": "Officer governance packs + 2031 privacy sign-off",
+      "evidence": "docs/compliance/2031_PRIVACY_MEMORY_SIGNOFF.md",
+      "sprint": "P6-14",
+      "present": true
+    },
+    {
+      "omission_id": "BP-019",
+      "section": "GTM trust",
+      "requirement": "SOC2 observation gap remediation tracker",
+      "evidence": "src/venruk/platform/soc2_gap_remediation.py",
+      "sprint": "P6-15",
+      "present": true
+    },
+    {
+      "omission_id": "BP-020",
+      "section": "Ecosystem",
+      "requirement": "Marketplace v1.1 partner connectors GA",
+      "evidence": "src/venruk/ecosystem/marketplace_v11.py",
+      "sprint": "P6-16",
+      "present": true
+    }
+  ],
+  "status": "passed"
+}

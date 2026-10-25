@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-label="venruk">
+  <title>venruk — orbit</title>
+  <ellipse cx="12" cy="12" rx="9" ry="5.5" stroke="#8B7CFC" stroke-width="1.2" opacity="0.45" transform="rotate(-24 12 12)"/>
+  <ellipse cx="12" cy="12" rx="9" ry="5.5" stroke="#B3A7FF" stroke-width="1.5" stroke-dasharray="18 40" transform="rotate(-24 12 12)"/>
+  <circle cx="12" cy="12" r="2.5" fill="#B3A7FF"/>
+  <circle cx="19.5" cy="8.5" r="2" fill="#E8E2FF"/>
+  <circle cx="19.5" cy="8.5" r="3.5" stroke="#B3A7FF" stroke-width="0.8" opacity="0.35"/>
+</svg>

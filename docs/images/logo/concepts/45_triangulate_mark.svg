@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-label="venruk">
+  <title>venruk — triangulate</title>
+  <path d="M12 5 L19 18 H5 Z" stroke="#8B7CFC" stroke-width="1" opacity="0.4"/>
+  <circle cx="12" cy="5" r="1.8" fill="#B3A7FF"/>
+  <circle cx="19" cy="18" r="1.8" fill="#B3A7FF"/>
+  <circle cx="5" cy="18" r="1.8" fill="#B3A7FF"/>
+  <circle cx="12" cy="13" r="2.5" fill="#FF5C72"/>
+</svg>

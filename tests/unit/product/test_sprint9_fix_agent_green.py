@@ -165,3 +165,18 @@ def test_v1_fix_routes(tmp_path: Path) -> None:
     apply_resp = client.post("/v1/api/product/fix/apply", json={"remediation_id": "rem-x", "actor": "dev"})
     assert apply_resp.status_code == 200
     assert apply_resp.json()["apply_result"]["status"] != "applied"
+
+    generate = client.post("/v1/api/product/fix/generate", json={"finding_id": "f1"})
+    assert generate.status_code in {200, 404}
+
+    approve = client.post(
+        "/v1/api/product/fix/approve",
+        json={"remediation_id": "rem-x", "actor": "dev"},
+    )
+    assert approve.status_code == 200
+
+    reject = client.post(
+        "/v1/api/product/fix/reject",
+        json={"remediation_id": "rem-x", "actor": "dev", "reason": "defer"},
+    )
+    assert reject.status_code == 200

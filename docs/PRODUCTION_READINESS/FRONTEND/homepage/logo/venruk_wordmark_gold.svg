@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 28" fill="none" role="img" aria-label="venruk">
+  <title>venruk</title>
+  <!-- mark: signal dot -->
+  <circle cx="8" cy="14" r="5" fill="#F0C868"/>
+  <!-- wordmark -->
+  <text x="22" y="19" fill="#F4ECDD" font-family="'IBM Plex Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="16" font-weight="500" letter-spacing="0.2">venruk</text>
+</svg>

@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Venruk — Not just findings. The path from bug to breach.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #0A0704;
+    --gold-bright: #F0C868;
+    --gold-mid: #C9922E;
+    --gold-dim: rgba(240, 200, 104, 0.35);
+    --bronze: #6E4426;
+    --flag: #E8A040;
+    --flag-dim: rgba(232, 160, 64, 0.22);
+    --text-warm: #F4ECDD;
+    --text-muted: #9C8D77;
+    --hairline: rgba(240, 200, 104, 0.14);
+    --panel: rgba(18, 12, 7, 0.75);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg-deep);
+    color: var(--text-warm);
+    font-family: 'IBM Plex Sans', sans-serif;
+  }
+
+  .page { min-height: 100vh; display: flex; flex-direction: column; }
+
+  .hero {
+    position: relative; flex: 1; min-height: 72vh;
+    overflow: hidden; display: flex; flex-direction: column;
+    background: var(--bg-deep);
+  }
+
+  canvas#graph {
+    position: absolute; inset: 0; z-index: 1;
+    width: 100%; height: 100%; display: block;
+  }
+
+  .vignette {
+    position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background:
+      linear-gradient(105deg, rgba(10,7,4,0.92) 0%, rgba(10,7,4,0.58) 32%, rgba(10,7,4,0.10) 54%, transparent 68%),
+      linear-gradient(to bottom, rgba(10,7,4,0.05) 0%, rgba(10,7,4,0.38) 85%, var(--bg-deep) 100%);
+  }
+
+  nav {
+    position: relative; z-index: 5;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 32px; border-bottom: 1px solid var(--hairline);
+  }
+  .wordmark {
+    font-family: 'IBM Plex Mono', monospace; font-size: 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .wordmark .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold-bright); }
+  .nav-links { display: flex; align-items: center; gap: 26px; }
+  .nav-links a { color: var(--text-muted); text-decoration: none; font-size: 13px; font-weight: 500; }
+  .nav-cta {
+    color: var(--bg-deep) !important; background: var(--gold-bright);
+    padding: 6px 14px; border-radius: 6px; font-weight: 600 !important; font-size: 12.5px !important;
+  }
+
+  .hero-content {
+    position: relative; z-index: 5; flex: 1;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 48px 32px 32px; max-width: 620px;
+  }
+
+  .eyebrow {
+    font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500;
+    color: var(--gold-bright); margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .eyebrow::before { content: "$"; color: var(--text-muted); }
+  .caret {
+    display: inline-block; width: 6px; height: 12px;
+    background: var(--gold-bright); animation: blink 1s step-end infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  h1 {
+    font-size: clamp(21px, 2.3vw, 28px); line-height: 1.35;
+    margin: 0 0 14px; font-weight: 600; letter-spacing: -0.1px;
+  }
+  h1 span { color: var(--flag); }
+
+  .subhead {
+    font-size: 13.5px; line-height: 1.65; color: var(--text-muted);
+    max-width: 460px; margin: 0 0 28px;
+  }
+
+  .cta-row { display: flex; gap: 12px; margin-bottom: 36px; flex-wrap: wrap; align-items: center; }
+  .btn-primary {
+    background: var(--gold-bright); color: var(--bg-deep); border: none;
+    padding: 9px 16px; border-radius: 6px; font-size: 13px; font-weight: 600;
+    cursor: pointer; font-family: inherit;
+  }
+  .btn-ghost {
+    background: transparent; color: var(--text-warm); border: 1px solid var(--hairline);
+    padding: 9px 16px; border-radius: 6px; font-size: 13px; font-weight: 500;
+    cursor: pointer; font-family: inherit;
+  }
+  .install-chip {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--panel); border: 1px solid var(--hairline);
+    border-radius: 6px; padding: 8px 8px 8px 14px;
+    font-family: 'IBM Plex Mono', monospace; font-size: 12.5px;
+    color: var(--text-warm); cursor: pointer;
+  }
+  .install-chip .copy-icon {
+    color: var(--text-muted); font-size: 11px;
+    border: 1px solid var(--hairline); border-radius: 4px; padding: 3px 7px;
+  }
+  .install-chip:hover .copy-icon { color: var(--gold-bright); border-color: var(--gold-mid); }
+
+  .stat-panel {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+    background: var(--hairline); border: 1px solid var(--hairline);
+    border-radius: 8px; overflow: hidden; max-width: 480px;
+  }
+  .stat-cell { background: var(--panel); padding: 12px 14px; }
+  .stat-label {
+    font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: 1px;
+    text-transform: uppercase; color: var(--text-muted);
+    display: flex; align-items: center; gap: 5px; margin-bottom: 6px;
+  }
+  .stat-label .led { width: 4px; height: 4px; border-radius: 50%; }
+  .led-gold { background: var(--gold-bright); }
+  .led-flag { background: var(--flag); }
+  .led-idle { background: #5a4a30; }
+  .stat-value { font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 500; }
+  .stat-value.flag { color: var(--gold-bright); }
+
+  .feature-strip {
+    position: relative; z-index: 5;
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid var(--hairline);
+    background: rgba(10, 7, 4, 0.92);
+  }
+  .feature-cell {
+    padding: 20px 24px; border-right: 1px solid var(--hairline);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .feature-cell:last-child { border-right: none; }
+  .feature-icon { color: var(--gold-bright); font-size: 15px; line-height: 1; opacity: 0.9; }
+  .feature-title {
+    font-family: 'IBM Plex Mono', monospace; font-size: 10px;
+    letter-spacing: 1.2px; text-transform: uppercase; color: var(--gold-mid);
+  }
+  .feature-desc { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+
+  .sub-footer {
+    position: relative; z-index: 5; text-align: center;
+    padding: 14px 20px 18px;
+    font-family: 'IBM Plex Mono', monospace; font-size: 10px;
+    letter-spacing: 0.4px; color: var(--text-muted);
+    border-top: 1px solid var(--hairline); background: var(--bg-deep);
+  }
+  .sub-footer span { opacity: 0.55; margin: 0 8px; }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .eyebrow, h1, .subhead, .cta-row, .stat-panel {
+    opacity: 0; animation: rise 0.8s ease-out forwards;
+  }
+  .eyebrow { animation-delay: 0.1s; }
+  h1 { animation-delay: 0.22s; }
+  .subhead { animation-delay: 0.32s; }
+  .cta-row { animation-delay: 0.42s; }
+  .stat-panel { animation-delay: 0.52s; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .eyebrow, h1, .subhead, .cta-row, .stat-panel { animation: none; opacity: 1; }
+    .caret { animation: none; }
+  }
+  @media (max-width: 900px) {
+    .feature-strip { grid-template-columns: repeat(2, 1fr); }
+    .feature-cell:nth-child(2) { border-right: none; }
+    .feature-cell:nth-child(1), .feature-cell:nth-child(2) { border-bottom: 1px solid var(--hairline); }
+  }
+  @media (max-width: 640px) {
+    nav { padding: 16px 20px; }
+    .nav-links a:not(.nav-cta) { display: none; }
+    .hero-content { padding: 32px 20px 24px; }
+    .feature-strip { grid-template-columns: 1fr; }
+    .feature-cell { border-right: none !important; border-bottom: 1px solid var(--hairline); }
+    .feature-cell:last-child { border-bottom: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="hero" id="heroBoundary">
+    <canvas id="graph" aria-hidden="true"></canvas>
+    <div class="vignette"></div>
+
+    <nav>
+      <div class="wordmark"><span class="dot"></span>venruk</div>
+      <div class="nav-links">
+        <a href="#">Platform</a>
+        <a href="#">Pricing</a>
+        <a href="#">Docs</a>
+        <a href="#" class="nav-cta">Start free</a>
+      </div>
+    </nav>
+
+    <div class="hero-content">
+      <div class="eyebrow">venruk attack-path FINDING-2291<span class="caret"></span></div>
+      <h1>Not just findings.<br>The path from bug to <span>breach</span>.</h1>
+      <p class="subhead">Venruk scans your repo, traces which vulnerabilities are actually reachable from the outside, and ships the fix — before an attacker finds the same path.</p>
+      <div class="cta-row">
+        <button class="btn-primary" type="button">Start free — no card</button>
+        <button class="btn-ghost" type="button">Watch a live scan</button>
+        <div class="install-chip" id="installChip" role="button" tabindex="0" title="Copy install command">
+          npx venruk init <span class="copy-icon">copy</span>
+        </div>
+      </div>
+      <div class="stat-panel">
+        <div class="stat-cell">
+          <div class="stat-label"><span class="led led-gold"></span>Status</div>
+          <div class="stat-value">Tracing</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-label"><span class="led led-idle"></span>Nodes scanned</div>
+          <div class="stat-value">1,204</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-label"><span class="led led-flag"></span>Critical path</div>
+          <div class="stat-value flag">1 found</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="feature-strip">
+    <div class="feature-cell">
+      <div class="feature-icon">◎</div>
+      <div class="feature-title">Find</div>
+      <div class="feature-desc">attack-path tracing</div>
+    </div>
+    <div class="feature-cell">
+      <div class="feature-icon">◈</div>
+      <div class="feature-title">Venruk AI</div>
+      <div class="feature-desc">explain &amp; fix</div>
+    </div>
+    <div class="feature-cell">
+      <div class="feature-icon">↗</div>
+      <div class="feature-title">Execute</div>
+      <div class="feature-desc">ship remediation</div>
+    </div>
+    <div class="feature-cell">
+      <div class="feature-icon">▤</div>
+      <div class="feature-title">Learn</div>
+      <div class="feature-desc">org intelligence</div>
+    </div>
+  </div>
+
+  <div class="sub-footer">
+    GitHub App <span>·</span> CLI + Dashboard <span>·</span> 21-day Pro trial <span>·</span> no card
+  </div>
+</div>
+
+<script>
+(function () {
+  const canvas = document.getElementById('graph');
+  const ctx = canvas.getContext('2d');
+  const container = document.getElementById('heroBoundary');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let t = 0;
+
+  let nodes = [];
+  let edges = [];
+  let path = [];
+  let entryIdx = 0;
+  let flagIdx = 0;
+
+  const NODE_COUNT = 34;
+  const PULSE_CYCLE = 420;
+  const PULSE_TRAVEL = 260;
+
+  const COL = {
+    edge: 'rgba(156, 141, 119, 0.12)',
+    node: 'rgba(110, 68, 38, 0.55)',
+    signal: 'rgba(240, 200, 104, 0.65)',
+    pathEdge: 'rgba(240, 200, 104, 0.52)',
+    pulse: '#FFF4D6',
+    pulseGlow: 'rgba(240, 200, 104, 0.28)',
+  };
+
+  function dist(a, b) { return Math.hypot(a.bx - b.bx, a.by - b.by); }
+
+  function buildGraph(w, h) {
+    nodes = [];
+    for (let i = 0; i < NODE_COUNT; i++) {
+      nodes.push({
+        bx: (0.40 + Math.random() * 0.62) * w,
+        by: (0.06 + Math.random() * 0.9) * h,
+        phaseX: Math.random() * Math.PI * 2,
+        phaseY: Math.random() * Math.PI * 2,
+        speed: 0.006 + Math.random() * 0.006,
+        amp: 5 + Math.random() * 6,
+        r: 1.6 + Math.random() * 1.6,
+      });
+    }
+
+    edges = [];
+    const adj = Array.from({ length: NODE_COUNT }, () => []);
+    for (let i = 0; i < NODE_COUNT; i++) {
+      const distances = [];
+      for (let j = 0; j < NODE_COUNT; j++) {
+        if (i !== j) distances.push({ j, d: dist(nodes[i], nodes[j]) });
+      }
+      distances.sort((a, b) => a.d - b.d);
+      const linkCount = 1 + (Math.random() < 0.55 ? 1 : 0);
+      for (let k = 0; k < linkCount; k++) {
+        const j = distances[k].j;
+        const exists = edges.some(e => (e[0] === i && e[1] === j) || (e[0] === j && e[1] === i));
+        if (!exists) {
+          edges.push([i, j]);
+          adj[i].push(j);
+          adj[j].push(i);
+        }
+      }
+    }
+
+    let leftMost = 0, rightMost = 0;
+    for (let i = 1; i < NODE_COUNT; i++) {
+      if (nodes[i].bx < nodes[leftMost].bx) leftMost = i;
+      if (nodes[i].bx > nodes[rightMost].bx) rightMost = i;
+    }
+    entryIdx = leftMost;
+    flagIdx = rightMost;
+
+    const visited = new Array(NODE_COUNT).fill(false);
+    const prev = new Array(NODE_COUNT).fill(-1);
+    const queue = [entryIdx];
+    visited[entryIdx] = true;
+    while (queue.length) {
+      const cur = queue.shift();
+      if (cur === flagIdx) break;
+      for (const nb of adj[cur]) {
+        if (!visited[nb]) {
+          visited[nb] = true;
+          prev[nb] = cur;
+          queue.push(nb);
+        }
+      }
+    }
+
+    path = [];
+    let cur = flagIdx;
+    if (visited[flagIdx]) {
+      while (cur !== -1) { path.unshift(cur); cur = prev[cur]; }
+    } else {
+      path = [entryIdx, flagIdx];
+    }
+  }
+
+  function resize() {
+    const w = container.clientWidth || window.innerWidth;
+    const h = container.clientHeight || 480;
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    buildGraph(w, h);
+  }
+
+  function pos(node) {
+    return {
+      x: node.bx + Math.sin(t * node.speed + node.phaseX) * node.amp,
+      y: node.by + Math.cos(t * node.speed * 0.8 + node.phaseY) * node.amp,
+    };
+  }
+
+  function draw() {
+    const w = container.clientWidth || window.innerWidth;
+    const h = container.clientHeight || 480;
+    ctx.clearRect(0, 0, w, h);
+
+    const positions = nodes.map(pos);
+
+    ctx.lineWidth = 1;
+    edges.forEach(([i, j]) => {
+      ctx.beginPath();
+      ctx.moveTo(positions[i].x, positions[i].y);
+      ctx.lineTo(positions[j].x, positions[j].y);
+      ctx.strokeStyle = COL.edge;
+      ctx.stroke();
+    });
+
+    const cyclePos = t % PULSE_CYCLE;
+    let pulsePoint = null;
+    let litUpTo = -1;
+
+    if (cyclePos < PULSE_TRAVEL && path.length > 1) {
+      const frac = cyclePos / PULSE_TRAVEL;
+      const segCount = path.length - 1;
+      const segFloat = frac * segCount;
+      const segIdx = Math.min(Math.floor(segFloat), segCount - 1);
+      const segFrac = segFloat - segIdx;
+      const a = positions[path[segIdx]];
+      const b = positions[path[segIdx + 1]];
+      pulsePoint = { x: a.x + (b.x - a.x) * segFrac, y: a.y + (b.y - a.y) * segFrac };
+      litUpTo = segIdx;
+
+      for (let k = 0; k < segIdx + 1; k++) {
+        const p1 = positions[path[k]];
+        const p2 = positions[path[k + 1]];
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.strokeStyle = COL.pathEdge;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+    }
+
+    nodes.forEach((node, i) => {
+      const p = positions[i];
+      const onPath = path.includes(i);
+      const isFlag = i === flagIdx;
+      const isEntry = i === entryIdx;
+      const pathIdx = path.indexOf(i);
+      const isLit = onPath && pathIdx !== -1 && pathIdx <= litUpTo;
+
+      let fill = COL.node;
+      let radius = node.r;
+
+      if (isFlag) {
+        const breathe = (Math.sin(t * 0.03) + 1) / 2;
+        radius = node.r + 2.2 + breathe * 1.4;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, radius + 6 + breathe * 3, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(232, 160, 64, ' + (0.06 + breathe * 0.06) + ')';
+        ctx.fill();
+        fill = 'rgba(232, 160, 64, ' + (0.75 + breathe * 0.25) + ')';
+      } else if (isEntry) {
+        fill = COL.signal;
+        radius = node.r + 1.2;
+      } else if (isLit) {
+        fill = 'rgba(240, 200, 104, 0.58)';
+        radius = node.r + 0.8;
+      }
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+      ctx.fillStyle = fill;
+      ctx.fill();
+    });
+
+    if (pulsePoint) {
+      ctx.beginPath();
+      ctx.arc(pulsePoint.x, pulsePoint.y, 3, 0, Math.PI * 2);
+      ctx.fillStyle = COL.pulse;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(pulsePoint.x, pulsePoint.y, 7, 0, Math.PI * 2);
+      ctx.fillStyle = COL.pulseGlow;
+      ctx.fill();
+    }
+
+    if (!reduced) {
+      t += 1;
+      requestAnimationFrame(draw);
+    }
+  }
+
+  const chip = document.getElementById('installChip');
+  if (chip) {
+    chip.addEventListener('click', () => {
+      navigator.clipboard.writeText('npx venruk init').catch(() => {});
+    });
+    chip.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); chip.click(); }
+    });
+  }
+
+  window.addEventListener('resize', () => { resize(); if (reduced) draw(); });
+  if (document.readyState === 'complete') { resize(); draw(); }
+  else window.addEventListener('load', () => { resize(); draw(); });
+})();
+</script>
+</body>
+</html>

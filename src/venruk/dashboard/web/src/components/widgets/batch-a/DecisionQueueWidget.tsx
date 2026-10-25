@@ -1,6 +1,7 @@
 "use client";
 
 import React, { memo, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 
 import type {
@@ -18,7 +19,13 @@ import {
   type PreferredIde,
 } from "@/lib/ide-routing";
 import { fetchWorkspaceMeta } from "@/lib/bff-fetch";
+import {
+  decisionItemToFindingDetail,
+  decisionToFindingDetail,
+  useFindingDetailOptional,
+} from "@/lib/finding-detail-context";
 import { postDecisionAction } from "@/lib/v1-api";
+import { buildExecutionBridgeUrl } from "@/lib/execution-bridge";
 import type { Density } from "@/lib/types";
 import { useWorkspaceDensityOptional } from "@/lib/workspace-density-context";
 import SeverityBadge from "@/vds/components/SeverityBadge";
@@ -170,7 +177,7 @@ function FixCommandPanel({ command }: { command: string }) {
         marginTop: "0.6rem",
         padding: "0.55rem 0.9rem",
         borderLeft: "3px solid var(--primary-default)",
-        background: "rgba(36, 180, 126, 0.08)",
+        background: "var(--color-highlight-soft)",
         borderRadius: "0 6px 6px 0",
         display: "flex",
         alignItems: "center",
@@ -199,7 +206,7 @@ function FixCommandPanel({ command }: { command: string }) {
           borderRadius: "4px",
           border: "1px solid var(--primary-default)",
           background: "transparent",
-          color: copied ? "#1D9E75" : "var(--primary-default)",
+          color: copied ? "var(--color-status-good)" : "var(--primary-default)",
           cursor: "pointer",
           transition: "color 0.15s",
           fontWeight: 500,
@@ -296,7 +303,7 @@ function DeferPanel({
           marginTop: "0.5rem",
         }}
       >
-        Reason <span style={{ color: "#E24B4A" }}>*</span>
+        Reason <span style={{ color: "var(--color-status-critical)" }}>*</span>
         <input
           type="text"
           placeholder="Required for audit trail"
@@ -331,7 +338,7 @@ function DeferPanel({
             borderRadius: "6px",
             border: "none",
             background: canConfirm ? "var(--primary-default)" : "var(--border-default)",
-            color: canConfirm ? "#fff" : "var(--text-muted)",
+            color: canConfirm ? "var(--color-on-primary)" : "var(--text-muted)",
             cursor: canConfirm ? "pointer" : "not-allowed",
             transition: "background 0.15s",
           }}
@@ -366,12 +373,16 @@ function DecisionCard({
   profile,
   projectRoot,
   githubRepoUrl,
+  onOpenDetails,
+  onFixNow,
 }: {
   decision: ComparativeDecision;
   scanId: string | undefined;
   profile: string;
   projectRoot?: string;
   githubRepoUrl?: string | null;
+  onOpenDetails?: () => void;
+  onFixNow?: () => void;
 }) {
   const [mode, setMode] = useState<"default" | "fix" | "defer" | "open">("default");
   const [actionPending, setActionPending] = useState(false);
@@ -466,6 +477,10 @@ function DecisionCard({
             disabled={actionPending}
             onClick={() => {
               void recordDecisionAction("fix_now");
+              if (onFixNow) {
+                onFixNow();
+                return;
+              }
               setMode("fix");
             }}
             style={{
@@ -474,7 +489,7 @@ function DecisionCard({
               fontWeight: 600,
               borderRadius: "6px",
               border: "1px solid var(--primary-default)",
-              background: "rgba(36, 180, 126, 0.08)",
+              background: "var(--color-highlight-soft)",
               color: "var(--primary-default)",
               cursor: "pointer",
             }}
@@ -495,6 +510,21 @@ function DecisionCard({
             }}
           >
             {getPreferredIde() ? `Open in ${preferredIdeLabel(getPreferredIde())} ↗` : "Open Code ↗"}
+          </button>
+          <button
+            type="button"
+            onClick={onOpenDetails}
+            style={{
+              padding: "0.3rem 0.7rem",
+              fontSize: "0.75rem",
+              borderRadius: "6px",
+              border: "1px solid var(--border-default)",
+              background: "transparent",
+              color: "var(--text-muted)",
+              cursor: "pointer",
+            }}
+          >
+            Details
           </button>
           <button
             type="button"
@@ -596,14 +626,28 @@ function DecisionCard({
 
 // ─── Simple item card (non-comparative fallback) ─────────────────────────────
 
-function SimpleItemCard({ item }: { item: DecisionItem }) {
+function SimpleItemCard({ item, onOpenDetails }: { item: DecisionItem; onOpenDetails?: () => void }) {
   return (
     <article
+      role={onOpenDetails ? "button" : undefined}
+      tabIndex={onOpenDetails ? 0 : undefined}
+      onClick={onOpenDetails}
+      onKeyDown={
+        onOpenDetails
+          ? (event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                onOpenDetails();
+              }
+            }
+          : undefined
+      }
       style={{
         padding: "0.875rem 1rem",
         borderRadius: "8px",
         border: "1px solid var(--border-default)",
         background: "var(--bg-surface)",
+        cursor: onOpenDetails ? "pointer" : "default",
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
@@ -654,7 +698,9 @@ function densityVisibleLimit(density: Density): number | null {
 }
 
 function DecisionQueueWidget({ dto, profile, density }: BatchAWidgetProps<DecisionQueueDTO>) {
+  const router = useRouter();
   const densityCtx = useWorkspaceDensityOptional();
+  const findingDetail = useFindingDetailOptional();
   const [forensicPage, setForensicPage] = useState(0);
 
   useEffect(() => {
@@ -725,10 +771,28 @@ function DecisionQueueWidget({ dto, profile, density }: BatchAWidgetProps<Decisi
                 profile={profile ?? "developer"}
                 projectRoot={metaQuery.data?.project_root}
                 githubRepoUrl={metaQuery.data?.github_repo_url}
+                onOpenDetails={
+                  findingDetail
+                    ? () => findingDetail.openFinding(decisionToFindingDetail(decision))
+                    : undefined
+                }
+                onFixNow={
+                  decision.finding_id
+                    ? () => router.push(buildExecutionBridgeUrl({ findingId: decision.finding_id! }))
+                    : undefined
+                }
               />
             ))
           : (visible as DecisionItem[]).map((item, idx) => (
-              <SimpleItemCard key={`${visibleStart}-${idx}`} item={item} />
+              <SimpleItemCard
+                key={`${visibleStart}-${idx}`}
+                item={item}
+                onOpenDetails={
+                  findingDetail
+                    ? () => findingDetail.openFinding(decisionItemToFindingDetail(item, visibleStart + idx))
+                    : undefined
+                }
+              />
             ))}
 
         {showViewAll ? (

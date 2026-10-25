@@ -1,0 +1,33 @@
+{
+  "schema": "gtm-design-partners/1.0",
+  "generated_at": "2026-07-11T01:43:28.687412+00:00",
+  "sprint": "MP6-2",
+  "target_partners": 3,
+  "registered_partners": 3,
+  "active_or_loi": 3,
+  "live_outcome_metrics": 2,
+  "partners": [
+    {
+      "partner_id": "design-partner-a",
+      "industry": "fintech",
+      "cohort_key": "fintech|medium|python",
+      "status": "active_pilot",
+      "outcome_metrics_live": true
+    },
+    {
+      "partner_id": "design-partner-b",
+      "industry": "healthcare",
+      "cohort_key": "healthcare|large|java",
+      "status": "active_pilot",
+      "outcome_metrics_live": true
+    },
+    {
+      "partner_id": "design-partner-c",
+      "industry": "retail",
+      "cohort_key": "retail|medium|typescript",
+      "status": "loi_signed",
+      "outcome_metrics_live": false
+    }
+  ],
+  "status": "passed"
+}
