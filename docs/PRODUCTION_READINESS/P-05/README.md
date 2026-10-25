@@ -42,18 +42,20 @@ See [THEME_ADDENDA_REGISTRY_VDS_MAP.md](../FRONTEND/THEME_ADDENDA_REGISTRY_VDS_M
 | K-06 | `/organization/projects/:slug/scans` | M016 | ✅ Done |
 | K-07 | Knowledge workspace home | M009 | ✅ Done |
 | K-08 | `useCustomerSegment()` nav + tier gates | registry | ✅ Done |
-| K-09 | Integration smoke | — | ◻ Planned |
+| K-09 | Integration smoke | — | ✅ Done |
 
 ## Wave 2 — Diagram Generator (G-25)
 
 | ID | Deliverable | Mock | Status |
 |----|-------------|------|--------|
-| DG-01 | `DiagramGenerator` + `DiagramSpec` | — | ◻ Planned |
-| DG-02 | Kinds: architecture, dependency, security | M004 | ◻ Planned |
-| DG-05 | BFF repository view payloads | M004 | ◻ Planned |
-| DG-04 | M004 interactive graph lenses | M004 | ◻ Planned |
-| DG-06 | `ImportGraph` → Knowledge Objects | — | ◻ Planned |
-| DG-07 | `venruk graph --kind` CLI | — | ◻ Planned |
+| DG-01 | `DiagramGenerator` + `DiagramSpec` | — | ✅ Done |
+| DG-02 | Kinds: architecture, dependency, security | M004 | ✅ Done |
+| DG-05 | BFF repository view payloads | M004 | ✅ Done |
+| DG-04 | M004 interactive graph lenses | M004 | ✅ Done |
+| DG-06 | `ImportGraph` → Knowledge Objects | — | ✅ Done |
+| DG-07 | `venruk graph --kind` CLI | — | ✅ Done |
+
+**Exit record:** [WAVE2_EXIT.md](./WAVE2_EXIT.md)
 
 ## Wave 3 — Day-One surfaces + polish
 
