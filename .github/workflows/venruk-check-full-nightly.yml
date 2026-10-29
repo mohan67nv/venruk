@@ -1,0 +1,30 @@
+name: Venruk Check Full (Nightly)
+
+on:
+  schedule:
+    # 02:00 UTC daily — full-suite truth check (Sprint P-00)
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+jobs:
+  check-full:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: uv pip install -e ".[dev]"
+
+      - name: Run full repository check
+        run: make check-full
+
+      - name: Upload failure summary on error
+        if: failure()
+        run: |
+          echo "::error::Nightly check-full failed — see pytest/ruff/mypy output above."
+          echo "Owner: Platform Engineering · docs/PRODUCTION_READINESS/01_LIVE_EXECUTION_STATUS.md"
