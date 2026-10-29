@@ -18,7 +18,7 @@ function ArchitectureHealthWidget({ dto }: BatchAWidgetProps<ArchitectureHealthD
         <span className="text-2xl font-bold">
           {dto.grade} · {Math.round(dto.score)}/100
         </span>
-        <span className="text-sm" style={{ color: delta < 0 ? "#1D9E75" : delta > 0 ? "#E24B4A" : "#888780" }}>
+        <span className="text-sm" style={{ color: delta < 0 ? "var(--color-status-good)" : delta > 0 ? "var(--color-status-bad)" : "var(--color-status-neutral)" }}>
           {deltaLabel} from yesterday
         </span>
       </div>

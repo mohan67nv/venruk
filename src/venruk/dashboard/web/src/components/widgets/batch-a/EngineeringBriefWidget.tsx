@@ -14,12 +14,12 @@ function MetricChip({
 }) {
   const colors: Record<string, string> = {
     neutral: "var(--text-default)",
-    good: "#1D9E75",
-    warn: "#BA7517",
-    bad: "#E24B4A",
-    declining: "#E24B4A",
-    improving: "#1D9E75",
-    stable: "#888780",
+    good: "var(--color-status-good)",
+    warn: "var(--color-status-warn)",
+    bad: "var(--color-status-bad)",
+    declining: "var(--color-status-bad)",
+    improving: "var(--color-status-good)",
+    stable: "var(--color-status-neutral)",
   };
   return (
     <span className="engineering-brief-chip" style={{ color: colors[tone] ?? colors.neutral }}>
