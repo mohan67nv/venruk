@@ -1,0 +1,354 @@
+/* Venruk brand theme — near-black nav + warm-gray canvas + white cards.
+   Scoped under [data-theme="venruk"]; does not replace other themes. */
+
+[data-theme="venruk"] {
+  /* light default + dark allowed for sidebar native controls */
+  color-scheme: light dark;
+
+  /* Core palette (spec tokens) */
+  --color-ink: #10141a;
+  --color-canvas: #e4e4e4;
+  --color-surface: #ffffff;
+  --color-text: #10141a;
+  --color-text-muted: #6b7280;
+
+  --color-accent-blue: #83a2db;
+  --color-accent-coral: #ce6969;
+
+  --color-surface-subtle: #f7f7f7;
+  --color-surface-muted: #ededed;
+  --color-border-subtle: rgba(16, 20, 26, 0.06);
+  --color-icon-muted: #89919d;
+  --color-placeholder: #a1a7b0;
+
+  --color-blue-soft: #e8eff9;
+  --color-blue-ring: #edf2fa;
+  --color-coral-soft: #faeded;
+  --color-coral-ring: #faeeee;
+
+  /* Semantic status (Venruk accent rules) */
+  --color-status-healthy: #426596;
+  --color-status-good: #426596;
+  --color-status-warn: var(--color-text-muted);
+  --color-status-critical: #9a5454;
+  --color-status-bad: #9a5454;
+  --color-status-blocked: #9a5454;
+  --color-status-medium: var(--color-text-muted);
+  --color-status-low: #426596;
+  --color-status-neutral: var(--color-text-muted);
+  --color-status-unknown: var(--color-icon-muted);
+  --color-status-info: #426596;
+  --color-status-ai: #426596;
+  --color-status-human: var(--color-ink);
+  --color-chart-positive: var(--color-accent-blue);
+  --color-chart-critical: var(--color-accent-coral);
+  --color-chart-warn: var(--color-text-muted);
+  --color-chart-grid: rgba(16, 20, 26, 0.08);
+  --color-highlight-soft: var(--color-blue-soft);
+  --color-on-primary: #ffffff;
+
+  /* Typography */
+  --font-display: Inter, "General Sans", "Switzer", Arial, sans-serif;
+  --font-body: Inter, Arial, sans-serif;
+
+  /* Shape and elevation */
+  --radius-sm: 0.625rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+
+  --shadow-sm:
+    0 1px 2px rgba(16, 20, 26, 0.06),
+    0 4px 12px rgba(16, 20, 26, 0.04);
+  --shadow-hover: 0 8px 24px rgba(16, 20, 26, 0.08);
+
+  --transition-fast: 180ms ease;
+
+  /* Bridge → existing Face token system */
+  --bg-default: var(--color-canvas);
+  --bg-surface: var(--color-surface);
+  --bg-surface-hover: var(--color-surface-subtle);
+  --bg-surface-active: var(--color-surface-muted);
+  --surface-1: var(--color-surface-subtle);
+
+  --border-default: var(--color-border-subtle);
+  --border-strong: rgba(16, 20, 26, 0.12);
+
+  --text-default: var(--color-text);
+  --text-muted: var(--color-text-muted);
+
+  --primary-default: var(--color-accent-blue);
+  --primary-hover: #6f8fc9;
+  --primary-active: #5a7db8;
+
+  --secondary-default: var(--color-ink);
+  --accent-default: var(--color-accent-blue);
+
+  --danger-default: var(--color-accent-coral);
+  --warning-default: var(--color-text-muted);
+  --info-default: var(--color-accent-blue);
+
+  --glass-blur: 0;
+  --glass-blur-elevated: 0;
+  --glass-fill: var(--color-surface);
+  --glass-fill-elevated: var(--color-surface);
+  --glass-fill-floating: var(--color-surface);
+  --glass-border: var(--color-border-subtle);
+  --glass-highlight: var(--color-blue-soft);
+
+  --bg-ambient: var(--color-canvas);
+  --shadow-ambient: var(--shadow-sm);
+  --shadow-elevated: var(--shadow-hover);
+  --shadow-glow: none;
+  --shadow-md: var(--shadow-sm);
+  --shadow-lg: var(--shadow-hover);
+
+  --workspace-canvas: var(--color-canvas);
+  --workspace-canvas-solid: var(--color-canvas);
+  --chrome-header-bg: transparent;
+  --chrome-header-backdrop: none;
+  --chrome-sidebar-bg: var(--color-ink);
+
+  --sidebar-bg: var(--color-ink);
+  --sidebar-fg: #ffffff;
+  --sidebar-fg-muted: var(--color-icon-muted);
+  --sidebar-border: rgba(255, 255, 255, 0.08);
+  --sidebar-control-bg: rgba(255, 255, 255, 0.08);
+  --sidebar-control-fg: #ffffff;
+  --sidebar-control-border: rgba(255, 255, 255, 0.12);
+  --sidebar-color-scheme: dark;
+  --sidebar-option-bg: #1a2028;
+  --sidebar-option-fg: #ffffff;
+}
+
+[data-theme="venruk"] body,
+[data-theme="venruk"] .workspace-root {
+  font-family: var(--font-body);
+  color: var(--color-text);
+  background: var(--color-canvas);
+  -webkit-font-smoothing: antialiased;
+}
+
+[data-theme="venruk"] h1,
+[data-theme="venruk"] h2,
+[data-theme="venruk"] h3 {
+  font-family: var(--font-display);
+  color: var(--color-text);
+  letter-spacing: -0.04em;
+}
+
+[data-theme="venruk"] .workspace-topbar h1 {
+  font-size: 1rem;
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+[data-theme="venruk"] .widget-label,
+[data-theme="venruk"] .engineering-brief-kicker {
+  text-transform: uppercase;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--color-text-muted);
+}
+
+[data-theme="venruk"] .workspace-app {
+  background: var(--color-canvas);
+  color: var(--color-text);
+}
+
+[data-theme="venruk"] .workspace-scroll,
+[data-theme="venruk"] .workspace-main {
+  color: var(--color-text);
+}
+
+[data-theme="venruk"] .glass-panel,
+[data-theme="venruk"] .vds-widget-frame,
+[data-theme="venruk"] .vds-card,
+[data-theme="venruk"] .card,
+[data-theme="venruk"] .engineering-brief-hero {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-text);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+[data-theme="venruk"] .vds-interactive-card:hover,
+[data-theme="venruk"] .card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-hover);
+}
+
+[data-theme="venruk"] .vds-list-item,
+[data-theme="venruk"] .health-dimension-row,
+[data-theme="venruk"] .debt-category-row {
+  background: var(--color-surface);
+  border-color: var(--color-border-subtle);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-text);
+}
+
+[data-theme="venruk"] .workspace-sidebar {
+  background: var(--sidebar-bg, var(--color-ink));
+  border-right: none;
+  color: var(--sidebar-fg);
+}
+
+[data-theme="venruk"] .sidebar-mode-icon {
+  color: var(--sidebar-fg-muted);
+}
+
+[data-theme="venruk"] .sidebar-mode-link {
+  color: var(--sidebar-fg-muted);
+}
+
+[data-theme="venruk"] .sidebar-mode-link:hover {
+  color: var(--sidebar-fg);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+[data-theme="venruk"] .sidebar-mode-link:hover .sidebar-mode-icon {
+  color: var(--sidebar-fg);
+}
+
+[data-theme="venruk"] .sidebar-mode-link--active {
+  color: var(--sidebar-fg);
+  background: var(--color-ink);
+  border-left-color: transparent;
+  border-radius: 999px;
+}
+
+[data-theme="venruk"] .sidebar-mode-link--active .sidebar-mode-icon {
+  color: var(--color-ink);
+  background: var(--color-accent-blue);
+  border-radius: 50%;
+}
+
+[data-theme="venruk"] .workspace-topbar,
+[data-theme="venruk"] .glass-header,
+[data-theme="venruk"] .vds-chrome-header {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--color-text) !important;
+}
+
+[data-theme="venruk"] .workspace-topbar .text-muted {
+  color: var(--color-text-muted) !important;
+}
+
+[data-theme="venruk"] .workspace-topbar-meta a {
+  color: var(--color-text);
+}
+
+[data-theme="venruk"] .workspace-topbar-meta-action {
+  color: var(--color-accent-blue);
+}
+
+[data-theme="venruk"] .btn-primary {
+  background: var(--color-ink);
+  color: var(--color-on-primary);
+}
+
+[data-theme="venruk"] .btn-primary:hover {
+  background: #1a2028;
+  box-shadow: var(--shadow-sm);
+}
+
+[data-theme="venruk"] .btn-secondary {
+  background: var(--color-surface);
+  border-color: var(--color-border-subtle);
+  color: var(--color-text);
+}
+
+[data-theme="venruk"] .status-neutral,
+[data-theme="venruk"] .badge-low {
+  color: var(--color-text-muted);
+  background: #eff2f6;
+}
+
+[data-theme="venruk"] .status-success,
+[data-theme="venruk"] .severity-good {
+  color: #426596;
+  background: var(--color-blue-soft);
+}
+
+[data-theme="venruk"] .status-critical,
+[data-theme="venruk"] .severity-critical,
+[data-theme="venruk"] .severity-bad {
+  color: #9a5454;
+  background: var(--color-coral-soft);
+}
+
+[data-theme="venruk"] .vds-tabs__list,
+[data-theme="venruk"] .tab-list {
+  display: inline-flex;
+  gap: 3px;
+  padding: 4px;
+  background: #d4d4d4;
+  border-radius: 999px;
+  border-bottom: none;
+}
+
+[data-theme="venruk"] .vds-tabs__trigger,
+[data-theme="venruk"] .tab {
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 999px;
+  color: var(--color-text-muted);
+  background: transparent;
+  font-size: 12px;
+  font-weight: 700;
+  transition: var(--transition-fast);
+}
+
+[data-theme="venruk"] .vds-tabs__trigger[aria-selected="true"],
+[data-theme="venruk"] .tab[aria-selected="true"] {
+  color: var(--color-on-primary);
+  background: var(--color-ink);
+  box-shadow: 0 2px 4px rgba(16, 20, 26, 0.14);
+  border-bottom-color: transparent;
+}
+
+[data-theme="venruk"] .engineering-progress-track,
+[data-theme="venruk"] .risk-delta-bar-track {
+  background: #e9ebee;
+}
+
+[data-theme="venruk"] .engineering-progress-value {
+  color: var(--color-text);
+  text-shadow: none;
+}
+
+[data-theme="venruk"] .engineering-brief-next {
+  background: var(--color-blue-soft);
+  border-left-color: var(--color-accent-blue);
+}
+
+[data-theme="venruk"] .engineering-brief-command-row {
+  background: var(--color-surface-subtle);
+}
+
+[data-theme="venruk"] :focus-visible {
+  outline: 3px solid var(--color-accent-blue);
+  outline-offset: 3px;
+}
+
+[data-theme="venruk"] .workspace-sidebar-toggle {
+  background: var(--color-surface);
+  border-color: var(--color-border-subtle);
+  color: var(--color-text);
+  box-shadow: var(--shadow-sm);
+}
+
+[data-theme="venruk"] .vds-error-state,
+[data-theme="venruk"] .vds-empty-state {
+  color: var(--color-text);
+}
+
+[data-theme="venruk"] ::-webkit-scrollbar-thumb {
+  background: var(--color-surface-muted);
+}
