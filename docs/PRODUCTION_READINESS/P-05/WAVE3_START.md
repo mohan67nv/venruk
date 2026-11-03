@@ -12,7 +12,7 @@
 |----|-------------|------|--------|
 | K-10 | Onboarding wizard | M023 | ✅ Started — `/onboarding` |
 | K-11 | Notifications center page | M025 | ✅ Started — `/notifications` |
-| K-12 | Copilot chat panel | M035 | ◻ Planned |
+| K-12 | Venruk AI chat | M035 | ✅ Started — `/venruk-ai` |
 | K-13 | `/findings/:id` full page | M019 | ◻ Planned |
 | K-14 | Blueprint + passport drill-downs | M027, M028 | ◻ Planned |
 | K-15 | Executive / Trends / Benchmarks shells | M005–M006, M018, M029 | ◻ Planned |
@@ -25,6 +25,7 @@
 
 - **Onboarding:** four-step wizard (welcome → connect → scan → explore); completion stored in `localStorage` (`venruk.onboarding.v1.completed`); home CTA when incomplete.
 - **Notifications:** full-page center reuses `useNotifications` BFF; header drawer links to `/notifications`.
+- **Venruk AI (K-12):** user-facing name **Venruk AI** at `/venruk-ai`; mock registry path `/copilot` kept as alias only. Tier-gated via `venruk_ai` entitlement.
 
 ---
 

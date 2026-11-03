@@ -61,7 +61,10 @@ export function getSidebarContextItems(
 
   switch (platformId) {
     case "home":
-      return applyLocks([{ id: "mission-control", label: "Mission control", kind: "route", href: "/" }]);
+      return applyLocks([
+        { id: "mission-control", label: "Mission control", kind: "route", href: "/" },
+        { id: "venruk-ai", label: "Venruk AI", kind: "route", href: "/venruk-ai" },
+      ]);
     case "engineering":
       return applyLocks([
         ...options.modes.map((mode) => ({
@@ -70,6 +73,7 @@ export function getSidebarContextItems(
           kind: "mode" as const,
           modeId: mode.modeId,
         })),
+        { id: "venruk-ai", label: "Venruk AI", kind: "route", href: "/venruk-ai" },
         { id: "pr-review", label: "PR Review", kind: "action", action: "pr-review" as const },
       ]);
     case "execution":

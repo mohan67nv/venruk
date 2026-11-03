@@ -63,7 +63,7 @@ See [THEME_ADDENDA_REGISTRY_VDS_MAP.md](../FRONTEND/THEME_ADDENDA_REGISTRY_VDS_M
 |----|-------------|------|--------|
 | K-10 | Onboarding wizard | M023 | ✅ Started |
 | K-11 | Notifications center page | M025 | ✅ Started |
-| K-12 | Copilot chat panel | M035 | ◻ Planned |
+| K-12 | Copilot chat panel | M035 | ✅ Started — `/venruk-ai` (Venruk AI; `/copilot` alias) |
 | K-13 | `/findings/:id` full page | M019 | ◻ Planned |
 | K-14 | Blueprint + passport drill-downs | M027, M028 | ◻ Planned |
 | K-15 | Face modes: Executive, Trends, Benchmarks | M005–M006, M018, M029 | ◻ Planned |

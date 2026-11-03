@@ -9,6 +9,7 @@ import Header from "@/components/Header";
 import Sidebar from "@/components/Sidebar";
 import NotificationsCenterPanel from "@/components/notifications/NotificationsCenterPanel";
 import OnboardingWizardPanel from "@/components/onboarding/OnboardingWizardPanel";
+import VenrukAiChatPanel from "@/components/venruk-ai/VenrukAiChatPanel";
 import PrReviewPanel from "@/components/PrReviewPanel";
 import HomeWorkspacePanel from "@/components/platform/HomeWorkspacePanel";
 import KnowledgeWorkspacePanel from "@/components/knowledge/KnowledgeWorkspacePanel";
@@ -17,7 +18,7 @@ import PlatformWorkspacePanel from "@/components/platform/PlatformWorkspacePanel
 import { organizationSubviewFromPathname, organizationSubviewPath } from "@/lib/organization-workspace";
 import type { SidebarContextItem } from "@/lib/sidebar-context-nav";
 import { filterPlatformWorkspaces } from "@/lib/customer-segment";
-import { UPGRADE_CTA } from "@/lib/entitlements";
+import { UPGRADE_CTA, VENRUK_AI_LABEL } from "@/lib/entitlements";
 import { useAccountEntitlements } from "@/lib/hooks/useAccountEntitlements";
 import { useCustomerSegment } from "@/lib/hooks/useCustomerSegment";
 import ExecutionWorkspacePanel from "@/components/execution/ExecutionWorkspacePanel";
@@ -374,10 +375,17 @@ function WorkspaceShellInner() {
         run: () => setNotificationsOpen(true),
       },
       {
+        id: "venruk-ai",
+        label: `Open ${VENRUK_AI_LABEL}`,
+        hint: "ai",
+        keywords: "venruk ai assistant ask chat intelligence",
+        run: () => router.push("/venruk-ai"),
+      },
+      {
         id: "pr-review",
         label: "Open PR review",
         hint: "pr",
-        keywords: "pull request copilot review",
+        keywords: "pull request review findings",
         run: () => setPrReviewOpen(true),
       },
       {
@@ -536,6 +544,9 @@ function WorkspaceShellInner() {
     }
     if (pathname.startsWith("/notifications")) {
       return <NotificationsCenterPanel />;
+    }
+    if (pathname.startsWith("/venruk-ai") || pathname.startsWith("/copilot")) {
+      return <VenrukAiChatPanel />;
     }
     if (platformId === "home") {
       return <HomeWorkspacePanel profile={profile} density={density} />;

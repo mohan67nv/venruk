@@ -58,7 +58,7 @@ Quick **human index** of all 39 dashboard surfaces: mock id, official PNG filena
 | **M032** | Audit center | `venruk-dashboard-mock-audit-center.png` | `/settings/audit` | P-08 | `/v1/api/trust/audit` |
 | **M033** | SSO / auth admin | `venruk-dashboard-mock-sso-auth-admin.png` | `/settings/security` | P-08 | `/api/v1/auth/sso/authorize` |
 | **M034** | Webhooks & alerting | `venruk-dashboard-mock-webhooks-alerting.png` | `/settings/webhooks` | P-08 | `/v1/api/integrations/webhooks` |
-| **M035** | General Copilot chat | `venruk-dashboard-mock-copilot-chat.png` | `/copilot` | P-05 | `/v1/api/product/copilot/chat` |
+| **M035** | Venruk AI chat (registry path `/copilot`) | `venruk-dashboard-mock-copilot-chat.png` | `/venruk-ai` · alias `/copilot` | P-05 K-12 | `/v1/api/product/copilot/chat` |
 | **M036** | Suppression rule manager | `venruk-dashboard-mock-suppression-manager.png` | `/settings/suppressions` | P-06 | `/v1/api/governance/suppressions` |
 | **M037** | API keys portal | `venruk-dashboard-mock-api-keys-portal.png` | `/settings/api-keys` | P-08 | `/v1/api/trust/api-keys` |
 | **M038** | Plugin marketplace | `venruk-dashboard-mock-plugin-marketplace.png` | `/settings/marketplace` | post-GA | `/v1/api/ecosystem/marketplace` |
