@@ -16,7 +16,7 @@
 | Field | Value |
 |-------|-------|
 | **Sprint** | **P-05 — Knowledge Workspace** |
-| **Status** | **IN PROGRESS** (Wave 1 ✅ 2026-07-18; Wave 2 ✅ 2026-07-20; Wave 3 not started) |
+| **Status** | **IN PROGRESS** (Wave 1 ✅ 2026-07-18; Wave 2 ✅ 2026-07-20; Wave 3 started 2026-07-21 — K-10/K-11) |
 | **Started** | 2026-07-17 |
 | **Sprint goal** | Knowledge + org surfaces, face modes, onboarding, **G-25** diagram lenses |
 | **Scope** | [Master plan § P-05](./99_MASTER_PRODUCTION_SPRINT_PLAN.md#sprint-p-05--knowledge-workspace) · [P-05/SCOPE_GRAPH.md](./P-05/SCOPE_GRAPH.md) |
