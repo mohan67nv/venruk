@@ -10,6 +10,7 @@ import Sidebar from "@/components/Sidebar";
 import NotificationsCenterPanel from "@/components/notifications/NotificationsCenterPanel";
 import OnboardingWizardPanel from "@/components/onboarding/OnboardingWizardPanel";
 import VenrukAiChatPanel from "@/components/venruk-ai/VenrukAiChatPanel";
+import FindingDetailPagePanel from "@/components/findings/FindingDetailPagePanel";
 import PrReviewPanel from "@/components/PrReviewPanel";
 import HomeWorkspacePanel from "@/components/platform/HomeWorkspacePanel";
 import KnowledgeWorkspacePanel from "@/components/knowledge/KnowledgeWorkspacePanel";
@@ -547,6 +548,9 @@ function WorkspaceShellInner() {
     }
     if (pathname.startsWith("/venruk-ai") || pathname.startsWith("/copilot")) {
       return <VenrukAiChatPanel />;
+    }
+    if (pathname.startsWith("/findings/detail")) {
+      return <FindingDetailPagePanel />;
     }
     if (platformId === "home") {
       return <HomeWorkspacePanel profile={profile} density={density} />;

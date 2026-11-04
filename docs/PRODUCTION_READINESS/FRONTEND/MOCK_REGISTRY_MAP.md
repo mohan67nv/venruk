@@ -42,7 +42,7 @@ Quick **human index** of all 39 dashboard surfaces: mock id, official PNG filena
 | **M016** | Scan history | `venruk-dashboard-mock-scan-history.png` | `/organization/projects/:slug/scans` | ✅ P-05 K-06 | `/v1/api/workspace/scans` |
 | **M017** | Compliance mode | `venruk-dashboard-mock-compliance-mode.png` | `/engineering?mode=compliance` | P-08 | `/v1/api/workspace/view/compliance` |
 | **M018** | Trends mode | `venruk-dashboard-mock-trends-mode.png` | `/engineering?mode=trends` | P-05 | `/v1/api/workspace/trends` |
-| **M019** | Copilot finding detail | `venruk-dashboard-mock-copilot-finding-detail.png` | `/findings/:id` | partial → P-05 | `/v1/api/workspace/findings/{id}` |
+| **M019** | Copilot finding detail | `venruk-dashboard-mock-copilot-finding-detail.png` | `/findings/detail?id=` (static export; registry `/findings/:id`) | partial → P-05 K-13 | `/v1/api/workspace/findings/{id}` |
 | **M020** | Workflow mode | `venruk-dashboard-mock-workflow-mode.png` | `/engineering?mode=workflow` | partial → P-05 | `/v1/api/workspace/view/workflow` |
 | **M021** | Integration hub | `venruk-dashboard-mock-integration-hub-editor-gray.png` | `/settings/integrations` | P-08 | `/v1/api/integrations/catalog` |
 | **M022** | Policy rules editor | `venruk-dashboard-mock-policy-rules-editor-editor-gray.png` | `/settings/policies` | P-06 | `/v1/api/governance/policies` |
