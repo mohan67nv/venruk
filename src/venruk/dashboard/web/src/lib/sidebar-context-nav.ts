@@ -79,7 +79,10 @@ export function getSidebarContextItems(
     case "execution":
       return applyLocks([{ id: "queue", label: "Remediation queue", kind: "route", href: "/execution" }]);
     case "knowledge":
-      return applyLocks([{ id: "library", label: "Library", kind: "route", href: "/knowledge" }]);
+      return applyLocks([
+        { id: "library", label: "Library", kind: "route", href: "/knowledge" },
+        { id: "passport", label: "Passport", kind: "route", href: "/knowledge/passport" },
+      ]);
     case "organization":
       return applyLocks(
         options.orgSubviews.map((subview) => ({
