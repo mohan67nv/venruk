@@ -13,6 +13,8 @@ import VenrukAiChatPanel from "@/components/venruk-ai/VenrukAiChatPanel";
 import FindingDetailPagePanel from "@/components/findings/FindingDetailPagePanel";
 import PrReviewPanel from "@/components/PrReviewPanel";
 import HomeWorkspacePanel from "@/components/platform/HomeWorkspacePanel";
+import BlueprintViewerPanel from "@/components/knowledge/BlueprintViewerPanel";
+import PassportViewerPanel from "@/components/knowledge/PassportViewerPanel";
 import KnowledgeWorkspacePanel from "@/components/knowledge/KnowledgeWorkspacePanel";
 import OrganizationWorkspacePanel from "@/components/organization/OrganizationWorkspacePanel";
 import PlatformWorkspacePanel from "@/components/platform/PlatformWorkspacePanel";
@@ -30,6 +32,7 @@ import {
   isTypingTarget,
   type CommandAction,
 } from "@/lib/keyboard-shortcuts";
+import { buildCommandPaletteActions } from "@/lib/build-command-palette-actions";
 import {
   loadModePreferences,
   saveModePreferences,
@@ -51,8 +54,8 @@ import {
 import { useWorkspaceAuth } from "@/lib/workspace-auth";
 import { useScanEvents } from "@/lib/hooks/useScanEvents";
 import { WorkspaceModeRegistry } from "@/lib/workspace-mode-registry";
-import { downloadWorkspaceExport } from "@/lib/workspace-exports";
 import { useWorkspaceSse } from "@/lib/hooks/useWorkspaceSse";
+import { useExecutiveFaceTheme } from "@/lib/hooks/useExecutiveFaceTheme";
 import { useWorkspaceTopbar } from "@/lib/hooks/useWorkspaceTopbar";
 import type { ExperienceSearchHit } from "@/lib/v1-api";
 import { useToast } from "@/vds/primitives/Toast";
@@ -160,6 +163,8 @@ function WorkspaceShellInner() {
   const [profile, setProfile] = useState<ReportProfile>(initialMode.defaultProfile);
   const [density, setDensity] = useState<Density>(initialMode.defaultDensity);
   const topbar = useWorkspaceTopbar(density);
+
+  useExecutiveFaceTheme(activeModeId, profile);
 
   useEffect(() => {
     const mode = getFaceMode(activeModeId) ?? DEFAULT_FACE_MODE;
@@ -299,148 +304,40 @@ function WorkspaceShellInner() {
     setPrReviewOpen(false);
   }, []);
 
-  const paletteActions = useMemo<CommandAction[]>(() => {
-    const modeActions = GOTO_MODE_ACTIONS.map((item) => ({
-      id: `mode-${item.modeId}`,
-      label: item.label,
-      hint: item.keys,
-      keywords: item.modeId,
-      run: () => handleModeChange(item.modeId),
-    }));
-    const platformActions: CommandAction[] = visiblePlatformWorkspaces
-      .filter((workspace) => workspace.id !== platformId)
-      .map((workspace) => ({
-        id: `platform-${workspace.id}`,
-        label: `Go to ${workspace.label}`,
-        hint: workspace.path,
-        keywords: `${workspace.id} ${workspace.label}`,
-        run: () => handlePlatformChange(workspace.id),
-      }));
-    return [
-      ...platformActions,
-      ...modeActions,
-      {
-        id: "go-home",
-        label: "Go to Home",
-        hint: "/",
-        run: () => handlePlatformChange("home"),
-      },
-      {
-        id: "export-url",
-        label: "Copy workspace link",
-        hint: "export",
-        keywords: "export share deep link",
-        run: () => {
-          const url = new URL(
-            buildWorkspaceUrl({
-              platform: platformId,
-              modeId: activeModeId,
-              profile,
-              density,
-            }),
-            window.location.origin,
-          );
-          void navigator.clipboard?.writeText(url.toString());
-          pushToast({ title: "Link copied", description: "Workspace deep link copied to clipboard." });
-        },
-      },
-      {
-        id: "cycle-density",
-        label: "Cycle density",
-        hint: "d",
-        run: () => handleDensityChange(cycleValue(DENSITIES, density)),
-      },
-      {
-        id: "cycle-profile",
-        label: "Cycle profile",
-        hint: "p",
-        run: () => handleProfileChange(cycleValue(PROFILES, profile)),
-      },
-      {
-        id: "scan",
-        label: "Run scan",
-        hint: "s",
-        run: () => setScanConfirmOpen(true),
-      },
-      {
-        id: "shortcuts",
-        label: "Keyboard shortcuts",
-        hint: "?",
-        run: () => setHelpOpen(true),
-      },
-      {
-        id: "notifications",
-        label: "Open notifications",
-        hint: "n",
-        keywords: "notifications feed alerts",
-        run: () => setNotificationsOpen(true),
-      },
-      {
-        id: "venruk-ai",
-        label: `Open ${VENRUK_AI_LABEL}`,
-        hint: "ai",
-        keywords: "venruk ai assistant ask chat intelligence",
-        run: () => router.push("/venruk-ai"),
-      },
-      {
-        id: "pr-review",
-        label: "Open PR review",
-        hint: "pr",
-        keywords: "pull request review findings",
-        run: () => setPrReviewOpen(true),
-      },
-      {
-        id: "export-pdf",
-        label: "Export PDF report",
-        hint: "export pdf",
-        keywords: "export download report",
-        run: () => {
-          void downloadWorkspaceExport("pdf", profile).then(() => {
-            pushToast({ title: "Export started", description: "PDF report downloaded." });
-          }).catch(() => {
-            pushToast({ title: "Export failed", description: "Could not export PDF.", tone: "danger" });
-          });
-        },
-      },
-      {
-        id: "export-html",
-        label: "Export HTML report",
-        hint: "export html",
-        keywords: "export download html",
-        run: () => {
-          void downloadWorkspaceExport("html", profile).then(() => {
-            pushToast({ title: "Export started", description: "HTML report downloaded." });
-          }).catch(() => {
-            pushToast({ title: "Export failed", description: "Could not export HTML.", tone: "danger" });
-          });
-        },
-      },
-      {
-        id: "export-sarif",
-        label: "Export SARIF",
-        hint: "export sarif",
-        keywords: "export sarif findings",
-        run: () => {
-          void downloadWorkspaceExport("sarif", profile).then(() => {
-            pushToast({ title: "Export started", description: "SARIF file downloaded." });
-          }).catch(() => {
-            pushToast({ title: "Export failed", description: "Could not export SARIF.", tone: "danger" });
-          });
-        },
-      },
-    ];
-  }, [
-    activeModeId,
-    density,
-    handleDensityChange,
-    handleModeChange,
-    handlePlatformChange,
-    handleProfileChange,
-    platformId,
-    profile,
-    pushToast,
-    visiblePlatformWorkspaces,
-  ]);
+  const paletteActions = useMemo<CommandAction[]>(
+    () =>
+      buildCommandPaletteActions({
+        platformId,
+        activeModeId,
+        profile,
+        density,
+        visiblePlatformWorkspaces,
+        venrukAiLabel: VENRUK_AI_LABEL,
+        onPlatformChange: handlePlatformChange,
+        onModeChange: handleModeChange,
+        onProfileChange: handleProfileChange,
+        onDensityChange: handleDensityChange,
+        onOpenHelp: () => setHelpOpen(true),
+        onOpenScanConfirm: () => setScanConfirmOpen(true),
+        onOpenNotifications: () => setNotificationsOpen(true),
+        onOpenPrReview: () => setPrReviewOpen(true),
+        onNavigate: (path) => router.push(path),
+        onToast: pushToast,
+      }),
+    [
+      activeModeId,
+      density,
+      handleDensityChange,
+      handleModeChange,
+      handlePlatformChange,
+      handleProfileChange,
+      platformId,
+      profile,
+      pushToast,
+      router,
+      visiblePlatformWorkspaces,
+    ],
+  );
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -551,6 +448,12 @@ function WorkspaceShellInner() {
     }
     if (pathname.startsWith("/findings/detail")) {
       return <FindingDetailPagePanel />;
+    }
+    if (pathname.startsWith("/knowledge/passport")) {
+      return <PassportViewerPanel />;
+    }
+    if (pathname.startsWith("/knowledge/blueprint/detail")) {
+      return <BlueprintViewerPanel />;
     }
     if (platformId === "home") {
       return <HomeWorkspacePanel profile={profile} density={density} />;
