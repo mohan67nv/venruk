@@ -101,6 +101,16 @@ select:focus-visible,
   min-width: 0;
 }
 
+.dashboard-trends-hero .dashboard-widget-cell:first-child > .vds-widget-frame,
+.dashboard-benchmarks-hero .dashboard-widget-cell:first-child > .vds-widget-frame {
+  min-height: 12rem;
+}
+
+.dashboard-trends-hero .dashboard-hero-row > .dashboard-widget-cell,
+.dashboard-benchmarks-hero .dashboard-hero-row > .dashboard-widget-cell {
+  min-height: 10rem;
+}
+
 /* Engineering hero — decision queue left, stacked widgets right */
 .dashboard-engineering-hero-grid {
   display: grid;
@@ -1163,6 +1173,68 @@ html[data-theme="executive-paper"] .workspace-sidebar select {
 .workspace-sheet {
   width: min(640px, 100%);
   padding: 1rem;
+}
+
+.workspace-palette-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.workspace-palette-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.workspace-palette-subtitle {
+  margin: 0.25rem 0 0;
+}
+
+.workspace-palette-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-default);
+}
+
+.workspace-palette-group-label {
+  padding: 0.35rem 0.85rem 0.15rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  list-style: none;
+}
+
+.workspace-palette-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.35rem;
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  font-size: 0.6875rem;
+  font-family: inherit;
+  line-height: 1.2;
+}
+
+.workspace-palette-item-hint {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.workspace-palette-empty {
+  padding: 0.75rem 0.85rem;
+  list-style: none;
 }
 
 .workspace-palette-input {
