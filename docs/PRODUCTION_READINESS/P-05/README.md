@@ -1,8 +1,8 @@
 # Sprint P-05 — Knowledge Workspace
 
-**Status:** **IN PROGRESS** (started 2026-07-17)  
+**Status:** **COMPLETE** ✅ (exit 2026-07-21)  
 **Scope graph:** [SCOPE_GRAPH.md](./SCOPE_GRAPH.md) — read this first  
-**Exit record:** *(create at sprint close)* `SPRINT_EXIT.md`  
+**Exit record:** [SPRINT_EXIT.md](./SPRINT_EXIT.md)  
 **Master plan:** [§ P-05](../99_MASTER_PRODUCTION_SPRINT_PLAN.md#sprint-p-05--knowledge-workspace)  
 **Mock index:** [FRONTEND/MOCK_REGISTRY_MAP.md](../FRONTEND/MOCK_REGISTRY_MAP.md)  
 **P-04 exit:** [P-04/SPRINT_EXIT.md](../P-04/SPRINT_EXIT.md)  
@@ -57,18 +57,20 @@ See [THEME_ADDENDA_REGISTRY_VDS_MAP.md](../FRONTEND/THEME_ADDENDA_REGISTRY_VDS_M
 
 **Exit record:** [WAVE2_EXIT.md](./WAVE2_EXIT.md)
 
-## Wave 3 — Day-One surfaces + polish *(in progress)*
+## Wave 3 — Day-One surfaces + polish
 
 | ID | Deliverable | Mock | Status |
 |----|-------------|------|--------|
-| K-10 | Onboarding wizard | M023 | ✅ Started |
-| K-11 | Notifications center page | M025 | ✅ Started |
-| K-12 | Copilot chat panel | M035 | ✅ Started — `/venruk-ai` (Venruk AI; `/copilot` alias) |
-| K-13 | `/findings/:id` full page | M019 | ✅ Started — `/findings/detail?id=` |
-| K-14 | Blueprint + passport drill-downs | M027, M028 | ✅ Started |
-| K-15 | Face modes: Executive, Trends, Benchmarks | M005–M006, M018, M029 | ✅ Started |
-| K-16 | Command palette overlay polish | M024 | ✅ Started |
-| K-17 | Playwright E2E (org + knowledge + M004 lenses) | — | ✅ Started |
+| K-10 | Onboarding wizard | M023 | ✅ Done |
+| K-11 | Notifications center page | M025 | ✅ Done |
+| K-12 | Copilot chat panel | M035 | ✅ Done — `/venruk-ai` (Venruk AI; `/copilot` alias) |
+| K-13 | `/findings/:id` full page | M019 | ✅ Done — `/findings/detail?id=` |
+| K-14 | Blueprint + passport drill-downs | M027, M028 | ✅ Done |
+| K-15 | Face modes: Executive, Trends, Benchmarks | M005–M006, M018, M029 | ✅ Done |
+| K-16 | Command palette overlay polish | M024 | ✅ Done |
+| K-17 | Playwright E2E (org + knowledge + M004 lenses) | — | ✅ Done |
+
+**Exit record:** [WAVE3_EXIT.md](./WAVE3_EXIT.md)
 
 ---
 
