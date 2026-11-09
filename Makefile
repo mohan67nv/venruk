@@ -108,7 +108,7 @@ face-build-clean: ## Alias — clean .next cache then static export
 face-a11y: ## axe WCAG 2.2 AA on Face HTML fixtures (P-01)
 	cd $(FACE_WEB) && npm run test:a11y
 
-face-e2e: ## Playwright E2E — engineering dashboard (starts venruk dashboard on :8010)
+face-e2e: ## Playwright E2E — engineering, execution, org, knowledge, M004 lenses, Wave 3 (starts dashboard on :8010)
 	cd $(FACE_WEB) && npm run test:e2e
 
 pr-check: ## PR-comment markdown (skip gates for speed)

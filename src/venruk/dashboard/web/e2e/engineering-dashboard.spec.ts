@@ -23,7 +23,7 @@ test.describe("Engineering dashboard", () => {
   test("command palette opens with keyboard shortcut", async ({ page }) => {
     await page.goto("/engineering");
     await page.keyboard.press(process.platform === "darwin" ? "Meta+KeyK" : "Control+KeyK");
-    await expect(page.getByRole("dialog").or(page.getByPlaceholder(/search/i))).toBeVisible();
+    await expect(page.getByRole("dialog", { name: "Command palette" })).toBeVisible();
   });
 
   test("engineering layout is usable at 1024px viewport", async ({ page }) => {

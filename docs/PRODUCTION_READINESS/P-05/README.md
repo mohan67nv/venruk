@@ -65,10 +65,10 @@ See [THEME_ADDENDA_REGISTRY_VDS_MAP.md](../FRONTEND/THEME_ADDENDA_REGISTRY_VDS_M
 | K-11 | Notifications center page | M025 | ✅ Started |
 | K-12 | Copilot chat panel | M035 | ✅ Started — `/venruk-ai` (Venruk AI; `/copilot` alias) |
 | K-13 | `/findings/:id` full page | M019 | ✅ Started — `/findings/detail?id=` |
-| K-14 | Blueprint + passport drill-downs | M027, M028 | ◻ Planned |
-| K-15 | Face modes: Executive, Trends, Benchmarks | M005–M006, M018, M029 | ◻ Planned |
-| K-16 | Command palette overlay polish | M024 | ◻ Planned |
-| K-17 | Playwright E2E (org + knowledge + M004 lenses) | — | ◻ Planned |
+| K-14 | Blueprint + passport drill-downs | M027, M028 | ✅ Started |
+| K-15 | Face modes: Executive, Trends, Benchmarks | M005–M006, M018, M029 | ✅ Started |
+| K-16 | Command palette overlay polish | M024 | ✅ Started |
+| K-17 | Playwright E2E (org + knowledge + M004 lenses) | — | ✅ Started |
 
 ---
 
