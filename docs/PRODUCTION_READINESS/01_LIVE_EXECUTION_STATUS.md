@@ -15,11 +15,12 @@
 
 | Field | Value |
 |-------|-------|
-| **Sprint** | **P-06 — Backend Hardening** *(next)* |
-| **Status** | **P-05 COMPLETE** ✅ (2026-07-21) — Wave 1 ✅ 2026-07-18; Wave 2 ✅ 2026-07-20; Wave 3 ✅ 2026-07-21 |
-| **Started** | P-06 — not yet started |
-| **Sprint goal** | Platform runtime depth, lint burn-down, auth/API hardening |
-| **Scope** | [Master plan § P-06](./99_MASTER_PRODUCTION_SPRINT_PLAN.md#sprint-p-06--backend-hardening) |
+| **Sprint** | **P-06 — Backend Hardening** |
+| **Status** | **STARTING** (2026-07-21 — scope graph + tracker published) |
+| **Started** | 2026-07-21 |
+| **Sprint goal** | Platform runtime depth, lint burn-down, policy/billing/entitlements, CI truth |
+| **Scope** | [P-06/SCOPE_GRAPH.md](./P-06/SCOPE_GRAPH.md) · [Master plan § P-06](./99_MASTER_PRODUCTION_SPRINT_PLAN.md#sprint-p-06--backend-production-hardening) |
+| **Start tracker** | [P-06/P-06_START.md](./P-06/P-06_START.md) |
 | **P-05 exit** | [P-05/SPRINT_EXIT.md](./P-05/SPRINT_EXIT.md) |
 | **Mock index** | [FRONTEND/MOCK_REGISTRY_MAP.md](./FRONTEND/MOCK_REGISTRY_MAP.md) |
 
@@ -55,7 +56,7 @@ Cumulative **target** percentages per track at each phase exit. **Bold** = measu
 | 3 | P-03 Engineering workspace | ✅ Complete | 78% | 88% | 66% | 38% | 79% |
 | 4 | P-04 Execution workspace | ✅ Complete | **88%** | **88%** | **72%** | **38%** | **84%** |
 | 5 | P-05 Knowledge workspace | ✅ Complete | **92%** | **88%** | **78%** | **40%** | **86%** |
-| 6 | P-06 Backend hardening | ◻ **Next** | 88% | 94% | 82% | 42% | 88% |
+| 6 | P-06 Backend hardening | ◻ **Starting** | 88% | 94% | 82% | 42% | 88% |
 | 7 | P-07 Cloud platform | ◻ Planned | 88% | 96% | 86% | 50% | 90% |
 | 8 | P-08 Enterprise operations | ◻ Planned | 95% | 98% | 92% | 65% | 94% |
 | 9 | P-09 Launch readiness | ◻ Planned | 98% | 99% | 96% | 85% | 97% |
@@ -237,16 +238,17 @@ See **[Live phase dashboard](#live-phase-dashboard)** for Frontend / Backend / I
 
 ---
 
-## Next sprint's goals (P-06 — planned)
+## Next sprint's goals (P-06 — active)
 
-**Sprint P-06 — Backend Hardening** (~3 weeks)
+**Sprint P-06 — Backend Production Hardening** (~3 weeks) — **STARTING**
 
-1. Ruff / lint burn-down (B-04)
-2. API contract hardening + auth path depth
-3. Playwright E2E selector refresh for Option C sidebar
-4. `BlueprintEngine` export gap (k2 unit tests)
+1. **Wave 0:** E2E commit, `BlueprintEngine` export, `check-full` baseline
+2. **Wave 1:** Postgres indexes (G-07) + gate-path lint (G-09 / B-04)
+3. **Wave 2:** Domain policy + suppressions UI (M022, M036)
+4. **Wave 3:** Billing + entitlements wiring start
+5. **Wave 4–5:** API standards, M012 platform ops, INTEL B2-1/2/8
 
-**Tracker:** [Master plan § P-06](./99_MASTER_PRODUCTION_SPRINT_PLAN.md#sprint-p-06--backend-hardening)
+**Tracker:** [P-06/SCOPE_GRAPH.md](./P-06/SCOPE_GRAPH.md) · [P-06/P-06_START.md](./P-06/P-06_START.md)
 
 **Customer value:** Production-grade platform runtime before cloud scale (P-07).
 
@@ -270,6 +272,8 @@ See **[Live phase dashboard](#live-phase-dashboard)** for Frontend / Backend / I
 
 - [Master sprint plan](./99_MASTER_PRODUCTION_SPRINT_PLAN.md)
 - [P-05 exit record](./P-05/SPRINT_EXIT.md)
+- [P-06 scope graph](./P-06/SCOPE_GRAPH.md)
+- [P-06 start tracker](./P-06/P-06_START.md)
 - [P-05 Wave 3 exit](./P-05/WAVE3_EXIT.md)
 - [P-05 scope graph](./P-05/SCOPE_GRAPH.md)
 - [P-05 Wave 1 exit](./P-05/WAVE1_EXIT.md)
