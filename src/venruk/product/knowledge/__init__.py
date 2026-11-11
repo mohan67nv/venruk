@@ -17,6 +17,7 @@ from venruk.product.knowledge.diagram_generator import (
     DiagramSpec,
     dependency_graph_dto,
 )
+from venruk.product.knowledge.blueprint_engine import BlueprintEngine
 from venruk.product.knowledge.knowledge_objects import KnowledgeObjectGenerator
 from venruk.product.knowledge.export import ENG0406_MODULE, ExportPipeline
 from venruk.product.knowledge.passport import PassportService

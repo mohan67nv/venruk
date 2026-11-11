@@ -22,8 +22,8 @@ Harden the **platform runtime** for multi-tenant production — Postgres, policy
 
 | Wave | Focus | Target exit | Status |
 |------|-------|-------------|--------|
-| 0 | Kickoff — E2E commit, BlueprintEngine export, baseline | — | ◻ Planned |
-| 1 | Persistence + CI truth (H-01…H-04) | [WAVE1_EXIT.md](./WAVE1_EXIT.md) | ◻ Planned |
+| 0 | Kickoff — E2E commit, BlueprintEngine export, baseline | [WAVE0_EXIT.md](./WAVE0_EXIT.md) | ✅ Complete |
+| 1 | Persistence + CI truth (H-01…H-04) | [WAVE1_EXIT.md](./WAVE1_EXIT.md) | ◻ **Next** |
 | 2 | Governance + settings UI (H-05…H-08) | [WAVE2_EXIT.md](./WAVE2_EXIT.md) | ◻ Planned |
 | 3 | Billing + entitlements (H-09…H-12) | [WAVE3_EXIT.md](./WAVE3_EXIT.md) | ◻ Planned |
 | 4 | API standards + platform ops (H-13…H-18) | [WAVE4_EXIT.md](./WAVE4_EXIT.md) | ◻ Planned |
@@ -35,10 +35,10 @@ Harden the **platform runtime** for multi-tenant production — Postgres, policy
 
 | ID | Deliverable | Status |
 |----|-------------|--------|
-| W0-01 | Commit Playwright E2E fixes + `WorkspaceShell` segment guard | ◻ Pending |
-| W0-02 | Export `BlueprintEngine` in `venruk.product.knowledge` | ◻ Pending |
-| W0-03 | Record `make check-full` + Ruff baseline | ◻ Pending |
-| W0-04 | Flip `01_LIVE_EXECUTION_STATUS.md` → P-06 in progress | ◻ Pending |
+| W0-01 | Commit Playwright E2E fixes + `WorkspaceShell` segment guard | ✅ `4a6b623` |
+| W0-02 | Export `BlueprintEngine` in `venruk.product.knowledge` | ✅ |
+| W0-03 | Record `make check-full` + Ruff baseline | ✅ [WAVE0_EXIT.md](./WAVE0_EXIT.md) |
+| W0-04 | Flip `01_LIVE_EXECUTION_STATUS.md` → P-06 in progress | ✅ |
 
 ---
 
