@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from venruk.core.discovery import discover_project
-from venruk.scanners.architecture.import_graph import ImportGraph, build_import_graph
+from venruk.intelligence.import_graph import ImportGraph, build_import_graph
 
 DIAGRAM_SPEC_SCHEMA = "diagram-spec/1.0"
 PHASE1_DIAGRAM_KINDS = ("architecture", "dependency", "security")

@@ -16,7 +16,7 @@
 | Field | Value |
 |-------|-------|
 | **Sprint** | **P-06 — Backend Hardening** |
-| **Status** | **IN PROGRESS** (Wave 1 — H-01/H-02/H-03 ✅; H-04 pytest stability next) |
+| **Status** | **IN PROGRESS** (Wave 1 ✅ — Wave 2 governance next) |
 | **Started** | 2026-07-21 |
 | **Sprint goal** | Platform runtime depth, lint burn-down, policy/billing/entitlements, CI truth |
 | **Scope** | [P-06/SCOPE_GRAPH.md](./P-06/SCOPE_GRAPH.md) · [Master plan § P-06](./99_MASTER_PRODUCTION_SPRINT_PLAN.md#sprint-p-06--backend-production-hardening) |
@@ -56,7 +56,7 @@ Cumulative **target** percentages per track at each phase exit. **Bold** = measu
 | 3 | P-03 Engineering workspace | ✅ Complete | 78% | 88% | 66% | 38% | 79% |
 | 4 | P-04 Execution workspace | ✅ Complete | **88%** | **88%** | **72%** | **38%** | **84%** |
 | 5 | P-05 Knowledge workspace | ✅ Complete | **92%** | **88%** | **78%** | **40%** | **86%** |
-| 6 | P-06 Backend hardening | ◻ **In progress** (W0 ✅) | 88% | 94% | 82% | 42% | 88% |
+| 6 | P-06 Backend hardening | ◻ **In progress** (W1 ✅) | 88% | 94% | 82% | 42% | 88% |
 | 7 | P-07 Cloud platform | ◻ Planned | 88% | 96% | 86% | 50% | 90% |
 | 8 | P-08 Enterprise operations | ◻ Planned | 95% | 98% | 92% | 65% | 94% |
 | 9 | P-09 Launch readiness | ◻ Planned | 98% | 99% | 96% | 85% | 97% |
@@ -242,8 +242,8 @@ See **[Live phase dashboard](#live-phase-dashboard)** for Frontend / Backend / I
 
 **Sprint P-06 — Backend Production Hardening** (~3 weeks) — **IN PROGRESS** (Wave 0 ✅)
 
-1. **Wave 1 (active):** H-01/H-02/H-03 ✅; **H-04** full pytest stability next
-2. **Wave 2:** Domain policy + suppressions UI (M022, M036)
+1. **Wave 2 (next):** Domain policy + suppressions UI (M022, M036)
+2. **Wave 3:** Billing + entitlements wiring start
 3. **Wave 3:** Billing + entitlements wiring start
 4. **Wave 4–5:** API standards, M012 platform ops, INTEL B2-1/2/8
 
