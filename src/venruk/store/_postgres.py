@@ -1,4 +1,5 @@
 """PostgreSQL Intelligence Store (Wave B / IF IS1 — engine pooling, list_scans, indexes)."""
+
 from __future__ import annotations
 
 import json
@@ -114,7 +115,8 @@ class PostgreSQLStore(IntelligenceStore):
             ).fetchone()
         if not row:
             raise StoreNotInitializedError(
-                "venruk_scans table missing — run 'alembic upgrade head' before using PostgreSQL store"
+                "venruk_scans table missing — run 'alembic upgrade head' "
+                "before using PostgreSQL store"
             )
 
     def _with_tenant(self, conn) -> None:
@@ -167,9 +169,7 @@ class PostgreSQLStore(IntelligenceStore):
         with engine.connect() as conn:
             self._with_tenant(conn)
             row = conn.execute(
-                text(
-                    "SELECT payload FROM venruk_scans WHERE tenant_id = :t AND scan_id = :s"
-                ),
+                text("SELECT payload FROM venruk_scans WHERE tenant_id = :t AND scan_id = :s"),
                 {"t": self._tenant.tenant_id, "s": scan_id},
             ).fetchone()
         if not row:
@@ -234,6 +234,7 @@ class PostgreSQLStore(IntelligenceStore):
             data = payload if isinstance(payload, dict) else json.loads(payload)
             try:
                 from venruk.core.models import ScanResult
+
                 result = ScanResult.from_dict(data)
                 manifests.append(ScanManifest.from_scan_result(result))
             except Exception:

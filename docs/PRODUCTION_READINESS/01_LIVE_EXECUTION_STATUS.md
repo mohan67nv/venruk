@@ -16,7 +16,7 @@
 | Field | Value |
 |-------|-------|
 | **Sprint** | **P-06 — Backend Hardening** |
-| **Status** | **IN PROGRESS** (Wave 0 ✅ — Wave 1 persistence + CI truth next) |
+| **Status** | **IN PROGRESS** (Wave 1 — H-01/H-02/H-03 ✅; H-04 pytest stability next) |
 | **Started** | 2026-07-21 |
 | **Sprint goal** | Platform runtime depth, lint burn-down, policy/billing/entitlements, CI truth |
 | **Scope** | [P-06/SCOPE_GRAPH.md](./P-06/SCOPE_GRAPH.md) · [Master plan § P-06](./99_MASTER_PRODUCTION_SPRINT_PLAN.md#sprint-p-06--backend-production-hardening) |
@@ -242,7 +242,7 @@ See **[Live phase dashboard](#live-phase-dashboard)** for Frontend / Backend / I
 
 **Sprint P-06 — Backend Production Hardening** (~3 weeks) — **IN PROGRESS** (Wave 0 ✅)
 
-1. **Wave 1 (next):** Postgres indexes (G-07) + gate-path lint (G-09 / B-04) + pytest stability (H-04)
+1. **Wave 1 (active):** H-01/H-02/H-03 ✅; **H-04** full pytest stability next
 2. **Wave 2:** Domain policy + suppressions UI (M022, M036)
 3. **Wave 3:** Billing + entitlements wiring start
 4. **Wave 4–5:** API standards, M012 platform ops, INTEL B2-1/2/8

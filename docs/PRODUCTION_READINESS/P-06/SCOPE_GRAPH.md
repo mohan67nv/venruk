@@ -15,7 +15,7 @@
 | Node | Path | State |
 |------|------|-------|
 | REST + BFF APIs | `api/server.py`, `dashboard/server.py`, `v1_routes.py` | Implemented — inconsistent error contracts |
-| Postgres store | `store/_postgres.py` | Works; indexes **stub** (`NotImplementedError`) |
+| Postgres store | `store/_postgres.py` | Works; indexes **implemented** (H-01 ✅) |
 | Billing adapter | `platform/billing.py` | JSONL; Stripe deferred |
 | CI policy | `governance/ci_policy.py` | Not domain-scoped (G-03) |
 | Tier gate | `platform/tier_gate.py` | Partial; live billing → P-06 |
