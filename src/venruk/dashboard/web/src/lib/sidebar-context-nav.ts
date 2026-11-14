@@ -1,6 +1,12 @@
 import { organizationSubviewPath, type OrganizationSubview } from "@/lib/organization-workspace";
 import type { FaceModeId, FaceModeRegistration } from "@/lib/workspace-modes";
 import type { PlatformWorkspaceId } from "@/lib/workspace-platform-routes";
+import type { EntitlementFlag, GhostFeature, TierEntitlements } from "@/lib/entitlements";
+import {
+  ghostForFeature,
+  isEntitlementGranted,
+  sidebarRequiredEntitlement,
+} from "@/lib/entitlements";
 
 export type SidebarContextAction = "pr-review" | "command-palette";
 
@@ -11,6 +17,8 @@ export interface SidebarContextItem {
   modeId?: FaceModeId;
   href?: string;
   action?: SidebarContextAction;
+  locked?: boolean;
+  ghostMessage?: string;
 }
 
 const ORG_LABELS: Record<OrganizationSubview, string> = {
@@ -25,34 +33,67 @@ export function getSidebarContextItems(
   options: {
     modes: readonly FaceModeRegistration[];
     orgSubviews: readonly OrganizationSubview[];
+    entitlements?: TierEntitlements;
+    ghostFeatures?: readonly GhostFeature[];
   },
 ): SidebarContextItem[] {
+  const applyLocks = (items: SidebarContextItem[]): SidebarContextItem[] => {
+    if (!options.entitlements) {
+      return items;
+    }
+    return items.map((item) => {
+      const required = sidebarRequiredEntitlement(platformId, item.id);
+      if (!required) {
+        return item;
+      }
+      const granted = isEntitlementGranted(options.entitlements!, required as EntitlementFlag);
+      if (granted) {
+        return item;
+      }
+      const ghost = ghostForFeature(options.ghostFeatures ?? [], required);
+      return {
+        ...item,
+        locked: true,
+        ghostMessage: ghost?.message,
+      };
+    });
+  };
+
   switch (platformId) {
     case "home":
-      return [{ id: "mission-control", label: "Mission control", kind: "route", href: "/" }];
+      return applyLocks([
+        { id: "mission-control", label: "Mission control", kind: "route", href: "/" },
+        { id: "venruk-ai", label: "Venruk AI", kind: "route", href: "/venruk-ai" },
+      ]);
     case "engineering":
-      return [
+      return applyLocks([
         ...options.modes.map((mode) => ({
           id: mode.modeId,
           label: mode.label,
           kind: "mode" as const,
           modeId: mode.modeId,
         })),
+        { id: "venruk-ai", label: "Venruk AI", kind: "route", href: "/venruk-ai" },
         { id: "pr-review", label: "PR Review", kind: "action", action: "pr-review" as const },
-      ];
+      ]);
     case "execution":
-      return [{ id: "queue", label: "Remediation queue", kind: "route", href: "/execution" }];
+      return applyLocks([{ id: "queue", label: "Remediation queue", kind: "route", href: "/execution" }]);
     case "knowledge":
-      return [{ id: "library", label: "Library", kind: "route", href: "/knowledge" }];
+      return applyLocks([
+        { id: "library", label: "Library", kind: "route", href: "/knowledge" },
+        { id: "passport", label: "Passport", kind: "route", href: "/knowledge/passport" },
+      ]);
     case "organization":
-      return options.orgSubviews.map((subview) => ({
-        id: subview,
-        label: ORG_LABELS[subview],
-        kind: "route" as const,
-        href: organizationSubviewPath(subview),
-      }));
+      return applyLocks(
+        options.orgSubviews.map((subview) => ({
+          id: subview,
+          label: ORG_LABELS[subview],
+          kind: "route" as const,
+          href: organizationSubviewPath(subview),
+        })),
+      );
     case "settings":
-      return [{ id: "general", label: "General", kind: "route", href: "/settings" }];
+      return applyLocks([{ id: "general", label: "General", kind: "route", href: "/settings" }]);
     default:
       return [];
   }

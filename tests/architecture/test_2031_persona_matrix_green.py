@@ -102,15 +102,14 @@ class TestPersonaSoloDeveloper:
 # ── Persona 2: Team Lead (Team tier) ─────────────────────────────────────────
 
 class TestPersonaTeamLead:
-    """Team Lead on Team tier. Gets static composition + memory + org + threats."""
+    """Team Lead on Team tier. Gets adaptive composition + memory + org + threats."""
 
     tier = Tier.TEAM
 
-    def test_composition_is_static(self) -> None:
+    def test_composition_is_adaptive(self) -> None:
         gate = TierFeatureGate()
         config = TenantConfig(tier=self.tier)
-        # Team tier: static (adaptive requires Business+)
-        assert gate.is_adaptive_composition(config) is False
+        assert gate.is_adaptive_composition(config) is True
 
     def test_sees_team_modes(self, tmp_path: Path) -> None:
         client = _make_client(tmp_path)

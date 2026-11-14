@@ -26,12 +26,20 @@ def test_all_tiers_have_composition_strategy() -> None:
 
 
 def test_static_tiers() -> None:
-    for tier in (Tier.COMMUNITY, Tier.FREE, Tier.PRO, Tier.TEAM):
+    for tier in (Tier.COMMUNITY, Tier.FREE):
         assert COMPOSITION_STRATEGY[tier] == "static", f"{tier} should be static"
 
 
+def test_team_is_adaptive() -> None:
+    assert COMPOSITION_STRATEGY[Tier.TEAM] == "adaptive"
+
+
+def test_pro_is_adaptive() -> None:
+    assert COMPOSITION_STRATEGY[Tier.PRO] == "adaptive"
+
+
 def test_adaptive_tiers() -> None:
-    for tier in (Tier.BUSINESS, Tier.ENTERPRISE):
+    for tier in (Tier.PRO, Tier.BUSINESS, Tier.ENTERPRISE):
         assert COMPOSITION_STRATEGY[tier] == "adaptive", f"{tier} should be adaptive"
 
 
@@ -68,11 +76,11 @@ def test_community_gets_static_composition() -> None:
     assert isinstance(strategy, StaticModeComposition)
 
 
-def test_team_gets_static_composition() -> None:
+def test_team_gets_adaptive_composition() -> None:
     gate = TierFeatureGate()
     config = TenantConfig(tier=Tier.TEAM)
     strategy = gate.get_composition_strategy(config)
-    assert isinstance(strategy, StaticModeComposition)
+    assert isinstance(strategy, AdaptiveCompositionEngine)
 
 
 def test_business_gets_adaptive_composition() -> None:
@@ -89,9 +97,17 @@ def test_enterprise_gets_adaptive_composition() -> None:
     assert isinstance(strategy, AdaptiveCompositionEngine)
 
 
+def test_pro_gets_adaptive_composition() -> None:
+    gate = TierFeatureGate()
+    config = TenantConfig(tier=Tier.PRO)
+    strategy = gate.get_composition_strategy(config)
+    assert isinstance(strategy, AdaptiveCompositionEngine)
+
+
 def test_is_adaptive_composition_flag() -> None:
     gate = TierFeatureGate()
-    assert not gate.is_adaptive_composition(TenantConfig(tier=Tier.PRO))
+    assert not gate.is_adaptive_composition(TenantConfig(tier=Tier.FREE))
+    assert gate.is_adaptive_composition(TenantConfig(tier=Tier.PRO))
     assert gate.is_adaptive_composition(TenantConfig(tier=Tier.BUSINESS))
     assert gate.is_adaptive_composition(TenantConfig(tier=Tier.ENTERPRISE))
 

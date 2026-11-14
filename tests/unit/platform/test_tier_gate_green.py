@@ -20,14 +20,19 @@ def gate() -> TierFeatureGate:
 
 
 def test_static_tiers_use_static_composition(gate: TierFeatureGate) -> None:
-    for tier in (Tier.COMMUNITY, Tier.FREE, Tier.PRO, Tier.TEAM):
+    for tier in (Tier.COMMUNITY, Tier.FREE):
         tenant = TenantConfig(tier=tier)
         strategy = gate.get_composition_strategy(tenant)
         assert isinstance(strategy, StaticModeComposition)
 
 
+def test_pro_uses_adaptive_composition(gate: TierFeatureGate) -> None:
+    tenant = TenantConfig(tier=Tier.PRO)
+    assert isinstance(gate.get_composition_strategy(tenant), AdaptiveCompositionEngine)
+
+
 def test_adaptive_tiers_use_adaptive_composition(gate: TierFeatureGate) -> None:
-    for tier in (Tier.BUSINESS, Tier.ENTERPRISE):
+    for tier in (Tier.PRO, Tier.BUSINESS, Tier.ENTERPRISE):
         tenant = TenantConfig(tier=tier)
         strategy = gate.get_composition_strategy(tenant)
         assert isinstance(strategy, AdaptiveCompositionEngine)
@@ -90,14 +95,17 @@ def test_byok_union_does_not_duplicate_domains(gate: TierFeatureGate) -> None:
 
 
 def test_managed_ai_ops_quotas() -> None:
-    assert MANAGED_AI_OPS_MONTHLY[Tier.COMMUNITY] == 0
-    assert MANAGED_AI_OPS_MONTHLY[Tier.PRO] == 200
+    assert MANAGED_AI_OPS_MONTHLY[Tier.COMMUNITY] == 150
+    assert MANAGED_AI_OPS_MONTHLY[Tier.FREE] == 150
+    assert MANAGED_AI_OPS_MONTHLY[Tier.PRO] == 1000
     assert MANAGED_AI_OPS_MONTHLY[Tier.ENTERPRISE] == -1
 
 
-def test_can_use_managed_ai_with_byok_only_on_free_tier(gate: TierFeatureGate) -> None:
+def test_can_use_managed_ai_on_free_tier(gate: TierFeatureGate) -> None:
     free = TenantConfig(tier=Tier.FREE, byok_key_configured=False)
-    assert gate.can_use_managed_ai(free) is False
+    assert gate.can_use_managed_ai(free) is True
 
+
+def test_can_use_managed_ai_with_byok_on_free_tier(gate: TierFeatureGate) -> None:
     free_byok = TenantConfig(tier=Tier.FREE, byok_key_configured=True)
     assert gate.can_use_managed_ai(free_byok) is True

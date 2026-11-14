@@ -86,6 +86,21 @@ export function platformFromPathname(pathname: string): PlatformWorkspaceId {
   if (normalized === "/") {
     return "home";
   }
+  if (normalized === "/notifications" || normalized.startsWith("/notifications/")) {
+    return "settings";
+  }
+  if (normalized === "/onboarding" || normalized.startsWith("/onboarding/")) {
+    return "home";
+  }
+  if (normalized === "/venruk-ai" || normalized.startsWith("/venruk-ai/")) {
+    return "home";
+  }
+  if (normalized === "/copilot" || normalized.startsWith("/copilot/")) {
+    return "home";
+  }
+  if (normalized === "/findings/detail" || normalized.startsWith("/findings/detail")) {
+    return "engineering";
+  }
   for (const workspace of PLATFORM_WORKSPACES) {
     if (workspace.path === "/") {
       continue;

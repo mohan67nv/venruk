@@ -23,7 +23,7 @@ function RiskDeltaWidget({ dto }: BatchAWidgetProps<RiskDeltaDTO>) {
         <div>
           <div className="text-xs text-muted">Introduced</div>
           <div className="text-xl font-bold">+{dto.introduced}</div>
-          <ProgressBar value={dto.introduced} max={maxValue} tone="#E24B4A" />
+          <ProgressBar value={dto.introduced} max={maxValue} tone="var(--color-chart-critical)" />
           <div className="text-xs text-muted" style={{ marginTop: "0.25rem" }}>
             ● critical
           </div>
@@ -31,7 +31,7 @@ function RiskDeltaWidget({ dto }: BatchAWidgetProps<RiskDeltaDTO>) {
         <div>
           <div className="text-xs text-muted">Fixed</div>
           <div className="text-xl font-bold">−{dto.fixed}</div>
-          <ProgressBar value={dto.fixed} max={maxValue} tone="#1D9E75" />
+          <ProgressBar value={dto.fixed} max={maxValue} tone="var(--color-chart-positive)" />
           <div className="text-xs text-muted" style={{ marginTop: "0.25rem" }}>
             ✓ resolved
           </div>
@@ -39,7 +39,7 @@ function RiskDeltaWidget({ dto }: BatchAWidgetProps<RiskDeltaDTO>) {
         <div>
           <div className="text-xs text-muted">Regressed</div>
           <div className="text-xl font-bold">↑{dto.regressed}</div>
-          <ProgressBar value={dto.regressed} max={maxValue} tone="#BA7517" />
+          <ProgressBar value={dto.regressed} max={maxValue} tone="var(--color-chart-warn)" />
           <div className="text-xs text-muted" style={{ marginTop: "0.25rem" }}>
             ↑ urgent
           </div>

@@ -61,10 +61,11 @@ def test_product_registry_is_non_vpas_and_complete() -> None:
 def test_product_feature_flags_default_on() -> None:
     snapshot = product_flag_snapshot()
     assert set(snapshot) == set(PRODUCT_FLAGS)
-    # EEP sub-flags default OFF until Strategy Phases 2/3 ship (EEP program §22).
-    default_off = {"product.execution.auto_apply", "product.execution.ci_recovery"}
+    # EEP/EKPP sub-flags default OFF until Strategy Phases 2/3 ship (feature_flags._DEFAULT_OFF).
+    from venruk.product.feature_flags import _DEFAULT_OFF
+
     for flag, enabled in snapshot.items():
-        assert enabled is (flag not in default_off)
+        assert enabled is (flag not in _DEFAULT_OFF)
 
 
 def test_product_flag_disable_via_env(monkeypatch) -> None:

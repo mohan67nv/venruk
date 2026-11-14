@@ -1045,6 +1045,8 @@ Harden the **platform runtime** for multi-tenant production — APIs, persistenc
 12. **Governance BFF + UI (G-19):** `/v1/api/governance/suppressions` CRUD; `/settings/policies` editor (M022); `/settings/suppressions` manager (M036)
 13. **Platform ops face mode (M012):** engineering widgets for fleet health, job queue, worker status
 
+> **INTEL Bucket 2 (approved 2026-07-21):** B2-1, B2-2, B2-8 + entitlements wiring start — [P-06/README.md](./P-06/README.md) · [INTEL_B2_SCHEMA_SPEC.md](./INTEL_B2_SCHEMA_SPEC.md)
+
 ## Acceptance criteria
 
 - [ ] `store/_postgres_indexes.py` — zero `NotImplementedError`
@@ -1136,6 +1138,8 @@ Make Venruk **deployable, observable, and recoverable** on Kubernetes with produ
 9. Image signing + scan gate
 10. Air-gapped release bundle script + verification
 11. Multi-AZ deployment guide; RTO/RPO attestation template
+
+> **INTEL Bucket 2 (approved):** B2-7 TelemetryIngestPort stub — [P-07/README.md](./P-07/README.md) · [INTEL_B2_SCHEMA_SPEC.md](./INTEL_B2_SCHEMA_SPEC.md)
 
 ## Acceptance criteria
 
@@ -1243,6 +1247,8 @@ Deliver **enterprise buyer readiness** — admin, RBAC, audit, integrations, lic
 13. Data residency controls exposed for EU/US (`store/residency.py`)
 14. Trust center content aligned with real cert status (no over-claim)
 15. Marketplace backend stub only — UI deferred post-GA (M038)
+
+> **INTEL Bucket 2 (approved):** B2-3, B2-4, B2-5, B2-6, B2-9 — subordinate to PR-01; drop B2-5 → B2-4 if slip — [P-08/README.md](./P-08/README.md) · [INTEL_B2_SCHEMA_SPEC.md](./INTEL_B2_SCHEMA_SPEC.md)
 
 ## Acceptance criteria
 

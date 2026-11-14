@@ -8,6 +8,7 @@ import {
   isSidebarContextItemActive,
   type SidebarContextItem,
 } from "@/lib/sidebar-context-nav";
+import type { GhostFeature, TierEntitlements } from "@/lib/entitlements";
 import type { OrganizationSubview } from "@/lib/organization-workspace";
 import type { FaceModeId, FaceModeRegistration } from "@/lib/workspace-modes";
 import type { PlatformWorkspace, PlatformWorkspaceId } from "@/lib/workspace-platform-routes";
@@ -26,6 +27,8 @@ interface SidebarProps {
   orgSubviews: readonly OrganizationSubview[];
   activeOrgSubview: OrganizationSubview;
   pathname: string;
+  entitlements?: TierEntitlements;
+  ghostFeatures?: readonly GhostFeature[];
   onPlatformChange: (platformId: PlatformWorkspaceId) => void;
   onContextItemSelect: (platformId: PlatformWorkspaceId, item: SidebarContextItem) => void;
   onOpenCommandPalette: () => void;
@@ -37,6 +40,8 @@ function SidebarLink({
   active,
   compact,
   icon,
+  locked,
+  ghostMessage,
   onClick,
   onMouseEnter,
 }: {
@@ -44,6 +49,8 @@ function SidebarLink({
   active?: boolean;
   compact?: boolean;
   icon?: React.ReactNode;
+  locked?: boolean;
+  ghostMessage?: string;
   onClick: () => void;
   onMouseEnter?: () => void;
 }) {
@@ -52,14 +59,18 @@ function SidebarLink({
       type="button"
       onClick={onClick}
       onMouseEnter={onMouseEnter}
-      title={label}
+      title={locked ? ghostMessage ?? `${label} — upgrade to unlock` : label}
       aria-current={active ? "page" : undefined}
+      aria-disabled={locked ? true : undefined}
       className={`sidebar-mode-link workspace-sidebar-link${active ? " sidebar-mode-link--active" : ""}${
         compact ? " workspace-sidebar-link--compact" : ""
-      }`}
+      }${locked ? " sidebar-mode-link--locked" : ""}`}
     >
       {icon ? <span className="sidebar-mode-icon" aria-hidden="true">{icon}</span> : null}
-      <span className="sidebar-mode-label">{label}</span>
+      <span className="sidebar-mode-label">
+        {locked ? <span aria-hidden="true">🔒 </span> : null}
+        {label}
+      </span>
     </button>
   );
 }
@@ -72,6 +83,8 @@ export default function Sidebar({
   orgSubviews,
   activeOrgSubview,
   pathname,
+  entitlements,
+  ghostFeatures,
   onPlatformChange,
   onContextItemSelect,
   onOpenCommandPalette,
@@ -98,7 +111,12 @@ export default function Sidebar({
   const previewWorkspace =
     platformWorkspaces.find((workspace) => workspace.id === previewPlatformId) ??
     platformWorkspaces[0];
-  const contextItems = getSidebarContextItems(previewPlatformId, { modes, orgSubviews });
+  const contextItems = getSidebarContextItems(previewPlatformId, {
+    modes,
+    orgSubviews,
+    entitlements,
+    ghostFeatures,
+  });
 
   const layoutWidth = col2Open
     ? (col1Expanded ? COL1_EXPANDED : COL1_COLLAPSED) + COL2_WIDTH
@@ -215,6 +233,8 @@ export default function Sidebar({
               <SidebarLink
                 key={item.id}
                 label={item.label}
+                locked={item.locked}
+                ghostMessage={item.ghostMessage}
                 active={isSidebarContextItemActive(previewPlatformId, item, {
                   activeModeId,
                   activeOrgSubview,

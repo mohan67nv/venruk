@@ -120,6 +120,7 @@ class PresentationCoordinator:
         query: str = "",
         actor: str = "anonymous",
         use_cache: bool = True,
+        project_root: Path | None = None,
     ) -> PresentationRenderResult:
         """Render a workspace view with optional adaptive layout overlay."""
         tenant = tenant or TenantConfig()
@@ -134,6 +135,7 @@ class PresentationCoordinator:
             use_cache=use_cache,
             tenant_id=tenant.tenant_id,
             tenant_config=tenant,
+            project_root=project_root,
         )
 
         composition_strategy = (

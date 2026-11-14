@@ -2,8 +2,9 @@
 
 **Program:** Production Readiness → GA  
 **Master plan:** [99_MASTER_PRODUCTION_SPRINT_PLAN.md](./99_MASTER_PRODUCTION_SPRINT_PLAN.md)  
-**Sprint index:** [README.md](./README.md) · [P-00/](./P-00/) · [P-01/](./P-01/) · [P-02/](./P-02/) · [P-03/](./P-03/) · [P-04/](./P-04/)  
-**Last updated:** 2026-07-17  
+**Sprint index:** [README.md](./README.md) · [P-00/](./P-00/) · … · [P-05/](./P-05/) · [P-06/](./P-06/) · [P-07/](./P-07/) · [P-08/](./P-08/)  
+**Intelligence plan:** [FINAL_VENRUK_INTELLIGENCE.md](./FINAL_VENRUK_INTELLIGENCE.md) (**APPROVED** 2026-07-21) · [INTEL_B2_SCHEMA_SPEC.md](./INTEL_B2_SCHEMA_SPEC.md)  
+**Last updated:** 2026-07-21  
 **Owner:** Lead Staff Engineer / Platform Engineering
 
 > Update this file at **every sprint exit** and on **material blocker changes**.
@@ -14,13 +15,14 @@
 
 | Field | Value |
 |-------|-------|
-| **Sprint** | **P-05 — Knowledge Workspace** |
-| **Status** | **IN PROGRESS** (started 2026-07-17) |
-| **Started** | 2026-07-17 |
-| **Sprint goal** | Knowledge + org surfaces, face modes, onboarding, **G-25** diagram lenses |
-| **Scope** | [Master plan § P-05](./99_MASTER_PRODUCTION_SPRINT_PLAN.md#sprint-p-05--knowledge-workspace) · [P-05/SCOPE_GRAPH.md](./P-05/SCOPE_GRAPH.md) |
+| **Sprint** | **P-06 — Backend Hardening** |
+| **Status** | **IN PROGRESS** (Wave 1 ✅ — Wave 2 governance next) |
+| **Started** | 2026-07-21 |
+| **Sprint goal** | Platform runtime depth, lint burn-down, policy/billing/entitlements, CI truth |
+| **Scope** | [P-06/SCOPE_GRAPH.md](./P-06/SCOPE_GRAPH.md) · [Master plan § P-06](./99_MASTER_PRODUCTION_SPRINT_PLAN.md#sprint-p-06--backend-production-hardening) |
+| **Start tracker** | [P-06/P-06_START.md](./P-06/P-06_START.md) |
+| **P-05 exit** | [P-05/SPRINT_EXIT.md](./P-05/SPRINT_EXIT.md) |
 | **Mock index** | [FRONTEND/MOCK_REGISTRY_MAP.md](./FRONTEND/MOCK_REGISTRY_MAP.md) |
-| **P-04 exit** | [P-04/SPRINT_EXIT.md](./P-04/SPRINT_EXIT.md) |
 
 ---
 
@@ -28,17 +30,17 @@
 
 **GA goal:** **100%** on every track at **P-10 General Availability** — sole roadmap until GA: [99_MASTER_PRODUCTION_SPRINT_PLAN.md](./99_MASTER_PRODUCTION_SPRINT_PLAN.md).
 
-**Snapshot:** post **P-04 exit** (2026-07-17). Update this table at every sprint exit.
+**Snapshot:** post **P-05 exit** (2026-07-21). Update this table at every sprint exit.
 
 ### Track summary (now → GA)
 
-| Track | Program / scope | Start (pre-P-00) | **Now** (P-04 ✅) | **GA @ P-10** | Primary closing sprints |
+| Track | Program / scope | Start (pre-P-00) | **Now** (P-05 ✅) | **GA @ P-10** | Primary closing sprints |
 |-------|-----------------|-----------------:|------------------:|--------------:|-------------------------|
-| **Frontend** | [01_FRONTEND_PROGRAM.md](./01_FRONTEND_PROGRAM.md) · MOCK_REGISTRY M001–M039 | 45% | **88%** | **100%** | P-05, P-08, P-09 |
+| **Frontend** | [01_FRONTEND_PROGRAM.md](./01_FRONTEND_PROGRAM.md) · MOCK_REGISTRY M001–M039 | 45% | **92%** | **100%** | P-08, P-09 |
 | **Backend** | [02_BACKEND_PROGRAM.md](./02_BACKEND_PROGRAM.md) · platform runtime depth | 88% | **88%** | **100%** | P-06, P-07, P-08 |
-| **Integration** | FE ↔ BFF ↔ API · E2E · OIDC · smokes · PR/PV hooks | ~40% | **72%** | **100%** | P-02–P-05, P-08, P-10 |
-| **Launch** | [05_LAUNCH_PROGRAM.md](./05_LAUNCH_PROGRAM.md) · polish · packaging · GA gate | 35% | **38%** | **100%** | P-09, P-10 |
-| **Overall readiness** | Honest production readiness (master plan) | 65–70% | **84%** | **100%** | P-00 … P-10 |
+| **Integration** | FE ↔ BFF ↔ API · E2E · OIDC · smokes · PR/PV hooks | ~40% | **78%** | **100%** | P-06, P-08, P-10 |
+| **Launch** | [05_LAUNCH_PROGRAM.md](./05_LAUNCH_PROGRAM.md) · polish · packaging · GA gate | 35% | **40%** | **100%** | P-09, P-10 |
+| **Overall readiness** | Honest production readiness (master plan) | 65–70% | **86%** | **100%** | P-00 … P-10 |
 
 *Integration % = cross-layer wiring evidence (Playwright E2E, integration smokes, BFF routes live, auth path, execution bridge) — not a separate program doc.*
 
@@ -53,8 +55,8 @@ Cumulative **target** percentages per track at each phase exit. **Bold** = measu
 | 2 | P-02 Platform shell | ✅ Complete | 65% | 88% | 58% | 38% | 74% |
 | 3 | P-03 Engineering workspace | ✅ Complete | 78% | 88% | 66% | 38% | 79% |
 | 4 | P-04 Execution workspace | ✅ Complete | **88%** | **88%** | **72%** | **38%** | **84%** |
-| 5 | P-05 Knowledge workspace | ◻ **In progress** | 92% | 88% | 78% | 40% | 86% |
-| 6 | P-06 Backend hardening | ◻ Planned | 88% | 94% | 82% | 42% | 88% |
+| 5 | P-05 Knowledge workspace | ✅ Complete | **92%** | **88%** | **78%** | **40%** | **86%** |
+| 6 | P-06 Backend hardening | ◻ **In progress** (W1 ✅) | 88% | 94% | 82% | 42% | 88% |
 | 7 | P-07 Cloud platform | ◻ Planned | 88% | 96% | 86% | 50% | 90% |
 | 8 | P-08 Enterprise operations | ◻ Planned | 95% | 98% | 92% | 65% | 94% |
 | 9 | P-09 Launch readiness | ◻ Planned | 98% | 99% | 96% | 85% | 97% |
@@ -62,11 +64,27 @@ Cumulative **target** percentages per track at each phase exit. **Bold** = measu
 
 **P-04 integration evidence (72%):** `test_platform_shell_smoke.py`, `test_engineering_*`, `test_execution_workspace_smoke.py`, Playwright E2E (engineering + execution), OIDC stub, Engineering → Execution bridge, notifications `/api/workspace/notifications`.
 
-**Next movement (P-05):** Frontend +8 pts (org/knowledge/face modes); Integration +6 pts (new BFF surfaces + E2E); Overall +2 pts.
+**P-05 integration evidence (78%):** `test_organization_knowledge_smoke.py` (17 tests — org/knowledge/Wave 3 BFF chain, face routes, static export artifacts), `test_repository_graph_lenses.py`, `test_customer_segment_green.py`, Option C sidebar, Playwright Wave 3 specs (**22/22 pass** after `4a6b623` E2E harness — see [P-06/WAVE0_EXIT](./P-06/WAVE0_EXIT.md)).
 
 ---
 
 ## Completed work
+
+### Sprint P-05 — COMPLETE ✅
+
+| # | Deliverable | Evidence |
+|---|-------------|----------|
+| 1 | Organization portfolio + sub-routes (K-01…K-06) | `Organization*Panel.tsx`, org BFF |
+| 2 | Knowledge workspace home + drill-downs (K-07, K-14) | `KnowledgeWorkspacePanel.tsx`, blueprint/passport routes |
+| 3 | Customer segment + Option C sidebar (K-08) | `useCustomerSegment.ts`, `Sidebar.tsx` |
+| 4 | G-25 diagram generator + M004 lenses (Wave 2) | `diagram_generator.py`, `DependencyGraphCanvas.tsx` |
+| 5 | Onboarding + notifications page (K-10, K-11) | `/onboarding`, `/notifications` |
+| 6 | Venruk AI + finding detail page (K-12, K-13) | `/venruk-ai`, `/findings/detail?id=` |
+| 7 | Executive / Trends / Benchmarks shells (K-15) | Hero layouts + Executive Paper theme |
+| 8 | Command palette polish (K-16) | Grouped M024 overlay |
+| 9 | Playwright E2E specs (K-17) | `e2e/organization-knowledge.spec.ts`, `wave3-day-one.spec.ts` |
+| 10 | Integration smoke (17 tests) | `test_organization_knowledge_smoke.py` |
+| 11 | Sprint exit record | [P-05/SPRINT_EXIT.md](./P-05/SPRINT_EXIT.md) |
 
 ### Sprint P-04 — COMPLETE ✅
 
@@ -166,7 +184,7 @@ Cumulative **target** percentages per track at each phase exit. **Bold** = measu
 | **B-04** | ~4,541 Ruff issues (full-repo lint) | **Open** — burn-down → P-06 |
 | **B-05** | PyPI Alpha classifier | **Open** — policy drafted; change at P-10 |
 
-**No P0 blockers for P-05.**
+**No P0 blockers for P-06.**
 
 ---
 
@@ -184,6 +202,8 @@ Cumulative **target** percentages per track at each phase exit. **Bold** = measu
 
 | Date | Decision | Rationale |
 |------|----------|-----------|
+| 2026-07-21 | **P-05 COMPLETE** | Waves 1–3 exit; smokes green; E2E partial (selector drift); [SPRINT_EXIT](./P-05/SPRINT_EXIT.md) |
+| 2026-07-18 | **P-05 Wave 1 COMPLETE** | K-01…K-09 shipped; smoke `test_organization_knowledge_smoke.py`; [WAVE1_EXIT](./P-05/WAVE1_EXIT.md) |
 | 2026-07-17 | **P-05 IN PROGRESS** | Wave 1: org sub-routes + knowledge shell (K-01…K-09); see [P-05/SCOPE_GRAPH.md](./P-05/SCOPE_GRAPH.md) |
 | 2026-07-17 | **P-04 COMPLETE** | Wave 1 + Wave 2 exit; G-17 bridge shipped; M019 full page → P-05 |
 | 2026-07-17 | **Mock registry merge** | Claude content layer + repo truth in build script; 39 mocks, schema 2.0.0 |
@@ -202,35 +222,36 @@ Cumulative **target** percentages per track at each phase exit. **Bold** = measu
 
 See **[Live phase dashboard](#live-phase-dashboard)** for Frontend / Backend / Integration / Launch tracks and P-00…P-10 phase ledger (GA goal **100%** @ P-10).
 
-| Program | At P-00 start | Now (P-04) | Target (GA @ P-10) |
+| Program | At P-00 start | Now (P-05) | Target (GA @ P-10) |
 |---------|-------------:|-----------:|-------------------:|
 | **Architecture / VPAS** | 100% | 100% | 100% |
 | **Product Strategy** | 100% | 100% | 100% |
 | **Production planning** | 100% | 100% | 100% |
 | **P-00 Repository alignment** | 0% | **100%** ✅ | 100% |
 | **P-01 Design system** | 0% | **100%** ✅ | 100% |
-| **Product experience (FE)** | 45% | **88%** | 100% |
+| **Product experience (FE)** | 45% | **92%** | 100% |
 | **Platform runtime (BE)** | 88% | 88% | 100% |
 | **Cloud platform** | 60% | 60% | 100% |
 | **Enterprise operations** | 50% | 50% | 100% |
-| **Launch readiness** | 35% | 38% | 100% |
-| **Honest production readiness** | 65–70% | **84%** | **100%** |
+| **Launch readiness** | 35% | 40% | 100% |
+| **Honest production readiness** | 65–70% | **86%** | **100%** |
 
 ---
 
-## Next sprint's goals (P-05 — active)
+## Next sprint's goals (P-06 — active)
 
-**Sprint P-05 — Knowledge Workspace** (~3 weeks) — **IN PROGRESS** (Wave 1)
+**Sprint P-06 — Backend Production Hardening** (~3 weeks) — **IN PROGRESS** (Wave 0 ✅)
 
-1. **Wave 1 (now):** Organization portfolio + sub-routes K-01…K-06; knowledge home K-07; segment hook K-08
-2. Knowledge drill-downs (M027, M028) — Wave 3
-3. Face modes + **G-25** diagram lenses (M004) — Wave 2
-4. Onboarding M023, notifications page M025, copilot M035 — Wave 3
-5. `/findings/:id` full page (M019) — Wave 3
+1. **Wave 2 (next):** Domain policy + suppressions UI (M022, M036)
+2. **Wave 3:** Billing + entitlements wiring start
+3. **Wave 3:** Billing + entitlements wiring start
+4. **Wave 4–5:** API standards, M012 platform ops, INTEL B2-1/2/8
 
-**Tracker:** [P-05/README.md](./P-05/README.md)
+**Wave 0 exit:** [P-06/WAVE0_EXIT.md](./P-06/WAVE0_EXIT.md) — E2E committed, `BlueprintEngine` export, `check-full` baseline (4559 Ruff, 9 test failures tracked)
 
-**Customer value:** Team shares engineering intelligence and visual architecture with stakeholders.
+**Tracker:** [P-06/SCOPE_GRAPH.md](./P-06/SCOPE_GRAPH.md) · [P-06/P-06_START.md](./P-06/P-06_START.md)
+
+**Customer value:** Production-grade platform runtime before cloud scale (P-07).
 
 ---
 
@@ -243,7 +264,7 @@ See **[Live phase dashboard](#live-phase-dashboard)** for Frontend / Backend / I
 | **P-02** | **COMPLETE** ✅ | 2026-07-15 | Platform shell, auth, notifications, OIDC stub |
 | **P-03** | **COMPLETE** ✅ | 2026-07-15 | Engineering workspace, scan SSE, E2E, tier guards |
 | **P-04** | **COMPLETE** ✅ | 2026-07-17 | Execution W1+W2; bridge; E2E; mock registry merge |
-| **P-05** | **IN PROGRESS** | 2026-07-17 | Wave 1: org + knowledge shell |
+| **P-05** | **COMPLETE** ✅ | 2026-07-21 | Knowledge + org + G-25 + Wave 3 day-one surfaces |
 | P-06 … P-10 | Planned | — | See master plan |
 
 ---
@@ -251,7 +272,12 @@ See **[Live phase dashboard](#live-phase-dashboard)** for Frontend / Backend / I
 ## Quick links
 
 - [Master sprint plan](./99_MASTER_PRODUCTION_SPRINT_PLAN.md)
+- [P-05 exit record](./P-05/SPRINT_EXIT.md)
+- [P-06 scope graph](./P-06/SCOPE_GRAPH.md)
+- [P-06 start tracker](./P-06/P-06_START.md)
+- [P-05 Wave 3 exit](./P-05/WAVE3_EXIT.md)
 - [P-05 scope graph](./P-05/SCOPE_GRAPH.md)
+- [P-05 Wave 1 exit](./P-05/WAVE1_EXIT.md)
 - [Official mock index (M001–M039)](./FRONTEND/MOCK_REGISTRY_MAP.md)
 - [P-04 exit record](./P-04/SPRINT_EXIT.md)
 - [P-04 scope graph](./P-04/SCOPE_GRAPH.md)
