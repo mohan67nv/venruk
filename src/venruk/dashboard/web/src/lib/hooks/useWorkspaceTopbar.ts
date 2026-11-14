@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { fetchWorkspaceMeta } from "@/lib/bff-fetch";
 import { useWorkspaceView } from "@/lib/hooks/useWorkspaceQueries";
 import type { Density } from "@/lib/types";
+import { v1Headers } from "@/lib/v1-api";
 import type { DataFreshness } from "@/vds/components/FreshnessBadge";
 
 export interface WorkspaceTopbarContext {
@@ -86,7 +87,7 @@ export function useWorkspaceTopbar(density: Density): WorkspaceTopbarContext {
   const runScan = async () => {
     setIsScanning(true);
     try {
-      await fetch("/api/sync");
+      await fetch("/api/workspace/scan", { method: "POST", headers: v1Headers(density) });
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["workspace", "meta"] }),
         queryClient.invalidateQueries({ queryKey: ["workspace", "view"] }),

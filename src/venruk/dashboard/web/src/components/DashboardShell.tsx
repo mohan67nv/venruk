@@ -2,16 +2,21 @@
 
 import React from "react";
 
-import WidgetRenderer from "@/components/widgets/WidgetRenderer";
+import VirtualizedWidgetGrid from "@/components/VirtualizedWidgetGrid";
 import EngineeringHeroLayout, {
   splitEngineeringWidgets,
 } from "@/components/widgets/batch-a/EngineeringHeroLayout";
 import ExecutiveHeroLayout from "@/components/widgets/batch-a/ExecutiveHeroLayout";
+import TrendsHeroLayout, { splitTrendsWidgets } from "@/components/widgets/batch-a/TrendsHeroLayout";
+import BenchmarksHeroLayout, {
+  splitBenchmarksWidgets,
+} from "@/components/widgets/batch-a/BenchmarksHeroLayout";
 import SecurityHeroLayout, {
   splitSecurityWidgets,
 } from "@/components/widgets/batch-a/SecurityHeroLayout";
 import { useWorkspaceView } from "@/lib/hooks/useWorkspaceQueries";
-import type { Density, ReportProfile, ViewKind, WidgetDTO } from "@/lib/types";
+import type { Density, ReportProfile, ViewKind } from "@/lib/types";
+import { filterWidgetsByTier } from "@/lib/widget-permissions";
 import EmptyState from "@/vds/primitives/EmptyState";
 import ErrorState from "@/vds/primitives/ErrorState";
 import Skeleton from "@/vds/primitives/Skeleton";
@@ -20,29 +25,6 @@ interface DashboardShellProps {
   viewKind: ViewKind;
   profile: ReportProfile;
   density: Density;
-}
-
-function WidgetCell({
-  widget,
-  profile,
-  density,
-  index,
-}: {
-  widget: WidgetDTO;
-  profile: ReportProfile;
-  density: Density;
-  index: number;
-}) {
-  return (
-    <div className="dashboard-widget-cell">
-      <WidgetRenderer
-        key={`${String(widget.id ?? widget.type)}-${index}`}
-        widget={widget}
-        profile={profile}
-        density={density}
-      />
-    </div>
-  );
 }
 
 export default function DashboardShell({ viewKind, profile, density }: DashboardShellProps) {
@@ -92,14 +74,28 @@ export default function DashboardShell({ viewKind, profile, density }: Dashboard
   const isEngineering = viewKind === "engineering";
   const isSecurity = viewKind === "security";
   const isExecutive = viewKind === "executive";
+  const isTrends = viewKind === "trends";
+  const isBenchmarks = viewKind === "benchmarks";
+
+  const permittedWidgets = filterWidgetsByTier(view.widgets);
+  const permittedView = { ...view, widgets: permittedWidgets };
 
   const { heroWidgets, bodyWidgets } = isEngineering
-    ? splitEngineeringWidgets(view)
+    ? splitEngineeringWidgets(permittedView)
     : isSecurity
-      ? splitSecurityWidgets(view)
-      : { heroWidgets: [], bodyWidgets: view.widgets };
+      ? splitSecurityWidgets(permittedView)
+      : isTrends
+        ? splitTrendsWidgets(permittedView)
+        : isBenchmarks
+          ? splitBenchmarksWidgets(permittedView)
+          : { heroWidgets: [], bodyWidgets: permittedWidgets };
 
-  const gridWidgets = isEngineering || isSecurity ? bodyWidgets : isExecutive ? [] : view.widgets;
+  const gridWidgets =
+    isEngineering || isSecurity || isTrends || isBenchmarks
+      ? bodyWidgets
+      : isExecutive
+        ? []
+        : permittedWidgets;
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem", width: "100%", minWidth: 0 }}>
@@ -110,20 +106,16 @@ export default function DashboardShell({ viewKind, profile, density }: Dashboard
         <SecurityHeroLayout widgets={heroWidgets} profile={profile} density={density} />
       ) : null}
       {isExecutive ? (
-        <ExecutiveHeroLayout widgets={view.widgets} profile={profile} density={density} />
+        <ExecutiveHeroLayout widgets={permittedWidgets} profile={profile} density={density} />
+      ) : null}
+      {isTrends ? (
+        <TrendsHeroLayout widgets={heroWidgets} profile={profile} density={density} />
+      ) : null}
+      {isBenchmarks ? (
+        <BenchmarksHeroLayout widgets={heroWidgets} profile={profile} density={density} />
       ) : null}
       {gridWidgets.length > 0 ? (
-        <div className="dashboard-widget-grid">
-          {gridWidgets.map((widget, index) => (
-            <WidgetCell
-              key={`${widget.id ?? widget.type}-${index}`}
-              widget={widget}
-              profile={profile}
-              density={density}
-              index={index}
-            />
-          ))}
-        </div>
+        <VirtualizedWidgetGrid widgets={gridWidgets} profile={profile} density={density} />
       ) : null}
     </div>
   );

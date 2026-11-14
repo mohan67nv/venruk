@@ -3,9 +3,9 @@
 import React, { memo } from "react";
 
 const CONFIDENCE_CONFIG: Record<string, { label: string; color: string }> = {
-  high:   { label: "High confidence",   color: "#1D9E75" },
-  medium: { label: "Medium confidence", color: "#534AB7" },
-  low:    { label: "Low confidence",    color: "#BA7517" },
+  high:   { label: "High confidence",   color: "var(--color-status-good)" },
+  medium: { label: "Medium confidence", color: "var(--color-status-medium)" },
+  low:    { label: "Low confidence",    color: "var(--color-status-warn)" },
 };
 
 interface ConfidenceBadgeProps {
@@ -25,7 +25,7 @@ function ConfidenceBadge({ level }: ConfidenceBadgeProps) {
         padding: "0.12rem 0.4rem",
         borderRadius: "999px",
         border: "1px solid",
-        borderColor: `${cfg.color}44`,
+        borderColor: `color-mix(in srgb, ${cfg.color} 28%, transparent)`,
         color: cfg.color,
         fontWeight: 500,
       }}

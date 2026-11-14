@@ -1,7 +1,7 @@
 {
   "schema": "venruk-pr-issue-learning/1.0",
   "description": "Structured PR/CI issue records for auto-fix, FP prediction, and engineering memory. Append one entry per resolved incident.",
-  "last_updated": "2026-07-20",
+  "last_updated": "2026-07-21",
   "taxonomy": {
     "categories": [
       "ci_lint",
@@ -623,6 +623,39 @@
       "tags": [
         "test-gate,devex,phase6"
       ]
+    },
+    {
+      "id": "PR-LRN-2026-07-020",
+      "date": "2026-07-21",
+      "category": "ci_dogfood_gate",
+      "subsystem": "make check / venruk-check workflow",
+      "symptom": "PR #41 CI gate failures: product import law (ImportGraph in scanners), architecture tier tests vs entitlements manifest, face bundle budget script reading wrong Next manifest path, expanded gate-path lists without learning entry",
+      "root_cause": "P-06 Wave 1 moved ImportGraph to intelligence but left product import; check-face-bundle.mjs used pages-manifest instead of app-build-manifest; PRO/Team tier tests still expected legacy composition flags; scripts/ci gate-path edits require pr_issue_learning_dataset append per Makefile gate",
+      "fix_pattern": "Promote ImportGraph to src/venruk/intelligence/import_graph.py with scanner shim; point bundle gate at web/.next/app-build-manifest.json /engineering/page; align architecture tests with entitlements manifest; expand lint/format/test gate paths for store indexes; append PR-LRN entry before merge",
+      "fix_type": "code",
+      "files_touched": [
+        "scripts/ci/check-face-bundle.mjs",
+        "scripts/ci/lint-gate-paths.txt",
+        "scripts/ci/format-gate-paths.txt",
+        "scripts/ci/test-gate-paths.txt",
+        "src/venruk/intelligence/import_graph.py",
+        "src/venruk/store/_postgres_indexes.py",
+        "tests/architecture/test_2031_architecture_green.py",
+        "tests/architecture/test_2031_persona_matrix_green.py",
+        "docs/engineering/pr_issue_learning_dataset.json"
+      ],
+      "commit_refs": [
+        "ee16741",
+        "ebc88e4",
+        "bfb49f1"
+      ],
+      "severity_if_unfixed": "medium",
+      "false_positive": false,
+      "auto_fix_candidate": true,
+      "auto_fix_confidence": 0.75,
+      "tags": [
+        "p-06,make-check,gate-paths,face-bundle,import-law"
+      ]
     }
   ],
   "auto_fix_playbook_summary": [
@@ -665,6 +698,10 @@
     {
       "if": "review-pr + CC-JS-005 + fetch + same-origin BFF",
       "then": "Use URL API + fetch(url.href) instead of template literal first arg"
+    },
+    {
+      "if": "make check fails product import law or face bundle gate after Next export path change",
+      "then": "Move shared graph code to intelligence/, update check-face-bundle.mjs manifest path, refresh gate-path lists, append pr_issue_learning entry"
     }
   ]
 }

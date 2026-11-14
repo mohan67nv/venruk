@@ -1,0 +1,113 @@
+{
+  "version": "2026-07-v3",
+  "trial_days": 21,
+  "pricing": {
+    "pro_monthly_usd": 25,
+    "pro_annual_usd_per_month": 19,
+    "founding_dev_usd_per_month": 12,
+    "founding_dev_cap": 500
+  },
+  "product_label": {
+    "venruk_ai": "Venruk AI",
+    "upgrade_cta": "Upgrade to Pro"
+  },
+  "tiers": {
+    "community": {
+      "billing_tier": "community",
+      "repos_max": 2,
+      "ai_ask_monthly": 150,
+      "face_modes_max": 6,
+      "adaptive_composition": false,
+      "venruk_ai": false,
+      "execution": false,
+      "knowledge_publishing": false,
+      "fix_pr_create": false,
+      "graph_intel": false,
+      "org_learning_scope": "repo",
+      "watch_repos_max": 1,
+      "watch_sse": false
+    },
+    "free": {
+      "billing_tier": "free",
+      "repos_max": 2,
+      "ai_ask_monthly": 150,
+      "face_modes_max": 6,
+      "adaptive_composition": false,
+      "venruk_ai": false,
+      "execution": false,
+      "knowledge_publishing": false,
+      "fix_pr_create": false,
+      "graph_intel": false,
+      "org_learning_scope": "repo",
+      "watch_repos_max": 1,
+      "watch_sse": false
+    },
+    "pro": {
+      "billing_tier": "pro",
+      "repos_max": 10,
+      "ai_ask_monthly": 1000,
+      "face_modes_max": 8,
+      "adaptive_composition": true,
+      "venruk_ai": true,
+      "execution": true,
+      "knowledge_publishing": true,
+      "fix_pr_create": true,
+      "graph_intel": true,
+      "org_learning_scope": "cross_repo",
+      "watch_repos_max": null,
+      "watch_sse": false
+    },
+    "team": {
+      "billing_tier": "team",
+      "repos_max": null,
+      "ai_ask_monthly": 2000,
+      "face_modes_max": 10,
+      "adaptive_composition": true,
+      "venruk_ai": true,
+      "execution": true,
+      "knowledge_publishing": true,
+      "fix_pr_create": true,
+      "graph_intel": true,
+      "org_learning_scope": "org",
+      "watch_repos_max": null,
+      "watch_sse": true
+    },
+    "business": {
+      "billing_tier": "business",
+      "repos_max": null,
+      "ai_ask_monthly": 20000,
+      "face_modes_max": 10,
+      "adaptive_composition": true,
+      "venruk_ai": true,
+      "execution": true,
+      "knowledge_publishing": true,
+      "fix_pr_create": true,
+      "graph_intel": true,
+      "org_learning_scope": "org",
+      "watch_repos_max": null,
+      "watch_sse": true
+    },
+    "enterprise": {
+      "billing_tier": "enterprise",
+      "repos_max": null,
+      "ai_ask_monthly": -1,
+      "face_modes_max": 10,
+      "adaptive_composition": true,
+      "venruk_ai": true,
+      "execution": true,
+      "knowledge_publishing": true,
+      "fix_pr_create": true,
+      "graph_intel": true,
+      "org_learning_scope": "fleet",
+      "watch_repos_max": null,
+      "watch_sse": true
+    }
+  },
+  "sidebar_gates": {
+    "home:venruk-ai": "venruk_ai",
+    "engineering:venruk-ai": "venruk_ai",
+    "execution:queue": "execution",
+    "knowledge:library": "knowledge_publishing",
+    "knowledge:passport": "knowledge_publishing"
+  }
+}

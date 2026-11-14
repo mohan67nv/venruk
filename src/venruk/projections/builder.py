@@ -60,6 +60,7 @@ class ProjectionBuilder:
         kind: ViewKind,
         *,
         density: Density = Density.STANDARD,
+        project_root: Path | None = None,
     ) -> ViewDTO:
         builders = {
             ViewKind.EXECUTIVE: self._executive,
@@ -76,6 +77,8 @@ class ProjectionBuilder:
             ViewKind.PULL_REQUEST: self._pull_request,
         }
         fn = builders.get(kind, self._repository)
+        if kind == ViewKind.REPOSITORY:
+            return fn(workspace, intelligence, density=density, project_root=project_root)
         return fn(workspace, intelligence, density=density)
 
     def apply_layout_spec(
@@ -162,13 +165,20 @@ class ProjectionBuilder:
         )
 
     def _repository(
-        self, ws: EngineeringWorkspace, intel: IntelligenceBundle, *, density: Density
+        self,
+        ws: EngineeringWorkspace,
+        intel: IntelligenceBundle,
+        *,
+        density: Density,
+        project_root: Path | None = None,
     ) -> ViewDTO:
         projection = self.build_projection(ws, intel)
         return ViewDTO(
             ViewKind.REPOSITORY,
             "Repository Dashboard",
-            build_repository_widgets_from_projection(projection, ws),
+            build_repository_widgets_from_projection(
+                projection, ws, project_root=project_root
+            ),
             density.value,
         )
 

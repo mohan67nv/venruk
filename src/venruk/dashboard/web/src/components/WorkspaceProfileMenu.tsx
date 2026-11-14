@@ -3,6 +3,8 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 
 import { useWorkspaceAuth } from "@/lib/workspace-auth";
+import { useAccountEntitlements } from "@/lib/hooks/useAccountEntitlements";
+import { useCustomerSegment } from "@/lib/hooks/useCustomerSegment";
 import type { Density, ReportProfile } from "@/lib/types";
 
 const TENANT_OPTIONS = [
@@ -80,6 +82,8 @@ export default function WorkspaceProfileMenu({
   onLogout,
 }: WorkspaceProfileMenuProps) {
   const auth = useWorkspaceAuth();
+  const account = useAccountEntitlements();
+  const { policy: segmentPolicy } = useCustomerSegment();
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const initials = useMemo(() => initialsFromSubject(auth.subject), [auth.subject]);
@@ -113,6 +117,11 @@ export default function WorkspaceProfileMenu({
         <div className="workspace-profile-panel" role="dialog" aria-label="Account menu">
           <div className="workspace-profile-head">
             <strong>{auth.subject}</strong>
+            <span>
+              {account.trialActive
+                ? `Trial · ${segmentPolicy.segment}${account.trialDaysLeft != null ? ` · ${account.trialDaysLeft}d left` : ""}`
+                : `${account.billingTier.charAt(0).toUpperCase()}${account.billingTier.slice(1)} · ${segmentPolicy.segment}`}
+            </span>
             <span>Tenant · {auth.tenantId}</span>
           </div>
 
