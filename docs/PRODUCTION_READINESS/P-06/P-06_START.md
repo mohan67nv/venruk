@@ -24,7 +24,7 @@ Harden the **platform runtime** for multi-tenant production — Postgres, policy
 |------|-------|-------------|--------|
 | 0 | Kickoff — E2E commit, BlueprintEngine export, baseline | [WAVE0_EXIT.md](./WAVE0_EXIT.md) | ✅ Complete |
 | 1 | Persistence + CI truth (H-01…H-04) | [WAVE1_EXIT.md](./WAVE1_EXIT.md) | ✅ Complete |
-| 2 | Governance + settings UI (H-05…H-08) | [WAVE2_EXIT.md](./WAVE2_EXIT.md) | ◻ Planned |
+| 2 | Governance + settings UI (H-05…H-08) | [WAVE2_START.md](./WAVE2_START.md) | ◻ In progress |
 | 3 | Billing + entitlements (H-09…H-12) | [WAVE3_EXIT.md](./WAVE3_EXIT.md) | ◻ Planned |
 | 4 | API standards + platform ops (H-13…H-18) | [WAVE4_EXIT.md](./WAVE4_EXIT.md) | ◻ Planned |
 | 5 | INTEL Bucket 2 (B2-1, B2-2, B2-8) | folded into sprint exit | ◻ Planned |
