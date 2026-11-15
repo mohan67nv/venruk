@@ -1,4 +1,5 @@
 """Copilot configuration and DeploymentProfile hooks."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -14,6 +15,7 @@ class CopilotConfig:
     default_output_format: OutputFormat = OutputFormat.MARKDOWN
     organization_id: str = "default"
     tenant_id: str = "default"
+    billing_tier: str = "free"
     enable_streaming: bool = False
     context_cache_ttl_seconds: int = 300
     max_messages_per_session: int = 200

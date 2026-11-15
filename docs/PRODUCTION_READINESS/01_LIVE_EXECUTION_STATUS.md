@@ -16,7 +16,7 @@
 | Field | Value |
 |-------|-------|
 | **Sprint** | **P-06 — Backend Hardening** |
-| **Status** | **IN PROGRESS** (Wave 2 governance — H-05…H-08) |
+| **Status** | **IN PROGRESS** (Wave 3 billing + entitlements) |
 | **Started** | 2026-07-21 |
 | **Sprint goal** | Platform runtime depth, lint burn-down, policy/billing/entitlements, CI truth |
 | **Scope** | [P-06/SCOPE_GRAPH.md](./P-06/SCOPE_GRAPH.md) · [Master plan § P-06](./99_MASTER_PRODUCTION_SPRINT_PLAN.md#sprint-p-06--backend-production-hardening) |
@@ -242,9 +242,8 @@ See **[Live phase dashboard](#live-phase-dashboard)** for Frontend / Backend / I
 
 **Sprint P-06 — Backend Production Hardening** (~3 weeks) — **IN PROGRESS** (Wave 0 ✅)
 
-1. **Wave 2 (active):** Domain policy + suppressions UI (M022, M036) — [WAVE2_START](./P-06/WAVE2_START.md)
-2. **Wave 3:** Billing + entitlements wiring start
-3. **Wave 4–5:** API standards, M012 platform ops, INTEL B2-1/2/8
+1. **Wave 3 (active):** Billing + entitlements (H-09…H-12) — [WAVE3_START](./P-06/WAVE3_START.md)
+2. **Wave 4–5:** API standards, M012 platform ops, INTEL B2-1/2/8
 
 **Wave 0 exit:** [P-06/WAVE0_EXIT.md](./P-06/WAVE0_EXIT.md) — E2E committed, `BlueprintEngine` export, `check-full` baseline (4559 Ruff, 9 test failures tracked)
 

@@ -11,6 +11,11 @@ src/venruk/store/_postgres_indexes.py
 src/venruk/governance/domain_policy.py
 src/venruk/governance/suppressions.py
 src/venruk/dashboard/routes/governance_routes.py
+src/venruk/platform/entitlements.py
+src/venruk/platform/billing.py
+src/venruk/platform/tier_gate.py
+src/venruk/platform/account_state.py
+src/venruk/app/job_orchestrator.py
 tests/benchmark/scanner/
 tests/unit/scanners/test_oss_runners.py
 tests/unit/app/test_workspace_service.py

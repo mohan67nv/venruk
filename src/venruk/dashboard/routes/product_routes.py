@@ -1,4 +1,5 @@
 """Product layer /v1/api/product/* routes."""
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -72,8 +73,13 @@ def register_product_routes(app: FastAPI, root: Path, workspace_service: Any) ->
     from venruk.product.copilot import get_copilot_service
 
     @app.post("/v1/api/product/copilot/chat")
-    async def post_product_copilot_chat(request: Request) -> dict[str, Any]:
+    async def post_product_copilot_chat(
+        request: Request,
+        x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
+        x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
+    ) -> dict[str, Any]:
         _require_product("product.copilot")
+        tenant = _parse_tenant_config(x_venruk_tier, x_venruk_byok)
         body = await request.json()
         query = str(body.get("query", "")).strip()
         if not query:
@@ -82,6 +88,7 @@ def register_product_routes(app: FastAPI, root: Path, workspace_service: Any) ->
             query,
             session_id=body.get("session_id"),
             tenant_id=str(body.get("tenant_id", "default")),
+            billing_tier=tenant.tier.value,
         )
         return {"status": "ok", "answer": answer.to_dict()}
 
@@ -100,7 +107,10 @@ def register_product_routes(app: FastAPI, root: Path, workspace_service: Any) ->
     def get_product_fix_explain(finding_id: str) -> dict[str, Any]:
         _require_product("product.fix_agent")
         ws = _workspace_service.build(root, persist=False, notify_runtime=False)
-        return {"status": "ok", "explanation": get_fix_agent_service(project_root=root).explain(ws, finding_id)}
+        return {
+            "status": "ok",
+            "explanation": get_fix_agent_service(project_root=root).explain(ws, finding_id),
+        }
 
     @app.get("/v1/api/product/fix/recommend")
     def get_product_fix_recommend(finding_id: str) -> dict[str, Any]:
@@ -154,7 +164,10 @@ def register_product_routes(app: FastAPI, root: Path, workspace_service: Any) ->
         actor = str(body.get("actor", "anonymous"))
         record = await AutonomousRemediationEngine(root).approve(remediation_id, actor)
         if record is None:
-            return {"status": "ok", "remediation": {"remediation_id": remediation_id, "state": "not_found"}}
+            return {
+                "status": "ok",
+                "remediation": {"remediation_id": remediation_id, "state": "not_found"},
+            }
         return {"status": "ok", "remediation": record.to_dict()}
 
     @app.post("/v1/api/product/fix/reject")
@@ -172,7 +185,10 @@ def register_product_routes(app: FastAPI, root: Path, workspace_service: Any) ->
             raise HTTPException(status_code=400, detail="reason is required")
         record = await AutonomousRemediationEngine(root).reject(remediation_id, actor, reason)
         if record is None:
-            return {"status": "ok", "remediation": {"remediation_id": remediation_id, "state": "not_found"}}
+            return {
+                "status": "ok",
+                "remediation": {"remediation_id": remediation_id, "state": "not_found"},
+            }
         return {"status": "ok", "remediation": record.to_dict()}
 
     # ── PC-05 Enterprise Features ────────────────────────────────────────────
@@ -186,7 +202,10 @@ def register_product_routes(app: FastAPI, root: Path, workspace_service: Any) ->
     ) -> dict[str, Any]:
         _require_product("product.enterprise")
         tenant = _parse_tenant_config(x_venruk_tier, x_venruk_byok)
-        return {"status": "ok", "health": get_enterprise_product_service(project_root=root).health(tenant)}
+        return {
+            "status": "ok",
+            "health": get_enterprise_product_service(project_root=root).health(tenant),
+        }
 
     @app.get("/v1/api/product/enterprise/scorecard/{org_id}")
     def get_product_enterprise_scorecard(

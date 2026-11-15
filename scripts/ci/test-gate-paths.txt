@@ -237,3 +237,7 @@ tests/unit/cli/test_p05b_scan_lifecycle.py
 tests/unit/governance/test_domain_policy_green.py
 tests/unit/governance/test_suppressions_green.py
 tests/integration/devex/test_governance_wave2_smoke.py
+# P-06 Wave 3 — billing + entitlements enforcement
+tests/unit/platform/test_entitlements_enforcement_green.py
+tests/unit/platform/test_billing_entitlements_wave3_green.py
+tests/unit/copilot/test_copilot_tier_gate_green.py
