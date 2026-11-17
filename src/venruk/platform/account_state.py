@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from venruk.platform.entitlements import get_tier_entitlements, trial_days
-from venruk.platform.tier_gate import Tier
+from venruk.platform.tiers import Tier
 
 
 @dataclass
