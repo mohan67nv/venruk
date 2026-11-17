@@ -277,6 +277,19 @@ class JobOrchestrator:
             self._isolation.check(tenant_id, record.tenant_id)
         return record
 
+    def worker_status(self) -> dict[str, Any]:
+        stats = self._queue.retry_stats()
+        return {
+            "worker_mode": self._worker_mode,
+            "queue_depth": stats.get("queue_depth"),
+            "pending": stats.get("pending"),
+            "dlq_count": stats.get("dlq_count", 0),
+            "in_flight_attempts": stats.get("in_flight_attempts", {}),
+        }
+
+    def dead_letters(self) -> list[dict[str, Any]]:
+        return [record.to_dict() for record in self._queue.list_dead_letters()]
+
 
 _default_orchestrator: JobOrchestrator | None = None
 

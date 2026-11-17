@@ -241,3 +241,8 @@ tests/integration/devex/test_governance_wave2_smoke.py
 tests/unit/platform/test_entitlements_enforcement_green.py
 tests/unit/platform/test_billing_entitlements_wave3_green.py
 tests/unit/copilot/test_copilot_tier_gate_green.py
+# P-06 Wave 4 — API standards + platform ops
+tests/unit/platform/test_api_standards_wave4_green.py
+tests/unit/app/test_worker_dlq_wave4_green.py
+tests/integration/devex/test_platform_wave4_smoke.py
+tests/unit/intelligence/query/test_engine_green.py

@@ -15,27 +15,28 @@ from pathlib import Path
 
 from fastapi import FastAPI
 
+from venruk.dashboard.routes.account_entitlements_routes import register_account_entitlements_routes
 from venruk.dashboard.routes.common import (
     DEFAULT_PROJECT_ROOT,
     _parse_tenant_config,
     _require_domain,
 )
-from venruk.dashboard.routes.account_entitlements_routes import register_account_entitlements_routes
 from venruk.dashboard.routes.enterprise_routes import register_enterprise_routes
 from venruk.dashboard.routes.execution_routes import register_execution_routes
 from venruk.dashboard.routes.governance_routes import register_governance_routes
 from venruk.dashboard.routes.knowledge_routes import register_knowledge_routes
 from venruk.dashboard.routes.learning_routes import register_learning_routes
 from venruk.dashboard.routes.os_routes import register_os_routes
+from venruk.dashboard.routes.platform_routes import register_platform_routes
 from venruk.dashboard.routes.product_routes import register_product_routes
 from venruk.dashboard.routes.reports_routes import register_reports_routes
 from venruk.dashboard.routes.workspace_knowledge_routes import register_workspace_knowledge_routes
-from venruk.dashboard.routes.workspace_scans_routes import register_workspace_scans_routes
-from venruk.dashboard.routes.workspace_segment_routes import register_workspace_segment_routes
 from venruk.dashboard.routes.workspace_routes import (
     build_workspace_route_services,
     register_workspace_routes,
 )
+from venruk.dashboard.routes.workspace_scans_routes import register_workspace_scans_routes
+from venruk.dashboard.routes.workspace_segment_routes import register_workspace_segment_routes
 from venruk.intelligence.organization import OrganizationIntelligence
 
 __all__ = [
@@ -75,3 +76,4 @@ def register_v1_routes(
     register_workspace_knowledge_routes(app, root, workspace_services.workspace_service)
     register_workspace_segment_routes(app, root)
     register_account_entitlements_routes(app)
+    register_platform_routes(app)
