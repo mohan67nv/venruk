@@ -2,8 +2,44 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Venruk Platform API",
-    "version": "1.0.0",
-    "description": "Minimal v1 API surface for workspace views."
+    "version": "1.1.0",
+    "description": "v1 BFF surface — workspace views, governance, billing, platform ops."
+  },
+  "components": {
+    "headers": {
+      "X-Request-ID": {
+        "schema": { "type": "string" },
+        "description": "Per-request identifier echoed on every response."
+      },
+      "X-Correlation-ID": {
+        "schema": { "type": "string" },
+        "description": "Cross-service correlation identifier (RFC 9457 companion)."
+      }
+    },
+    "schemas": {
+      "ProblemDetail": {
+        "type": "object",
+        "required": ["type", "title", "status", "detail"],
+        "properties": {
+          "type": { "type": "string", "format": "uri" },
+          "title": { "type": "string" },
+          "status": { "type": "integer" },
+          "detail": { "type": "string" },
+          "instance": { "type": "string" },
+          "retry_after": { "type": "integer" }
+        }
+      }
+    },
+    "responses": {
+      "ProblemResponse": {
+        "description": "RFC 9457 problem details",
+        "content": {
+          "application/problem+json": {
+            "schema": { "$ref": "#/components/schemas/ProblemDetail" }
+          }
+        }
+      }
+    }
   },
   "paths": {
     "/v1/api/workspace/view/{kind}": {
@@ -15,50 +51,118 @@
             "name": "kind",
             "in": "path",
             "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "View kind (e.g. engineering, security)."
+            "schema": { "type": "string" },
+            "description": "View kind (engineering, security, platform, fleet, ...)."
           },
           {
             "name": "X-Venruk-Tier",
             "in": "header",
             "required": false,
-            "schema": {
-              "type": "string"
-            }
+            "schema": { "type": "string" }
           },
           {
             "name": "X-Venruk-Density",
             "in": "header",
             "required": false,
-            "schema": {
-              "type": "string"
-            }
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "X-Correlation-ID",
+            "in": "header",
+            "required": false,
+            "schema": { "type": "string" }
           }
         ],
         "responses": {
           "200": {
             "description": "Workspace view payload",
+            "headers": {
+              "X-Request-ID": { "$ref": "#/components/headers/X-Request-ID" },
+              "X-Correlation-ID": { "$ref": "#/components/headers/X-Correlation-ID" }
+            },
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "status": {
-                      "type": "string"
-                    },
-                    "view": {
-                      "type": "object"
-                    },
-                    "composition_strategy": {
-                      "type": "string"
-                    }
+                    "status": { "type": "string" },
+                    "view": { "type": "object" },
+                    "composition_strategy": { "type": "string" }
                   }
                 }
               }
             }
-          }
+          },
+          "403": { "$ref": "#/components/responses/ProblemResponse" },
+          "429": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/v1/api/governance/policies": {
+      "get": {
+        "operationId": "listGovernancePolicies",
+        "summary": "List domain-scoped CI policies.",
+        "responses": {
+          "200": { "description": "Policy list" },
+          "403": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      },
+      "post": {
+        "operationId": "createGovernancePolicy",
+        "summary": "Create a governance policy rule.",
+        "responses": {
+          "200": { "description": "Created policy" },
+          "403": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/v1/api/governance/suppressions": {
+      "get": {
+        "operationId": "listSuppressions",
+        "summary": "List active suppressions.",
+        "responses": {
+          "200": { "description": "Suppression list" },
+          "403": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/v1/api/account/billing/sync": {
+      "post": {
+        "operationId": "syncBillingEvents",
+        "summary": "Sync deferred Stripe billing events.",
+        "responses": {
+          "200": { "description": "Sync summary" },
+          "403": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/v1/api/platform/ops/health": {
+      "get": {
+        "operationId": "getPlatformOpsHealth",
+        "summary": "Platform runtime health + worker queue snapshot (M012).",
+        "responses": {
+          "200": { "description": "Health and worker metrics" },
+          "403": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/v1/api/platform/worker/status": {
+      "get": {
+        "operationId": "getWorkerStatus",
+        "summary": "Background worker queue depth and retry stats.",
+        "responses": {
+          "200": { "description": "Worker status" },
+          "403": { "$ref": "#/components/responses/ProblemResponse" }
+        }
+      }
+    },
+    "/v1/api/platform/worker/dlq": {
+      "get": {
+        "operationId": "listWorkerDeadLetters",
+        "summary": "List jobs moved to the dead-letter queue.",
+        "responses": {
+          "200": { "description": "DLQ entries" },
+          "403": { "$ref": "#/components/responses/ProblemResponse" }
         }
       }
     }

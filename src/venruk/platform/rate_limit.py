@@ -9,11 +9,16 @@ from threading import Lock
 
 RATE_LIMITS: dict[str, str] = {
     "GET /api/workspace/view/{kind}": "100/minute",
+    "GET /v1/api/workspace/view/{kind}": "100/minute",
     "GET /api/workspace/report": "20/minute",
     "GET /api/workspace/events/scan": "10/minute",
     "GET /v1/api/workspace/events/patches": "10/minute",
     "POST /api/workspace/scan": "5/minute",
     "GET /api/workspace/search": "60/minute",
+    "GET /v1/api/governance/*": "60/minute",
+    "POST /v1/api/governance/*": "30/minute",
+    "GET /v1/api/platform/*": "60/minute",
+    "POST /v1/api/account/*": "30/minute",
     "GET /api/admin/*": "10/minute",
     "GET /api/v1/admin/*": "10/minute",
     # Intelligence API (MRP-11 / IF IS8)
@@ -56,10 +61,18 @@ def parse_rate_limit(spec: str) -> ParsedRateLimit:
 def normalize_route(method: str, path: str) -> str:
     if path.startswith("/api/workspace/view/"):
         return f"{method} /api/workspace/view/{{kind}}"
+    if path.startswith("/v1/api/workspace/view/"):
+        return f"{method} /v1/api/workspace/view/{{kind}}"
     if path.startswith("/api/workspace/dashboard/"):
         return f"{method} /api/workspace/view/{{kind}}"
     if path.startswith("/api/workspace/search"):
         return f"{method} /api/workspace/search"
+    if path.startswith("/v1/api/governance/"):
+        return f"{method} /v1/api/governance/*"
+    if path.startswith("/v1/api/platform/"):
+        return f"{method} /v1/api/platform/*"
+    if path.startswith("/v1/api/account/"):
+        return f"{method} /v1/api/account/*"
     if path.startswith("/api/v1/admin/"):
         return f"{method} /api/v1/admin/*"
     if path.startswith("/api/admin/"):
@@ -97,7 +110,6 @@ class TenantRateLimiter:
             timestamps = [ts for ts in self._events[bucket_key] if ts >= window_start]
             if len(timestamps) >= parsed.max_requests:
                 reset_at = int(timestamps[0] + parsed.window_seconds)
-                retry_in = max(1, reset_at - int(now))
                 return RateLimitDecision(
                     allowed=False,
                     remaining=0,

@@ -690,10 +690,46 @@ class RepositoryQueryEngine:
         """[RESERVED — GA-5] Find unused symbol findings."""
         raise NotImplementedError(UnsupportedQueryError("find_unused", "GA-5").args[0])
 
-    def find_modules(self) -> list:
-        """[RESERVED — GA-5] Return module-level intelligence."""
-        raise NotImplementedError(UnsupportedQueryError("find_modules", "GA-5").args[0])
+    def find_modules(self) -> list[dict[str, Any]]:
+        """Return module-level summaries derived from indexed file paths."""
+        modules: dict[str, dict[str, Any]] = {}
+        for file_path, findings in self._by_file.items():
+            normalized = file_path.replace("\\", "/")
+            parts = normalized.split("/")
+            module = parts[0] if len(parts) > 1 else "(root)"
+            bucket = modules.setdefault(
+                module,
+                {
+                    "module": module,
+                    "file_count": 0,
+                    "finding_count": 0,
+                    "critical_count": 0,
+                    "high_count": 0,
+                },
+            )
+            bucket["file_count"] += 1
+            bucket["finding_count"] += len(findings)
+            for finding in findings:
+                sev = finding.severity.value.upper()
+                if sev == "CRITICAL":
+                    bucket["critical_count"] += 1
+                elif sev == "HIGH":
+                    bucket["high_count"] += 1
+        return sorted(modules.values(), key=lambda item: (-item["finding_count"], item["module"]))
 
-    def repository_search(self, query: str) -> list:
-        """[RESERVED — GA-5] Full-text / semantic repository search."""
-        raise NotImplementedError(UnsupportedQueryError("repository_search", "GA-5").args[0])
+    def repository_search(self, query: str) -> list["FindingResult"]:
+        """Keyword search across finding title, rule id, and file path."""
+        needle = query.strip().lower()
+        if not needle:
+            return []
+        matches: list[FindingResult] = []
+        for fr in self._finding_results.values():
+            haystacks = (
+                fr.finding.title.lower(),
+                fr.rule_id.lower(),
+                fr.file_path.lower(),
+                fr.finding.id.lower(),
+            )
+            if any(needle in value for value in haystacks):
+                matches.append(fr)
+        return matches

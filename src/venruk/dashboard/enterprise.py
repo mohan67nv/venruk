@@ -9,13 +9,18 @@ from fastapi.responses import JSONResponse
 from starlette.responses import Response
 
 from venruk.core.config import load_config
-from venruk.platform.problem_details import forbidden_problem, rate_limit_problem, unauthorized_problem
+from venruk.platform.problem_details import (
+    forbidden_problem,
+    problem_from_http_exception,
+    rate_limit_problem,
+    unauthorized_problem,
+)
 from venruk.platform.rate_limit import TenantRateLimiter, get_rate_limiter, normalize_route
 from venruk.trust.audit import read_audit_events, workspace_audit_emitter
 from venruk.trust.identity import IdentityContext
 from venruk.trust.jwt_auth import JWTAuthError, JWTConfig, auth_mode, verify_token
-from venruk.trust.scopes import Scope, has_scope
 from venruk.trust.purge import purge_scan
+from venruk.trust.scopes import Scope, has_scope
 
 
 def resolve_identity(
@@ -71,6 +76,10 @@ def _problem_response(problem) -> JSONResponse:
     return JSONResponse(problem.to_dict(), status_code=problem.status, headers=headers)
 
 
+def _api_path(path: str) -> bool:
+    return path.startswith("/api/") or path.startswith("/v1/api/")
+
+
 def install_enterprise_layer(
     app: FastAPI,
     *,
@@ -81,19 +90,27 @@ def install_enterprise_layer(
 
     @app.exception_handler(HTTPException)
     async def http_exception_to_problem(request: Request, exc: HTTPException) -> Response:
-        if exc.status_code == 429:
-            retry_after = int(exc.headers.get("Retry-After", "60")) if exc.headers else 60
-            problem = rate_limit_problem(limit=100, retry_after=retry_after, instance=str(request.url.path))
+        path = request.url.path
+        if _api_path(path):
+            if exc.status_code == 429:
+                retry_after = int(exc.headers.get("Retry-After", "60")) if exc.headers else 60
+                problem = rate_limit_problem(
+                    limit=100,
+                    retry_after=retry_after,
+                    instance=path,
+                )
+                return _problem_response(problem)
+            problem = problem_from_http_exception(
+                request_path=path,
+                status_code=exc.status_code,
+                detail=exc.detail,
+            )
             return _problem_response(problem)
-        if exc.status_code == 401:
-            return _problem_response(unauthorized_problem(detail=str(exc.detail), instance=str(request.url.path)))
-        if exc.status_code == 403:
-            return _problem_response(forbidden_problem(detail=str(exc.detail), instance=str(request.url.path)))
         return JSONResponse({"detail": exc.detail}, status_code=exc.status_code)
 
     @app.middleware("http")
     async def enterprise_middleware(request: Request, call_next):
-        if not request.url.path.startswith("/api/"):
+        if not _api_path(request.url.path):
             return await call_next(request)
 
         try:
@@ -178,7 +195,11 @@ def _audit_workspace_request(
     if "/api/workspace/view/" in path:
         view_kind = path.rsplit("/", 1)[-1]
     elif path.endswith("/report"):
-        export_format = request.query_params.get("profile") or request.headers.get("x-venruk-profile") or "developer"
+        export_format = (
+            request.query_params.get("profile")
+            or request.headers.get("x-venruk-profile")
+            or "developer"
+        )
         event_type = "scan_report.exported"
     repo_id = project_root.name
     try:

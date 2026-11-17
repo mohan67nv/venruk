@@ -1,4 +1,5 @@
 """Job orchestration seam — MRP-09/10, P6-3 fleet batch, P6-4 worker queue."""
+
 from __future__ import annotations
 
 import threading
@@ -18,7 +19,6 @@ from venruk.app.job_contracts import (
 )
 from venruk.app.job_executor import JobExecutor
 from venruk.platform.queue_backend import (
-    InMemoryQueueBackend,
     QueueBackend,
     QueueEnvelope,
     resolve_queue_backend,
@@ -82,7 +82,9 @@ class JobOrchestrator:
         )
         if self._worker_mode == "inline":
             return self.process_envelope(
-                QueueEnvelope(job_id=job_id, tenant_id=tenant_id, job_type=job_type, payload=payload)
+                QueueEnvelope(
+                    job_id=job_id, tenant_id=tenant_id, job_type=job_type, payload=payload
+                )
             )
         if self._worker_mode == "async":
             thread = threading.Thread(
@@ -103,7 +105,9 @@ class JobOrchestrator:
     def process_envelope(self, envelope: QueueEnvelope) -> JobRecord:
         existing = self.get(envelope.job_id)
         created_at = existing.created_at if existing else self._now()
-        project_root = existing.project_root if existing else envelope.payload.get("project_root", ".")
+        project_root = (
+            existing.project_root if existing else envelope.payload.get("project_root", ".")
+        )
         running = JobRecord(
             job_id=envelope.job_id,
             job_type=envelope.job_type,
@@ -170,7 +174,23 @@ class JobOrchestrator:
 
     def _record_billing(self, record: JobRecord) -> None:
         try:
+            import os
+
             from venruk.platform.billing import meter_from_job_result, resolve_billing_meter
+            from venruk.platform.tier_gate import MeteredEntitlementGuard, TenantConfig, Tier
+
+            tier_name = str(
+                (record.result or {}).get("billing_tier")
+                or os.environ.get("VENRUK_BILLING_TIER", "free")
+            ).lower()
+            try:
+                tier = Tier(tier_name)
+            except ValueError:
+                tier = Tier.FREE
+            tenant = TenantConfig(tier=tier, tenant_id=record.tenant_id)
+            guard = MeteredEntitlementGuard()
+            if not guard.can_record_metered_job(tenant, record.job_type):
+                return
 
             event = meter_from_job_result(
                 tenant_id=record.tenant_id,
@@ -256,6 +276,19 @@ class JobOrchestrator:
         if tenant_id is not None:
             self._isolation.check(tenant_id, record.tenant_id)
         return record
+
+    def worker_status(self) -> dict[str, Any]:
+        stats = self._queue.retry_stats()
+        return {
+            "worker_mode": self._worker_mode,
+            "queue_depth": stats.get("queue_depth"),
+            "pending": stats.get("pending"),
+            "dlq_count": stats.get("dlq_count", 0),
+            "in_flight_attempts": stats.get("in_flight_attempts", {}),
+        }
+
+    def dead_letters(self) -> list[dict[str, Any]]:
+        return [record.to_dict() for record in self._queue.list_dead_letters()]
 
 
 _default_orchestrator: JobOrchestrator | None = None

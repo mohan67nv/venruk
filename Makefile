@@ -1,4 +1,4 @@
-.PHONY: help install dev test lint format typecheck clean build docs benchmark-scanner lint-gate check check-full tech-debt-dashboard dashboard-forensic pr-check lint-imports post-phase6-maintenance validate-pr-learning check-pr-learning-reminder face-dev face-dev-clean face-build face-build-clean face-a11y face-e2e
+.PHONY: help install dev test lint format typecheck clean build docs benchmark-scanner lint-gate check check-full tech-debt-dashboard dashboard-forensic pr-check pre-pr lint-imports post-phase6-maintenance validate-pr-learning check-pr-learning-reminder face-dev face-dev-clean face-build face-build-clean face-a11y face-e2e
 
 PYTHON := python3
 UV := uv
@@ -81,7 +81,15 @@ validate-pr-learning: ## Validate PR/CI issue learning dataset JSON
 	$(UV) run python scripts/engineering/pr_issue_learning.py validate
 
 check-pr-learning-reminder: ## Fail if CI-fix paths changed without dataset append (PRs)
-	$(UV) run python scripts/engineering/pr_issue_learning.py check-pr-reminder --base origin/main
+	$(UV) run python scripts/engineering/pr_issue_learning.py check-pr-reminder --base $(PRE_PR_BASE)
+
+PRE_PR_BASE ?= origin/release/v0.1
+
+pre-pr: ## Mirror PR CI locally before opening a PR (set PRE_PR_BASE=origin/<base>)
+	@git fetch origin $$(echo $(PRE_PR_BASE) | sed 's|origin/||') --depth=1 2>/dev/null || true
+	$(MAKE) check-pr-learning-reminder PRE_PR_BASE=$(PRE_PR_BASE)
+	$(MAKE) check
+	$(UV) run venruk review-pr --strict-reachability
 
 check: validate-pr-learning lint-gate lint-imports format-check-gate typecheck-gate test-gate benchmark-scanner ## PR CI gate (progressive hardening)
 

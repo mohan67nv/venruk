@@ -723,13 +723,23 @@ class TestFutureStubs:
         with pytest.raises(NotImplementedError):
             _engine().find_unused()
 
-    def test_find_modules_raises_not_implemented(self):
-        with pytest.raises(NotImplementedError):
-            _engine().find_modules()
+    def test_find_modules_returns_directory_summaries(self):
+        modules = _engine().find_modules()
+        assert isinstance(modules, list)
+        assert modules
+        first = modules[0]
+        assert "module" in first
+        assert "finding_count" in first
+        assert "file_count" in first
 
-    def test_repository_search_raises_not_implemented(self):
-        with pytest.raises(NotImplementedError):
-            _engine().repository_search("sql injection")
+    def test_repository_search_matches_title_and_rule(self):
+        results = _engine().repository_search("f-001")
+        assert isinstance(results, list)
+        assert len(results) == 1
+        assert results[0].finding.id == "f-001"
+
+    def test_repository_search_empty_query_returns_empty(self):
+        assert _engine().repository_search("   ") == []
 
 
 # ─── Exceptions ───────────────────────────────────────────────────────────────
