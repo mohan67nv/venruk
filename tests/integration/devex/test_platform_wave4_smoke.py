@@ -1,4 +1,5 @@
 """P-06 Wave 4 — platform ops BFF + face smoke (H-17, H-18)."""
+
 from __future__ import annotations
 
 from fastapi.testclient import TestClient
