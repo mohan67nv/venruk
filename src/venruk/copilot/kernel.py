@@ -1,4 +1,5 @@
 """CopilotKernel — full v2.0 pipeline facade."""
+
 from __future__ import annotations
 
 import uuid
@@ -47,7 +48,9 @@ class CopilotKernel:
         profile_hooks: DeploymentProfileHooks | None = None,
     ) -> None:
         self.config = config or CopilotConfig()
-        self._context_cache = context_cache or ContextCache(ttl_seconds=self.config.context_cache_ttl_seconds)
+        self._context_cache = context_cache or ContextCache(
+            ttl_seconds=self.config.context_cache_ttl_seconds
+        )
         self._capabilities = capability_registry or CapabilityRegistry.with_defaults()
         self._skills = skill_registry or SkillRegistry.with_defaults()
         self._tools = tool_registry or ToolRegistry.with_mcp_defaults()
@@ -102,6 +105,10 @@ class CopilotKernel:
         started = datetime.now(UTC)
         fmt = output_format or sc.output_format or self.config.default_output_format
 
+        tier_block = self._tier_entitlement_block(sc, fmt, billing_tier=self.config.billing_tier)
+        if tier_block is not None:
+            return tier_block
+
         verdict = self._policy.pre_check(session, query)
         if verdict == PolicyVerdict.BLOCK:
             return CopilotResponse(
@@ -125,7 +132,9 @@ class CopilotKernel:
             )
 
         redacted_query = self._policy.redact_pii(query)
-        session.history.append(Message(message_id=str(uuid.uuid4()), role="user", content=redacted_query))
+        session.history.append(
+            Message(message_id=str(uuid.uuid4()), role="user", content=redacted_query)
+        )
 
         plan = self._planner.plan(redacted_query, token_limit=self.config.max_tokens)
         tool_hints: dict[str, Any] = {}
@@ -191,7 +200,39 @@ class CopilotKernel:
             )
         )
         self._policy.post_check(session, execution)
+        self._record_ai_ask_meter(sc)
         return response
+
+    def _tier_entitlement_block(self, scope: CopilotScope, fmt: OutputFormat, *, billing_tier: str):
+        from venruk.copilot.compose.models import CopilotResponse
+        from venruk.platform.account_state import AccountStateStore, effective_billing_tier
+        from venruk.platform.entitlements import EntitlementError, assert_ai_ask_allowed
+
+        store = AccountStateStore()
+        subject = scope.organization_id or "anonymous"
+        record = store.load(subject, scope.tenant_id)
+        effective = effective_billing_tier(record, header_tier=billing_tier)
+        usage = store.monthly_meter_count(record, "venruk_ai")
+        try:
+            assert_ai_ask_allowed(effective, monthly_usage=usage)
+        except EntitlementError as exc:
+            return CopilotResponse(
+                response_id=str(uuid.uuid4()),
+                format=fmt,
+                content=str(exc),
+                citations=(),
+                has_evidence=False,
+                confidence=PlatformConfidence(),
+                provenance=PlatformProvenance(engine_name="gen4-copilot", engine_version="2.0.0"),
+            )
+        return None
+
+    def _record_ai_ask_meter(self, scope: CopilotScope) -> None:
+        from venruk.platform.account_state import AccountStateStore
+
+        store = AccountStateStore()
+        subject = scope.organization_id or "anonymous"
+        store.increment_meter(subject, scope.tenant_id, "venruk_ai")
 
     def end_session(self, session_id: str):
         from venruk.copilot.session.snapshot import ConversationSnapshot

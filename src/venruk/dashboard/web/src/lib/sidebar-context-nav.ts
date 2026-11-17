@@ -93,7 +93,11 @@ export function getSidebarContextItems(
         })),
       );
     case "settings":
-      return applyLocks([{ id: "general", label: "General", kind: "route", href: "/settings" }]);
+      return applyLocks([
+        { id: "general", label: "General", kind: "route", href: "/settings" },
+        { id: "policies", label: "Policies", kind: "route", href: "/settings/policies" },
+        { id: "suppressions", label: "Suppressions", kind: "route", href: "/settings/suppressions" },
+      ]);
     default:
       return [];
   }

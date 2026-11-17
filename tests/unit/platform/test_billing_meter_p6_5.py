@@ -52,7 +52,8 @@ def test_stripe_adapter_defers_without_secret_key(tmp_path) -> None:
     assert payload["stripe_sync"] == "deferred_local"
 
 
-def test_orchestrator_records_billing_on_fleet_scan(tmp_path) -> None:
+def test_orchestrator_records_billing_on_fleet_scan(tmp_path, monkeypatch) -> None:
+    monkeypatch.setenv("VENRUK_BILLING_TIER", "pro")
     reset_job_orchestrator(queue=InMemoryQueueBackend(), worker_mode="inline")
     repo = tmp_path / "repo"
     repo.mkdir()

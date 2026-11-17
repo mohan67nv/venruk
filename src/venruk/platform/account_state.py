@@ -1,4 +1,5 @@
 """Account billing + trial state — file-backed until SaaS auth ships."""
+
 from __future__ import annotations
 
 import hashlib
@@ -10,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from venruk.platform.entitlements import get_tier_entitlements, trial_days
-from venruk.platform.tier_gate import Tier
+from venruk.platform.tiers import Tier
 
 
 @dataclass
@@ -32,6 +33,7 @@ class AccountRecord:
     trial_ends_at: str | None = None
     founding_dev: bool = False
     feature_usage: dict[str, FeatureGhostUsage] = field(default_factory=dict)
+    meter_usage: dict[str, int] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -42,6 +44,7 @@ class AccountRecord:
             "trial_ends_at": self.trial_ends_at,
             "founding_dev": self.founding_dev,
             "feature_usage": {k: v.to_dict() for k, v in self.feature_usage.items()},
+            "meter_usage": dict(self.meter_usage),
         }
 
     @classmethod
@@ -63,6 +66,7 @@ class AccountRecord:
             trial_ends_at=payload.get("trial_ends_at"),
             founding_dev=bool(payload.get("founding_dev")),
             feature_usage=usage,
+            meter_usage={str(k): int(v) for k, v in (payload.get("meter_usage") or {}).items()},
         )
 
 
@@ -117,6 +121,20 @@ class AccountStateStore:
             )
         self.save(record)
         return record
+
+    def increment_meter(
+        self, subject: str, tenant_id: str, feature: str
+    ) -> tuple[AccountRecord, int]:
+        record = self.load(subject, tenant_id)
+        bucket = f"{feature}:{datetime.now(UTC).strftime('%Y-%m')}"
+        count = record.meter_usage.get(bucket, 0) + 1
+        record.meter_usage[bucket] = count
+        self.save(record)
+        return record, count
+
+    def monthly_meter_count(self, record: AccountRecord, feature: str) -> int:
+        bucket = f"{feature}:{datetime.now(UTC).strftime('%Y-%m')}"
+        return int(record.meter_usage.get(bucket, 0))
 
 
 def _parse_dt(value: str | None) -> datetime | None:
@@ -183,7 +201,9 @@ def resolve_effective_entitlements(
                 continue
             if bool(pro_ent.get(feature_key)) is not True:
                 continue
-            label = "Venruk AI" if feature_key == "venruk_ai" else feature_key.replace("_", " ").title()
+            label = (
+                "Venruk AI" if feature_key == "venruk_ai" else feature_key.replace("_", " ").title()
+            )
             ghosts.append(
                 {
                     "feature": feature_key,

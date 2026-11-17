@@ -86,7 +86,8 @@ def test_pc04_chat_uses_kernel_without_inventing(tmp_path: Path) -> None:
             return ("finding:CC-1",)
 
     class _FakeKernel:
-        def ask(self, query: str, *, session_id=None):
+        def ask(self, query: str, *, session_id=None, **kwargs):
+            del kwargs
             return _FakeResponse()
 
     svc = get_copilot_service(project_root=root)

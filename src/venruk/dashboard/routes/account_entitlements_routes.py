@@ -1,4 +1,5 @@
 """Account entitlements BFF — tier, trial, ghost features."""
+
 from __future__ import annotations
 
 from typing import Any
@@ -66,8 +67,20 @@ def register_account_entitlements_routes(app: FastAPI) -> None:
         tiers = manifest.get("tiers", {})
         return {
             "status": "ok",
-            "tiers": {
-                name: get_tier_entitlements(name).to_dict()
-                for name in tiers
-            },
+            "tiers": {name: get_tier_entitlements(name).to_dict() for name in tiers},
         }
+
+    @app.post("/v1/api/account/billing/sync")
+    def post_billing_sync(
+        x_venruk_tier: str | None = Header(default=None, alias="X-Venruk-Tier"),
+        x_venruk_byok: str | None = Header(default=None, alias="X-Venruk-Byok"),
+    ) -> dict[str, Any]:
+        from venruk.platform.billing import StripeBillingAdapter, resolve_billing_meter
+
+        tenant = _parse_tenant_config(x_venruk_tier, x_venruk_byok)
+        meter = resolve_billing_meter()
+        if not isinstance(meter, StripeBillingAdapter):
+            return {"status": "skipped", "reason": "billing provider is not stripe"}
+        payload = meter.sync_deferred_events()
+        payload["tenant_tier"] = tenant.tier.value
+        return {"status": "ok", **payload}

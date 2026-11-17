@@ -17,6 +17,8 @@ import BlueprintViewerPanel from "@/components/knowledge/BlueprintViewerPanel";
 import PassportViewerPanel from "@/components/knowledge/PassportViewerPanel";
 import KnowledgeWorkspacePanel from "@/components/knowledge/KnowledgeWorkspacePanel";
 import OrganizationWorkspacePanel from "@/components/organization/OrganizationWorkspacePanel";
+import PolicyRulesEditorPanel from "@/components/settings/PolicyRulesEditorPanel";
+import SuppressionManagerPanel from "@/components/settings/SuppressionManagerPanel";
 import PlatformWorkspacePanel from "@/components/platform/PlatformWorkspacePanel";
 import { organizationSubviewFromPathname, organizationSubviewPath } from "@/lib/organization-workspace";
 import type { SidebarContextItem } from "@/lib/sidebar-context-nav";
@@ -474,6 +476,12 @@ function WorkspaceShellInner() {
     }
     if (platformId === "knowledge") {
       return <KnowledgeWorkspacePanel />;
+    }
+    if (pathname.startsWith("/settings/policies")) {
+      return <PolicyRulesEditorPanel />;
+    }
+    if (pathname.startsWith("/settings/suppressions")) {
+      return <SuppressionManagerPanel />;
     }
     return <PlatformWorkspacePanel platformId={platformId} />;
   })();

@@ -51,19 +51,23 @@ class _PrometheusRegistry:
             lines.append("# HELP http_requests_total Total HTTP requests")
             lines.append("# TYPE http_requests_total counter")
             for (method, path, status), count in sorted(self._request_total.items()):
-                lines.append(
-                    f'http_requests_total{{method="{method}",path="{path}",status="{status}"}} {count}'
+                metric = (
+                    f'http_requests_total{{method="{method}",path="{path}",'
+                    f'status="{status}"}} {count}'
                 )
+                lines.append(metric)
 
             lines.append("# HELP http_request_duration_seconds HTTP request duration")
             lines.append("# TYPE http_request_duration_seconds summary")
             for (method, path), total in sorted(self._duration_sum.items()):
                 count = self._duration_count[(method, path)]
                 lines.append(
-                    f'http_request_duration_seconds_sum{{method="{method}",path="{path}"}} {total:.6f}'
+                    f'http_request_duration_seconds_sum{{method="{method}",path="{path}"}} '
+                    f"{total:.6f}"
                 )
                 lines.append(
-                    f'http_request_duration_seconds_count{{method="{method}",path="{path}"}} {count}'
+                    f'http_request_duration_seconds_count{{method="{method}",path="{path}"}} '
+                    f"{count}"
                 )
 
             lines.append("# HELP http_request_errors_total HTTP 5xx responses")
@@ -98,13 +102,20 @@ def update_pool_metrics_from_engine() -> None:
 
 
 class RequestIdMiddleware(BaseHTTPMiddleware):
-    """Attach X-Request-ID to every request/response."""
+    """Attach X-Request-ID and X-Correlation-ID to every request/response."""
 
     async def dispatch(self, request: Request, call_next) -> Response:
         request_id = request.headers.get("X-Request-ID") or str(uuid.uuid4())
+        correlation_id = (
+            request.headers.get("X-Correlation-ID")
+            or request.headers.get("X-Request-ID")
+            or request_id
+        )
         request.state.request_id = request_id
+        request.state.correlation_id = correlation_id
         response = await call_next(request)
         response.headers["X-Request-ID"] = request_id
+        response.headers["X-Correlation-ID"] = correlation_id
         return response
 
 

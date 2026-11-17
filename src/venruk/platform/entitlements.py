@@ -1,4 +1,5 @@
 """Venruk entitlements manifest — single source loaded from entitlements_manifest.json."""
+
 from __future__ import annotations
 
 import json
@@ -7,6 +8,16 @@ from functools import lru_cache
 from importlib import resources
 from pathlib import Path
 from typing import Any
+
+
+class EntitlementError(Exception):
+    """Raised when a tenant lacks entitlement for a metered feature."""
+
+    def __init__(self, feature: str, tier: str, detail: str) -> None:
+        self.feature = feature
+        self.tier = tier
+        self.detail = detail
+        super().__init__(detail)
 
 
 @dataclass(frozen=True)
@@ -55,7 +66,11 @@ def load_manifest() -> dict[str, Any]:
     path = _manifest_path()
     if path.exists():
         return json.loads(path.read_text(encoding="utf-8"))
-    raw = resources.files("venruk.platform").joinpath("entitlements_manifest.json").read_text(encoding="utf-8")
+    raw = (
+        resources.files("venruk.platform")
+        .joinpath("entitlements_manifest.json")
+        .read_text(encoding="utf-8")
+    )
     return json.loads(raw)
 
 
@@ -80,10 +95,7 @@ def _parse_tier_entitlements(raw: dict[str, Any]) -> TierEntitlements:
 @lru_cache(maxsize=1)
 def tier_entitlements_table() -> dict[str, TierEntitlements]:
     manifest = load_manifest()
-    return {
-        tier: _parse_tier_entitlements(spec)
-        for tier, spec in manifest["tiers"].items()
-    }
+    return {tier: _parse_tier_entitlements(spec) for tier, spec in manifest["tiers"].items()}
 
 
 def get_tier_entitlements(tier: str) -> TierEntitlements:
@@ -122,3 +134,64 @@ def sidebar_entitlement_for_item(platform_id: str, item_id: str) -> str | None:
     manifest = load_manifest()
     gates: dict[str, str] = manifest.get("sidebar_gates", {})
     return gates.get(sidebar_gate_key(platform_id, item_id))
+
+
+def feature_allowed(tier: str, feature: str) -> bool:
+    """Return True when boolean entitlement is granted for tier."""
+    entitlements = get_tier_entitlements(tier)
+    value = entitlements.get(feature)
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, int):
+        return value != 0
+    return bool(value)
+
+
+def ai_ask_monthly_limit(tier: str) -> int:
+    return get_tier_entitlements(tier).ai_ask_monthly
+
+
+def assert_feature_allowed(tier: str, feature: str) -> None:
+    if feature_allowed(tier, feature):
+        return
+    raise EntitlementError(
+        feature=feature,
+        tier=tier,
+        detail=f"Feature '{feature}' is not available on tier '{tier}'.",
+    )
+
+
+def assert_ai_ask_allowed(tier: str, *, monthly_usage: int) -> None:
+    assert_feature_allowed(tier, "venruk_ai")
+    limit = ai_ask_monthly_limit(tier)
+    if limit < 0:
+        return
+    if monthly_usage >= limit:
+        raise EntitlementError(
+            feature="ai_ask_monthly",
+            tier=tier,
+            detail=f"Monthly Venruk AI quota exceeded ({monthly_usage}/{limit}).",
+        )
+
+
+def enforcement_matrix() -> dict[str, dict[str, Any]]:
+    """Document tier enforcement for metered features (H-12 / GA gate)."""
+    table = tier_entitlements_table()
+    features = (
+        "venruk_ai",
+        "ai_ask_monthly",
+        "execution",
+        "knowledge_publishing",
+        "fix_pr_create",
+        "graph_intel",
+        "watch_sse",
+    )
+    matrix: dict[str, dict[str, Any]] = {}
+    for feature in features:
+        matrix[feature] = {tier: table[tier].get(feature) for tier in sorted(table)}
+    matrix["metered_jobs"] = {
+        "fleet.scan": "execution",
+        "workspace.build": "execution",
+        "learning.snapshot": "knowledge_publishing",
+    }
+    return matrix
