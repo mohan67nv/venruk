@@ -1,4 +1,5 @@
 global:
+  profile: default
   namespace: venruk
   image:
     repository: venruk
@@ -45,10 +46,12 @@ config:
 
 autoscaling:
   api:
+    enabled: false
     minReplicas: 1
     maxReplicas: 4
     targetCPUUtilization: 70
   worker:
+    enabled: false
     minReplicas: 1
     maxReplicas: 8
     targetQueueDepth: 50

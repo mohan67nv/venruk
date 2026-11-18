@@ -731,6 +731,29 @@
       "tags": [
         "p-07,wave0,intel-b2-7"
       ]
+    },
+    {
+      "id": "PR-LRN-2026-07-024",
+      "date": "2026-07-21",
+      "category": "ci_dogfood_gate",
+      "subsystem": "staging-deploy-validate / helm profiles",
+      "symptom": "P-07 Wave 1 adds helm profile tests and staging-deploy-validate workflow",
+      "root_cause": "Helm profile deliverable requires CI validation and test-gate path registration",
+      "fix_pattern": "Add staging-deploy-validate.yml with helm lint/template plus test_helm_profiles_p07_green.py in test-gate-paths.txt",
+      "fix_type": "workflow",
+      "files_touched": [
+        ".github/workflows/staging-deploy-validate.yml,scripts/ci/test-gate-paths.txt,deploy/helm/venruk/"
+      ],
+      "commit_refs": [
+        "8541a32"
+      ],
+      "severity_if_unfixed": "medium",
+      "false_positive": false,
+      "auto_fix_candidate": false,
+      "auto_fix_confidence": 0.5,
+      "tags": [
+        "p-07,wave1,helm"
+      ]
     }
   ],
   "auto_fix_playbook_summary": [
