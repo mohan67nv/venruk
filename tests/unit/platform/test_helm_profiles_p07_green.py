@@ -50,6 +50,7 @@ def test_helm_template_staging_profile_renders() -> None:
     assert "venruk-worker" in rendered
     assert "/health/ready" in rendered
     assert "VENRUK_STORE_BACKEND" in rendered
+    assert "prometheus.io/scrape" in rendered
 
 
 def test_helm_lint_all_profiles() -> None:

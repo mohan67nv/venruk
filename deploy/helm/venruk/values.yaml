@@ -55,3 +55,8 @@ autoscaling:
     minReplicas: 1
     maxReplicas: 8
     targetQueueDepth: 50
+
+observability:
+  prometheus:
+    scrape: true
+    path: /metrics

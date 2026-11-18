@@ -254,3 +254,6 @@ src/venruk/platform/telemetry_ingest.py
 tests/unit/platform/test_telemetry_ingest_b2_green.py
 # P-07 Wave 1 — Helm environment profiles
 tests/unit/platform/test_helm_profiles_p07_green.py
+# P-07 Wave 2 — observability pack
+deploy/observability/
+tests/unit/platform/test_observability_pack_p07_wave2_green.py
