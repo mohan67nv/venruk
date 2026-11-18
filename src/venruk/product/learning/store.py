@@ -65,7 +65,11 @@ class LearningRepository:
         return self._events_path
 
     def append_outcome(self, record: OutcomeRecord) -> OutcomeRecord:
-        """Persist outcome; latest record per outcome_id wins on read."""
+        """Persist outcome; latest record per outcome_id wins on read.
+
+        Append-on-write JSONL (INTEL-B2-2): analytics consumers may aggregate
+        all rows; ``outcome_id`` dedupe semantics on read are unchanged.
+        """
         with self._lock:
             self._learning_dir.mkdir(parents=True, exist_ok=True)
             with self._outcomes_path.open("a", encoding="utf-8") as fh:

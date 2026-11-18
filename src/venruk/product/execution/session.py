@@ -95,18 +95,29 @@ class SessionStore:
                     ids.append(sid)
         return ids
 
-    def append_event(self, event_type: str, payload: dict[str, Any]) -> dict[str, Any]:
+    def append_event(
+        self,
+        event_type: str,
+        payload: dict[str, Any],
+        *,
+        attribution: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
         """Persist an execution event (§14) and mirror it on the event bus."""
+        from venruk.platform.intel_b2 import attach_attribution
+
+        event_payload = dict(payload)
+        if attribution is not None:
+            event_payload = attach_attribution(event_payload, attribution)
         record = {
             "event_type": event_type,
-            "payload": payload,
+            "payload": event_payload,
             "produced_at": _now_iso(),
         }
         with self._lock:
             self._store_dir.mkdir(parents=True, exist_ok=True)
             with self._events_path.open("a", encoding="utf-8") as fh:
                 fh.write(json.dumps(record, default=str) + "\n")
-        self._publish(event_type, payload)
+        self._publish(event_type, event_payload)
         return record
 
     @staticmethod
@@ -162,6 +173,26 @@ class SessionRuntime:
         )
         session = self._traced(session, "session.opened", {"trigger": trigger})
         self._store.save(session)
+        from venruk.platform.intel_b2 import TriggerType, build_attribution_envelope
+
+        _valid_triggers: set[str] = {
+            "manual",
+            "auto_apply",
+            "pr_webhook",
+            "ci_gate",
+            "copilot",
+        }
+        attribution_trigger: TriggerType = (
+            trigger if trigger in _valid_triggers else "manual"  # type: ignore[assignment]
+        )
+        attribution = build_attribution_envelope(
+            actor_type="human" if user not in ("system", "anonymous") else "system",
+            actor_id=f"user:{user}" if user not in ("system", "anonymous") else "system:venruk",
+            task_ref=session.session_id,
+            trigger=attribution_trigger,
+            tenant_id=organization,
+            repo_id=repository,
+        )
         self._store.append_event(
             "execution.session.opened",
             {
@@ -171,6 +202,7 @@ class SessionRuntime:
                 "trigger": trigger,
                 "organization": organization,
             },
+            attribution=attribution,
         )
         return session
 

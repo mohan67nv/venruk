@@ -263,3 +263,21 @@ class KnowledgeObjectGenerator:
         )
 
         return objects
+
+
+def link_knowledge_intent(
+    obj: KnowledgeObject,
+    *,
+    intent_id: str = "",
+    external_ref: dict[str, Any] | None = None,
+) -> KnowledgeObject:
+    """Attach INTEL-B2-8 intent reference to a knowledge object."""
+    from dataclasses import replace
+
+    from venruk.platform.intel_b2 import new_intent_id
+
+    return replace(
+        obj,
+        intent_id=intent_id or new_intent_id(),
+        external_ref=dict(external_ref) if external_ref else obj.external_ref,
+    )

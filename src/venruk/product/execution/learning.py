@@ -123,6 +123,12 @@ class ExecutionLearningRuntime:
                 1.0 - abs(outcome.confidence_predicted - outcome.confidence_actual), 4
             ),
         }
+        from venruk.platform.intel_b2 import merge_learning_metadata_extensions
+
+        learning_metadata = merge_learning_metadata_extensions(
+            learning_metadata,
+            feedback_channel="execution",
+        )
         return replace(outcome, learning_metadata=learning_metadata)
 
     def list_outcomes(self, *, organization: str | None = None) -> list[dict[str, Any]]:

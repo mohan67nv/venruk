@@ -14,6 +14,7 @@ src/venruk/platform/entitlements.py
 src/venruk/platform/billing.py
 src/venruk/platform/tier_gate.py
 src/venruk/platform/account_state.py
+src/venruk/platform/intel_b2.py
 src/venruk/app/job_orchestrator.py
 tests/benchmark/scanner/build_manifest_v6.py
 tests/benchmark/scanner/infra_corpus_runner.py
