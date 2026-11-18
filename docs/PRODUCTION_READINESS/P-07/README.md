@@ -1,6 +1,6 @@
 # Sprint P-07 — Cloud Platform
 
-**Status:** **PLANNED**  
+**Status:** **IN PROGRESS** (Wave 0 kickoff)  
 **Master plan:** [§ P-07](../99_MASTER_PRODUCTION_SPRINT_PLAN.md#sprint-p-07--cloud-platform)  
 **Intel schema spec:** [INTEL_B2_SCHEMA_SPEC.md](../INTEL_B2_SCHEMA_SPEC.md)
 

@@ -1,6 +1,6 @@
 # P-06 Wave 5 — INTEL Bucket 2 schema wiring — START
 
-**Status:** **IN PROGRESS**  
+**Status:** **COMPLETE**  
 **Started:** 2026-07-21  
 **Scope graph:** [SCOPE_GRAPH.md](./SCOPE_GRAPH.md)  
 **Schema spec:** [INTEL_B2_SCHEMA_SPEC.md](../INTEL_B2_SCHEMA_SPEC.md)  

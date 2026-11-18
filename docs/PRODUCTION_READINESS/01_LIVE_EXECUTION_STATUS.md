@@ -15,13 +15,13 @@
 
 | Field | Value |
 |-------|-------|
-| **Sprint** | **P-06 — Backend Hardening** |
-| **Status** | **IN PROGRESS** (Wave 5 INTEL Bucket 2 schema wiring) |
+| **Sprint** | **P-07 — Cloud Platform** |
+| **Status** | **IN PROGRESS** (Wave 0 telemetry ingest stub + kickoff) |
 | **Started** | 2026-07-21 |
-| **Sprint goal** | Platform runtime depth, lint burn-down, policy/billing/entitlements, CI truth |
-| **Scope** | [P-06/SCOPE_GRAPH.md](./P-06/SCOPE_GRAPH.md) · [Master plan § P-06](./99_MASTER_PRODUCTION_SPRINT_PLAN.md#sprint-p-06--backend-production-hardening) |
-| **Start tracker** | [P-06/P-06_START.md](./P-06/P-06_START.md) |
-| **P-05 exit** | [P-05/SPRINT_EXIT.md](./P-05/SPRINT_EXIT.md) |
+| **Sprint goal** | Helm deploy path, observability pack, backup/restore, CI/CD release |
+| **Scope** | [P-07/README.md](./P-07/README.md) · [P-07/P-07_START.md](./P-07/P-07_START.md) · [Master plan § P-07](./99_MASTER_PRODUCTION_SPRINT_PLAN.md#sprint-p-07--cloud-platform) |
+| **Start tracker** | [P-07/P-07_START.md](./P-07/P-07_START.md) |
+| **P-06 exit** | [P-06/WAVE5_EXIT.md](./P-06/WAVE5_EXIT.md) |
 | **Mock index** | [FRONTEND/MOCK_REGISTRY_MAP.md](./FRONTEND/MOCK_REGISTRY_MAP.md) |
 
 ---
@@ -56,8 +56,8 @@ Cumulative **target** percentages per track at each phase exit. **Bold** = measu
 | 3 | P-03 Engineering workspace | ✅ Complete | 78% | 88% | 66% | 38% | 79% |
 | 4 | P-04 Execution workspace | ✅ Complete | **88%** | **88%** | **72%** | **38%** | **84%** |
 | 5 | P-05 Knowledge workspace | ✅ Complete | **92%** | **88%** | **78%** | **40%** | **86%** |
-| 6 | P-06 Backend hardening | ◻ **In progress** (W1 ✅) | 88% | 94% | 82% | 42% | 88% |
-| 7 | P-07 Cloud platform | ◻ Planned | 88% | 96% | 86% | 50% | 90% |
+| 6 | P-06 Backend hardening | ✅ Complete (W5 ✅) | 88% | 94% | 82% | 42% | 88% |
+| 7 | P-07 Cloud platform | ◻ **In progress** (W0) | 88% | 96% | 86% | 50% | 90% |
 | 8 | P-08 Enterprise operations | ◻ Planned | 95% | 98% | 92% | 65% | 94% |
 | 9 | P-09 Launch readiness | ◻ Planned | 98% | 99% | 96% | 85% | 97% |
 | 10 | P-10 **General Availability** | ◻ Planned | **100%** | **100%** | **100%** | **100%** | **100%** |

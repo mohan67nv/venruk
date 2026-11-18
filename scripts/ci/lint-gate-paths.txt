@@ -22,6 +22,7 @@ src/venruk/platform/http_middleware.py
 src/venruk/platform/rate_limit.py
 src/venruk/platform/queue_backend.py
 src/venruk/platform/intel_b2.py
+src/venruk/platform/telemetry_ingest.py
 src/venruk/dashboard/enterprise.py
 src/venruk/dashboard/routes/platform_routes.py
 src/venruk/dashboard/v1_routes.py

@@ -249,3 +249,6 @@ tests/unit/intelligence/query/test_engine_green.py
 # P-06 Wave 5 — INTEL Bucket 2 schema wiring
 src/venruk/platform/intel_b2.py
 tests/unit/platform/test_intel_b2_wave5_green.py
+# P-07 Wave 0 — telemetry ingest stub (INTEL-B2-7)
+src/venruk/platform/telemetry_ingest.py
+tests/unit/platform/test_telemetry_ingest_b2_green.py

@@ -708,6 +708,29 @@
       "tags": [
         "p-06,wave5,intel-b2"
       ]
+    },
+    {
+      "id": "PR-LRN-2026-07-023",
+      "date": "2026-07-21",
+      "category": "ci_dogfood_gate",
+      "subsystem": "test-gate-paths / p07-wave0",
+      "symptom": "P-07 Wave 0 telemetry ingest tests and telemetry_ingest.py added to gate paths",
+      "root_cause": "INTEL-B2-7 deliverable requires gate path registration for new module and tests",
+      "fix_pattern": "Append telemetry_ingest.py + test path to lint/format/test gate paths when adding P-07 Wave 0 stub",
+      "fix_type": "config",
+      "files_touched": [
+        "scripts/ci/test-gate-paths.txt,scripts/ci/lint-gate-paths.txt,scripts/ci/format-gate-paths.txt,src/venruk/platform/telemetry_ingest.py"
+      ],
+      "commit_refs": [
+        "876175a"
+      ],
+      "severity_if_unfixed": "medium",
+      "false_positive": false,
+      "auto_fix_candidate": false,
+      "auto_fix_confidence": 0.5,
+      "tags": [
+        "p-07,wave0,intel-b2-7"
+      ]
     }
   ],
   "auto_fix_playbook_summary": [
