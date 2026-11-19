@@ -257,3 +257,9 @@ tests/unit/platform/test_helm_profiles_p07_green.py
 # P-07 Wave 2 — observability pack
 deploy/observability/
 tests/unit/platform/test_observability_pack_p07_wave2_green.py
+# P-07 Wave 3 — backup/restore drill + air-gap bundle
+deploy/helm/venruk/templates/backup-cronjob.yaml
+scripts/backup/run_restore_drill.sh
+scripts/release/build_airgap_bundle.sh
+scripts/release/verify_airgap_bundle.sh
+tests/unit/platform/test_backup_airgap_p07_wave3_green.py

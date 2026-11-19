@@ -1,6 +1,6 @@
 # P-07 Wave 2 — Observability pack — START
 
-**Status:** **IN PROGRESS**  
+**Status:** **COMPLETE** — [WAVE2_EXIT.md](./WAVE2_EXIT.md)  
 **Started:** 2026-07-21  
 **Wave 1 exit:** [WAVE1_EXIT.md](./WAVE1_EXIT.md)
 

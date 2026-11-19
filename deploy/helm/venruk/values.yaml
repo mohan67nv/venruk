@@ -60,3 +60,14 @@ observability:
   prometheus:
     scrape: true
     path: /metrics
+
+backup:
+  enabled: false
+  schedule: "0 2 * * *"
+  mountPath: /backups
+  projectRoot: /data
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  pvc:
+    data: venruk-data
+    backups: venruk-backups
