@@ -71,3 +71,9 @@ backup:
   pvc:
     data: venruk-data
     backups: venruk-backups
+
+secrets:
+  enabled: false
+  create: false
+  existingSecret: venruk-secrets
+  data: {}

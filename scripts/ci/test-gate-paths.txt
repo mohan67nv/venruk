@@ -263,3 +263,20 @@ scripts/backup/run_restore_drill.sh
 scripts/release/build_airgap_bundle.sh
 scripts/release/verify_airgap_bundle.sh
 tests/unit/platform/test_backup_airgap_p07_wave3_green.py
+# P-07 Wave 4 — release SBOM + evidence pipeline
+scripts/release/generate_release_sbom.sh
+scripts/release/record_release_evidence.sh
+tests/unit/platform/test_release_pipeline_p07_wave4_green.py
+# P-07 Wave 5 — Helm secrets + rotation docs
+deploy/helm/venruk/templates/secrets.yaml
+docs/operations/SECRETS_ROTATION_RUNBOOK.md
+docs/enterprise/vault-integration-stub.md
+tests/unit/platform/test_secrets_helm_p07_wave5_green.py
+# P-07 Wave 6 — security gate + ops attestation
+scripts/ci/security-gate.sh
+scripts/release/verify_image_signature.sh
+.github/workflows/security-gate.yml
+docs/operations/MULTI_AZ_DEPLOYMENT.md
+docs/operations/RTO_RPO_ATTESTATION_TEMPLATE.md
+tests/unit/platform/test_security_gate_p07_wave6_green.py
+src/venruk/governance/natural_language.py

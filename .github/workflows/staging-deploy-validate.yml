@@ -58,4 +58,5 @@ jobs:
       - run: |
           uv run pytest tests/unit/platform/test_helm_profiles_p07_green.py \
             tests/unit/platform/test_observability_pack_p07_wave2_green.py \
-            tests/unit/platform/test_backup_airgap_p07_wave3_green.py -q
+            tests/unit/platform/test_backup_airgap_p07_wave3_green.py \
+            tests/unit/platform/test_secrets_helm_p07_wave5_green.py -q
