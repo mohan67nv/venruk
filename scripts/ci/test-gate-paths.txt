@@ -279,4 +279,6 @@ scripts/release/verify_image_signature.sh
 docs/operations/MULTI_AZ_DEPLOYMENT.md
 docs/operations/RTO_RPO_ATTESTATION_TEMPLATE.md
 tests/unit/platform/test_security_gate_p07_wave6_green.py
-src/venruk/governance/natural_language.py
+# P-08 Wave 1 — OIDC production profile
+src/venruk/saas/oidc_production.py
+tests/unit/saas/test_oidc_production_p08_wave1_green.py

@@ -158,6 +158,9 @@ def verify_oidc_token(
             expected_issuer=expected_issuer,
             expected_audience=expected_audience,
         )
+    from venruk.saas.oidc_production import require_jwks_verified
+
+    require_jwks_verified(jwks=jwks, jwks_verified=jwks_verified)
     if not id_token or len(id_token) < 10:
         raise OIDCVerificationError("Empty id_token")
     claims = parse_unverified_claims(id_token)
