@@ -15,8 +15,8 @@
 
 | Field | Value |
 |-------|-------|
-| **Sprint** | **P-08 — Enterprise Operations** (next) |
-| **Status** | **P-07 COMPLETE** ✅ — [P-07/SPRINT_EXIT.md](./P-07/SPRINT_EXIT.md) |
+| **Sprint** | **P-08 — Enterprise Operations** |
+| **Status** | **IN PROGRESS** (Wave 1 OIDC production hardening) |
 | **Started** | 2026-07-21 |
 | **Sprint goal** | Helm deploy path, observability pack, backup/restore, CI/CD release |
 | **Scope** | [P-07/README.md](./P-07/README.md) · [P-07/P-07_START.md](./P-07/P-07_START.md) · [Master plan § P-07](./99_MASTER_PRODUCTION_SPRINT_PLAN.md#sprint-p-07--cloud-platform) |
@@ -240,15 +240,15 @@ See **[Live phase dashboard](#live-phase-dashboard)** for Frontend / Backend / I
 
 ## Next sprint's goals (P-08 — active)
 
-**Sprint P-08 — Enterprise Operations** — **NEXT**
+**Sprint P-08 — Enterprise Operations** — **IN PROGRESS** (Wave 1)
 
-1. SSO/OIDC production hardening
-2. SOC2 observation remediation
-3. Support runbooks + on-call tooling
+1. OIDC production profile + SSO checklist
+2. Settings admin BFF (M021, M030–M034, M037)
+3. INTEL B2-3/6/9 + GitHub App GA path
+
+**Tracker:** [P-08/P-08_START.md](./P-08/P-08_START.md) · [P-08/README.md](./P-08/README.md)
 
 **P-07 exit:** [P-07/SPRINT_EXIT.md](./P-07/SPRINT_EXIT.md)
-
-**Customer value:** Enterprise-grade operations on top of cloud platform baseline.
 
 ---
 
