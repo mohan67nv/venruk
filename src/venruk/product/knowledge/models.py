@@ -380,6 +380,10 @@ class EngineeringPassport:
     ownership: dict[str, Any] = field(default_factory=dict)
     health: dict[str, Any] = field(default_factory=dict)
     risk: dict[str, Any] = field(default_factory=dict)
+    content_hash: str = ""
+    attribution: dict[str, Any] = field(default_factory=dict)
+    provenance: dict[str, Any] = field(default_factory=dict)
+    policy_evidence: tuple[dict[str, Any], ...] = ()
     version: int = 1
     generated_at: str = field(default_factory=_now_iso)
     schema_version: str = ENGINEERING_PASSPORT_VERSION
@@ -399,6 +403,10 @@ class EngineeringPassport:
         ownership: dict[str, Any] | None = None,
         health: dict[str, Any] | None = None,
         risk: dict[str, Any] | None = None,
+        content_hash: str = "",
+        attribution: dict[str, Any] | None = None,
+        provenance: dict[str, Any] | None = None,
+        policy_evidence: tuple[dict[str, Any], ...] = (),
         version: int = 1,
     ) -> EngineeringPassport:
         return cls(
@@ -413,6 +421,10 @@ class EngineeringPassport:
             ownership=dict(ownership or {}),
             health=dict(health or {}),
             risk=dict(risk or {}),
+            content_hash=content_hash,
+            attribution=dict(attribution or {}),
+            provenance=dict(provenance or {}),
+            policy_evidence=policy_evidence,
             version=version,
         )
 
@@ -429,6 +441,10 @@ class EngineeringPassport:
             "ownership": dict(self.ownership),
             "health": dict(self.health),
             "risk": dict(self.risk),
+            "content_hash": self.content_hash,
+            "attribution": dict(self.attribution),
+            "provenance": dict(self.provenance),
+            "policy_evidence": [dict(item) for item in self.policy_evidence],
             "version": self.version,
             "generated_at": self.generated_at,
             "version_schema": self.schema_version,
@@ -448,6 +464,10 @@ class EngineeringPassport:
             ownership=dict(data.get("ownership", {})),
             health=dict(data.get("health", {})),
             risk=dict(data.get("risk", {})),
+            content_hash=str(data.get("content_hash", "")),
+            attribution=dict(data.get("attribution", {})),
+            provenance=dict(data.get("provenance", {})),
+            policy_evidence=tuple(dict(item) for item in data.get("policy_evidence", ())),
             version=int(data.get("version", 1)),
             generated_at=str(data.get("generated_at", "")),
             schema_version=str(data.get("version_schema", ENGINEERING_PASSPORT_VERSION)),
