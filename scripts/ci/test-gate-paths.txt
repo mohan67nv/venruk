@@ -291,3 +291,7 @@ tests/unit/product/test_intel_b2_p08_wave3_green.py
 # P-08 Wave 4 — MCP/App tier gates
 src/venruk/dashboard/routes/github_app_routes.py
 tests/unit/integrations/test_tier_gates_p08_wave4_green.py
+# P-08 Wave 5 — compliance posture + B2-4/5 stubs
+src/venruk/governance/policy_packs/loader.py
+src/venruk/intelligence/fleet_pattern_aggregator.py
+tests/unit/enterprise/test_compliance_p08_wave5_green.py
