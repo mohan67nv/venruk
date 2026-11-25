@@ -285,3 +285,9 @@ tests/unit/saas/test_oidc_production_p08_wave1_green.py
 # P-08 Wave 2 — settings admin BFF
 src/venruk/dashboard/routes/settings_admin_routes.py
 tests/unit/dashboard/test_settings_admin_p08_wave2_green.py
+# P-08 Wave 3 — INTEL B2-3/B2-6
+src/venruk/product/knowledge/passport.py
+tests/unit/product/test_intel_b2_p08_wave3_green.py
+# P-08 Wave 4 — MCP/App tier gates
+src/venruk/dashboard/routes/github_app_routes.py
+tests/unit/integrations/test_tier_gates_p08_wave4_green.py
