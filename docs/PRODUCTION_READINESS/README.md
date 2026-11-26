@@ -32,7 +32,7 @@
 | P-06 Backend Hardening | **NEXT** | [P-06/](./P-06/) — [SCOPE_GRAPH](./P-06/SCOPE_GRAPH.md) · INTEL B2-1, B2-2, B2-8 |
 | P-07 Cloud Platform | **PLANNED** | [P-07/](./P-07/) — INTEL B2-7 |
 | P-08 Enterprise + PR GA | **COMPLETE** ✅ | [P-08/SPRINT_EXIT.md](./P-08/SPRINT_EXIT.md) |
-| P-09 … P-10 | Planned | Create `P-XX/` at sprint start |
+| P-09 Launch readiness | **IN PROGRESS** | [P-09/P-09_START.md](./P-09/P-09_START.md) |
 
 ---
 
