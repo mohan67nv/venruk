@@ -4,7 +4,7 @@
 **Master plan:** [99_MASTER_PRODUCTION_SPRINT_PLAN.md](./99_MASTER_PRODUCTION_SPRINT_PLAN.md)  
 **Sprint index:** [README.md](./README.md) · [P-00/](./P-00/) · … · [P-05/](./P-05/) · [P-06/](./P-06/) · [P-07/](./P-07/) · [P-08/](./P-08/)  
 **Intelligence plan:** [FINAL_VENRUK_INTELLIGENCE.md](./FINAL_VENRUK_INTELLIGENCE.md) (**APPROVED** 2026-07-21) · [INTEL_B2_SCHEMA_SPEC.md](./INTEL_B2_SCHEMA_SPEC.md)  
-**Last updated:** 2026-07-21  
+**Last updated:** 2026-07-22  
 **Owner:** Lead Staff Engineer / Platform Engineering
 
 > Update this file at **every sprint exit** and on **material blocker changes**.
@@ -17,11 +17,11 @@
 |-------|-------|
 | **Sprint** | **P-09 — Launch Readiness** (next) |
 | **Status** | **P-08 COMPLETE** ✅ — [P-08/SPRINT_EXIT.md](./P-08/SPRINT_EXIT.md) |
-| **Started** | 2026-07-21 |
-| **Sprint goal** | Helm deploy path, observability pack, backup/restore, CI/CD release |
-| **Scope** | [P-07/README.md](./P-07/README.md) · [P-07/P-07_START.md](./P-07/P-07_START.md) · [Master plan § P-07](./99_MASTER_PRODUCTION_SPRINT_PLAN.md#sprint-p-07--cloud-platform) |
-| **Start tracker** | [P-07/P-07_START.md](./P-07/P-07_START.md) |
-| **P-06 exit** | [P-06/WAVE5_EXIT.md](./P-06/WAVE5_EXIT.md) |
+| **Started** | — (not started) |
+| **Sprint goal** | Documentation, onboarding, legal, support runbooks; day-one journey; PR/PV exit gates |
+| **Scope** | [Master plan § P-09](./99_MASTER_PRODUCTION_SPRINT_PLAN.md#sprint-p-09--launch-readiness) |
+| **Start tracker** | *(create `P-09/P-09_START.md` at kickoff)* |
+| **P-08 exit** | [P-08/SPRINT_EXIT.md](./P-08/SPRINT_EXIT.md) |
 | **Mock index** | [FRONTEND/MOCK_REGISTRY_MAP.md](./FRONTEND/MOCK_REGISTRY_MAP.md) |
 
 ---
@@ -30,17 +30,17 @@
 
 **GA goal:** **100%** on every track at **P-10 General Availability** — sole roadmap until GA: [99_MASTER_PRODUCTION_SPRINT_PLAN.md](./99_MASTER_PRODUCTION_SPRINT_PLAN.md).
 
-**Snapshot:** post **P-05 exit** (2026-07-21). Update this table at every sprint exit.
+**Snapshot:** post **P-08 exit** (2026-07-22). Update this table at every sprint exit.
 
 ### Track summary (now → GA)
 
-| Track | Program / scope | Start (pre-P-00) | **Now** (P-05 ✅) | **GA @ P-10** | Primary closing sprints |
+| Track | Program / scope | Start (pre-P-00) | **Now** (P-08 ✅) | **GA @ P-10** | Primary closing sprints |
 |-------|-----------------|-----------------:|------------------:|--------------:|-------------------------|
-| **Frontend** | [01_FRONTEND_PROGRAM.md](./01_FRONTEND_PROGRAM.md) · MOCK_REGISTRY M001–M039 | 45% | **92%** | **100%** | P-08, P-09 |
-| **Backend** | [02_BACKEND_PROGRAM.md](./02_BACKEND_PROGRAM.md) · platform runtime depth | 88% | **88%** | **100%** | P-06, P-07, P-08 |
-| **Integration** | FE ↔ BFF ↔ API · E2E · OIDC · smokes · PR/PV hooks | ~40% | **78%** | **100%** | P-06, P-08, P-10 |
-| **Launch** | [05_LAUNCH_PROGRAM.md](./05_LAUNCH_PROGRAM.md) · polish · packaging · GA gate | 35% | **40%** | **100%** | P-09, P-10 |
-| **Overall readiness** | Honest production readiness (master plan) | 65–70% | **86%** | **100%** | P-00 … P-10 |
+| **Frontend** | [01_FRONTEND_PROGRAM.md](./01_FRONTEND_PROGRAM.md) · MOCK_REGISTRY M001–M039 | 45% | **95%** | **100%** | P-09 |
+| **Backend** | [02_BACKEND_PROGRAM.md](./02_BACKEND_PROGRAM.md) · platform runtime depth | 88% | **98%** | **100%** | P-09 |
+| **Integration** | FE ↔ BFF ↔ API · E2E · OIDC · smokes · PR/PV hooks | ~40% | **92%** | **100%** | P-09, P-10 |
+| **Launch** | [05_LAUNCH_PROGRAM.md](./05_LAUNCH_PROGRAM.md) · polish · packaging · GA gate | 35% | **65%** | **100%** | P-09, P-10 |
+| **Overall readiness** | Honest production readiness (master plan) | 65–70% | **94%** | **100%** | P-09, P-10 |
 
 *Integration % = cross-layer wiring evidence (Playwright E2E, integration smokes, BFF routes live, auth path, execution bridge) — not a separate program doc.*
 
@@ -66,9 +66,55 @@ Cumulative **target** percentages per track at each phase exit. **Bold** = measu
 
 **P-05 integration evidence (78%):** `test_organization_knowledge_smoke.py` (17 tests — org/knowledge/Wave 3 BFF chain, face routes, static export artifacts), `test_repository_graph_lenses.py`, `test_customer_segment_green.py`, Option C sidebar, Playwright Wave 3 specs (**22/22 pass** after `4a6b623` E2E harness — see [P-06/WAVE0_EXIT](./P-06/WAVE0_EXIT.md)).
 
+**P-06 integration evidence (82%):** `make check-full` green, RFC 9457 + correlation ID on `/v1/api/*`, billing adapter + entitlements enforcement, `test_platform_wave4_smoke.py`, INTEL B2-1/B2-2/B2-8 wiring — see [P-06/WAVE5_EXIT](./P-06/WAVE5_EXIT.md).
+
+**P-07 integration evidence (86%):** Helm profiles CI, observability pack, backup/restore drill + air-gap bundle, release SBOM pipeline, secrets Helm path, blocking `security-gate.yml` — see [P-07/SPRINT_EXIT](./P-07/SPRINT_EXIT.md).
+
+**P-08 integration evidence (92%):** OIDC production JWKS guard, settings admin BFF (M021, M030–M037), passport v2 + PR noise cap, MCP/GitHub App tier gates, compliance posture BFF — see [P-08/SPRINT_EXIT](./P-08/SPRINT_EXIT.md).
+
 ---
 
 ## Completed work
+
+### Sprint P-08 — COMPLETE ✅
+
+| # | Deliverable | Evidence |
+|---|-------------|----------|
+| 1 | OIDC production profile + JWKS enforcement | `oidc_production.py`, `test_oidc_production_p08_wave1_green.py` |
+| 2 | Settings admin BFF (licensing, audit, scopes, integrations, webhooks, API keys, SSO) | `settings_admin_routes.py`, `test_settings_admin_p08_wave2_green.py` |
+| 3 | Passport v2 fields + review-agent config | `knowledge/models.py`, `passport.py`, `config.py` |
+| 4 | PR noise budget cap (INTEL B2-6) | `projections/builder.py`, `test_intel_b2_p08_wave3_green.py` |
+| 5 | MCP + GitHub App tier gates (INTEL B2-9) | `entitlements.py`, `mcp_server.py`, `github_app/handler.py`, `test_tier_gates_p08_wave4_green.py` |
+| 6 | Compliance posture + policy/vaccine stubs (B2-4/5) | `policy_packs/loader.py`, `/v1/api/enterprise/compliance/posture`, `test_compliance_p08_wave5_green.py` |
+| 7 | SSO security checklist 8/8 | `test_sso_security_review_mrp14.py` |
+| 8 | Sprint exit record | [P-08/SPRINT_EXIT.md](./P-08/SPRINT_EXIT.md) |
+
+### Sprint P-07 — COMPLETE ✅
+
+| # | Deliverable | Evidence |
+|---|-------------|----------|
+| 1 | Helm dev/staging/production profiles | `values-*.yaml`, `test_helm_profiles_p07_green.py` |
+| 2 | SRE observability pack | `deploy/observability/`, `test_observability_pack_p07_wave2_green.py` |
+| 3 | Backup CronJob + restore drill + air-gap bundle | `run_restore_drill.sh`, `build_airgap_bundle.sh`, `test_backup_airgap_p07_wave3_green.py` |
+| 4 | Release SBOM + evidence pipeline | `production-release.yml`, `test_release_pipeline_p07_wave4_green.py` |
+| 5 | Secrets K8s path + rotation runbook | Helm secretRef, `test_secrets_helm_p07_wave5_green.py` |
+| 6 | Blocking security CI (Critical/High) | `security-gate.yml`, `test_security_gate_p07_wave6_green.py` |
+| 7 | Multi-AZ guide + RTO/RPO template | Ops docs |
+| 8 | INTEL B2-7 telemetry ingest stub | Wave 0 exit |
+| 9 | Sprint exit record | [P-07/SPRINT_EXIT.md](./P-07/SPRINT_EXIT.md) |
+
+### Sprint P-06 — COMPLETE ✅
+
+| # | Deliverable | Evidence |
+|---|-------------|----------|
+| 1 | Playwright E2E harness + BlueprintEngine export (W0) | `4a6b623`, [WAVE0_EXIT](./P-06/WAVE0_EXIT.md) |
+| 2 | Postgres indexes + gate-path Ruff green (H-01…H-04) | `test_postgres_indexes.py`, [WAVE1_EXIT](./P-06/WAVE1_EXIT.md) |
+| 3 | Domain policy + settings UI M022/M036 (H-05…H-08) | [WAVE2_EXIT](./P-06/WAVE2_EXIT.md) |
+| 4 | Billing adapter + entitlements enforcement (H-09…H-12) | [WAVE3_EXIT](./P-06/WAVE3_EXIT.md) |
+| 5 | RFC 9457 errors, rate limit, query engine, DLQ, platform ops M012 (H-13…H-18) | `test_api_standards_wave4_green.py`, [WAVE4_EXIT](./P-06/WAVE4_EXIT.md) |
+| 6 | INTEL B2-1 attribution, B2-2 learning metadata, B2-8 intent refs | `test_intel_b2_wave5_green.py`, [WAVE5_EXIT](./P-06/WAVE5_EXIT.md) |
+| 7 | `make check-full` green | [P-06/P-06_START.md](./P-06/P-06_START.md) |
+| 8 | Sprint close record | [P-06/WAVE5_EXIT.md](./P-06/WAVE5_EXIT.md) *(no separate SPRINT_EXIT)* |
 
 ### Sprint P-05 — COMPLETE ✅
 
@@ -181,10 +227,10 @@ Cumulative **target** percentages per track at each phase exit. **Bold** = measu
 | ~~B-01~~ | 11 Phase 6 / procurement gate tests | ✅ **Resolved** |
 | ~~B-02~~ | RFP scorecard below target | ✅ **Resolved** |
 | ~~B-03~~ | Full `pytest tests/` not green | ✅ **Resolved** |
-| **B-04** | ~4,541 Ruff issues (full-repo lint) | **Open** — burn-down → P-06 |
+| **B-04** | ~4,541 Ruff issues (full-repo lint) | **Open** — burn-down ongoing; gate-path green since P-06 W1 |
 | **B-05** | PyPI Alpha classifier | **Open** — policy drafted; change at P-10 |
 
-**No P0 blockers for P-06.**
+**No P0 blockers for P-09 kickoff.**
 
 ---
 
@@ -202,6 +248,9 @@ Cumulative **target** percentages per track at each phase exit. **Bold** = measu
 
 | Date | Decision | Rationale |
 |------|----------|-----------|
+| 2026-07-22 | **P-08 COMPLETE** | Waves 0–6 exit; OIDC prod, settings BFF, INTEL B2, tier gates; [SPRINT_EXIT](./P-08/SPRINT_EXIT.md) |
+| 2026-07-21 | **P-07 COMPLETE** | Helm, observability, backup, release, secrets, security CI; [SPRINT_EXIT](./P-07/SPRINT_EXIT.md) |
+| 2026-07-21 | **P-06 COMPLETE** | Backend hardening W0–W5; `make check-full` green; [WAVE5_EXIT](./P-06/WAVE5_EXIT.md) |
 | 2026-07-21 | **P-05 COMPLETE** | Waves 1–3 exit; smokes green; E2E partial (selector drift); [SPRINT_EXIT](./P-05/SPRINT_EXIT.md) |
 | 2026-07-18 | **P-05 Wave 1 COMPLETE** | K-01…K-09 shipped; smoke `test_organization_knowledge_smoke.py`; [WAVE1_EXIT](./P-05/WAVE1_EXIT.md) |
 | 2026-07-17 | **P-05 IN PROGRESS** | Wave 1: org sub-routes + knowledge shell (K-01…K-09); see [P-05/SCOPE_GRAPH.md](./P-05/SCOPE_GRAPH.md) |
@@ -222,19 +271,19 @@ Cumulative **target** percentages per track at each phase exit. **Bold** = measu
 
 See **[Live phase dashboard](#live-phase-dashboard)** for Frontend / Backend / Integration / Launch tracks and P-00…P-10 phase ledger (GA goal **100%** @ P-10).
 
-| Program | At P-00 start | Now (P-05) | Target (GA @ P-10) |
+| Program | At P-00 start | Now (P-08) | Target (GA @ P-10) |
 |---------|-------------:|-----------:|-------------------:|
 | **Architecture / VPAS** | 100% | 100% | 100% |
 | **Product Strategy** | 100% | 100% | 100% |
 | **Production planning** | 100% | 100% | 100% |
 | **P-00 Repository alignment** | 0% | **100%** ✅ | 100% |
 | **P-01 Design system** | 0% | **100%** ✅ | 100% |
-| **Product experience (FE)** | 45% | **92%** | 100% |
-| **Platform runtime (BE)** | 88% | 88% | 100% |
+| **Product experience (FE)** | 45% | **95%** | 100% |
+| **Platform runtime (BE)** | 88% | **98%** | 100% |
 | **Cloud platform** | 60% | **90%** | 100% |
 | **Enterprise operations** | 50% | **65%** | 100% |
-| **Launch readiness** | 35% | 40% | 100% |
-| **Honest production readiness** | 65–70% | **90%** | **100%** |
+| **Launch readiness** | 35% | **65%** | 100% |
+| **Honest production readiness** | 65–70% | **94%** | **100%** |
 
 ---
 
@@ -270,7 +319,15 @@ Waves 0–6: Helm, observability, backup/air-gap, release SBOM, secrets, securit
 
 ---
 
-## Prior sprint (P-06 — reference)
+## Prior sprint (P-06 — complete)
+
+**Sprint P-06 — Backend Production Hardening** — **COMPLETE** ✅ (2026-07-21)
+
+Waves 0–5: Postgres + CI truth, governance/settings UI, billing + entitlements, API standards, INTEL B2-1/B2-2/B2-8.
+
+**Exit:** [P-06/WAVE5_EXIT.md](./P-06/WAVE5_EXIT.md)
+
+---
 
 ## Sprint history
 
@@ -282,21 +339,22 @@ Waves 0–6: Helm, observability, backup/air-gap, release SBOM, secrets, securit
 | **P-03** | **COMPLETE** ✅ | 2026-07-15 | Engineering workspace, scan SSE, E2E, tier guards |
 | **P-04** | **COMPLETE** ✅ | 2026-07-17 | Execution W1+W2; bridge; E2E; mock registry merge |
 | **P-05** | **COMPLETE** ✅ | 2026-07-21 | Knowledge + org + G-25 + Wave 3 day-one surfaces |
+| **P-06** | **COMPLETE** ✅ | 2026-07-21 | Backend hardening: Postgres, billing, API standards, INTEL B2 |
 | **P-07** | **COMPLETE** ✅ | 2026-07-21 | Cloud platform: Helm, observability, backup, release, secrets, security CI |
 | **P-08** | **COMPLETE** ✅ | 2026-07-22 | Enterprise ops: OIDC prod, settings BFF, INTEL B2, tier gates |
-| P-06 … P-10 | Planned | — | See master plan |
+| P-09 … P-10 | Planned | — | See master plan |
 
 ---
 
 ## Quick links
 
 - [Master sprint plan](./99_MASTER_PRODUCTION_SPRINT_PLAN.md)
-- [P-05 exit record](./P-05/SPRINT_EXIT.md)
-- [P-06 scope graph](./P-06/SCOPE_GRAPH.md)
+- [P-08 exit record](./P-08/SPRINT_EXIT.md)
+- [P-07 exit record](./P-07/SPRINT_EXIT.md)
+- [P-06 wave 5 exit](./P-06/WAVE5_EXIT.md)
 - [P-06 start tracker](./P-06/P-06_START.md)
-- [P-05 Wave 3 exit](./P-05/WAVE3_EXIT.md)
-- [P-05 scope graph](./P-05/SCOPE_GRAPH.md)
-- [P-05 Wave 1 exit](./P-05/WAVE1_EXIT.md)
+- [P-06 scope graph](./P-06/SCOPE_GRAPH.md)
+- [P-05 exit record](./P-05/SPRINT_EXIT.md)
 - [Official mock index (M001–M039)](./FRONTEND/MOCK_REGISTRY_MAP.md)
 - [P-04 exit record](./P-04/SPRINT_EXIT.md)
 - [P-04 scope graph](./P-04/SCOPE_GRAPH.md)
