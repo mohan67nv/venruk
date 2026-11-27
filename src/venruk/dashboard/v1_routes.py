@@ -26,6 +26,7 @@ from venruk.dashboard.routes.execution_routes import register_execution_routes
 from venruk.dashboard.routes.github_app_routes import register_github_app_routes
 from venruk.dashboard.routes.governance_routes import register_governance_routes
 from venruk.dashboard.routes.knowledge_routes import register_knowledge_routes
+from venruk.dashboard.routes.launch_routes import register_launch_routes
 from venruk.dashboard.routes.learning_routes import register_learning_routes
 from venruk.dashboard.routes.os_routes import register_os_routes
 from venruk.dashboard.routes.platform_routes import register_platform_routes
@@ -81,3 +82,4 @@ def register_v1_routes(
     register_platform_routes(app)
     register_settings_admin_routes(app, root)
     register_github_app_routes(app, root)
+    register_launch_routes(app, root)

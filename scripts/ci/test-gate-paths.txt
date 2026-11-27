@@ -295,3 +295,7 @@ tests/unit/integrations/test_tier_gates_p08_wave4_green.py
 src/venruk/governance/policy_packs/loader.py
 src/venruk/intelligence/fleet_pattern_aggregator.py
 tests/unit/enterprise/test_compliance_p08_wave5_green.py
+# P-09 Wave 1 — Day-One journey manifest
+src/venruk/product/launch/day_one_journey.py
+src/venruk/dashboard/routes/launch_routes.py
+tests/unit/product/test_day_one_journey_p09_wave1_green.py
