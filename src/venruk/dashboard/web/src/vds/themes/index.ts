@@ -1,6 +1,13 @@
 /** Central Venruk Face theme registry — layout/spacing stay identical across themes. */
 
-export type VenrukThemeId = "obsidian-glass" | "dark" | "executive-paper" | "high-contrast" | "venruk";
+export type VenrukThemeId =
+  | "obsidian-glass"
+  | "dark"
+  | "executive-paper"
+  | "executive-hybrid"
+  | "editor-gray"
+  | "high-contrast"
+  | "venruk";
 
 export type VenrukThemeTokens = {
   id: VenrukThemeId;
@@ -76,6 +83,42 @@ export const VENRUK_THEMES: Record<VenrukThemeId, VenrukThemeTokens> = {
       text: "#0F172A",
       textSecondary: "#64748B",
       border: "#E2E8F0",
+    },
+  },
+  "executive-hybrid": {
+    id: "executive-hybrid",
+    label: "Executive Hybrid",
+    description: "Executive Paper content with dark sidebar continuity (M007).",
+    dataAttribute: "executive-hybrid",
+    colorScheme: "light",
+    family: "paper",
+    tokens: {
+      primary: "#0F766E",
+      secondary: "#0891B2",
+      accent: "#059669",
+      background: "#F1F5F9",
+      card: "#FFFFFF",
+      text: "#0F172A",
+      textSecondary: "#64748B",
+      border: "#E2E8F0",
+    },
+  },
+  "editor-gray": {
+    id: "editor-gray",
+    label: "Editor Gray",
+    description: "VS Code / Cursor flat gray — admin and long IDE sessions.",
+    dataAttribute: "editor-gray",
+    colorScheme: "dark",
+    family: "glass",
+    tokens: {
+      primary: "#3794FF",
+      secondary: "#3794FF",
+      accent: "#4EC9B0",
+      background: "#1E1E1E",
+      card: "#2D2D2D",
+      text: "#CCCCCC",
+      textSecondary: "#858585",
+      border: "#3C3C3C",
     },
   },
   "high-contrast": {
@@ -189,7 +232,15 @@ export function loadStoredTheme(): VenrukThemeId | null {
       return null;
     }
     // Migrate legacy stored values
-    if (raw === "obsidian-glass" || raw === "dark" || raw === "executive-paper" || raw === "high-contrast" || raw === "venruk") {
+    if (
+      raw === "obsidian-glass" ||
+      raw === "dark" ||
+      raw === "executive-paper" ||
+      raw === "executive-hybrid" ||
+      raw === "editor-gray" ||
+      raw === "high-contrast" ||
+      raw === "venruk"
+    ) {
       return raw;
     }
     return null;

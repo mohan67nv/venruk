@@ -302,3 +302,8 @@ tests/unit/product/test_day_one_journey_p09_wave1_green.py
 # P-09 Wave 2 — launch docs manifest
 src/venruk/product/launch/docs_index.py
 tests/unit/product/test_launch_docs_p09_wave2_green.py
+# P-09 Wave 3 — Editor Gray + Executive Hybrid themes
+src/venruk/dashboard/web/src/vds/themes/editor-gray.css
+src/venruk/dashboard/web/src/vds/themes/executive-hybrid.css
+src/venruk/product/launch/vds_themes.py
+tests/unit/dashboard/test_vds_themes_p09_wave3_green.py
