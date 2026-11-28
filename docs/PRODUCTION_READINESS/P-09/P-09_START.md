@@ -23,8 +23,8 @@ Prepare **public launch** — Day-One journey verification, documentation, VDS t
 |------|-------|--------|
 | 0 | Kickoff + live status | ✅ [WAVE0_EXIT.md](./WAVE0_EXIT.md) |
 | 1 | Day-One journey manifest + BFF | ✅ [WAVE1_EXIT.md](./WAVE1_EXIT.md) |
-| 2 | Launch docs index + link manifest | ◻ [WAVE2_START.md](./WAVE2_START.md) |
-| 3 | Editor Gray + Executive Hybrid themes (G-21) | ◻ Planned |
+| 2 | Launch docs index + link manifest | ✅ [WAVE2_EXIT.md](./WAVE2_EXIT.md) |
+| 3 | Editor Gray + Executive Hybrid themes (G-21) | ◻ [WAVE3_START.md](./WAVE3_START.md) |
 | 4 | Responsive spec M039 + launch readiness BFF | ◻ Planned |
 | 5 | GA checklist + PR/PV exit gates (G-23, PV-04) | ◻ Planned |
 | 6 | Sprint exit | ◻ Planned |
