@@ -310,3 +310,7 @@ tests/unit/dashboard/test_vds_themes_p09_wave3_green.py
 # P-09 Wave 4 — responsive spec + launch readiness
 src/venruk/product/launch/responsive_spec.py
 tests/unit/product/test_launch_readiness_p09_wave4_green.py
+# P-09 Wave 5 — GA checklist + PR/PV exit gates
+src/venruk/product/launch/exit_gates.py
+src/venruk/product/launch/executive_artifacts.py
+tests/unit/product/test_launch_exit_gates_p09_wave5_green.py
