@@ -1,6 +1,6 @@
 # Sprint P-09 — Launch Readiness
 
-**Status:** **IN PROGRESS** — [P-09_START.md](./P-09_START.md)  
+**Status:** **COMPLETE** ✅ — [SPRINT_EXIT.md](./SPRINT_EXIT.md)  
 **Master plan:** [§ P-09](../99_MASTER_PRODUCTION_SPRINT_PLAN.md#sprint-p-09--launch-readiness)  
 **Day-One journey:** [07_DAY_ONE_CUSTOMER_JOURNEY.md](../07_DAY_ONE_CUSTOMER_JOURNEY.md)
 
