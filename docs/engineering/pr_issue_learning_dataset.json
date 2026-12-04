@@ -823,6 +823,29 @@
       "tags": [
         "test-gate,pre-pr"
       ]
+    },
+    {
+      "id": "PR-LRN-2026-07-028",
+      "date": "2026-07-22",
+      "category": "ci_dogfood_gate",
+      "subsystem": "production-release / trivy",
+      "symptom": "Trivy fs gate failed: next@14.2.5 CRITICAL/HIGH CVEs in package-lock.json",
+      "root_cause": "Face dashboard pinned Next.js 14.2.5; Trivy DB reports fixes only in 14.2.35+ and 15.5.16+ lines",
+      "fix_pattern": "Bump next and eslint-config-next to 15.5.21 backport; verify make face-build",
+      "fix_type": "config",
+      "files_touched": [
+        "src/venruk/dashboard/web/package.json,src/venruk/dashboard/web/package-lock.json"
+      ],
+      "commit_refs": [
+        "51d67c6"
+      ],
+      "severity_if_unfixed": "medium",
+      "false_positive": false,
+      "auto_fix_candidate": false,
+      "auto_fix_confidence": 0.5,
+      "tags": [
+        "trivy,security,nextjs"
+      ]
     }
   ],
   "auto_fix_playbook_summary": [
