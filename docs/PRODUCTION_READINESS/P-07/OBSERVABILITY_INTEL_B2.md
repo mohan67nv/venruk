@@ -6,7 +6,7 @@
 
 ## TelemetryIngestPort (GA stub)
 
-Location: `src/venruk/platform/observability.py` (to be added in P-07)
+Location: `src/venruk/platform/telemetry_ingest.py` (re-exported from `observability.py`; INTEL-B2-7 stub added P-07 Wave 0)
 
 | Method | Contract |
 |--------|----------|

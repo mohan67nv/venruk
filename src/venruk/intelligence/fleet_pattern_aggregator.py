@@ -76,6 +76,26 @@ class FleetPatternAggregator:
             sample_size=total,
         )
 
+    def vaccine_schema_stub(
+        self,
+        rule_id: str,
+        *,
+        template_id: str = "default-remediation",
+        confidence: float = 0.8,
+        anonymization_class: str = "k-anonymous-5",
+    ) -> dict[str, Any]:
+        """INTEL-B2-4 — fleet vaccine metadata stub (no propagation job at GA)."""
+        stats = self.get_fleet_stats(rule_id)
+        return {
+            "schema": "fleet-vaccine/1.0",
+            "signature": f"vaccine-{rule_id}",
+            "template_id": template_id,
+            "confidence": confidence,
+            "source_repo": "anonymized",
+            "anonymization_class": anonymization_class,
+            "sample_size": stats.sample_size,
+        }
+
 
 _global_aggregator: FleetPatternAggregator | None = None
 

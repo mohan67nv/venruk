@@ -90,6 +90,8 @@ class KnowledgeObject:
     created_at: str = field(default_factory=_now_iso)
     stale: bool = False
     schema_version: str = KNOWLEDGE_OBJECT_VERSION
+    intent_id: str = ""
+    external_ref: dict[str, Any] | None = None
 
     @classmethod
     def build(
@@ -103,6 +105,8 @@ class KnowledgeObject:
         confidence: float = 1.0,
         version: int = 1,
         object_id: str = "",
+        intent_id: str = "",
+        external_ref: dict[str, Any] | None = None,
     ) -> KnowledgeObject:
         if type not in OBJECT_TYPES:
             raise ValueError(f"Unknown knowledge object type: {type}")
@@ -118,10 +122,12 @@ class KnowledgeObject:
             version=version,
             source_snapshot_id=source_snapshot_id,
             content_hash=chash,
+            intent_id=intent_id,
+            external_ref=dict(external_ref) if external_ref else None,
         )
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        payload: dict[str, Any] = {
             "object_id": self.object_id,
             "type": self.type,
             "title": self.title,
@@ -135,9 +141,15 @@ class KnowledgeObject:
             "stale": self.stale,
             "version_schema": self.schema_version,
         }
+        if self.intent_id:
+            payload["intent_id"] = self.intent_id
+        if self.external_ref is not None:
+            payload["external_ref"] = dict(self.external_ref)
+        return payload
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> KnowledgeObject:
+        external = data.get("external_ref")
         return cls(
             object_id=str(data["object_id"]),
             type=str(data["type"]),
@@ -151,6 +163,8 @@ class KnowledgeObject:
             created_at=str(data.get("created_at", "")),
             stale=bool(data.get("stale", False)),
             schema_version=str(data.get("version_schema", KNOWLEDGE_OBJECT_VERSION)),
+            intent_id=str(data.get("intent_id", "")),
+            external_ref=dict(external) if isinstance(external, dict) else None,
         )
 
     def with_version_bump(self, *, body: dict[str, Any] | None = None) -> KnowledgeObject:
@@ -366,6 +380,10 @@ class EngineeringPassport:
     ownership: dict[str, Any] = field(default_factory=dict)
     health: dict[str, Any] = field(default_factory=dict)
     risk: dict[str, Any] = field(default_factory=dict)
+    content_hash: str = ""
+    attribution: dict[str, Any] = field(default_factory=dict)
+    provenance: dict[str, Any] = field(default_factory=dict)
+    policy_evidence: tuple[dict[str, Any], ...] = ()
     version: int = 1
     generated_at: str = field(default_factory=_now_iso)
     schema_version: str = ENGINEERING_PASSPORT_VERSION
@@ -385,6 +403,10 @@ class EngineeringPassport:
         ownership: dict[str, Any] | None = None,
         health: dict[str, Any] | None = None,
         risk: dict[str, Any] | None = None,
+        content_hash: str = "",
+        attribution: dict[str, Any] | None = None,
+        provenance: dict[str, Any] | None = None,
+        policy_evidence: tuple[dict[str, Any], ...] = (),
         version: int = 1,
     ) -> EngineeringPassport:
         return cls(
@@ -399,6 +421,10 @@ class EngineeringPassport:
             ownership=dict(ownership or {}),
             health=dict(health or {}),
             risk=dict(risk or {}),
+            content_hash=content_hash,
+            attribution=dict(attribution or {}),
+            provenance=dict(provenance or {}),
+            policy_evidence=policy_evidence,
             version=version,
         )
 
@@ -415,6 +441,10 @@ class EngineeringPassport:
             "ownership": dict(self.ownership),
             "health": dict(self.health),
             "risk": dict(self.risk),
+            "content_hash": self.content_hash,
+            "attribution": dict(self.attribution),
+            "provenance": dict(self.provenance),
+            "policy_evidence": [dict(item) for item in self.policy_evidence],
             "version": self.version,
             "generated_at": self.generated_at,
             "version_schema": self.schema_version,
@@ -434,6 +464,10 @@ class EngineeringPassport:
             ownership=dict(data.get("ownership", {})),
             health=dict(data.get("health", {})),
             risk=dict(data.get("risk", {})),
+            content_hash=str(data.get("content_hash", "")),
+            attribution=dict(data.get("attribution", {})),
+            provenance=dict(data.get("provenance", {})),
+            policy_evidence=tuple(dict(item) for item in data.get("policy_evidence", ())),
             version=int(data.get("version", 1)),
             generated_at=str(data.get("generated_at", "")),
             schema_version=str(data.get("version_schema", ENGINEERING_PASSPORT_VERSION)),

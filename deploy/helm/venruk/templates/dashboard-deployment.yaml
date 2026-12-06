@@ -4,6 +4,8 @@ kind: Deployment
 metadata:
   name: venruk-dashboard
   namespace: {{ .Values.global.namespace }}
+  labels:
+    venruk.dev/profile: {{ .Values.global.profile }}
 spec:
   replicas: {{ .Values.cells.dashboard.replicas }}
   selector:
@@ -14,12 +16,31 @@ spec:
       labels:
         app: venruk-dashboard
         venruk.dev/cell: dashboard
+        venruk.dev/profile: {{ .Values.global.profile }}
+      annotations:
+        prometheus.io/port: "{{ .Values.cells.dashboard.port }}"
+        {{- include "venruk.prometheusAnnotations" . | nindent 8 }}
     spec:
       containers:
         - name: dashboard
           image: "{{ .Values.global.image.repository }}:{{ .Values.global.image.tag }}"
           imagePullPolicy: {{ .Values.global.image.pullPolicy }}
           command: {{ toJson .Values.cells.dashboard.command }}
+          {{- include "venruk.secretEnvFrom" . | nindent 10 }}
+          env:
+            {{- include "venruk.configEnv" . | nindent 12 }}
           ports:
             - containerPort: {{ .Values.cells.dashboard.port }}
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: {{ .Values.cells.dashboard.port }}
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: {{ .Values.cells.dashboard.port }}
+            initialDelaySeconds: 5
+            periodSeconds: 10
 {{- end }}

@@ -18,6 +18,7 @@ def test_mcp_explain_and_impact_after_scan(tmp_path) -> None:
     explain = invoke_tool(
         "venruk_explain",
         {"project_root": str(root), "finding_id": finding_id},
+        tier="pro",
     )
     assert explain.get("found") is True
     assert explain.get("title")
@@ -25,6 +26,7 @@ def test_mcp_explain_and_impact_after_scan(tmp_path) -> None:
     impact = invoke_tool(
         "venruk_impact",
         {"project_root": str(root), "finding_id": finding_id},
+        tier="pro",
     )
     assert impact.get("found") is True
     assert impact.get("blast_radius") in ("high", "medium", "low")

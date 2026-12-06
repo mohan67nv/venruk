@@ -7,6 +7,7 @@ from typing import Any
 
 from venruk.app.workspace_service import WorkspaceService
 from venruk.integrations.github_app.auth import GitHubAppAuth
+from venruk.platform.entitlements import EntitlementError, assert_github_app_allowed
 from venruk.workflow import RenderTarget, publish_review
 from venruk.workflow.models import Review
 from venruk.workflow.publish.github import GitHubReviewPublisher
@@ -61,8 +62,20 @@ class GitHubAppHandler:
         installation_id: int | None = None,
         publish_comment: bool = True,
         publish_check: bool = True,
+        billing_tier: str = "pro",
     ) -> GitHubWebhookResult:
         action = payload.get("action", "")
+        try:
+            assert_github_app_allowed(billing_tier)
+        except EntitlementError as exc:
+            return GitHubWebhookResult(
+                event="pull_request",
+                action=action,
+                published=False,
+                check_published=False,
+                review_id=None,
+                error=exc.detail,
+            )
         pr = payload.get("pull_request", {})
         repo = payload.get("repository", {})
         owner = repo.get("owner", {}).get("login", "")

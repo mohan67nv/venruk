@@ -3,7 +3,8 @@
 /* Severity tokens (THEME_VISUAL_CONSISTENCY_ADDENDUM) — prefer over --color-status-* for pills/tables. */
 
 [data-theme="obsidian-glass"],
-[data-theme="dark"] {
+[data-theme="dark"],
+[data-theme="editor-gray"] {
   --severity-critical-text: #f09595;
   --severity-critical-bg: rgba(226, 75, 74, 0.15);
   --severity-critical-border: rgba(226, 75, 74, 0.4);
@@ -52,7 +53,8 @@
   --color-on-primary: #ffffff;
 }
 
-[data-theme="executive-paper"] {
+[data-theme="executive-paper"],
+[data-theme="executive-hybrid"] {
   --severity-critical-text: #991b1b;
   --severity-critical-bg: #fef2f2;
   --severity-critical-border: #fecaca;

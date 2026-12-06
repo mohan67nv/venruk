@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal, Protocol
@@ -86,6 +86,22 @@ class FilesystemAuditSink:
             f.write(line + "\n")
 
 
+def audit_event_with_attribution(
+    event: AuditEvent,
+    **attribution_kwargs: Any,
+) -> AuditEvent:
+    """Attach INTEL-B2-1 attribution envelope to audit metadata."""
+    if not attribution_kwargs:
+        return event
+    from venruk.platform.intel_b2 import attach_attribution, build_attribution_envelope
+
+    attribution = build_attribution_envelope(**attribution_kwargs)
+    return replace(
+        event,
+        metadata=attach_attribution(dict(event.metadata), attribution),
+    )
+
+
 class AuditEmitter:
     """Central audit emitter injected at store/API boundaries."""
 
@@ -95,6 +111,10 @@ class AuditEmitter:
     def emit(self, event: AuditEvent) -> None:
         if self._sink is not None:
             self._sink.emit(event)
+
+    def emit_attributed(self, event: AuditEvent, **attribution_kwargs: Any) -> None:
+        """Emit audit event with optional INTEL-B2-1 attribution envelope."""
+        self.emit(audit_event_with_attribution(event, **attribution_kwargs))
 
     def scan_created(self, scan_id: str, actor: str = "system", **meta: Any) -> None:
         self.emit(

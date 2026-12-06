@@ -34,10 +34,31 @@ jobs:
           print('SLO definitions OK')
           "
 
+      - name: Security gate (Bandit HIGH+)
+        run: bash scripts/ci/security-gate.sh
+
+      - name: Trivy filesystem gate (CRITICAL,HIGH)
+        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          severity: CRITICAL,HIGH
+          exit-code: 1
+
       - name: Post-Phase-6 maintenance gate (MP6)
         env:
           VENRUK_RELEASE_REF: ${{ inputs.release_ref }}
         run: bash scripts/ci/run-post-phase6-maintenance.sh
+
+      - name: Generate release SBOM
+        run: bash scripts/release/generate_release_sbom.sh dist/release/sbom.json
+
+      - name: Build and verify air-gap bundle
+        run: |
+          bash scripts/release/build_airgap_bundle.sh dist/airgap
+          mkdir -p /tmp/airgap-extract
+          tar -xzf dist/airgap/venruk-airgap-bundle.tar.gz -C /tmp/airgap-extract
+          bash scripts/release/verify_airgap_bundle.sh /tmp/airgap-extract/venruk-airgap
 
       - name: Full regression gate
         run: |
@@ -49,12 +70,16 @@ jobs:
           done < scripts/ci/test-gate-paths.txt
 
       - name: Record release evidence
-        run: |
-          echo '{"workflow":"production-release.yml","ref":"${{ inputs.release_ref }}","status":"approved","mp6_maintenance":"passed"}' > release-evidence.json
+        env:
+          VENRUK_RELEASE_REF: ${{ inputs.release_ref }}
+          VENRUK_RELEASE_SBOM: dist/release/sbom.json
+        run: bash scripts/release/record_release_evidence.sh release-evidence.json
 
       - uses: actions/upload-artifact@v4
         with:
           name: production-release-evidence
           path: |
             release-evidence.json
+            dist/release/sbom.json
+            dist/airgap/venruk-airgap-bundle.tar.gz
             docs/architecture/03-integration/post_phase6/evidence/release-maintenance-report.json

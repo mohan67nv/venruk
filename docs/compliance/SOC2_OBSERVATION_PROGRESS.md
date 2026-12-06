@@ -12,7 +12,7 @@
 | Pen test complete | MRP-13 | ✅ |
 | Auditor engaged | MRP-14 | ✅ kickoff |
 | Control mapping complete | MRP-14 | ✅ 4/4 core |
-| Observation month 1 | 2026-07 | ✅ in progress |
+| P-08 settings admin BFF + audit export | MRP-14 / Wave 5 | ✅ |
 | Type II report | 2027-Q1 | 🔜 |
 
 ## Control implementation

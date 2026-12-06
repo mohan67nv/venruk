@@ -1,0 +1,47 @@
+# Production profile — HA defaults (P-07 Wave 1)
+global:
+  profile: production
+  namespace: venruk
+  image:
+    repository: venruk
+    tag: stable
+    pullPolicy: IfNotPresent
+
+cells:
+  api:
+    enabled: true
+    replicas: 3
+  dashboard:
+    enabled: true
+    replicas: 2
+  worker:
+    enabled: true
+    replicas: 4
+
+config:
+  VENRUK_AUTH_MODE: production
+  VENRUK_DEPLOYMENT_PROFILE: production
+  VENRUK_STORE_BACKEND: postgresql
+  VENRUK_QUEUE_BACKEND: redis
+  VENRUK_WORKER_MODE: consumer
+  LOG_LEVEL: info
+
+autoscaling:
+  api:
+    enabled: true
+    minReplicas: 3
+    maxReplicas: 8
+    targetCPUUtilization: 65
+  worker:
+    enabled: true
+    minReplicas: 4
+    maxReplicas: 12
+    targetQueueDepth: 40
+
+backup:
+  enabled: true
+
+secrets:
+  enabled: true
+  create: false
+  existingSecret: venruk-secrets

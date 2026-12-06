@@ -246,3 +246,39 @@ tests/unit/platform/test_api_standards_wave4_green.py
 tests/unit/app/test_worker_dlq_wave4_green.py
 tests/integration/devex/test_platform_wave4_smoke.py
 tests/unit/intelligence/query/test_engine_green.py
+# P-06 Wave 5 — INTEL Bucket 2 schema wiring
+tests/unit/platform/test_intel_b2_wave5_green.py
+# P-07 Wave 0 — telemetry ingest stub (INTEL-B2-7)
+tests/unit/platform/test_telemetry_ingest_b2_green.py
+# P-07 Wave 1 — Helm environment profiles
+tests/unit/platform/test_helm_profiles_p07_green.py
+# P-07 Wave 2 — observability pack
+tests/unit/platform/test_observability_pack_p07_wave2_green.py
+# P-07 Wave 3 — backup/restore drill + air-gap bundle
+tests/unit/platform/test_backup_airgap_p07_wave3_green.py
+# P-07 Wave 4 — release SBOM + evidence pipeline
+tests/unit/platform/test_release_pipeline_p07_wave4_green.py
+# P-07 Wave 5 — Helm secrets + rotation docs
+tests/unit/platform/test_secrets_helm_p07_wave5_green.py
+# P-07 Wave 6 — security gate + ops attestation
+tests/unit/platform/test_security_gate_p07_wave6_green.py
+# P-08 Wave 1 — OIDC production profile
+tests/unit/saas/test_oidc_production_p08_wave1_green.py
+# P-08 Wave 2 — settings admin BFF
+tests/unit/dashboard/test_settings_admin_p08_wave2_green.py
+# P-08 Wave 3 — INTEL B2-3/B2-6
+tests/unit/product/test_intel_b2_p08_wave3_green.py
+# P-08 Wave 4 — MCP/App tier gates
+tests/unit/integrations/test_tier_gates_p08_wave4_green.py
+# P-08 Wave 5 — compliance posture + B2-4/5 stubs
+tests/unit/enterprise/test_compliance_p08_wave5_green.py
+# P-09 Wave 1 — Day-One journey manifest
+tests/unit/product/test_day_one_journey_p09_wave1_green.py
+# P-09 Wave 2 — launch docs manifest
+tests/unit/product/test_launch_docs_p09_wave2_green.py
+# P-09 Wave 3 — Editor Gray + Executive Hybrid themes
+tests/unit/dashboard/test_vds_themes_p09_wave3_green.py
+# P-09 Wave 4 — responsive spec + launch readiness
+tests/unit/product/test_launch_readiness_p09_wave4_green.py
+# P-09 Wave 5 — GA checklist + PR/PV exit gates
+tests/unit/product/test_launch_exit_gates_p09_wave5_green.py

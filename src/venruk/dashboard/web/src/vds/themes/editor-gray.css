@@ -1,0 +1,81 @@
+/* Editor Gray — VS Code / Cursor flat dark admin surfaces (theme 4, G-21).
+   Canvas #1e1e1e · Sidebar #252526 · Surface #2d2d2d · Accent #3794ff */
+
+[data-theme="editor-gray"] {
+  --bg-default: #1e1e1e;
+  --bg-surface: #2d2d2d;
+  --bg-surface-hover: #333333;
+  --bg-surface-active: #3c3c3c;
+  --surface-1: #252526;
+
+  --border-default: #3c3c3c;
+  --border-strong: #454545;
+
+  --text-default: #cccccc;
+  --text-muted: #858585;
+
+  --primary-default: #3794ff;
+  --primary-hover: #4da3ff;
+  --primary-active: #1177bb;
+
+  --secondary-default: #3794ff;
+  --accent-default: #4ec9b0;
+
+  --danger-default: #f14c4c;
+  --warning-default: #cca700;
+  --info-default: #3794ff;
+
+  --glass-blur: 0;
+  --glass-blur-elevated: 0;
+  --glass-fill: #2d2d2d;
+  --glass-fill-elevated: #333333;
+  --glass-fill-floating: #252526;
+  --glass-border: #3c3c3c;
+  --glass-highlight: rgba(55, 148, 255, 0.08);
+
+  --bg-ambient: linear-gradient(180deg, #1e1e1e 0%, #1a1a1a 100%);
+
+  --shadow-ambient: none;
+  --shadow-elevated: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --shadow-glow: none;
+
+  --workspace-canvas: #1e1e1e;
+  --workspace-canvas-solid: #1e1e1e;
+  --chrome-header-bg: #252526;
+  --chrome-header-backdrop: none;
+}
+
+[data-theme="editor-gray"] .workspace-root,
+[data-theme="editor-gray"] .workspace-app,
+[data-theme="editor-gray"] .workspace-main,
+[data-theme="editor-gray"] .workspace-scroll {
+  background: var(--workspace-canvas);
+}
+
+[data-theme="editor-gray"] .workspace-sidebar {
+  background: #252526;
+  border-right: 1px solid #3c3c3c;
+}
+
+[data-theme="editor-gray"] .glass-panel,
+[data-theme="editor-gray"] .vds-widget-frame,
+[data-theme="editor-gray"] .vds-card {
+  background: #2d2d2d;
+  border: 1px solid #3c3c3c;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+[data-theme="editor-gray"] .sidebar-mode-link--active {
+  background: rgba(55, 148, 255, 0.12);
+  color: #3794ff;
+}
+
+[data-theme="editor-gray"] .btn-primary {
+  background: #3794ff;
+  color: #ffffff;
+}
+
+[data-theme="editor-gray"] .btn-primary:hover {
+  background: #4da3ff;
+}
