@@ -10,6 +10,7 @@ from fastapi import FastAPI
 from venruk.product.launch.day_one_journey import day_one_manifest, verify_day_one_evidence
 from venruk.product.launch.docs_index import launch_docs_manifest, verify_launch_docs
 from venruk.product.launch.exit_gates import assess_exit_gates
+from venruk.product.launch.ga_checklist import assess_ga_readiness, ga_checklist_manifest, verify_ga_checklist
 from venruk.product.launch.responsive_spec import assess_launch_readiness, responsive_spec_manifest
 from venruk.product.launch.vds_themes import verify_launch_themes
 
@@ -59,3 +60,12 @@ def register_launch_routes(app: FastAPI, project_root: Path | str) -> None:
     def get_launch_exit_gates() -> dict[str, Any]:
         gates = assess_exit_gates(root)
         return {"status": "ok", **gates}
+
+    @app.get("/v1/api/launch/ga-checklist")
+    def get_ga_checklist() -> dict[str, Any]:
+        readiness = assess_ga_readiness(root)
+        return {"status": "ok", **readiness}
+
+    @app.get("/v1/api/launch/ga-checklist/manifest")
+    def get_ga_checklist_manifest() -> dict[str, Any]:
+        return {"status": "ok", "manifest": ga_checklist_manifest()}
