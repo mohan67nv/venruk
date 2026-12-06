@@ -242,7 +242,10 @@ class ProjectionBuilder:
     def _pull_request(
         self, ws: EngineeringWorkspace, intel: IntelligenceBundle, *, density: Density
     ) -> ViewDTO:
-        decisions = [recommendation_action_item(r) for r in ws.recommendations[:5]]
+        from venruk.core.config import load_config
+
+        max_comments = load_config().review_agent.max_comments
+        decisions = [recommendation_action_item(r) for r in ws.recommendations[:max_comments]]
         return ViewDTO(
             ViewKind.PULL_REQUEST,
             "Pull Request Context",
@@ -250,7 +253,11 @@ class ProjectionBuilder:
                 WidgetDTO(
                     WidgetType.RECOMMENDATION,
                     "decision_queue",
-                    {"items": decisions, "count": len(ws.recommendations)},
+                    {
+                        "items": decisions,
+                        "count": len(ws.recommendations),
+                        "max_comments": max_comments,
+                    },
                 ),
                 WidgetDTO(WidgetType.RISK, "top_risks", intel.risk.top_risks),
             ),

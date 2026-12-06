@@ -11,6 +11,11 @@
 | Error budget burn | `error_budget_remaining_pct` in platform-health | `< 25%` |
 | Probe failures | `/health/live`, `/health/ready` | Any non-200 |
 | Adaptive compose p95 | `GET /api/composition/metrics` | `> 500ms` |
+| HTTP 5xx rate | Prometheus `http_request_errors_total` | `> 5%` for 10m — see `deploy/observability/prometheus/alerts/venruk.yaml` |
+| Worker queue depth | Prometheus `venruk_worker_queue_depth` | `> 100` for 15m |
+| DLQ backlog | Prometheus `venruk_worker_dlq_total` | `> 0` for 5m |
+
+Grafana dashboard: import `deploy/observability/grafana/venruk-platform-dashboard.json`.
 
 ## Escalation
 

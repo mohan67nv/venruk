@@ -1,0 +1,47 @@
+groups:
+  - name: venruk-platform
+    rules:
+      - alert: VenrukHighErrorRate
+        expr: |
+          (
+            sum(rate(http_request_errors_total[5m]))
+            /
+            clamp_min(sum(rate(http_requests_total[5m])), 1)
+          ) > 0.05
+        for: 10m
+        labels:
+          severity: warning
+          service: venruk
+        annotations:
+          summary: Venruk HTTP 5xx error rate above 5%
+          description: More than 5% of HTTP requests are returning 5xx over the last 10 minutes.
+
+      - alert: VenrukWorkerQueueDepthHigh
+        expr: venruk_worker_queue_depth > 100
+        for: 15m
+        labels:
+          severity: warning
+          service: venruk-worker
+        annotations:
+          summary: Venruk worker queue depth is high
+          description: Background job queue depth has exceeded 100 for 15 minutes.
+
+      - alert: VenrukDeadLetterQueueNonZero
+        expr: venruk_worker_dlq_total > 0
+        for: 5m
+        labels:
+          severity: critical
+          service: venruk-worker
+        annotations:
+          summary: Venruk dead-letter queue has failed jobs
+          description: At least one job is in the DLQ — inspect platform worker DLQ API or logs.
+
+      - alert: VenrukReadinessFailing
+        expr: up{job=~"venruk-.*"} == 0
+        for: 5m
+        labels:
+          severity: critical
+          service: venruk
+        annotations:
+          summary: Venruk metrics target is down
+          description: Prometheus cannot scrape a Venruk cell metrics endpoint.

@@ -9,7 +9,7 @@ import { DEFAULT_VENRUK_THEME, THEME_STORAGE_KEY, themeDataAttribute } from "@/v
 
 const inter = Inter({ subsets: ["latin"] });
 
-const THEME_BOOTSTRAP = `(function(){try{var k=${JSON.stringify(THEME_STORAGE_KEY)};var t=localStorage.getItem(k);var ok=t==="obsidian-glass"||t==="dark"||t==="executive-paper"||t==="high-contrast"||t==="venruk";if(ok){var r=document.documentElement;r.dataset.theme=t;r.style.colorScheme=t==="executive-paper"?"light":t==="venruk"?"light dark":"dark"}}catch(e){}})();`;
+const THEME_BOOTSTRAP = `(function(){try{var k=${JSON.stringify(THEME_STORAGE_KEY)};var t=localStorage.getItem(k);var ok=t==="obsidian-glass"||t==="dark"||t==="executive-paper"||t==="executive-hybrid"||t==="editor-gray"||t==="high-contrast"||t==="venruk";if(ok){var r=document.documentElement;r.dataset.theme=t;var light=t==="executive-paper"||t==="executive-hybrid";r.style.colorScheme=light?"light":t==="venruk"?"light dark":"dark"}}catch(e){}})();`;
 
 export const metadata: Metadata = {
   title: "Venruk — Engineering Intelligence Workspace",

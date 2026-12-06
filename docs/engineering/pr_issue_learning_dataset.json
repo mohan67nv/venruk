@@ -1,7 +1,7 @@
 {
   "schema": "venruk-pr-issue-learning/1.0",
   "description": "Structured PR/CI issue records for auto-fix, FP prediction, and engineering memory. Append one entry per resolved incident.",
-  "last_updated": "2026-07-21",
+  "last_updated": "2026-07-22",
   "taxonomy": {
     "categories": [
       "ci_lint",
@@ -684,6 +684,190 @@
       "auto_fix_confidence": 0.5,
       "tags": [
         "p-06,make-check,gate-paths,import-linter,pre-pr"
+      ]
+    },
+    {
+      "id": "PR-LRN-2026-07-022",
+      "date": "2026-07-21",
+      "category": "ci_dogfood_gate",
+      "subsystem": "test-gate-paths / wave5",
+      "symptom": "Wave 5 INTEL B2 tests added to test-gate-paths.txt",
+      "root_cause": "P-06 Wave 5 deliverable requires gate path registration for new test module",
+      "fix_pattern": "Append wave5 test path + intel_b2.py to lint/format gate paths when adding INTEL schema module",
+      "fix_type": "config",
+      "files_touched": [
+        "scripts/ci/test-gate-paths.txt,scripts/ci/lint-gate-paths.txt,scripts/ci/format-gate-paths.txt,src/venruk/platform/intel_b2.py"
+      ],
+      "commit_refs": [
+        "40f7de1"
+      ],
+      "severity_if_unfixed": "medium",
+      "false_positive": false,
+      "auto_fix_candidate": false,
+      "auto_fix_confidence": 0.5,
+      "tags": [
+        "p-06,wave5,intel-b2"
+      ]
+    },
+    {
+      "id": "PR-LRN-2026-07-023",
+      "date": "2026-07-21",
+      "category": "ci_dogfood_gate",
+      "subsystem": "test-gate-paths / p07-wave0",
+      "symptom": "P-07 Wave 0 telemetry ingest tests and telemetry_ingest.py added to gate paths",
+      "root_cause": "INTEL-B2-7 deliverable requires gate path registration for new module and tests",
+      "fix_pattern": "Append telemetry_ingest.py + test path to lint/format/test gate paths when adding P-07 Wave 0 stub",
+      "fix_type": "config",
+      "files_touched": [
+        "scripts/ci/test-gate-paths.txt,scripts/ci/lint-gate-paths.txt,scripts/ci/format-gate-paths.txt,src/venruk/platform/telemetry_ingest.py"
+      ],
+      "commit_refs": [
+        "876175a"
+      ],
+      "severity_if_unfixed": "medium",
+      "false_positive": false,
+      "auto_fix_candidate": false,
+      "auto_fix_confidence": 0.5,
+      "tags": [
+        "p-07,wave0,intel-b2-7"
+      ]
+    },
+    {
+      "id": "PR-LRN-2026-07-024",
+      "date": "2026-07-21",
+      "category": "ci_dogfood_gate",
+      "subsystem": "staging-deploy-validate / helm profiles",
+      "symptom": "P-07 Wave 1 adds helm profile tests and staging-deploy-validate workflow",
+      "root_cause": "Helm profile deliverable requires CI validation and test-gate path registration",
+      "fix_pattern": "Add staging-deploy-validate.yml with helm lint/template plus test_helm_profiles_p07_green.py in test-gate-paths.txt",
+      "fix_type": "workflow",
+      "files_touched": [
+        ".github/workflows/staging-deploy-validate.yml,scripts/ci/test-gate-paths.txt,deploy/helm/venruk/"
+      ],
+      "commit_refs": [
+        "8541a32"
+      ],
+      "severity_if_unfixed": "medium",
+      "false_positive": false,
+      "auto_fix_candidate": false,
+      "auto_fix_confidence": 0.5,
+      "tags": [
+        "p-07,wave1,helm"
+      ]
+    },
+    {
+      "id": "PR-LRN-2026-07-025",
+      "date": "2026-07-21",
+      "category": "ci_dogfood_gate",
+      "subsystem": "observability-pack / wave2",
+      "symptom": "P-07 Wave 2 adds observability pack tests and workflow path updates",
+      "root_cause": "Grafana/alerts deliverable requires gate path and CI validation registration",
+      "fix_pattern": "Add deploy/observability/ artifacts test + extend staging-deploy-validate workflow when shipping observability pack",
+      "fix_type": "workflow",
+      "files_touched": [
+        "deploy/observability/,scripts/ci/test-gate-paths.txt,.github/workflows/staging-deploy-validate.yml,src/venruk/platform/http_middleware.py"
+      ],
+      "commit_refs": [
+        "86aabc3"
+      ],
+      "severity_if_unfixed": "medium",
+      "false_positive": false,
+      "auto_fix_candidate": false,
+      "auto_fix_confidence": 0.5,
+      "tags": [
+        "p-07,wave2,grafana"
+      ]
+    },
+    {
+      "id": "PR-LRN-2026-07-026",
+      "date": "2026-07-21",
+      "category": "ci_dogfood_gate",
+      "subsystem": "security-gate / P-07 Wave 6",
+      "symptom": "Bandit HIGH B324 blocked security-gate.sh on sha1 rule-id hashing",
+      "root_cause": "hashlib.sha1 used for non-crypto rule IDs without usedforsecurity=False",
+      "fix_pattern": "Pass usedforsecurity=False to sha1 for fingerprint IDs; add blocking security-gate workflow",
+      "fix_type": "code",
+      "files_touched": [
+        "src/venruk/governance/natural_language.py,scripts/ci/security-gate.sh,.github/workflows/security-gate.yml"
+      ],
+      "commit_refs": [
+        "pending"
+      ],
+      "severity_if_unfixed": "medium",
+      "false_positive": false,
+      "auto_fix_candidate": false,
+      "auto_fix_confidence": 0.5,
+      "tags": [
+        "dogfood,security-gate,p-07"
+      ]
+    },
+    {
+      "id": "PR-LRN-2026-07-027",
+      "date": "2026-07-22",
+      "category": "ci_dogfood_gate",
+      "subsystem": "test-gate / pytest",
+      "symptom": "make test-gate failed: pytest ERROR not found for non-test paths in test-gate-paths.txt",
+      "root_cause": "P-07+ gate entries listed yaml/sh/css/source artifacts; pytest cannot collect tests from those paths",
+      "fix_pattern": "Keep test-gate-paths.txt pytest-collectible only; artifact coverage stays in wave green tests",
+      "fix_type": "config",
+      "files_touched": [
+        "scripts/ci/test-gate-paths.txt"
+      ],
+      "commit_refs": [
+        "pending"
+      ],
+      "severity_if_unfixed": "medium",
+      "false_positive": false,
+      "auto_fix_candidate": false,
+      "auto_fix_confidence": 0.5,
+      "tags": [
+        "test-gate,pre-pr"
+      ]
+    },
+    {
+      "id": "PR-LRN-2026-07-028",
+      "date": "2026-07-22",
+      "category": "ci_dogfood_gate",
+      "subsystem": "production-release / trivy",
+      "symptom": "Trivy fs gate failed: next@14.2.5 CRITICAL/HIGH CVEs in package-lock.json",
+      "root_cause": "Face dashboard pinned Next.js 14.2.5; Trivy DB reports fixes only in 14.2.35+ and 15.5.16+ lines",
+      "fix_pattern": "Bump next and eslint-config-next to 15.5.21 backport; verify make face-build",
+      "fix_type": "config",
+      "files_touched": [
+        "src/venruk/dashboard/web/package.json,src/venruk/dashboard/web/package-lock.json"
+      ],
+      "commit_refs": [
+        "51d67c6"
+      ],
+      "severity_if_unfixed": "medium",
+      "false_positive": false,
+      "auto_fix_candidate": false,
+      "auto_fix_confidence": 0.5,
+      "tags": [
+        "trivy,security,nextjs"
+      ]
+    },
+    {
+      "id": "PR-LRN-2026-07-029",
+      "date": "2026-07-22",
+      "category": "ci_dogfood_gate",
+      "subsystem": "production-release / trivy",
+      "symptom": "Trivy fs scan failed on package-lock.json: sharp@0.34.5 HIGH GHSA-f88m-g3jw-g9cj (libvips CVEs)",
+      "root_cause": "Next.js 15.5.21 optionalDependency pins sharp ^0.34.3; lockfile resolved 0.34.5 with unfixed libvips CVEs",
+      "fix_pattern": "Add npm overrides sharp 0.35.0 plus optionalDependency sharp@0.35.0; npm install to dedupe lockfile",
+      "fix_type": "config",
+      "files_touched": [
+        "src/venruk/dashboard/web/package.json,src/venruk/dashboard/web/package-lock.json"
+      ],
+      "commit_refs": [
+        "16ec970"
+      ],
+      "severity_if_unfixed": "medium",
+      "false_positive": false,
+      "auto_fix_candidate": false,
+      "auto_fix_confidence": 0.5,
+      "tags": [
+        "trivy,sharp,npm,security-gate"
       ]
     }
   ],

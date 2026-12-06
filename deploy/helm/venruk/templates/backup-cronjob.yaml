@@ -1,0 +1,47 @@
+{{- if .Values.backup.enabled }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: venruk-backup
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    venruk.dev/profile: {{ .Values.global.profile }}
+spec:
+  schedule: {{ .Values.backup.schedule | quote }}
+  successfulJobsHistoryLimit: {{ .Values.backup.successfulJobsHistoryLimit }}
+  failedJobsHistoryLimit: {{ .Values.backup.failedJobsHistoryLimit }}
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            venruk.dev/cell: backup
+            venruk.dev/profile: {{ .Values.global.profile }}
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: backup
+              image: "{{ .Values.global.image.repository }}:{{ .Values.global.image.tag }}"
+              imagePullPolicy: {{ .Values.global.image.pullPolicy }}
+              command: ["/bin/sh", "-c"]
+              args:
+                - >-
+                  /app/scripts/backup/venruk-backup.sh
+                  {{ .Values.backup.mountPath }}/venruk-$(date +%Y%m%d-%H%M%S)
+              env:
+                {{- include "venruk.configEnv" . | nindent 16 }}
+                - name: VENRUK_PROJECT_ROOT
+                  value: {{ .Values.backup.projectRoot | quote }}
+              volumeMounts:
+                - name: data
+                  mountPath: {{ .Values.backup.projectRoot }}
+                - name: backups
+                  mountPath: {{ .Values.backup.mountPath }}
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: {{ .Values.backup.pvc.data }}
+            - name: backups
+              persistentVolumeClaim:
+                claimName: {{ .Values.backup.pvc.backups }}
+{{- end }}

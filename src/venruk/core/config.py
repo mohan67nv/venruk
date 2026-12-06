@@ -146,6 +146,17 @@ class FleetScaleConfig(BaseModel):
     staleness_error_seconds: int = Field(default=86_400, ge=3600)
 
 
+class ReviewAgentConfig(BaseModel):
+    """PR review noise budget — INTEL-B2-6 / P-08."""
+
+    max_comments: int = Field(default=3, ge=1, le=20)
+    max_comments_per_file: int = Field(default=1, ge=1, le=10)
+    min_confidence: float = Field(default=0.85, ge=0.0, le=1.0)
+    strictness: str = "balanced"
+    suppress_style: bool = True
+    suppress_docs_only_nitpicks: bool = True
+
+
 class DeploymentConfig(BaseModel):
     """Deployment profile and orchestration settings (ADR-003)."""
 
@@ -183,6 +194,7 @@ class VenrukConfig(BaseModel):
     reachability: ReachabilityConfig = Field(default_factory=ReachabilityConfig)
     deployment: DeploymentConfig = Field(default_factory=DeploymentConfig)
     fleet: FleetScaleConfig = Field(default_factory=FleetScaleConfig)
+    review_agent: ReviewAgentConfig = Field(default_factory=ReviewAgentConfig)
 
     @property
     def profile(self):

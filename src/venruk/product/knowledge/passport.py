@@ -6,12 +6,13 @@ execution outcomes when available.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from venruk.product.identity.facade import get_identity_service
-from venruk.product.knowledge.models import EngineeringPassport, KnowledgeObject
+from venruk.product.knowledge.models import EngineeringPassport, KnowledgeObject, _now_iso
 
 if TYPE_CHECKING:
     from venruk.intelligence.services.bundle import IntelligenceBundle
@@ -109,6 +110,37 @@ class PassportService:
             if t
         )[:12]
 
+        provenance = {
+            "schema": "passport-provenance/1.0",
+            "generated_by": "venruk/passport-assembler/1.0",
+            "source_snapshot_id": workspace.snapshot_id,
+            "artifact_refs": [obj.object_id for obj in objects[:5]],
+            "agent_runs": [],
+            "verification": {
+                "status": "unsigned",
+                "algorithm": None,
+                "signature": None,
+                "signed_at": None,
+                "signer": None,
+            },
+        }
+        policy_evidence = (
+            {
+                "schema": "policy-evidence/1.0",
+                "policy_pack_id": "soc2-baseline",
+                "policy_rule_id": "posture-scan",
+                "verdict": "warn" if ws_health_critical(workspace) else "pass",
+                "evaluated_at": _now_iso(),
+                "evidence_refs": [workspace.scan_id],
+            },
+        )
+        body_for_hash = {
+            "repo_id": workspace.repo_id,
+            "snapshot_id": workspace.snapshot_id,
+            "stack": list(stack),
+        }
+        content_hash = f"sha256:{hashlib.sha256(json.dumps(body_for_hash, sort_keys=True).encode()).hexdigest()}"
+
         return EngineeringPassport.build(
             repo_id=workspace.repo_id,
             identity=identity.to_dict(),
@@ -126,4 +158,12 @@ class PassportService:
                 "metric_object_id": metric.object_id if metric else "",
             },
             risk=risk_obj.body if risk_obj else {},
+            content_hash=content_hash,
+            attribution={"schema": "attribution/1.0", "summary": "unsigned-stub"},
+            provenance=provenance,
+            policy_evidence=policy_evidence,
         )
+
+
+def ws_health_critical(workspace: EngineeringWorkspace) -> bool:
+    return workspace.health.status in ("critical", "degraded")

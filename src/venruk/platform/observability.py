@@ -224,3 +224,15 @@ def configure_otel_from_env() -> bool:
         return True
     except ImportError:
         return True
+
+
+from venruk.platform.telemetry_ingest import (  # noqa: F401 — INTEL-B2-7 re-export
+    LogRecord,
+    MetricRecord,
+    NoOpTelemetryIngestPort,
+    OTLP_INGEST_SCHEMA,
+    SpanRecord,
+    TelemetryIngestPort,
+    get_telemetry_ingest_port,
+    reset_telemetry_ingest_port,
+)

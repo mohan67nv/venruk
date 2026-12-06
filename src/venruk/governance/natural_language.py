@@ -169,7 +169,7 @@ def _compile_rules(text: str, mode: EnforcementMode) -> list[CompiledRule]:
     rules: list[CompiledRule] = []
     for keywords, condition, description in _HEURISTIC_RULES:
         if any(kw in text_lower for kw in keywords):
-            rule_id = f"rule-{hashlib.sha1((condition + text).encode()).hexdigest()[:8]}"
+            rule_id = f"rule-{hashlib.sha1((condition + text).encode(), usedforsecurity=False).hexdigest()[:8]}"
             matching_phrase = next(kw for kw in keywords if kw in text_lower)
             rules.append(CompiledRule(
                 rule_id=rule_id,
@@ -182,7 +182,7 @@ def _compile_rules(text: str, mode: EnforcementMode) -> list[CompiledRule]:
     if not rules:
         # Fallback: produce a generic warn rule from the text
         rules.append(CompiledRule(
-            rule_id=f"rule-{hashlib.sha1(text.encode()).hexdigest()[:8]}",
+            rule_id=f"rule-{hashlib.sha1(text.encode(), usedforsecurity=False).hexdigest()[:8]}",
             description=f"Custom policy: {text[:80]}",
             condition="severity >= high",
             action="warn",

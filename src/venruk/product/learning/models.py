@@ -94,6 +94,8 @@ class OutcomeRecord:
     recorded_at: str
     state: str = "ingested"
     schema_version: str = OUTCOME_RECORD_VERSION
+    intent_id: str = ""
+    external_ref: dict[str, Any] | None = None
 
     @classmethod
     def build(
@@ -116,6 +118,8 @@ class OutcomeRecord:
         recorded_at: str = "",
         outcome_id: str = "",
         state: str = "ingested",
+        intent_id: str = "",
+        external_ref: dict[str, Any] | None = None,
     ) -> OutcomeRecord:
         if source not in OUTCOME_SOURCES:
             raise ValueError(f"Unknown outcome source: {source}")
@@ -138,6 +142,8 @@ class OutcomeRecord:
             learning_metadata=dict(learning_metadata or {}),
             recorded_at=recorded_at or _now_iso(),
             state=state,
+            intent_id=intent_id,
+            external_ref=dict(external_ref) if external_ref else None,
         )
 
     def with_state(self, state: str, **metadata: Any) -> OutcomeRecord:
@@ -163,10 +169,12 @@ class OutcomeRecord:
             recorded_at=self.recorded_at,
             state=state,
             schema_version=self.schema_version,
+            intent_id=self.intent_id,
+            external_ref=self.external_ref,
         )
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        payload: dict[str, Any] = {
             "outcome_id": self.outcome_id,
             "source": self.source,
             "execution_ref": self.execution_ref,
@@ -186,9 +194,15 @@ class OutcomeRecord:
             "state": self.state,
             "schema_version": self.schema_version,
         }
+        if self.intent_id:
+            payload["intent_id"] = self.intent_id
+        if self.external_ref is not None:
+            payload["external_ref"] = dict(self.external_ref)
+        return payload
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> OutcomeRecord:
+        external = data.get("external_ref")
         return cls(
             outcome_id=str(data["outcome_id"]),
             source=str(data.get("source", "api")),
@@ -208,6 +222,8 @@ class OutcomeRecord:
             recorded_at=str(data.get("recorded_at", _now_iso())),
             state=str(data.get("state", "ingested")),
             schema_version=str(data.get("schema_version", OUTCOME_RECORD_VERSION)),
+            intent_id=str(data.get("intent_id", "")),
+            external_ref=dict(external) if isinstance(external, dict) else None,
         )
 
     @classmethod
@@ -218,9 +234,25 @@ class OutcomeRecord:
         metadata: dict[str, Any],
     ) -> OutcomeRecord:
         """Normalize ``execution.outcome.recorded`` event metadata."""
+        from venruk.platform.intel_b2 import (
+            attribution_from_payload,
+            merge_learning_metadata_extensions,
+        )
+
         session_id = str(metadata.get("session_id", ""))
         patch_id = str(metadata.get("patch_id", ""))
         explicit_id = str(metadata.get("outcome_id", ""))
+        attribution = attribution_from_payload(metadata)
+        learning_metadata = merge_learning_metadata_extensions(
+            {
+                "event_source": "execution.outcome.recorded",
+                "session_id": session_id,
+            },
+            feedback_channel="execution",
+            attribution_run_id=str(attribution.get("agent_run_id", "")) if attribution else "",
+        )
+        intent_id = str(metadata.get("intent_id", ""))
+        external = metadata.get("external_ref")
         return cls.build(
             source="execution",
             organization=organization_id or str(metadata.get("organization", "default")),
@@ -238,11 +270,10 @@ class OutcomeRecord:
             },
             confidence_predicted=float(metadata.get("confidence_predicted", 0.0)),
             final_outcome=str(metadata.get("final_outcome", "")),
-            learning_metadata={
-                "event_source": "execution.outcome.recorded",
-                "session_id": session_id,
-            },
+            learning_metadata=learning_metadata,
             outcome_id=explicit_id,
+            intent_id=intent_id,
+            external_ref=dict(external) if isinstance(external, dict) else None,
         )
 
 
