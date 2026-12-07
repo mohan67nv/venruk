@@ -284,3 +284,5 @@ tests/unit/product/test_launch_readiness_p09_wave4_green.py
 tests/unit/product/test_launch_exit_gates_p09_wave5_green.py
 # P-10 Wave 1 — GA checklist manifest
 tests/unit/product/test_ga_checklist_p10_wave1_green.py
+# P-10 Wave 2 — visual regression baseline gate
+tests/unit/product/test_visual_regression_p10_wave2_green.py

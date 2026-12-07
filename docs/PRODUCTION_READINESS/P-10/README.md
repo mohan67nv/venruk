@@ -12,7 +12,9 @@
 | Wave | Doc |
 |------|-----|
 | 0 | [WAVE0_EXIT.md](./WAVE0_EXIT.md) |
-| 1 | [WAVE1_START.md](./WAVE1_START.md) |
+| 1 | [WAVE1_EXIT.md](./WAVE1_EXIT.md) |
+| 2 | [WAVE2_EXIT.md](./WAVE2_EXIT.md) |
+| 3 | [WAVE3_START.md](./WAVE3_START.md) |
 
 ---
 

@@ -1,4 +1,4 @@
-.PHONY: help install dev test lint format typecheck clean build docs benchmark-scanner lint-gate check check-full tech-debt-dashboard dashboard-forensic pr-check pre-pr lint-imports post-phase6-maintenance validate-pr-learning check-pr-learning-reminder face-dev face-dev-clean face-build face-build-clean face-a11y face-e2e
+.PHONY: help install dev test lint format typecheck clean build docs benchmark-scanner lint-gate check check-full tech-debt-dashboard dashboard-forensic pr-check pre-pr lint-imports post-phase6-maintenance validate-pr-learning check-pr-learning-reminder face-dev face-dev-clean face-build face-build-clean face-a11y face-e2e face-visual-regression
 
 PYTHON := python3
 UV := uv
@@ -118,6 +118,9 @@ face-a11y: ## axe WCAG 2.2 AA on Face HTML fixtures (P-01)
 
 face-e2e: ## Playwright E2E — engineering, execution, org, knowledge, M004 lenses, Wave 3 (starts dashboard on :8010)
 	cd $(FACE_WEB) && npm run test:e2e
+
+face-visual-regression: ## P-10 mock PNG baseline gate (39 mocks; pixel diff stub)
+	$(UV) run python scripts/ci/check_visual_regression_gate.py
 
 pr-check: ## PR-comment markdown (skip gates for speed)
 	$(UV) run python scripts/venruk_dashboard.py --format pr-comment --skip-gates
