@@ -1,4 +1,4 @@
-.PHONY: help install dev test lint format typecheck clean build docs benchmark-scanner lint-gate check check-full tech-debt-dashboard dashboard-forensic pr-check pre-pr lint-imports post-phase6-maintenance validate-pr-learning check-pr-learning-reminder face-dev face-dev-clean face-build face-build-clean face-a11y face-e2e face-visual-regression
+.PHONY: help install dev test lint format typecheck clean build docs benchmark-scanner lint-gate check check-full tech-debt-dashboard dashboard-forensic pr-check pre-pr lint-imports post-phase6-maintenance validate-pr-learning check-pr-learning-reminder face-dev face-dev-clean face-build face-build-clean face-a11y face-e2e face-visual-regression pypi-packaging-gate
 
 PYTHON := python3
 UV := uv
@@ -121,6 +121,9 @@ face-e2e: ## Playwright E2E — engineering, execution, org, knowledge, M004 len
 
 face-visual-regression: ## P-10 mock PNG baseline gate (39 mocks; pixel diff stub)
 	$(UV) run python scripts/ci/check_visual_regression_gate.py
+
+pypi-packaging-gate: ## P-10 PyPI GA packaging proof gate (G-10; classifier bump at release cut)
+	$(UV) run python scripts/ci/check_pypi_packaging_gate.py
 
 pr-check: ## PR-comment markdown (skip gates for speed)
 	$(UV) run python scripts/venruk_dashboard.py --format pr-comment --skip-gates

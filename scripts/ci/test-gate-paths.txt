@@ -286,3 +286,5 @@ tests/unit/product/test_launch_exit_gates_p09_wave5_green.py
 tests/unit/product/test_ga_checklist_p10_wave1_green.py
 # P-10 Wave 2 — visual regression baseline gate
 tests/unit/product/test_visual_regression_p10_wave2_green.py
+# P-10 Wave 3 — PyPI GA packaging proof
+tests/unit/product/test_pypi_packaging_p10_wave3_green.py

@@ -14,8 +14,8 @@
 | 0 | Kickoff + live status | ✅ [WAVE0_EXIT.md](./WAVE0_EXIT.md) |
 | 1 | GA checklist manifest + BFF | ✅ [WAVE1_EXIT.md](./WAVE1_EXIT.md) |
 | 2 | Visual regression gate (39 mocks) | ✅ [WAVE2_EXIT.md](./WAVE2_EXIT.md) |
-| 3 | PyPI GA packaging proof (G-10) | ◻ [WAVE3_START.md](./WAVE3_START.md) |
-| 4 | Release playbook + PV-05 sign-off | ◻ Planned |
+| 3 | PyPI GA packaging proof (G-10) | ✅ [WAVE3_EXIT.md](./WAVE3_EXIT.md) |
+| 4 | Release playbook + PV-05 sign-off | ◻ [WAVE4_START.md](./WAVE4_START.md) |
 | 5 | Gap matrix closure + debt register | ◻ Planned |
 | 6 | Sprint exit + GA declaration | ◻ Planned |
 

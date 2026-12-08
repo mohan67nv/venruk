@@ -1,6 +1,7 @@
 # P-10 Wave 3 — PyPI GA packaging proof — START
 
-**Status:** **PLANNED**  
+**Status:** **IN PROGRESS**  
+**Started:** 2026-07-22  
 **Sprint:** [P-10_START.md](./P-10_START.md)  
 **Prior wave:** [WAVE2_EXIT.md](./WAVE2_EXIT.md)
 
