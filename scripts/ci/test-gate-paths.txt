@@ -288,3 +288,5 @@ tests/unit/product/test_ga_checklist_p10_wave1_green.py
 tests/unit/product/test_visual_regression_p10_wave2_green.py
 # P-10 Wave 3 — PyPI GA packaging proof
 tests/unit/product/test_pypi_packaging_p10_wave3_green.py
+# P-10 Wave 4 — release playbook + PV-05 sign-off
+tests/unit/product/test_release_playbook_p10_wave4_green.py
