@@ -290,3 +290,5 @@ tests/unit/product/test_visual_regression_p10_wave2_green.py
 tests/unit/product/test_pypi_packaging_p10_wave3_green.py
 # P-10 Wave 4 — release playbook + PV-05 sign-off
 tests/unit/product/test_release_playbook_p10_wave4_green.py
+# P-10 Wave 5 — gap matrix closure + P0 debt register
+tests/unit/product/test_gap_closure_p10_wave5_green.py

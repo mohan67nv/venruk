@@ -16,8 +16,8 @@
 | 2 | Visual regression gate (39 mocks) | ✅ [WAVE2_EXIT.md](./WAVE2_EXIT.md) |
 | 3 | PyPI GA packaging proof (G-10) | ✅ [WAVE3_EXIT.md](./WAVE3_EXIT.md) |
 | 4 | Release playbook + PV-05 sign-off | ✅ [WAVE4_EXIT.md](./WAVE4_EXIT.md) |
-| 5 | Gap matrix closure + debt register | ◻ [WAVE5_START.md](./WAVE5_START.md) |
-| 6 | Sprint exit + GA declaration | ◻ Planned |
+| 5 | Gap matrix closure + debt register | ✅ [WAVE5_EXIT.md](./WAVE5_EXIT.md) |
+| 6 | Sprint exit + GA declaration | ◻ [WAVE6_START.md](./WAVE6_START.md) |
 
 ---
 
