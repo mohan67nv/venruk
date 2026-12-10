@@ -15,6 +15,9 @@ import BenchmarksHeroLayout, {
 import SecurityHeroLayout, {
   splitSecurityWidgets,
 } from "@/components/widgets/batch-a/SecurityHeroLayout";
+import OrganizationPortfolioLayout, {
+  splitFleetWidgets,
+} from "@/components/organization/OrganizationPortfolioLayout";
 import { useWorkspaceView } from "@/lib/hooks/useWorkspaceQueries";
 import type { Density, ReportProfile, ViewKind } from "@/lib/types";
 import { filterWidgetsByTier } from "@/lib/widget-permissions";
@@ -82,6 +85,8 @@ export default function DashboardShell({ viewKind, profile, density }: Dashboard
   const permittedWidgets = filterWidgetsByTier(view.widgets);
   const permittedView = { ...view, widgets: permittedWidgets };
 
+  const isFleet = viewKind === "fleet";
+
   const { heroWidgets, bodyWidgets } = isEngineering
     ? splitEngineeringWidgets(permittedView)
     : isSecurity
@@ -90,10 +95,12 @@ export default function DashboardShell({ viewKind, profile, density }: Dashboard
         ? splitTrendsWidgets(permittedView)
         : isBenchmarks
           ? splitBenchmarksWidgets(permittedView)
-          : { heroWidgets: [], bodyWidgets: permittedWidgets };
+          : isFleet
+            ? splitFleetWidgets(permittedView)
+            : { heroWidgets: [], bodyWidgets: permittedWidgets };
 
   const gridWidgets =
-    isEngineering || isSecurity || isTrends || isBenchmarks
+    isEngineering || isSecurity || isTrends || isBenchmarks || isFleet
       ? bodyWidgets
       : isExecutive
         ? []
@@ -116,6 +123,9 @@ export default function DashboardShell({ viewKind, profile, density }: Dashboard
       ) : null}
       {isBenchmarks ? (
         <BenchmarksHeroLayout widgets={heroWidgets} profile={profile} density={density} />
+      ) : null}
+      {isFleet ? (
+        <OrganizationPortfolioLayout widgets={heroWidgets} profile={profile} density={density} />
       ) : null}
       {gridWidgets.length > 0 ? (
         <VirtualizedWidgetGrid widgets={gridWidgets} profile={profile} density={density} />

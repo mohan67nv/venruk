@@ -23,7 +23,7 @@ export interface AccountEntitlementsState {
   touchFeature: (feature: string) => Promise<void>;
 }
 
-const DEFAULT_ENTITLEMENTS = tierEntitlementsFor("free");
+const DEFAULT_ENTITLEMENTS = tierEntitlementsFor("pro");
 
 export function useAccountEntitlements(): AccountEntitlementsState {
   const [loading, setLoading] = useState(true);
@@ -36,7 +36,11 @@ export function useAccountEntitlements(): AccountEntitlementsState {
     try {
       const next = await fetchAccountEntitlements();
       setPayload(next);
-      setVenrukTier(headerTierForEffective(next.effective_tier));
+      const dogfoodOverride =
+        typeof window !== "undefined" ? window.localStorage.getItem("venruk.dogfood.tier") : null;
+      if (!dogfoodOverride) {
+        setVenrukTier(headerTierForEffective(next.effective_tier));
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load entitlements");
     } finally {

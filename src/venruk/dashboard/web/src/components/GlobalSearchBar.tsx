@@ -51,7 +51,7 @@ export default function GlobalSearchBar({ onNavigateHit, onOpenPalette }: Global
   );
 
   return (
-    <div className="workspace-global-search" style={{ position: "relative", minWidth: "12rem" }}>
+    <div className="workspace-global-search" style={{ position: "relative" }}>
       <input
         type="search"
         className="vds-input"

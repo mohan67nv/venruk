@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0.0",
+  "updated": "2026-07-22",
+  "authority": "MOCK_REGISTRY.json",
+  "truth": {
+    "implementation_status_in_registry": "all 39 still design_only",
+    "map_status_column": "planning snapshot (scaffold/P-0x) \u2014 not pixel fidelity",
+    "pixel_baseline_rule": "NEVER AI mock PNGs; approved app screenshots only (registry fidelity_requirements.reference_image_usage)",
+    "normalization": "Canon sidebar/logo/shell wins over hallucinated mock chrome",
+    "theme_track": "Four themes (obsidian-glass, executive-paper, executive-hybrid, editor-gray) \u2014 P-09 visual regression"
+  },
+  "route_coverage": {
+    "missing_page_before_this_wave": [],
+    "overlay_or_spec": [
+      "M024",
+      "M039"
+    ],
+    "pages_after_this_wave": 37
+  },
+  "fidelity_tiers": {
+    "layout_spec_aligned": "Structure, regions, copy, data bindings from registry components[]",
+    "scaffold": "Route + BFF wired; UI incomplete vs layout_spec",
+    "empty_shell": "Route shows EmptyState placeholder",
+    "missing_route": "No Next page / shell branch"
+  },
+  "this_wave": {
+    "closed_missing_routes": [
+      "M021",
+      "M026",
+      "M030",
+      "M031",
+      "M032",
+      "M033",
+      "M034",
+      "M037",
+      "M038"
+    ],
+    "home_fidelity": "M001 layout_spec regions + theme tokens",
+    "settings_hub": "replaces empty PlatformWorkspacePanel for /settings",
+    "note": "layout_spec alignment != pixel match to AI PNGs (forbidden by registry normalization)"
+  },
+  "this_wave_eng_know_org": {
+    "M002": "Night brief grade ring + architecture gauge/bars + enter/glow motion",
+    "M009": "3-col passport/helix/graph/blueprints with node pulse + helix spin",
+    "M010": "KPI strip, portfolio map tiles, attention rail, benchmark donut",
+    "primitives": [
+      "ProgressRing",
+      "Sparkline",
+      "GradeMark"
+    ],
+    "pixel_truth": "layout_spec + illustration/motion; AI PNG chrome still excluded by registry normalization"
+  },
+  "side_by_side_pass": {
+    "dashboard": "http://127.0.0.1:8013",
+    "shots_dir": "docs/PRODUCTION_READINESS/FRONTEND/fidelity-reviews/2026-07-22/",
+    "fixes": [
+      "Home headerLabel now Home (was Engineering)",
+      "Business+ segment unlocks medium \u2192 portfolio/reports (M010)",
+      "Brief chips wrap; command overflow-x; denser KPI/knowledge CSS",
+      "Sidebar mode labels higher contrast"
+    ],
+    "remaining_gaps": [
+      "AI mock hallucinated sidebars still differ by design (canon wins)",
+      "Knowledge graph is illustrated SVG not force-sim physics",
+      "Org KPI denser wrapping on narrow widths",
+      "True pixel regression baselines still need approved app screenshots (P-09)"
+    ]
+  }
+}

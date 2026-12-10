@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 
+import KnowledgeGraphCanvas from "@/components/knowledge/KnowledgeGraphCanvas";
 import {
   useKnowledgeWorkspace,
   type KnowledgeBlueprintSummary,
@@ -12,8 +13,8 @@ import Badge from "@/vds/primitives/Badge";
 import Button from "@/vds/primitives/Button";
 import EmptyState from "@/vds/primitives/EmptyState";
 import ErrorState from "@/vds/primitives/ErrorState";
+import ProgressRing from "@/vds/primitives/ProgressRing";
 import Skeleton from "@/vds/primitives/Skeleton";
-import WidgetFrame from "@/vds/primitives/WidgetFrame";
 
 const BLUEPRINT_KINDS = ["architecture", "security", "dependency", "deployment", "migration"] as const;
 
@@ -24,29 +25,38 @@ function blueprintTitle(blueprint: KnowledgeBlueprintSummary): string {
   return `${blueprint.kind} blueprint`;
 }
 
-/** M009 — Knowledge workspace home. BFF: GET /v1/api/workspace/knowledge */
+function relativeLabel(iso?: string): string {
+  if (!iso) return "—";
+  const ts = Date.parse(iso);
+  if (Number.isNaN(ts)) return iso;
+  const mins = Math.max(0, Math.floor((Date.now() - ts) / 60_000));
+  if (mins < 60) return `${Math.max(1, mins)}m ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 48) return `${hours}h ago`;
+  return `${Math.floor(hours / 24)}d ago`;
+}
+
+/** M009 — Knowledge workspace: passport · graph · blueprints (mock layout_spec). */
 export default function KnowledgeWorkspacePanel() {
   const { data, isLoading, isError, error, refetch, onboard, generateBlueprint, syncDocs } =
     useKnowledgeWorkspace();
+  const [graphQuery, setGraphQuery] = useState("");
 
   const completeness = data?.passport_completeness_pct ?? 0;
   const blueprints = data?.blueprints ?? [];
   const coverage = data?.coverage ?? {};
 
-  const heroSubtitle = useMemo(() => {
-    if (!data?.enabled) {
-      return "Knowledge publishing is disabled for this tenant.";
-    }
-    const covered = coverage.types_covered ?? 0;
-    const expected = coverage.types_expected ?? 0;
-    return `${data.object_count} objects · ${covered}/${expected} types · ${blueprints.length} blueprints`;
-  }, [blueprints.length, coverage.types_covered, coverage.types_expected, data]);
+  const trustScore = useMemo(() => {
+    const health = data?.passport?.health?.score;
+    if (typeof health === "number") return Math.round(health);
+    return Math.round(completeness);
+  }, [completeness, data?.passport?.health?.score]);
 
   if (isLoading) {
     return (
       <div style={{ display: "grid", gap: "var(--space-2)" }}>
         <Skeleton lines={2} />
-        <Skeleton lines={6} />
+        <Skeleton lines={8} />
       </div>
     );
   }
@@ -71,118 +81,156 @@ export default function KnowledgeWorkspacePanel() {
   }
 
   const passport = data.passport;
-  const healthScore = passport?.health?.score;
+  const languages = (passport?.stack ?? []).slice(0, 4);
+  const filteredBlueprints = blueprints.filter((bp) => {
+    const q = graphQuery.trim().toLowerCase();
+    if (!q) return true;
+    return blueprintTitle(bp).toLowerCase().includes(q) || bp.kind.toLowerCase().includes(q);
+  });
 
   return (
-    <div style={{ display: "grid", gap: "var(--space-3)" }}>
-      <header>
-        <h2 className="text-xl font-bold" style={{ margin: 0 }}>
-          Knowledge
-        </h2>
-        <p className="text-muted" style={{ marginTop: "var(--space-1)" }}>
-          Engineering passport, blueprint gallery, and publish actions for stakeholders.
-        </p>
+    <div className="knowledge-workspace mock-fidelity-enter">
+      <header className="knowledge-workspace__header">
+        <div>
+          <h2 className="text-xl font-bold" style={{ margin: 0 }}>
+            Knowledge
+          </h2>
+          <p className="text-muted" style={{ marginTop: "var(--space-1)" }}>
+            Engineering graph · Repository passport · Published findings
+          </p>
+        </div>
+        <label className="knowledge-workspace__search">
+          <span className="sr-only">Search knowledge graph</span>
+          <input
+            value={graphQuery}
+            onChange={(event) => setGraphQuery(event.target.value)}
+            placeholder="Search knowledge graph…"
+          />
+        </label>
       </header>
 
-      <WidgetFrame
-        title="Passport completeness"
-        subtitle={heroSubtitle}
-        className="executive-paper-card"
-      >
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "1.5rem", alignItems: "center" }}>
-          <div
-            aria-label={`Passport ${Math.round(completeness)} percent complete`}
-            style={{
-              width: "96px",
-              height: "96px",
-              borderRadius: "50%",
-              border: "6px solid var(--primary-default)",
-              display: "grid",
-              placeItems: "center",
-              fontSize: "1.25rem",
-              fontWeight: 700,
-            }}
-          >
-            {Math.round(completeness)}%
+      <div className="knowledge-workspace__grid">
+        <article className="knowledge-passport glass-panel">
+          <header className="knowledge-panel-head">
+            <h3>Repository Passport</h3>
+            <Badge tone={coverage.program_ready ? "primary" : "neutral"}>
+              {coverage.program_ready ? "Active" : "Building"}
+            </Badge>
+          </header>
+
+          <div className="knowledge-passport__identity">
+            <div className="knowledge-passport__mark" aria-hidden="true" />
+            <div>
+              <strong>{passport?.repo_id ?? "Engineering repository"}</strong>
+              <p className="text-muted text-sm" style={{ margin: 0 }}>
+                Engineering repository
+              </p>
+            </div>
           </div>
-          <div style={{ display: "grid", gap: "0.35rem" }}>
-            <strong>{passport?.repo_id ?? "Repository passport"}</strong>
-            {healthScore != null ? (
-              <span>
-                Health score <strong>{String(healthScore)}</strong>
-              </span>
-            ) : null}
-            {passport?.generated_at ? (
-              <span className="text-muted">Updated {passport.generated_at}</span>
-            ) : null}
-            {coverage.program_ready ? (
-              <Badge tone="primary">Program ready</Badge>
+
+          <div className="knowledge-passport__helix" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </div>
+
+          <div className="knowledge-passport__langs">
+            <p className="widget-label">Languages</p>
+            {languages.length ? (
+              languages.map((lang, index) => {
+                const pct = Math.max(18, 78 - index * 14);
+                return (
+                  <div key={lang} className="knowledge-passport__lang">
+                    <span>{lang}</span>
+                    <span className="knowledge-passport__lang-track">
+                      <i style={{ width: `${pct}%` }} />
+                    </span>
+                    <em>{pct}%</em>
+                  </div>
+                );
+              })
             ) : (
-              <Badge tone="neutral">Building coverage</Badge>
+              <p className="text-muted text-sm">Languages appear after passport publish.</p>
             )}
           </div>
-          <div style={{ marginLeft: "auto", display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
-            <Link href={buildPassportUrl()} className="vds-btn vds-btn--secondary vds-btn--sm">
-              View passport
-            </Link>
-            <Button variant="secondary" size="sm" onClick={() => void onboard.mutateAsync()}>
-              Run onboard
-            </Button>
-            <Button variant="ghost" size="sm" onClick={() => void syncDocs.mutateAsync()}>
-              Sync docs
-            </Button>
-            <Link href="/organization/reports" className="vds-btn vds-btn--ghost vds-btn--sm">
-              Reports
-            </Link>
-          </div>
-        </div>
-      </WidgetFrame>
 
-      <div
-        style={{
-          display: "grid",
-          gap: "var(--space-3)",
-          gridTemplateColumns: "minmax(0, 1.4fr) minmax(280px, 1fr)",
-        }}
-      >
-        <WidgetFrame title="Blueprint gallery" subtitle={`${blueprints.length} published`}>
-          {blueprints.length === 0 ? (
+          <div className="knowledge-passport__trust">
+            <ProgressRing
+              value={trustScore}
+              size={88}
+              stroke={9}
+              tone={trustScore >= 80 ? "success" : trustScore >= 60 ? "primary" : "warning"}
+              label={`${trustScore}`}
+              sublabel="/ 100"
+            />
+            <div>
+              <strong>{trustScore >= 80 ? "High trust · Verified" : "Trust forming"}</strong>
+              <p className="text-muted text-sm" style={{ margin: 0 }}>
+                Last published {relativeLabel(passport?.generated_at)}
+              </p>
+              <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap", marginTop: "0.5rem" }}>
+                <Link href={buildPassportUrl()} className="vds-btn vds-btn--secondary vds-btn--sm">
+                  View passport
+                </Link>
+                <Button variant="ghost" size="sm" onClick={() => void onboard.mutateAsync()}>
+                  Publish
+                </Button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article className="knowledge-graph-panel glass-panel">
+          <header className="knowledge-panel-head">
+            <h3>Knowledge graph</h3>
+            <Button variant="ghost" size="sm" onClick={() => void syncDocs.mutateAsync()}>
+              Sync
+            </Button>
+          </header>
+          <KnowledgeGraphCanvas
+            objectCount={data.object_count}
+            recentObjects={data.recent_objects}
+            reportsApprox={coverage.report_count}
+          />
+        </article>
+
+        <article className="knowledge-blueprints glass-panel">
+          <header className="knowledge-panel-head">
+            <h3>Blueprint gallery</h3>
+            <span className="text-muted text-sm">{blueprints.length}</span>
+          </header>
+
+          {filteredBlueprints.length === 0 ? (
             <EmptyState
               title="No blueprints yet"
-              description="Generate an architecture blueprint or run onboard to seed the gallery."
+              description="Blueprints are generated documents — architecture guides, onboarding docs, debt reports."
             />
           ) : (
-            <div
-              style={{
-                display: "grid",
-                gap: "var(--space-2)",
-                gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))",
-              }}
-            >
-              {blueprints.map((blueprint) => (
-                <Link
-                  key={blueprint.blueprint_id}
-                  href={buildBlueprintDetailUrl(blueprint.blueprint_id)}
-                  className="glass-panel"
-                  style={{
-                    padding: "var(--space-2)",
-                    textDecoration: "none",
-                    color: "inherit",
-                    display: "block",
-                  }}
-                >
-                  <Badge tone="neutral">{blueprint.kind}</Badge>
-                  <h3 style={{ margin: "0.5rem 0 0.25rem", fontSize: "1rem" }}>{blueprintTitle(blueprint)}</h3>
-                  <p className="text-xs text-muted" style={{ margin: 0 }}>
-                    {blueprint.generated_at ? blueprint.generated_at : blueprint.blueprint_id}
-                  </p>
-                </Link>
+            <ul className="knowledge-blueprints__list">
+              {filteredBlueprints.slice(0, 5).map((blueprint) => (
+                <li key={blueprint.blueprint_id} className="knowledge-blueprints__item">
+                  <div className="knowledge-blueprints__thumb" data-kind={blueprint.kind} aria-hidden="true" />
+                  <div>
+                    <strong>{blueprintTitle(blueprint)}</strong>
+                    <p className="text-muted text-sm" style={{ margin: "0.15rem 0" }}>
+                      v{blueprint.version ?? 1} · Updated {relativeLabel(blueprint.generated_at)}
+                    </p>
+                    <p className="text-sm" style={{ margin: 0 }}>
+                      {blueprint.kind} blueprint for stakeholders and onboarding.
+                    </p>
+                    <div className="knowledge-blueprints__actions">
+                      <Link href={buildBlueprintDetailUrl(blueprint.blueprint_id)}>Open</Link>
+                      <span>PDF</span>
+                      <span>HTML</span>
+                    </div>
+                  </div>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
 
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", marginTop: "var(--space-2)" }}>
-            {BLUEPRINT_KINDS.map((kind) => (
+          <div className="knowledge-blueprints__generate">
+            {BLUEPRINT_KINDS.slice(0, 3).map((kind) => (
               <Button
                 key={kind}
                 variant="secondary"
@@ -193,53 +241,10 @@ export default function KnowledgeWorkspacePanel() {
               </Button>
             ))}
           </div>
-        </WidgetFrame>
-
-        <WidgetFrame title="Passport snapshot" subtitle="Identity + health from latest scan">
-          {passport ? (
-            <div style={{ display: "grid", gap: "0.65rem" }}>
-              <Link href={buildPassportUrl()} className="vds-btn vds-btn--ghost vds-btn--sm" style={{ width: "fit-content" }}>
-                Open full passport
-              </Link>
-              {passport.stack && passport.stack.length > 0 ? (
-                <div>
-                  <span className="text-xs text-muted">Stack</span>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: "0.35rem", marginTop: "0.35rem" }}>
-                    {passport.stack.slice(0, 6).map((item) => (
-                      <Badge key={item} tone="neutral">
-                        {item}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-              ) : null}
-              <div>
-                <span className="text-xs text-muted">Freshness</span>
-                <p style={{ margin: "0.25rem 0 0" }}>
-                  {coverage.freshness_pct != null ? `${coverage.freshness_pct}%` : "—"}
-                </p>
-              </div>
-              <div>
-                <span className="text-xs text-muted">Reports</span>
-                <p style={{ margin: "0.25rem 0 0" }}>{coverage.report_count ?? 0} generated</p>
-              </div>
-              {data.recent_objects.length > 0 ? (
-                <div>
-                  <span className="text-xs text-muted">Recent objects</span>
-                  <ul style={{ margin: "0.35rem 0 0", paddingLeft: "1.1rem" }}>
-                    {data.recent_objects.slice(0, 5).map((obj) => (
-                      <li key={obj.object_id} className="text-sm">
-                        {obj.type}: {obj.title ?? obj.object_id}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-            </div>
-          ) : (
-            <EmptyState title="No passport" description="Run onboard to assemble the engineering passport." />
-          )}
-        </WidgetFrame>
+          <Link href="/knowledge" className="mission-control-card__footer">
+            View all blueprints →
+          </Link>
+        </article>
       </div>
     </div>
   );

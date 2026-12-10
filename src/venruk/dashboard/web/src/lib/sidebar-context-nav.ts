@@ -74,7 +74,7 @@ export function getSidebarContextItems(
           modeId: mode.modeId,
         })),
         { id: "venruk-ai", label: "Venruk AI", kind: "route", href: "/venruk-ai" },
-        { id: "pr-review", label: "PR Review", kind: "action", action: "pr-review" as const },
+        { id: "pr-review", label: "PR Review", kind: "route", href: "/engineering/reviews" },
       ]);
     case "execution":
       return applyLocks([{ id: "queue", label: "Remediation queue", kind: "route", href: "/execution" }]);
@@ -95,8 +95,16 @@ export function getSidebarContextItems(
     case "settings":
       return applyLocks([
         { id: "general", label: "General", kind: "route", href: "/settings" },
+        { id: "integrations", label: "Integrations", kind: "route", href: "/settings/integrations" },
         { id: "policies", label: "Policies", kind: "route", href: "/settings/policies" },
         { id: "suppressions", label: "Suppressions", kind: "route", href: "/settings/suppressions" },
+        { id: "billing", label: "Billing", kind: "route", href: "/settings/billing" },
+        { id: "roles", label: "Roles", kind: "route", href: "/settings/roles" },
+        { id: "audit", label: "Audit", kind: "route", href: "/settings/audit" },
+        { id: "security", label: "SSO / auth", kind: "route", href: "/settings/security" },
+        { id: "webhooks", label: "Webhooks", kind: "route", href: "/settings/webhooks" },
+        { id: "api-keys", label: "API keys", kind: "route", href: "/settings/api-keys" },
+        { id: "marketplace", label: "Marketplace", kind: "route", href: "/settings/marketplace" },
       ]);
     default:
       return [];
@@ -129,6 +137,10 @@ export function isSidebarContextItemActive(
       if (item.id === "reports") {
         return options.activeOrgSubview === "reports";
       }
+    }
+    // Settings hub must not stay active for every /settings/* child route.
+    if (item.href === "/settings") {
+      return options.pathname === "/settings" || options.pathname === "/settings/";
     }
     return options.pathname === item.href || options.pathname.startsWith(`${item.href}/`);
   }

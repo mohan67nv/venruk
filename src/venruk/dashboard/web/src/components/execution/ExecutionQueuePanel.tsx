@@ -26,7 +26,11 @@ export default function ExecutionQueuePanel({ selectedId, onSelect }: ExecutionQ
     return (
       <ErrorState
         title="Remediation queue unavailable"
-        message={error instanceof Error ? error.message : "Requires Business tier or higher."}
+        message={
+          error instanceof Error
+            ? error.message
+            : "Requires Pro tier or higher (set Account tier in profile)."
+        }
         onRetry={() => void refetch()}
       />
     );

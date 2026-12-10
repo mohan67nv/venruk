@@ -4,6 +4,7 @@ import React, { memo, useState } from "react";
 
 import type { BatchAWidgetProps, EngineeringBriefDTO } from "@/lib/dtos/batch-a";
 import { briefGreetingsFromLastScan } from "@/lib/time-aware-kicker";
+import ProgressRing from "@/vds/primitives/ProgressRing";
 
 function MetricChip({
   label,
@@ -62,8 +63,24 @@ function EngineeringBriefWidget({ dto, profile }: BatchAWidgetProps<EngineeringB
   const confidenceTone =
     confidencePct === undefined ? "neutral" : confidencePct >= 80 ? "good" : confidencePct >= 60 ? "warn" : "bad";
 
+  const score = Number(metricsTop?.health_score ?? dto.health_score ?? 0);
+  const grade = String(metricsTop?.health_grade ?? dto.health_grade ?? "—");
+  const gradeTone =
+    score >= 80 ? "success" : score >= 60 ? "warning" : score > 0 ? "danger" : "neutral";
+
   return (
-    <section className="engineering-brief-hero glass-panel" aria-labelledby="engineering-brief-heading">
+    <section className="engineering-brief-hero glass-panel mock-fidelity-enter" aria-labelledby="engineering-brief-heading">
+      <div className="engineering-brief-hero__layout">
+        <ProgressRing
+          value={score || 0}
+          size={112}
+          stroke={12}
+          tone={gradeTone as "success" | "warning" | "danger" | "neutral"}
+          label={<span className="engineering-brief-grade">{grade}</span>}
+          sublabel={score ? `${score.toFixed(1)} / 100` : "—"}
+          className="engineering-brief-hero__ring"
+        />
+        <div className="engineering-brief-hero__copy">
       <p className="engineering-brief-kicker text-xs text-muted">{kicker}</p>
       <h2 id="engineering-brief-heading" className="engineering-brief-headline">
         {headline}
@@ -133,6 +150,8 @@ function EngineeringBriefWidget({ dto, profile }: BatchAWidgetProps<EngineeringB
           {showCommand ? <CopyCommand command={dto.fix_command!} /> : null}
         </div>
       ) : null}
+        </div>
+      </div>
     </section>
   );
 }
