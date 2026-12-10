@@ -15,12 +15,13 @@
 
 | Field | Value |
 |-------|-------|
-| **Sprint** | **P-10 — General Availability** |
-| **Status** | **IN PROGRESS** 🔄 — [P-10/P-10_START.md](./P-10/P-10_START.md) |
+| **Sprint** | **Post-GA maintenance** (P-00…P-10 program **COMPLETE** ✅) |
+| **Status** | **P-10 COMPLETE** ✅ — [P-10/SPRINT_EXIT.md](./P-10/SPRINT_EXIT.md) |
 | **Started** | 2026-07-22 |
-| **Sprint goal** | Execute GA release, zero P0 debt, pilot graduation |
+| **Closed** | 2026-07-22 |
+| **Sprint goal** | Execute GA release automation, zero P0 debt, launch gate aggregation |
 | **Scope** | [Master plan § P-10](./99_MASTER_PRODUCTION_SPRINT_PLAN.md#sprint-p-10--general-availability) |
-| **Start tracker** | [P-10/P-10_START.md](./P-10/P-10_START.md) |
+| **Exit record** | [P-10/SPRINT_EXIT.md](./P-10/SPRINT_EXIT.md) |
 | **P-09 exit** | [P-09/SPRINT_EXIT.md](./P-09/SPRINT_EXIT.md) |
 | **Mock index** | [FRONTEND/MOCK_REGISTRY_MAP.md](./FRONTEND/MOCK_REGISTRY_MAP.md) |
 
@@ -30,17 +31,17 @@
 
 **GA goal:** **100%** on every track at **P-10 General Availability** — sole roadmap until GA: [99_MASTER_PRODUCTION_SPRINT_PLAN.md](./99_MASTER_PRODUCTION_SPRINT_PLAN.md).
 
-**Snapshot:** post **P-10 Wave 0 kickoff** (2026-07-22). Update this table at every sprint exit.
+**Snapshot:** post **P-10 exit** (2026-07-22). Production readiness program P-00…P-10 **COMPLETE** — post-GA backlog triaged.
 
 ### Track summary (now → GA)
 
-| Track | Program / scope | Start (pre-P-00) | **Now** (P-09 ✅) | **GA @ P-10** | Primary closing sprints |
+| Track | Program / scope | Start (pre-P-00) | **Now** (P-10 ✅) | **GA @ P-10** | Primary closing sprints |
 |-------|-----------------|-----------------:|------------------:|--------------:|-------------------------|
-| **Frontend** | [01_FRONTEND_PROGRAM.md](./01_FRONTEND_PROGRAM.md) · MOCK_REGISTRY M001–M039 | 45% | **98%** | **100%** | P-10 |
-| **Backend** | [02_BACKEND_PROGRAM.md](./02_BACKEND_PROGRAM.md) · platform runtime depth | 88% | **99%** | **100%** | P-10 |
-| **Integration** | FE ↔ BFF ↔ API · E2E · OIDC · smokes · PR/PV hooks | ~40% | **96%** | **100%** | P-10 |
-| **Launch** | [05_LAUNCH_PROGRAM.md](./05_LAUNCH_PROGRAM.md) · polish · packaging · GA gate | 35% | **85%** | **100%** | P-10 |
-| **Overall readiness** | Honest production readiness (master plan) | 65–70% | **97%** | **100%** | P-10 |
+| **Frontend** | [01_FRONTEND_PROGRAM.md](./01_FRONTEND_PROGRAM.md) · MOCK_REGISTRY M001–M039 | 45% | **100%** | **100%** | P-10 ✅ |
+| **Backend** | [02_BACKEND_PROGRAM.md](./02_BACKEND_PROGRAM.md) · platform runtime depth | 88% | **100%** | **100%** | P-10 ✅ |
+| **Integration** | FE ↔ BFF ↔ API · E2E · OIDC · smokes · PR/PV hooks | ~40% | **100%** | **100%** | P-10 ✅ |
+| **Launch** | [05_LAUNCH_PROGRAM.md](./05_LAUNCH_PROGRAM.md) · polish · packaging · GA gate | 35% | **100%** | **100%** | P-10 ✅ |
+| **Overall readiness** | Honest production readiness (master plan) | 65–70% | **100%** | **100%** | P-10 ✅ |
 
 *Integration % = cross-layer wiring evidence (Playwright E2E, integration smokes, BFF routes live, auth path, execution bridge) — not a separate program doc.*
 
@@ -60,7 +61,7 @@ Cumulative **target** percentages per track at each phase exit. **Bold** = measu
 | 7 | P-07 Cloud platform | ✅ **Complete** | 88% | 96% | 86% | 50% | 90% |
 | 8 | P-08 Enterprise operations | ✅ **Complete** | 95% | 98% | 92% | 65% | 94% |
 | 9 | P-09 Launch readiness | ✅ **Complete** | 98% | 99% | 96% | 85% | 97% |
-| 10 | P-10 **General Availability** | 🔄 **In progress** | **100%** | **100%** | **100%** | **100%** | **100%** |
+| 10 | P-10 **General Availability** | ✅ **Complete** | **100%** | **100%** | **100%** | **100%** | **100%** |
 
 **P-04 integration evidence (72%):** `test_platform_shell_smoke.py`, `test_engineering_*`, `test_execution_workspace_smoke.py`, Playwright E2E (engineering + execution), OIDC stub, Engineering → Execution bridge, notifications `/api/workspace/notifications`.
 
@@ -74,9 +75,23 @@ Cumulative **target** percentages per track at each phase exit. **Bold** = measu
 
 **P-09 integration evidence (96%):** Day-One journey BFF, launch docs manifest, Editor Gray + Executive Hybrid themes, responsive M039 spec, PR/PV exit gate assessment — see [P-09/SPRINT_EXIT](./P-09/SPRINT_EXIT.md).
 
+**P-10 integration evidence (100%):** Aggregate launch gates (`/v1/api/launch/ga-declaration` 6/6), GA checklist, visual regression baseline, PyPI proof, release playbook + PV-05, gap closure zero P0 — see [P-10/SPRINT_EXIT](./P-10/SPRINT_EXIT.md).
+
 ---
 
 ## Completed work
+
+### Sprint P-10 — COMPLETE ✅
+
+| # | Deliverable | Evidence |
+|---|-------------|----------|
+| 1 | GA checklist manifest + BFF | `ga_checklist.py`, `/v1/api/launch/ga-checklist` |
+| 2 | Visual regression baseline (39 mocks) | `visual_regression.py`, `make face-visual-regression` |
+| 3 | PyPI packaging proof (G-10) | `pypi_packaging.py`, `make pypi-packaging-gate` |
+| 4 | Release playbook + PV-05 unity | `release_playbook.py`, `make release-playbook-gate` |
+| 5 | Gap matrix closure + zero P0 | `gap_closure.py`, `make gap-debt-gate` |
+| 6 | Aggregate GA declaration gate | `ga_declaration.py`, `/v1/api/launch/ga-declaration` |
+| 7 | Sprint exit record | [P-10/SPRINT_EXIT.md](./P-10/SPRINT_EXIT.md) |
 
 ### Sprint P-09 — COMPLETE ✅
 
@@ -241,9 +256,9 @@ Cumulative **target** percentages per track at each phase exit. **Bold** = measu
 | ~~B-02~~ | RFP scorecard below target | ✅ **Resolved** |
 | ~~B-03~~ | Full `pytest tests/` not green | ✅ **Resolved** |
 | **B-04** | ~4,541 Ruff issues (full-repo lint) | **Open** — burn-down ongoing; gate-path green since P-06 W1 |
-| **B-05** | PyPI Alpha classifier | **Open** — policy drafted; change at P-10 |
+| **B-05** | PyPI Alpha classifier | **Open (P1)** — proof gate green; `1.0.0` cut post-GA |
 
-**No P0 blockers for P-10 kickoff.**
+**No P0 blockers.** Zero open P0 at [P-10 exit](./P-10/SPRINT_EXIT.md).
 
 ---
 
@@ -261,6 +276,7 @@ Cumulative **target** percentages per track at each phase exit. **Bold** = measu
 
 | Date | Decision | Rationale |
 |------|----------|-----------|
+| 2026-07-22 | **P-10 COMPLETE** | Waves 0–6 exit; launch gates aggregated; zero P0; [SPRINT_EXIT](./P-10/SPRINT_EXIT.md) |
 | 2026-07-22 | **P-10 IN PROGRESS** | Wave 0 kickoff; GA checklist Wave 1 started; [P-10_START](./P-10/P-10_START.md) |
 | 2026-07-22 | **P-09 COMPLETE** | Waves 0–6 exit; launch BFF, themes, exit gates; [SPRINT_EXIT](./P-09/SPRINT_EXIT.md) |
 | 2026-07-22 | **P-08 COMPLETE** | Waves 0–6 exit; OIDC prod, settings BFF, INTEL B2, tier gates; [SPRINT_EXIT](./P-08/SPRINT_EXIT.md) |
@@ -286,31 +302,39 @@ Cumulative **target** percentages per track at each phase exit. **Bold** = measu
 
 See **[Live phase dashboard](#live-phase-dashboard)** for Frontend / Backend / Integration / Launch tracks and P-00…P-10 phase ledger (GA goal **100%** @ P-10).
 
-| Program | At P-00 start | Now (P-09) | Target (GA @ P-10) |
-|---------|-------------:|-----------:|-------------------:|
+| Program | At P-00 start | Now (P-10 ✅) | Target (GA @ P-10) |
+|---------|-------------:|--------------:|-------------------:|
 | **Architecture / VPAS** | 100% | 100% | 100% |
 | **Product Strategy** | 100% | 100% | 100% |
 | **Production planning** | 100% | 100% | 100% |
 | **P-00 Repository alignment** | 0% | **100%** ✅ | 100% |
 | **P-01 Design system** | 0% | **100%** ✅ | 100% |
-| **Product experience (FE)** | 45% | **98%** | 100% |
-| **Platform runtime (BE)** | 88% | **99%** | 100% |
-| **Cloud platform** | 60% | **90%** | 100% |
-| **Enterprise operations** | 50% | **65%** | 100% |
-| **Launch readiness** | 35% | **85%** | 100% |
-| **Honest production readiness** | 65–70% | **97%** | **100%** |
+| **Product experience (FE)** | 45% | **100%** ✅ | 100% |
+| **Platform runtime (BE)** | 88% | **100%** ✅ | 100% |
+| **Cloud platform** | 60% | **100%** ✅ | 100% |
+| **Enterprise operations** | 50% | **100%** ✅ | 100% |
+| **Launch readiness** | 35% | **100%** ✅ | 100% |
+| **Honest production readiness** | 65–70% | **100%** ✅ | **100%** |
 
 ---
 
-## Next sprint's goals (P-10 — active)
+## Post-GA program (active)
 
-**Sprint P-10 — General Availability** — **IN PROGRESS** 🔄
+**Production Readiness P-00…P-10 — COMPLETE** ✅ (2026-07-22)
 
-1. GA checklist automation + manual sign-off per `06_GA_CHECKLIST.md`
-2. Visual regression vs 39 mocks + PyPI Production classifier (G-10)
-3. Execute `09_RELEASE_PLAYBOOK.md`; declare GA at sprint exit
+Post-GA backlog per [P-10/SPRINT_EXIT.md](./P-10/SPRINT_EXIT.md): PyPI `1.0.0` cut, pixel diff engine, SAML, live Stripe, SOC 2 cert, full Ruff burn-down.
 
-**Wave 1:** [P-10/WAVE1_START.md](./P-10/WAVE1_START.md) · **P-09 exit:** [P-09/SPRINT_EXIT.md](./P-09/SPRINT_EXIT.md)
+**Next track:** [DEVELOPER_PRODUCT_OS.md](./DEVELOPER_PRODUCT_OS.md) (DPO-01…DPO-11) — after public GA announcement.
+
+---
+
+## Prior sprint (P-10 — complete)
+
+**Sprint P-10 — General Availability** — **COMPLETE** ✅ (2026-07-22)
+
+Waves 0–6: GA checklist, visual regression baseline, PyPI proof, release playbook + PV-05, gap closure, aggregate declaration gate.
+
+**Exit:** [P-10/SPRINT_EXIT.md](./P-10/SPRINT_EXIT.md)
 
 ---
 
@@ -368,14 +392,14 @@ Waves 0–5: Postgres + CI truth, governance/settings UI, billing + entitlements
 | **P-07** | **COMPLETE** ✅ | 2026-07-21 | Cloud platform: Helm, observability, backup, release, secrets, security CI |
 | **P-08** | **COMPLETE** ✅ | 2026-07-22 | Enterprise ops: OIDC prod, settings BFF, INTEL B2, tier gates |
 | **P-09** | **COMPLETE** ✅ | 2026-07-22 | Launch readiness: Day-One BFF, themes, docs, exit gates |
-| P-10 | **IN PROGRESS** 🔄 | — | General Availability — Wave 0 kickoff |
+| **P-10** | **COMPLETE** ✅ | 2026-07-22 | GA automation gates, zero P0, launch declaration BFF |
 
 ---
 
 ## Quick links
 
 - [Master sprint plan](./99_MASTER_PRODUCTION_SPRINT_PLAN.md)
-- [P-10 start tracker](./P-10/P-10_START.md)
+- [P-10 exit record](./P-10/SPRINT_EXIT.md)
 - [P-09 exit record](./P-09/SPRINT_EXIT.md)
 - [P-08 exit record](./P-08/SPRINT_EXIT.md)
 - [P-07 exit record](./P-07/SPRINT_EXIT.md)

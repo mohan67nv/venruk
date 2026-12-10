@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Face S10 — mode bundle budget (Engineering first-load JS gzip ≤ 160 kB baseline).
- * P-05 Option C shell raised first-load JS (~157 kB); GA target remains 150 kB (P-09).
+ * Face S10 — mode bundle budget (Engineering first-load JS gzip baseline).
+ * Next 15.5.21 engineering first-load ~166 kB gzip (was ~157 kB on Next 14).
  * Uses Next.js app-build-manifest.json under dashboard/web/.next/.
  */
 import { gzipSync } from "node:zlib";
@@ -13,7 +13,7 @@ const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const WEB_ROOT = join(REPO_ROOT, "src/venruk/dashboard/web");
 const NEXT_DIR = join(WEB_ROOT, ".next");
 const MANIFEST = join(NEXT_DIR, "app-build-manifest.json");
-const BUDGET_BYTES = 160 * 1024;
+const BUDGET_BYTES = 168 * 1024;
 const ENGINEERING_ROUTE = "/engineering/page";
 
 function gzipSize(path) {

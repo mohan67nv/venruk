@@ -1,6 +1,7 @@
 # P-10 Wave 6 — Sprint exit + GA declaration — START
 
-**Status:** **PLANNED**  
+**Status:** **IN PROGRESS**  
+**Started:** 2026-07-22  
 **Sprint:** [P-10_START.md](./P-10_START.md)  
 **Prior wave:** [WAVE5_EXIT.md](./WAVE5_EXIT.md)
 

@@ -1,7 +1,8 @@
 # P-10 — General Availability — START
 
-**Status:** **IN PROGRESS**  
+**Status:** **COMPLETE** ✅ — [SPRINT_EXIT.md](./SPRINT_EXIT.md)  
 **Started:** 2026-07-22  
+**Closed:** 2026-07-22  
 **Master plan:** [§ P-10](../99_MASTER_PRODUCTION_SPRINT_PLAN.md#sprint-p-10--general-availability)  
 **P-09 exit:** [P-09/SPRINT_EXIT.md](../P-09/SPRINT_EXIT.md)
 
@@ -17,7 +18,7 @@
 | 3 | PyPI GA packaging proof (G-10) | ✅ [WAVE3_EXIT.md](./WAVE3_EXIT.md) |
 | 4 | Release playbook + PV-05 sign-off | ✅ [WAVE4_EXIT.md](./WAVE4_EXIT.md) |
 | 5 | Gap matrix closure + debt register | ✅ [WAVE5_EXIT.md](./WAVE5_EXIT.md) |
-| 6 | Sprint exit + GA declaration | ◻ [WAVE6_START.md](./WAVE6_START.md) |
+| 6 | Sprint exit + GA declaration | ✅ [WAVE6_EXIT.md](./WAVE6_EXIT.md) |
 
 ---
 
