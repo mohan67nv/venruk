@@ -3,7 +3,7 @@
 Version: 1.1  
 Status: **APPROVED** — founder + Claude Fable (2026-07-21); planning only; P-05 Wave 3 untouched  
 Date: 2026-07-20 (updated 2026-07-21)  
-Branch verified: `dev` @ `a96e25f`  
+Branch verified: `dev` @ `c2f1d46`  
 Authority: [99_MASTER_PRODUCTION_SPRINT_PLAN.md](./99_MASTER_PRODUCTION_SPRINT_PLAN.md) · [01_LIVE_EXECUTION_STATUS.md](./01_LIVE_EXECUTION_STATUS.md)  
 Input: [VENRUK_MASTER_PROMPT_FINAL.md](./VENRUK_MASTER_PROMPT_FINAL.md) · [CURSOR_COMPOSER_BUILD_HANDOFF_REPORT.md](./CURSOR_COMPOSER_BUILD_HANDOFF_REPORT.md)
 

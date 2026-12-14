@@ -11,7 +11,7 @@
 
 | ID | Deliverable | Status | Evidence |
 |----|-------------|--------|----------|
-| W0-01 | Commit Playwright E2E harness + segment guard | ✅ | `4a6b623` — `e2e/fixtures.ts`, `WorkspaceShell.tsx`, `playwright.config.ts` |
+| W0-01 | Commit Playwright E2E harness + segment guard | ✅ | `2271d2c` — `e2e/fixtures.ts`, `WorkspaceShell.tsx`, `playwright.config.ts` |
 | W0-02 | Export `BlueprintEngine` in `venruk.product.knowledge` | ✅ | `product/knowledge/__init__.py` import; k2 tests collect |
 | W0-03 | Record `check-full` + Ruff baseline | ✅ | See verification table below |
 | W0-04 | Live status → P-06 in progress | ✅ | `01_LIVE_EXECUTION_STATUS.md` |

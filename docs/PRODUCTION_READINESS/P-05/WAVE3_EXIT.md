@@ -4,7 +4,7 @@
 **Exit date:** 2026-07-21  
 **Scope graph:** [SCOPE_GRAPH.md](./SCOPE_GRAPH.md)  
 **Sprint:** P-05 Wave 3 (final wave)  
-**Commit:** `5b9324d` on `dev`
+**Commit:** `16cab60` on `dev`
 
 ---
 

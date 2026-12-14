@@ -5,7 +5,7 @@
 **Certification:** PASS  
 **Owner:** Platform Qualification Agent  
 **Last updated:** 2026-06-27  
-**Git SHA:** `20938ee87749c3829353a391597a02c4e13f7499`
+**Git SHA:** `179b5d737cc0611eb99147e3127a37917564fd05`
 
 ---
 
@@ -24,7 +24,7 @@ Validate scan → store → workspace → review pipeline on small, medium, larg
 | E3 | EXECUTION.md approved | ✅ |
 | E4 | Evidence requirements understood | ✅ |
 | E5 | Repository/fixture list ready | ✅ |
-| E6 | Frozen platform tag recorded | ✅ `20938ee` |
+| E6 | Frozen platform tag recorded | ✅ `179b5d7` |
 
 ---
 

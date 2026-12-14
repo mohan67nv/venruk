@@ -3,7 +3,7 @@
 **Status:** **COMPLETE**  
 **Closed:** 2026-07-21  
 **Start:** [WAVE1_START.md](./WAVE1_START.md)  
-**Commit:** `86aabc3`  
+**Commit:** `06fe966`  
 **Wave 2 start:** [WAVE2_START.md](./WAVE2_START.md)
 
 ---

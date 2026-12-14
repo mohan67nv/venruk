@@ -5,7 +5,7 @@
 **Scope graph:** [SCOPE_GRAPH.md](./SCOPE_GRAPH.md)  
 **Master plan:** [§ P-04](../99_MASTER_PRODUCTION_SPRINT_PLAN.md#sprint-p-04--execution-workspace)  
 **P-03 exit:** [P-03/SPRINT_EXIT.md](../P-03/SPRINT_EXIT.md)  
-**Commit (Wave 2):** `b9b3ca1` on `dev`
+**Commit (Wave 2):** `cb7d803` on `dev`
 
 ---
 

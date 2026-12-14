@@ -1,7 +1,7 @@
 # PQP-6 Enterprise Review — Run Brief
 
 **Version:** v3  
-**Git SHA:** 5439ed4f25d72be837b0571660ff56c222459314  
+**Git SHA:** 1d13d0595b53da39aa2d56cc7c0993d230093759  
 **Prompt source:** `OPUS_ENTERPRISE.md`
 
 ---
@@ -111,7 +111,7 @@ docs/platform_qualification/PQP-6/results-v1/CTO_PRODUCT_REVIEW.md
 
 # PQP-6 Context — Enterprise
 
-Automated evidence collected at `2026-06-27T14:58:50.938781+00:00`. Git SHA: `5439ed4f25d72be837b0571660ff56c222459314`.
+Automated evidence collected at `2026-06-27T14:58:50.938781+00:00`. Git SHA: `1d13d0595b53da39aa2d56cc7c0993d230093759`.
 
 ## Evidence summary
 

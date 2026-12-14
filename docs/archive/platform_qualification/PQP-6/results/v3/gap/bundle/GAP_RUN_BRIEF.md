@@ -263,7 +263,7 @@ Do not let every surface scan manifests manually.
 # PQP-6 Gap Synthesis — Run Brief
 
 **Version:** v3  
-**Git SHA:** 5439ed4f25d72be837b0571660ff56c222459314  
+**Git SHA:** 1d13d0595b53da39aa2d56cc7c0993d230093759  
 **Generated:** 2026-06-27T15:28:10.794804+00:00
 
 ---
@@ -722,7 +722,7 @@ module = importli
 # PQP-6 Gap Synthesis — Run Brief
 
 **Version:** v3  
-**Git SHA:** 5439ed4f25d72be837b0571660ff56c222459314  
+**Git SHA:** 1d13d0595b53da39aa2d56cc7c0993d230093759  
 **Generated:** 2026-06-27T15:28:10.794804+00:00
 
 ---
@@ -1139,7 +1139,7 @@ Kubernetes inventory enrichment is architecturally wired but functionally inert 
 # PQP-6 Gap Synthesis — Run Brief
 
 **Version:** v3  
-**Git SHA:** 5439ed4f25d72be837b0571660ff56c222459314  
+**Git SHA:** 1d13d0595b53da39aa2d56cc7c0993d230093759  
 **Generated:** 2026-06-27T15:28:10.794804+00:00
 
 ---

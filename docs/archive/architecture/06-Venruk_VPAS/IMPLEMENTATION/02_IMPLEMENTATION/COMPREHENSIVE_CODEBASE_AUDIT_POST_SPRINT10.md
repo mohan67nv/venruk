@@ -4,7 +4,7 @@
 
 **Audit date:** 2026-07-05  
 **Branch:** `dev`  
-**Commit:** `afb676d` — Add Gen8 Mobile Renderer and publish VPAS program completion status.  
+**Commit:** `163fd64` — Add Gen8 Mobile Renderer and publish VPAS program completion status.  
 **Context:** Sprints 0–10 complete · MVP certified · Sprint 11 planned  
 **Method:** Read-only audit — codebase, tests, and VPAS cross-reference (no code changes)
 
@@ -272,7 +272,7 @@ All defaults **OFF** in `src/venruk/engineering_os/feature_flags.py` lines 33–
 | `venruk.policy` shim | **EXISTS** — `src/venruk/policy/` |
 | `intelligence/evolution/` | **EXISTS** — 6 files; full `EvolutionEngine` in `evolution/engine.py` (377 lines); gated by `intelligence_evolution` flag (Gen10/future path) |
 | Git branch | **`dev`** |
-| Last commit | **`afb676d`** — Add Gen8 Mobile Renderer and publish VPAS program completion status. |
+| Last commit | **`163fd64`** — Add Gen8 Mobile Renderer and publish VPAS program completion status. |
 | Uncommitted changes | **Yes** — extensive doc edits under `docs/Venruk_VPAS/`, store JSONL mutations under `.venruk/store/`, plus untracked docs |
 
 ---
