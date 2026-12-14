@@ -1,7 +1,7 @@
 {
   "schema": "venruk-pr-issue-learning/1.0",
   "description": "Structured PR/CI issue records for auto-fix, FP prediction, and engineering memory. Append one entry per resolved incident.",
-  "last_updated": "2026-07-22",
+  "last_updated": "2026-12-14",
   "taxonomy": {
     "categories": [
       "ci_lint",
@@ -891,6 +891,29 @@
       "auto_fix_confidence": 0.5,
       "tags": [
         "p10,launch-gates,pre-pr"
+      ]
+    },
+    {
+      "id": "PR-LRN-2026-12-001",
+      "date": "2026-12-14",
+      "category": "architecture_import_law",
+      "subsystem": "make check / import-linter",
+      "symptom": "Import-linter fails because venruk.fix does not exist.",
+      "root_cause": "The forbidden contract targets a removed internal module that import-linter requires in its graph.",
+      "fix_pattern": "Remove the obsolete contract and guard against restoring the removed namespace with an architecture test.",
+      "fix_type": "config",
+      "files_touched": [
+        ".importlinter",
+        "tests/architecture/test_phase_11_9_debt_closure_green.py"
+      ],
+      "commit_refs": [],
+      "severity_if_unfixed": "medium",
+      "false_positive": false,
+      "auto_fix_candidate": false,
+      "auto_fix_confidence": 0.5,
+      "tags": [
+        "import-linter",
+        "removed-namespace"
       ]
     }
   ],
