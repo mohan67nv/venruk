@@ -6,14 +6,6 @@
 [importlinter]
 root_package = venruk
 
-[importlinter:contract:01_no_fix_namespace]
-name = Removed venruk.fix namespace must not be imported
-type = forbidden
-source_modules =
-    venruk
-forbidden_modules =
-    venruk.fix
-
 [importlinter:contract:02_copilot_no_checks]
 name = Copilot GitHub path must not import workflow publish checks
 type = forbidden

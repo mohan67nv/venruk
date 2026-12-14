@@ -18,6 +18,11 @@ def test_policy_shim_import_raises() -> None:
         importlib.import_module("venruk.policy")
 
 
+def test_fix_namespace_removed() -> None:
+    with pytest.raises(ModuleNotFoundError, match=r"No module named 'venruk\.fix'"):
+        importlib.import_module("venruk.fix")
+
+
 def test_intelligence_decision_intelligence_shim_removed() -> None:
     with pytest.raises(ModuleNotFoundError):
         importlib.import_module("venruk.intelligence.decision_intelligence")
