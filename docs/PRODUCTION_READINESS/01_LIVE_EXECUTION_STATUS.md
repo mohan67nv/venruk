@@ -65,7 +65,7 @@ Cumulative **target** percentages per track at each phase exit. **Bold** = measu
 
 **P-04 integration evidence (72%):** `test_platform_shell_smoke.py`, `test_engineering_*`, `test_execution_workspace_smoke.py`, Playwright E2E (engineering + execution), OIDC stub, Engineering → Execution bridge, notifications `/api/workspace/notifications`.
 
-**P-05 integration evidence (78%):** `test_organization_knowledge_smoke.py` (17 tests — org/knowledge/Wave 3 BFF chain, face routes, static export artifacts), `test_repository_graph_lenses.py`, `test_customer_segment_green.py`, Option C sidebar, Playwright Wave 3 specs (**22/22 pass** after `4a6b623` E2E harness — see [P-06/WAVE0_EXIT](./P-06/WAVE0_EXIT.md)).
+**P-05 integration evidence (78%):** `test_organization_knowledge_smoke.py` (17 tests — org/knowledge/Wave 3 BFF chain, face routes, static export artifacts), `test_repository_graph_lenses.py`, `test_customer_segment_green.py`, Option C sidebar, Playwright Wave 3 specs (**22/22 pass** after `2271d2c` E2E harness — see [P-06/WAVE0_EXIT](./P-06/WAVE0_EXIT.md)).
 
 **P-06 integration evidence (82%):** `make check-full` green, RFC 9457 + correlation ID on `/v1/api/*`, billing adapter + entitlements enforcement, `test_platform_wave4_smoke.py`, INTEL B2-1/B2-2/B2-8 wiring — see [P-06/WAVE5_EXIT](./P-06/WAVE5_EXIT.md).
 
@@ -135,7 +135,7 @@ Cumulative **target** percentages per track at each phase exit. **Bold** = measu
 
 | # | Deliverable | Evidence |
 |---|-------------|----------|
-| 1 | Playwright E2E harness + BlueprintEngine export (W0) | `4a6b623`, [WAVE0_EXIT](./P-06/WAVE0_EXIT.md) |
+| 1 | Playwright E2E harness + BlueprintEngine export (W0) | `2271d2c`, [WAVE0_EXIT](./P-06/WAVE0_EXIT.md) |
 | 2 | Postgres indexes + gate-path Ruff green (H-01…H-04) | `test_postgres_indexes.py`, [WAVE1_EXIT](./P-06/WAVE1_EXIT.md) |
 | 3 | Domain policy + settings UI M022/M036 (H-05…H-08) | [WAVE2_EXIT](./P-06/WAVE2_EXIT.md) |
 | 4 | Billing adapter + entitlements enforcement (H-09…H-12) | [WAVE3_EXIT](./P-06/WAVE3_EXIT.md) |

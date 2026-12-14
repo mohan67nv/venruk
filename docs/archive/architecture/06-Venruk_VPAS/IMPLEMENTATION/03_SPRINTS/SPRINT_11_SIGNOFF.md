@@ -2,7 +2,7 @@
 
 Date: 2026-07-05  
 Branch: dev  
-Commit: afb676d (working tree — Sprint 11 implementation uncommitted)
+Commit: 163fd64 (working tree — Sprint 11 implementation uncommitted)
 
 Phase 11.0 Catalog sync: COMPLETE  
 Phase 11.1 Missing capabilities: COMPLETE (ENG-0709, ENG-0721)  

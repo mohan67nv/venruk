@@ -26,7 +26,7 @@
 | HTTP middleware | `platform/http_middleware.py` | Partial correlation / errors |
 | OpenAPI | `docs/api/openapi_v1.json` | Incomplete vs live BFF |
 | Nightly CI | `venruk-check-full-nightly.yml` | Tests green; **~4,541 Ruff** fail (B-04) |
-| Face E2E | `web/e2e/`, `make face-e2e` | **21–22/22 pass** (`4a6b623`; one warm-up flake documented) |
+| Face E2E | `web/e2e/`, `make face-e2e` | **21–22/22 pass** (`2271d2c`; one warm-up flake documented) |
 | P-05 carry-over | `BlueprintEngine` export gap | ✅ fixed Wave 0 (`product/knowledge/__init__.py`) |
 
 ---

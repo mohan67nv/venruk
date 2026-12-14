@@ -3,7 +3,7 @@
 **Audience:** Executive sponsors, principal architects, engineering leadership  
 **Perspective:** Cross-functional senior team (platform, backend, frontend, UX, cloud, security, SRE, product)  
 **Date:** 2026-07-13  
-**Repo state:** `venruk` 0.2.0 (PyPI Alpha), commit `8626537`, ~473 test modules, ~228 CI gate paths
+**Repo state:** `venruk` 0.2.0 (PyPI Alpha), commit `30dc51d`, ~473 test modules, ~228 CI gate paths
 
 ---
 

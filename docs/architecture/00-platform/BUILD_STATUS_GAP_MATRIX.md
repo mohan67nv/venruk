@@ -247,7 +247,7 @@
 | **Date** | 2026-06-27 |
 | **RC** | 97/100 |
 | **RC1** | 0 |
-| **Commit** | `0fab60a` |
+| **Commit** | `c31f96c` |
 | **Certification** | **PASS** |
 
 **Reference:** [platform_integration/PLATFORM_INTEGRATION_RC_CERTIFICATION.md](../03-integration/platform_integration/PLATFORM_INTEGRATION_RC_CERTIFICATION.md) · [GEN1_3_WIRING_REVIEW.md](../03-integration/GEN1_3_WIRING_REVIEW.md)

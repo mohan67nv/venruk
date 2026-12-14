@@ -4,7 +4,7 @@
 **Audience:** Claude Fable (strategy + architecture partner)  
 **Author:** Cursor Composer (implementation agent)  
 **Date:** 2026-07-20 (updated)  
-**Branch:** `dev` @ commit `a9f1849` (Wave 2 G-25 pushed; Wave 3 not started)  
+**Branch:** `dev` @ commit `24b04f1` (Wave 2 G-25 pushed; Wave 3 not started)  
 **Authority:** [99_MASTER_PRODUCTION_SPRINT_PLAN.md](./99_MASTER_PRODUCTION_SPRINT_PLAN.md) · [01_LIVE_EXECUTION_STATUS.md](./01_LIVE_EXECUTION_STATUS.md)
 
 ---
@@ -413,7 +413,7 @@ flowchart TB
 
 **Shell UX shipped:** Option C two-column sidebar; profile/density in top-right chip menu.
 
-#### P-05 Wave 2 — Diagram Generator G-25 ✅ (2026-07-20, pushed `a9f1849`)
+#### P-05 Wave 2 — Diagram Generator G-25 ✅ (2026-07-20, pushed `24b04f1`)
 
 | ID | Deliverable | Evidence |
 |----|-------------|----------|
@@ -679,7 +679,7 @@ Fable should treat these as **in-progress parallel tracks**, not shipped.
 
 ## 11. Summary for Claude Fable
 
-**Venruk** is a CTO-in-a-Box platform (VPAS frozen, PC-01…PC-08 product programs, Face dashboard + CLI). **Cursor Composer** did not rebuild the platform — it wired existing backend intelligence to a production product shell (P-00…P-05 Wave 2). Delivered: VDS design system, 4 live workspaces (engineering/execution/organization/knowledge), G-25 real architecture graphs, green CI test gates on `dev` @ `a9f1849`.
+**Venruk** is a CTO-in-a-Box platform (VPAS frozen, PC-01…PC-08 product programs, Face dashboard + CLI). **Cursor Composer** did not rebuild the platform — it wired existing backend intelligence to a production product shell (P-00…P-05 Wave 2). Delivered: VDS design system, 4 live workspaces (engineering/execution/organization/knowledge), G-25 real architecture graphs, green CI test gates on `dev` @ `24b04f1`.
 
 **Wave 3 is intentionally not started** — onboarding, copilot, blueprint drill-downs, face modes, and E2E remain. **GA is ~14–18 weeks of sprint work away** (P-05 W3 + P-06…P-10), with PR Velocity and Platform Velocity tracks running in parallel.
 
