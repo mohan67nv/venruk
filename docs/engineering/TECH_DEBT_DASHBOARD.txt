@@ -1,7 +1,7 @@
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │                         VENRUK ENGINEERING DASHBOARD                         │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│Repository: codeCTO           Branch: dev           Commit: f689ea3           │
+│Repository: codeCTO           Branch: dev           Commit: fc95722           │
 │Last Scan: 2026-06-28 01:36   CI: skipped           Risk Score: 65/100        │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │Summary: Gate execution skipped — running lint-only refresh.                  │

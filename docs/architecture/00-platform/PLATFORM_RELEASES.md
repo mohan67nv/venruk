@@ -28,7 +28,7 @@
 | **Date** | 2026-06-27 |
 | **RC** | 97/100 |
 | **RC1** | 0 |
-| **Commit** | `0fab60a` |
+| **Commit** | `c31f96c` |
 | **Certification** | **PASS** |
 
 **Reference:** [03-integration/platform_integration/PLATFORM_INTEGRATION_RC_CERTIFICATION.md](../03-integration/platform_integration/PLATFORM_INTEGRATION_RC_CERTIFICATION.md)

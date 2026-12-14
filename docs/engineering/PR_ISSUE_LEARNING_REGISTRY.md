@@ -123,26 +123,26 @@ uv run python scripts/engineering/pr_issue_learning.py append --from-json /tmp/e
 
 | ID | Summary | Commits |
 |----|---------|---------|
-| PR-LRN-2026-07-001 | OWASP infra CC-INFRA routing | `906cbbf` |
-| PR-LRN-2026-07-002 | Trivy action pin | `906cbbf`, `22e870b` |
-| PR-LRN-2026-07-003 | CodeQL upload disabled + v4 | `22e870b` |
-| PR-LRN-2026-07-004 | Lint-gate ruff fixes | `22e870b` |
-| PR-LRN-2026-07-005 | Rulepack dogfood CRITICAL FPs | `22e870b` |
-| PR-LRN-2026-07-006 | CC-HDR-004 Location headers | `22e870b`, `2bebf5e` |
-| PR-LRN-2026-07-007 | CC-AI-008 fixer prompt | `2bebf5e` |
-| PR-LRN-2026-07-008 | CC-API-006 webhook secret | `2bebf5e` |
-| PR-LRN-2026-07-009 | NE-1…NE-6 test sprint drift | `3aa3302` |
-| PR-LRN-2026-07-010 | Dashboard import law / rulepack | `3aa3302` |
-| PR-LRN-2026-07-011 | Fleet widget slug catalog | `3aa3302` |
-| PR-LRN-2026-07-012 | ecosystem `__experimental__` | `3aa3302` |
-| PR-LRN-2026-07-013 | Face/Foundation/2031 close-out docs | `906cbbf` |
-| PR-LRN-2026-07-014 | CodeQL ingest CLI path | `22e870b` |
-| PR-LRN-2026-07-015 | CC-INJ-006 contract plane `__import__` | `9c6a5f0` |
-| PR-LRN-2026-07-016 | CC-JS-005 v1-api same-origin fetch | `9d562d3` |
-| PR-LRN-2026-07-017 | ruff I001 workspace_service imports | `9d562d3` |
+| PR-LRN-2026-07-001 | OWASP infra CC-INFRA routing | `3cee562` |
+| PR-LRN-2026-07-002 | Trivy action pin | `3cee562`, `4757482` |
+| PR-LRN-2026-07-003 | CodeQL upload disabled + v4 | `4757482` |
+| PR-LRN-2026-07-004 | Lint-gate ruff fixes | `4757482` |
+| PR-LRN-2026-07-005 | Rulepack dogfood CRITICAL FPs | `4757482` |
+| PR-LRN-2026-07-006 | CC-HDR-004 Location headers | `4757482`, `0511eeb` |
+| PR-LRN-2026-07-007 | CC-AI-008 fixer prompt | `0511eeb` |
+| PR-LRN-2026-07-008 | CC-API-006 webhook secret | `0511eeb` |
+| PR-LRN-2026-07-009 | NE-1…NE-6 test sprint drift | `6484323` |
+| PR-LRN-2026-07-010 | Dashboard import law / rulepack | `6484323` |
+| PR-LRN-2026-07-011 | Fleet widget slug catalog | `6484323` |
+| PR-LRN-2026-07-012 | ecosystem `__experimental__` | `6484323` |
+| PR-LRN-2026-07-013 | Face/Foundation/2031 close-out docs | `3cee562` |
+| PR-LRN-2026-07-014 | CodeQL ingest CLI path | `4757482` |
+| PR-LRN-2026-07-015 | CC-INJ-006 contract plane `__import__` | `111fce9` |
+| PR-LRN-2026-07-016 | CC-JS-005 v1-api same-origin fetch | `7e1869b` |
+| PR-LRN-2026-07-017 | ruff I001 workspace_service imports | `7e1869b` |
 | PR-LRN-2026-07-018 | (see dataset) | — |
-| PR-LRN-2026-07-019 | make check devex / phase-6 gate failures | `b73a6dd` |
-| PR-LRN-2026-07-020 | P-06 Wave 1 make check / face bundle / import law | `ee16741`, `ebc88e4`, `bfb49f1` |
+| PR-LRN-2026-07-019 | make check devex / phase-6 gate failures | `5b76d1b` |
+| PR-LRN-2026-07-020 | P-06 Wave 1 make check / face bundle / import law | `5965a2e`, `8b6a2c9`, `744ad4c` |
 
 ---
 

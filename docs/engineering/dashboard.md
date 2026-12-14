@@ -2,7 +2,7 @@
 
 ![risk](https://img.shields.io/badge/risk-65_100-yellow.svg) ![ci](https://img.shields.io/badge/ci-skipped-red.svg) ![lint](https://img.shields.io/badge/lint-3663-informational.svg) ![recall](https://img.shields.io/badge/recall-100_25-informational.svg) ![taint](https://img.shields.io/badge/taint-100_25-informational.svg)
 
-**Repo** `codeCTO` · **Branch** `dev` · **Commit** `f689ea3` · **Generated** 2026-06-28 01:36 UTC
+**Repo** `codeCTO` · **Branch** `dev` · **Commit** `fc95722` · **Generated** 2026-06-28 01:36 UTC
 
 ## 🧠 Engineering Brief
 

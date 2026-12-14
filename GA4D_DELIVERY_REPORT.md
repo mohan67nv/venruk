@@ -108,5 +108,5 @@ risk_score = clamp(base * multiplier, 0.0, 10.0)
 
 ## Rollback Plan
 
-`git revert affdc76` removes the entire `venruk.intelligence.query` package.
+`git revert 45488da` removes the entire `venruk.intelligence.query` package.
 No existing module imports from it — zero consumers depend on it. Rollback is instant.

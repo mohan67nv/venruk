@@ -50,7 +50,7 @@
         "tests/benchmark/scanner/infra_corpus_runner.py"
       ],
       "commit_refs": [
-        "906cbbf"
+        "3cee562"
       ],
       "rule_ids": [
         "CC-INFRA-001",
@@ -90,8 +90,8 @@
         ".github/workflows/venruk-check.yml"
       ],
       "commit_refs": [
-        "906cbbf",
-        "22e870b"
+        "3cee562",
+        "4757482"
       ],
       "severity_if_unfixed": "high",
       "false_positive": false,
@@ -120,7 +120,7 @@
         ".github/workflows/venruk-with-codeql.yml"
       ],
       "commit_refs": [
-        "22e870b"
+        "4757482"
       ],
       "severity_if_unfixed": "high",
       "false_positive": false,
@@ -155,7 +155,7 @@
         "tests/benchmark/scanner/test_recall_gate.py"
       ],
       "commit_refs": [
-        "22e870b"
+        "4757482"
       ],
       "severity_if_unfixed": "medium",
       "false_positive": false,
@@ -191,7 +191,7 @@
         "src/venruk/scanners/rulepack/executor.py"
       ],
       "commit_refs": [
-        "22e870b"
+        "4757482"
       ],
       "rule_ids": [
         "CC-AI-003",
@@ -228,8 +228,8 @@
         "src/venruk/core/ignore.py"
       ],
       "commit_refs": [
-        "22e870b",
-        "2bebf5e"
+        "4757482",
+        "0511eeb"
       ],
       "rule_ids": [
         "CC-HDR-004"
@@ -263,7 +263,7 @@
         "src/venruk/core/ignore.py"
       ],
       "commit_refs": [
-        "2bebf5e"
+        "0511eeb"
       ],
       "rule_ids": [
         "CC-AI-008"
@@ -296,7 +296,7 @@
         "src/venruk/dashboard/notify_routes.py"
       ],
       "commit_refs": [
-        "2bebf5e"
+        "0511eeb"
       ],
       "rule_ids": [
         "CC-API-006"
@@ -338,7 +338,7 @@
         "tests/unit/platform/test_native_engine_blueprint_audit_ne_5.py"
       ],
       "commit_refs": [
-        "3aa3302"
+        "6484323"
       ],
       "severity_if_unfixed": "high",
       "false_positive": false,
@@ -368,7 +368,7 @@
         "src/venruk/dashboard/marketplace_routes.py"
       ],
       "commit_refs": [
-        "3aa3302"
+        "6484323"
       ],
       "severity_if_unfixed": "high",
       "false_positive": false,
@@ -397,7 +397,7 @@
         "src/venruk/projections/widget_catalog.py"
       ],
       "commit_refs": [
-        "3aa3302"
+        "6484323"
       ],
       "severity_if_unfixed": "medium",
       "false_positive": false,
@@ -426,7 +426,7 @@
         "src/venruk/ecosystem/__init__.py"
       ],
       "commit_refs": [
-        "3aa3302"
+        "6484323"
       ],
       "severity_if_unfixed": "low",
       "false_positive": false,
@@ -455,7 +455,7 @@
         "docs/architecture/00-platform/BUILD_STATUS_GAP_MATRIX.md"
       ],
       "commit_refs": [
-        "906cbbf"
+        "3cee562"
       ],
       "severity_if_unfixed": "low",
       "false_positive": false,
@@ -483,7 +483,7 @@
         ".github/workflows/venruk-with-codeql.yml"
       ],
       "commit_refs": [
-        "22e870b"
+        "4757482"
       ],
       "severity_if_unfixed": "medium",
       "false_positive": false,
@@ -513,7 +513,7 @@
         "docs/engineering/pr_issue_learning_dataset.json"
       ],
       "commit_refs": [
-        "f8bb313"
+        "01f596e"
       ],
       "severity_if_unfixed": "medium",
       "false_positive": true,
@@ -540,7 +540,7 @@
         "docs/engineering/pr_issue_learning_dataset.json"
       ],
       "commit_refs": [
-        "9c6a5f0"
+        "111fce9"
       ],
       "severity_if_unfixed": "medium",
       "false_positive": true,
@@ -567,7 +567,7 @@
         "docs/engineering/pr_issue_learning_dataset.json"
       ],
       "commit_refs": [
-        "9d562d3"
+        "7e1869b"
       ],
       "severity_if_unfixed": "medium",
       "false_positive": false,
@@ -614,7 +614,7 @@
         "src/venruk/dashboard/realtime.py,src/venruk/dashboard/server.py,src/venruk/dashboard/face_static.py,src/venruk/saas/sso_routes.py,src/venruk/saas/oidc_flow.py,docs/enterprise/sales"
       ],
       "commit_refs": [
-        "b73a6dd"
+        "5b76d1b"
       ],
       "severity_if_unfixed": "medium",
       "false_positive": false,
@@ -645,9 +645,9 @@
         "docs/engineering/pr_issue_learning_dataset.json"
       ],
       "commit_refs": [
-        "ee16741",
-        "ebc88e4",
-        "bfb49f1"
+        "5965a2e",
+        "8b6a2c9",
+        "744ad4c"
       ],
       "severity_if_unfixed": "medium",
       "false_positive": false,
@@ -676,7 +676,7 @@
         "docs/engineering/pr_issue_learning_dataset.json"
       ],
       "commit_refs": [
-        "f3dce38"
+        "fdfcc2f"
       ],
       "severity_if_unfixed": "medium",
       "false_positive": false,
@@ -699,7 +699,7 @@
         "scripts/ci/test-gate-paths.txt,scripts/ci/lint-gate-paths.txt,scripts/ci/format-gate-paths.txt,src/venruk/platform/intel_b2.py"
       ],
       "commit_refs": [
-        "40f7de1"
+        "b02bb5a"
       ],
       "severity_if_unfixed": "medium",
       "false_positive": false,
@@ -722,7 +722,7 @@
         "scripts/ci/test-gate-paths.txt,scripts/ci/lint-gate-paths.txt,scripts/ci/format-gate-paths.txt,src/venruk/platform/telemetry_ingest.py"
       ],
       "commit_refs": [
-        "876175a"
+        "6776bac"
       ],
       "severity_if_unfixed": "medium",
       "false_positive": false,
@@ -745,7 +745,7 @@
         ".github/workflows/staging-deploy-validate.yml,scripts/ci/test-gate-paths.txt,deploy/helm/venruk/"
       ],
       "commit_refs": [
-        "8541a32"
+        "d267620"
       ],
       "severity_if_unfixed": "medium",
       "false_positive": false,
@@ -768,7 +768,7 @@
         "deploy/observability/,scripts/ci/test-gate-paths.txt,.github/workflows/staging-deploy-validate.yml,src/venruk/platform/http_middleware.py"
       ],
       "commit_refs": [
-        "86aabc3"
+        "06fe966"
       ],
       "severity_if_unfixed": "medium",
       "false_positive": false,
@@ -837,7 +837,7 @@
         "src/venruk/dashboard/web/package.json,src/venruk/dashboard/web/package-lock.json"
       ],
       "commit_refs": [
-        "51d67c6"
+        "3432736"
       ],
       "severity_if_unfixed": "medium",
       "false_positive": false,
@@ -860,7 +860,7 @@
         "src/venruk/dashboard/web/package.json,src/venruk/dashboard/web/package-lock.json"
       ],
       "commit_refs": [
-        "16ec970"
+        "fcb54a4"
       ],
       "severity_if_unfixed": "medium",
       "false_positive": false,

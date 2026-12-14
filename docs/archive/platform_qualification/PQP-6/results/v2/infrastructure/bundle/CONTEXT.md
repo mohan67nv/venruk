@@ -1,6 +1,6 @@
 # PQP-6 Context — Infrastructure
 
-Automated evidence collected at `2026-06-27T14:35:55.081415+00:00`. Git SHA: `5439ed4f25d72be837b0571660ff56c222459314`.
+Automated evidence collected at `2026-06-27T14:35:55.081415+00:00`. Git SHA: `1d13d0595b53da39aa2d56cc7c0993d230093759`.
 
 ## Evidence summary
 

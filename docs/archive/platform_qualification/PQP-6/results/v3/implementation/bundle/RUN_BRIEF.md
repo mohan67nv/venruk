@@ -1,7 +1,7 @@
 # PQP-6 Implementation Review — Run Brief
 
 **Version:** v3  
-**Git SHA:** 5439ed4f25d72be837b0571660ff56c222459314  
+**Git SHA:** 1d13d0595b53da39aa2d56cc7c0993d230093759  
 **Prompt source:** `SONNET_IMPLEMENTATION.md`
 
 ---
@@ -106,7 +106,7 @@ Approve
 
 # PQP-6 Context — Implementation
 
-Automated evidence collected at `2026-06-27T14:58:42.466774+00:00`. Git SHA: `5439ed4f25d72be837b0571660ff56c222459314`.
+Automated evidence collected at `2026-06-27T14:58:42.466774+00:00`. Git SHA: `1d13d0595b53da39aa2d56cc7c0993d230093759`.
 
 ## Evidence summary
 

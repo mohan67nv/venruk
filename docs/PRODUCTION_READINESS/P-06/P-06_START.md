@@ -35,7 +35,7 @@ Harden the **platform runtime** for multi-tenant production — Postgres, policy
 
 | ID | Deliverable | Status |
 |----|-------------|--------|
-| W0-01 | Commit Playwright E2E fixes + `WorkspaceShell` segment guard | ✅ `4a6b623` |
+| W0-01 | Commit Playwright E2E fixes + `WorkspaceShell` segment guard | ✅ `2271d2c` |
 | W0-02 | Export `BlueprintEngine` in `venruk.product.knowledge` | ✅ |
 | W0-03 | Record `make check-full` + Ruff baseline | ✅ [WAVE0_EXIT.md](./WAVE0_EXIT.md) |
 | W0-04 | Flip `01_LIVE_EXECUTION_STATUS.md` → P-06 in progress | ✅ |

@@ -6,7 +6,7 @@
 **Master plan:** [§ P-05](../99_MASTER_PRODUCTION_SPRINT_PLAN.md#sprint-p-05--knowledge-workspace)  
 **P-04 exit:** [P-04/SPRINT_EXIT.md](../P-04/SPRINT_EXIT.md)  
 **Wave exits:** [WAVE1_EXIT.md](./WAVE1_EXIT.md) · [WAVE2_EXIT.md](./WAVE2_EXIT.md) · [WAVE3_EXIT.md](./WAVE3_EXIT.md)  
-**Commit (Wave 3):** `5b9324d` on `dev`
+**Commit (Wave 3):** `16cab60` on `dev`
 
 ---
 
