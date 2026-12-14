@@ -66,8 +66,12 @@ def derive_customer_segment(
     """Registry-aligned segment derivation (VENRUK_FACE_UX_VISION § segment detection)."""
     org_tenant = tenant_id not in {"", "default"}
 
-    if tier in {Tier.BUSINESS, Tier.ENTERPRISE} and fleet_enabled and org_tenant:
-        return "organization"
+    # Paid org tiers always unlock portfolio/reports (M010). Full "organization"
+    # segment still requires a non-default tenant + fleet registry.
+    if tier in {Tier.BUSINESS, Tier.ENTERPRISE}:
+        if fleet_enabled and org_tenant:
+            return "organization"
+        return "medium"
     if repo_count >= 11 or team_count >= 2:
         return "medium"
     if repo_count >= 2 or team_count >= 1:

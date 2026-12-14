@@ -45,6 +45,21 @@ def test_derive_medium_segment() -> None:
     )
 
 
+
+
+def test_derive_business_tier_unlocks_medium() -> None:
+    """Business+ dogfood / paid solo still gets portfolio (M010), not small_team."""
+    assert (
+        derive_customer_segment(
+            repo_count=1,
+            team_count=1,
+            tenant_id="default",
+            tier=Tier.BUSINESS,
+            fleet_enabled=False,
+        )
+        == "medium"
+    )
+
 def test_derive_organization_segment() -> None:
     assert (
         derive_customer_segment(

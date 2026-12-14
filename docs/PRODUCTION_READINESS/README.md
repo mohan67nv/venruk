@@ -33,7 +33,7 @@
 | P-07 Cloud Platform | **PLANNED** | [P-07/](./P-07/) — INTEL B2-7 |
 | P-08 Enterprise + PR GA | **COMPLETE** ✅ | [P-08/SPRINT_EXIT.md](./P-08/SPRINT_EXIT.md) |
 | P-09 Launch readiness | **COMPLETE** ✅ | [P-09/SPRINT_EXIT.md](./P-09/SPRINT_EXIT.md) |
-| P-10 General Availability | Planned | Create `P-10/` at kickoff |
+| P-10 General Availability | **COMPLETE** ✅ | [P-10/SPRINT_EXIT.md](./P-10/SPRINT_EXIT.md) |
 
 ---
 

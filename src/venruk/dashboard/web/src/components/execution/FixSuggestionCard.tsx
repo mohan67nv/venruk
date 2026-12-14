@@ -15,6 +15,13 @@ interface FixSuggestionCardProps {
   busy?: boolean;
 }
 
+function statusTone(state: string): string {
+  if (state === "awaiting_approval") return "warn";
+  if (state === "approved") return "good";
+  if (state === "rejected" || state === "failed") return "critical";
+  return "neutral";
+}
+
 export default function FixSuggestionCard({
   record,
   selected = false,
@@ -24,15 +31,11 @@ export default function FixSuggestionCard({
   busy = false,
 }: FixSuggestionCardProps) {
   const awaiting = record.state === "awaiting_approval";
+  const tone = statusTone(record.state);
 
   return (
     <article
-      className="glass-panel vds-widget-frame"
-      style={{
-        padding: "1rem",
-        border: selected ? "1px solid var(--primary-default)" : undefined,
-        cursor: onSelect ? "pointer" : undefined,
-      }}
+      className={`execution-fix-card glass-panel${selected ? " execution-fix-card--selected" : ""}`}
       onClick={onSelect}
       onKeyDown={
         onSelect
@@ -48,33 +51,22 @@ export default function FixSuggestionCard({
       tabIndex={onSelect ? 0 : undefined}
       aria-label={`Fix suggestion for finding ${record.finding_id}`}
     >
-      <header style={{ display: "flex", justifyContent: "space-between", gap: "0.75rem", marginBottom: "0.5rem" }}>
+      <header className="execution-fix-card__head">
         <div>
-          <div className="text-sm font-bold">{record.finding_id}</div>
-          <div className="text-xs text-muted">{record.state.replace(/_/g, " ")}</div>
+          <div className="execution-fix-card__id">{record.finding_id}</div>
+          <div className={`execution-fix-card__state execution-fix-card__state--${tone}`}>
+            <span className="execution-fix-card__dot" aria-hidden="true" />
+            {record.state.replace(/_/g, " ")}
+          </div>
         </div>
         <ConfidenceBadge level={record.confidence} />
       </header>
-      <p className="text-sm" style={{ margin: "0 0 0.75rem" }}>
-        {record.explanation || "No explanation provided."}
-      </p>
+      <p className="execution-fix-card__body">{record.explanation || "No explanation provided."}</p>
       {record.fix_code ? (
-        <pre
-          className="text-xs"
-          style={{
-            margin: 0,
-            padding: "0.65rem",
-            borderRadius: "var(--radius-sm, 6px)",
-            background: "var(--surface-highlight, rgba(255,255,255,0.04))",
-            overflowX: "auto",
-            maxHeight: "8rem",
-          }}
-        >
-          {record.fix_code}
-        </pre>
+        <pre className="execution-fix-card__code">{record.fix_code}</pre>
       ) : null}
       {awaiting && onApprove && onReject ? (
-        <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.75rem" }} onClick={(e) => e.stopPropagation()}>
+        <div className="execution-fix-card__actions" onClick={(event) => event.stopPropagation()}>
           <Button variant="primary" size="sm" disabled={busy} onClick={onApprove}>
             Approve
           </Button>
@@ -82,6 +74,12 @@ export default function FixSuggestionCard({
             Reject
           </Button>
         </div>
+      ) : null}
+      {record.state === "approved" && record.approved_by ? (
+        <p className="execution-fix-card__meta text-muted">
+          Approved · {record.approved_by}
+          {record.updated_at ? ` · ${new Date(record.updated_at).toLocaleString()}` : ""}
+        </p>
       ) : null}
     </article>
   );

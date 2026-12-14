@@ -19,6 +19,16 @@ import KnowledgeWorkspacePanel from "@/components/knowledge/KnowledgeWorkspacePa
 import OrganizationWorkspacePanel from "@/components/organization/OrganizationWorkspacePanel";
 import PolicyRulesEditorPanel from "@/components/settings/PolicyRulesEditorPanel";
 import SuppressionManagerPanel from "@/components/settings/SuppressionManagerPanel";
+import SettingsHubPanel from "@/components/settings/SettingsHubPanel";
+import IntegrationHubPanel from "@/components/settings/IntegrationHubPanel";
+import BillingAdminPanel from "@/components/settings/BillingAdminPanel";
+import RbacRolesPanel from "@/components/settings/RbacRolesPanel";
+import AuditCenterPanel from "@/components/settings/AuditCenterPanel";
+import SsoAuthAdminPanel from "@/components/settings/SsoAuthAdminPanel";
+import WebhooksAlertingPanel from "@/components/settings/WebhooksAlertingPanel";
+import ApiKeysPortalPanel from "@/components/settings/ApiKeysPortalPanel";
+import PluginMarketplacePanel from "@/components/settings/PluginMarketplacePanel";
+import PrReviewSurfacePanel from "@/components/engineering/PrReviewSurfacePanel";
 import PlatformWorkspacePanel from "@/components/platform/PlatformWorkspacePanel";
 import { organizationSubviewFromPathname, organizationSubviewPath } from "@/lib/organization-workspace";
 import type { SidebarContextItem } from "@/lib/sidebar-context-nav";
@@ -439,7 +449,12 @@ function WorkspaceShellInner() {
   ]);
 
   const activeMode = getFaceMode(activeModeId) ?? DEFAULT_FACE_MODE;
-  const headerLabel = platformId === "engineering" || platformId === "home" ? activeMode.label : platform.label;
+  const headerLabel =
+    platformId === "home"
+      ? platform.label
+      : platformId === "engineering"
+        ? activeMode.label
+        : platform.label;
 
   const workspaceContent = (() => {
     if (pathname.startsWith("/onboarding")) {
@@ -477,11 +492,41 @@ function WorkspaceShellInner() {
     if (platformId === "knowledge") {
       return <KnowledgeWorkspacePanel />;
     }
+    if (pathname.startsWith("/engineering/reviews")) {
+      return <PrReviewSurfacePanel />;
+    }
     if (pathname.startsWith("/settings/policies")) {
       return <PolicyRulesEditorPanel />;
     }
     if (pathname.startsWith("/settings/suppressions")) {
       return <SuppressionManagerPanel />;
+    }
+    if (pathname.startsWith("/settings/integrations")) {
+      return <IntegrationHubPanel />;
+    }
+    if (pathname.startsWith("/settings/billing")) {
+      return <BillingAdminPanel />;
+    }
+    if (pathname.startsWith("/settings/roles")) {
+      return <RbacRolesPanel />;
+    }
+    if (pathname.startsWith("/settings/audit")) {
+      return <AuditCenterPanel />;
+    }
+    if (pathname.startsWith("/settings/security")) {
+      return <SsoAuthAdminPanel />;
+    }
+    if (pathname.startsWith("/settings/webhooks")) {
+      return <WebhooksAlertingPanel />;
+    }
+    if (pathname.startsWith("/settings/api-keys")) {
+      return <ApiKeysPortalPanel />;
+    }
+    if (pathname.startsWith("/settings/marketplace")) {
+      return <PluginMarketplacePanel />;
+    }
+    if (platformId === "settings" || pathname.startsWith("/settings")) {
+      return <SettingsHubPanel />;
     }
     return <PlatformWorkspacePanel platformId={platformId} />;
   })();

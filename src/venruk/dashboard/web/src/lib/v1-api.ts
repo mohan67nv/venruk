@@ -9,9 +9,10 @@ export const V1_SUBJECT_HEADER = "X-Venruk-Subject";
 export const V1_TENANT_HEADER = "X-Venruk-Tenant";
 
 const TIER_STORAGE_KEY = "venruk.tier";
+const DOGFOOD_TIER_KEY = "venruk.dogfood.tier";
 
-/** Default free tier for local dev; effective tier synced from /v1/api/account/entitlements. */
-const DEFAULT_TIER = "free";
+/** Default Pro/Business for local dogfood; Org needs Team+, Execution needs Pro+. */
+const DEFAULT_TIER = "business";
 const DEFAULT_SUBJECT = "developer@local";
 const DEFAULT_TENANT = "default";
 
@@ -19,14 +20,28 @@ export function getVenrukTier(): string {
   if (typeof window === "undefined") {
     return DEFAULT_TIER;
   }
-  return localStorage.getItem(TIER_STORAGE_KEY) ?? DEFAULT_TIER;
+  return (
+    localStorage.getItem(DOGFOOD_TIER_KEY) ??
+    localStorage.getItem(TIER_STORAGE_KEY) ??
+    DEFAULT_TIER
+  );
 }
 
-export function setVenrukTier(tier: string): void {
+export function setVenrukTier(tier: string, options?: { dogfood?: boolean }): void {
   if (typeof window === "undefined") {
     return;
   }
   localStorage.setItem(TIER_STORAGE_KEY, tier);
+  if (options?.dogfood) {
+    localStorage.setItem(DOGFOOD_TIER_KEY, tier);
+  }
+}
+
+export function clearDogfoodTier(): void {
+  if (typeof window === "undefined") {
+    return;
+  }
+  localStorage.removeItem(DOGFOOD_TIER_KEY);
 }
 
 export function readAuthHeadersFromStorage(): Record<string, string> {

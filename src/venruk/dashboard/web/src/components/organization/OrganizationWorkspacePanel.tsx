@@ -107,15 +107,13 @@ export default function OrganizationWorkspacePanel({
 
   return (
     <div style={{ display: "grid", gap: "var(--space-3)" }}>
-      {showListHeader || !isProjects ? (
+      {(showListHeader || (!isProjects && !isPortfolio)) ? (
         <header>
           <h2 className="text-xl font-bold" style={{ margin: 0 }}>
             Organization
           </h2>
           <p className="text-muted" style={{ marginTop: "var(--space-1)" }}>
-            {isPortfolio
-              ? "Portfolio overview, fleet health, and repos needing attention."
-              : subHeader?.description}
+            {subHeader?.description}
           </p>
         </header>
       ) : null}

@@ -282,3 +282,15 @@ tests/unit/dashboard/test_vds_themes_p09_wave3_green.py
 tests/unit/product/test_launch_readiness_p09_wave4_green.py
 # P-09 Wave 5 — GA checklist + PR/PV exit gates
 tests/unit/product/test_launch_exit_gates_p09_wave5_green.py
+# P-10 Wave 1 — GA checklist manifest
+tests/unit/product/test_ga_checklist_p10_wave1_green.py
+# P-10 Wave 2 — visual regression baseline gate
+tests/unit/product/test_visual_regression_p10_wave2_green.py
+# P-10 Wave 3 — PyPI GA packaging proof
+tests/unit/product/test_pypi_packaging_p10_wave3_green.py
+# P-10 Wave 4 — release playbook + PV-05 sign-off
+tests/unit/product/test_release_playbook_p10_wave4_green.py
+# P-10 Wave 5 — gap matrix closure + P0 debt register
+tests/unit/product/test_gap_closure_p10_wave5_green.py
+# P-10 Wave 6 — aggregate GA declaration gate
+tests/unit/product/test_ga_declaration_p10_wave6_green.py
